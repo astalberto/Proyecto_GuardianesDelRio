@@ -1,0 +1,324 @@
+{
+  "id": "C4",
+  "zoneId": "norte",
+  "order": 4,
+  "name": "Sector Comil",
+  "rivers": [
+    "zamora"
+  ],
+  "headline": "Río de memoria y vida lojanas",
+  "sections": [
+    {
+      "id": "rio-de-memoria",
+      "title": "Río de memoria y vida lojanas",
+      "paragraphs": [
+        "Se evidencia una problemática ambiental significativa derivada del uso inadecuado del río y sus alrededores. Actualmente, muchas personas lo utilizan como botadero de basura y escombros, lo que ha provocado una alta contaminación del cauce y sus riberas. Esta situación genera malos olores constantes y un deterioro visible del paisaje natural, afectando tanto la calidad ambiental como la convivencia social del área.",
+        "El río Malacatos fluye de sur a norte, atraviesa Loja y se une al río Zamora cerca de la Puerta de la Ciudad, formando parte de la cuenca amazónica a través del sistema Zamora–Santiago–Marañón. Con el crecimiento urbano del siglo XX, el río dejó de ser un límite natural y quedó rodeado por barrios como El Valle, La Argelia, Motupe, La Banda, El Capulí y Chantaco. Entre 1950 y 1980 se realizaron las primeras obras de canalización y encauzamiento para controlar inundaciones y ampliar el espacio urbano.",
+        "El barrio La Banda se destacaba por sus huertas y cañaverales, aprovechando la fertilidad de las tierras junto al río. Las familias cultivaban maíz, fréjol y hortalizas, criaban animales y usaban el agua para riego, lavado y recreación. En El Comil, cercano al Colegio Militar \"La Pradera\", predominaba un entorno campestre, con caminos empedrados y potreros que llegaban hasta la ribera. Era común ver niños jugando y vecinos cruzando el río por pasarelas o pequeños puentes.",
+        "Las orillas del Zamora fueron por mucho tiempo un espacio de encuentro y vida comunitaria para los habitantes de estos barrios.",
+        "Sin embargo, la canalización con muros de hormigón provocó la pérdida de vegetación ribereña y un aumento de la velocidad del agua durante las lluvias intensas. En las últimas décadas, el río ha sido considerado uno de los más contaminados de Loja, con presencia de espuma, jabones, desechos domésticos y materiales de construcción, además de malos olores en varios tramos urbanos. Esta situación se debe a las descargas directas, la falta de infraestructura sanitaria adecuada y la ocupación excesiva de las riberas."
+      ]
+    },
+    {
+      "id": "organizacion-del-suelo",
+      "title": "Organización del suelo y sus formas de habitar",
+      "paragraphs": [
+        "El sistema urbano del barrio La Banda, en el sector El Comil, junto al río Zamora, presenta un claro predominio del uso residencial, complementado por zonas comerciales en los principales ejes viales y áreas industriales puntuales ubicadas en los bordes del barrio y cerca del río."
+      ]
+    },
+    {
+      "id": "servicios-limitados",
+      "title": "Barrio activo con servicios limitados",
+      "paragraphs": [
+        "En el barrio La Banda existe una cobertura completa de servicios básicos como agua potable, alcantarillado, recolección de basura y electricidad. Sin embargo, se registran descargas directas de aguas residuales al río, lo que genera contaminación del cauce y afecta la calidad ambiental y sanitaria del sector."
+      ]
+    },
+    {
+      "id": "practicas-del-habitar",
+      "title": "Prácticas del habitar en el borde del río Zamora",
+      "subtitle": "Manos que tejen comunidad",
+      "paragraphs": [
+        "Las prácticas del habitar en La Banda reflejan la relación cotidiana, sensible y funcional entre la comunidad y el río Zamora, entendida como un vínculo que ha pasado de la convivencia y el disfrute del entorno natural a una coexistencia marcada por el deterioro ambiental y la pérdida de identidad paisajística. Este concepto aborda cómo los modos de vida, las costumbres y las adaptaciones espaciales de los habitantes se ven influenciadas por las transformaciones del río y su entorno urbano, evidenciando la tensión entre el crecimiento de la ciudad y la memoria colectiva ligada al agua.",
+        "Los testimonios de los habitantes recogen una percepción común de cambio y deterioro en la relación entre la comunidad y el río Zamora. Los habitantes recuerdan un entorno natural antes limpio, seguro y lleno de vida, que con el tiempo ha sido afectado por la contaminación, la pérdida de vegetación y el desorden urbano. Hoy, el río se asocia con riesgos, malos olores y abandono, reflejando cómo las transformaciones ambientales han alterado las prácticas cotidianas y el sentido de pertenencia hacia este espacio ribereño."
+      ]
+    },
+    {
+      "id": "relieve",
+      "title": "Relieve y su configuración",
+      "paragraphs": [
+        "Morfológicamente, el barrio La Banda presenta una forma alargada, con frentes comerciales orientados hacia las vías y el río Zamora, mientras que los taludes limitan su crecimiento transversal. El río actúa como elemento visual y ambiental, ordenando la estructura lineal del sector y condicionando su relación con el espacio público y la dinámica urbana de Loja. Esta configuración refuerza la concentración de actividades en los bordes más accesibles, genera una sección urbana escalonada y define oportunidades de integración entre comercio, paisaje y entorno natural."
+      ],
+      "items": [
+        "1. Sector ganadero",
+        "2. Sector educativo (Estadio del COMIL)",
+        "3. Sector industrial",
+        "4. Sector residencial"
+      ]
+    },
+    {
+      "id": "quebradas",
+      "title": "Quebradas",
+      "paragraphs": [
+        "Las quebradas son elementos naturales secundarios pero clave del sistema hídrico del sector. De forma estrecha y alargada, descienden desde las partes altas hacia el río Zamora, generando taludes pronunciados que limitan la ocupación urbana.",
+        "Desde el punto de vista morfológico y ambiental, estas incisiones naturales estructuran el relieve del sector, funcionando como canales naturales de escorrentía durante épocas de lluvia y contribuyendo a la regulación hídrica. Al mismo tiempo, generan límites físicos que condicionan la expansión del tejido urbano y la localización de infraestructuras, reduciendo la ocupación directa en zonas de riesgo. Su presencia representa una oportunidad para la protección del paisaje, la recuperación ecológica y la incorporación de corredores verdes que articulen el entorno natural con el espacio urbano de la ciudad de Loja."
+      ]
+    },
+    {
+      "id": "diversidad-de-especies",
+      "title": "Diversidad de especies a nivel de suelo",
+      "paragraphs": [
+        "El sistema urbano que rodea el río Malacatos en los barrios Motupe y Comil presenta una dinámica de crecimiento que combina lo rural y lo urbano. A lo largo del cauce del río se han desarrollado viviendas, pequeños comercios y vías de conexión que articulan estas zonas con el centro de Loja. El río actúa como un elemento estructurante del paisaje y, al mismo tiempo, como un espacio de recreación y convivencia para los habitantes, donde se realizan caminatas, actividades deportivas y encuentros familiares.",
+        "La vida urbana se caracteriza por una interacción constante entre lo natural y lo construido: mientras algunos sectores conservan amplias áreas verdes y huertos familiares, otros muestran un proceso de urbanización más acelerado, con calles pavimentadas, servicios básicos y mayor densidad poblacional. Las dinámicas sociales son activas, con vecinos que participan en ferias, celebraciones religiosas y actividades comunitarias.",
+        "Sin embargo, el crecimiento urbano cerca del río también genera desafíos, como la contaminación de las aguas, la pérdida de vegetación ribereña y el riesgo de desbordamientos en épocas de lluvia."
+      ]
+    }
+  ],
+  "urbanEvolution": [
+    {
+      "year": 1976,
+      "builtPct": 8,
+      "openPct": 92
+    },
+    {
+      "year": 2010,
+      "builtPct": 35,
+      "openPct": 65
+    },
+    {
+      "year": 2019,
+      "builtPct": 68,
+      "openPct": 32
+    },
+    {
+      "year": 2025,
+      "builtPct": 88,
+      "openPct": 12
+    }
+  ],
+  "services": {
+    "coverage": {
+      "sewerage": true,
+      "drinkingWater": true,
+      "wasteCollection": true,
+      "electricity": true
+    },
+    "proximity": [
+      {
+        "service": "market",
+        "label": "Mercado",
+        "walkMin": 55,
+        "driveMin": 7
+      },
+      {
+        "service": "health_center",
+        "label": "Centro de salud",
+        "walkMin": 24,
+        "driveMin": 3
+      },
+      {
+        "service": "public_high_school",
+        "label": "Colegio público",
+        "walkMin": 24,
+        "driveMin": 3
+      },
+      {
+        "service": "bus_stop",
+        "label": "Parada de transporte",
+        "walkMin": 10,
+        "driveMin": 1
+      },
+      {
+        "service": "city_center",
+        "label": "Centro",
+        "walkMin": 130,
+        "driveMin": 20
+      },
+      {
+        "service": "public_school",
+        "label": "Escuela pública",
+        "walkMin": 5,
+        "driveMin": 2
+      }
+    ],
+    "landmarks": [
+      "Barrio La Banda",
+      "Colegio Militar La Pradera (COMIL)",
+      "Estadio del COMIL"
+    ]
+  },
+  "species": [
+    {
+      "commonName": "Faique",
+      "scientificName": "Vachellia macracantha",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Planta paraguas",
+      "scientificName": "Gunnera manicata",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Césped",
+      "scientificName": "Festuca",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Eucalipto",
+      "scientificName": "Eucalyptus grandis",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Abutilón",
+      "scientificName": "Abutilon pictum",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Rabaniza amarilla",
+      "scientificName": "Spartium junceum",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Susanita",
+      "scientificName": "Thunbergia alata",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Cicuta común",
+      "scientificName": "Conium maculatum",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Molle",
+      "scientificName": "Schinus molle L.",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Acacia confusa",
+      "scientificName": "Acacia de Formosa",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Guararo",
+      "scientificName": "Lafoensia acuminata",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Ricino",
+      "scientificName": "Ricinus communis arandi",
+      "kind": "flora",
+      "origin": null
+    }
+  ],
+  "testimonies": [
+    {
+      "author": "Sra. Beatriz",
+      "age": 54,
+      "quote": "El río se mete cuando llueve mucho. Sube el caudal y uno siente miedo. Ya no hay árboles como antes que frenaban el agua. Todo eso se ha ido perdiendo."
+    },
+    {
+      "author": "Don Alberto",
+      "age": 69,
+      "quote": "Antes teníamos una playita aquí abajo, donde el agua bajaba suave. Pero con el deslave se la llevó toda. El río se enderezó, abrió otro paso, y ya nada volvió a ser igual."
+    },
+    {
+      "author": "Sra. María",
+      "age": 40,
+      "quote": "Por aquí hay muchos perros callejeros. Nadie se hace responsable de ellos y andan buscando comida donde pueden. A veces la gente les da un poco de agua o sobras."
+    },
+    {
+      "author": "Doña Teresa",
+      "age": 62,
+      "quote": "Cuando llegué hace quince años, el río era clarito. Se podía ver el fondo y escuchar el agua correr. Ahora da tristeza… está sucio, huele fuerte y el agua ya no es la misma."
+    }
+  ],
+  "dataQuality": {
+    "needsReview": [
+      "Texto original de 'Diversidad de especies': habla del 'río Malacatos' en Motupe y Comil, que están junto al Zamora; se dejó tal cual.",
+      "Acacia confusa aparece con el nombre científico 'Acacia de Formosa' (es su nombre común); se dejó como en el original.",
+      "Cicuta común (Conium maculatum) y Ricino son plantas tóxicas: considerar marcarlas así en la app infantil."
+    ]
+  },
+  "source": {
+    "pages": [
+      "C4"
+    ]
+  },
+  "crossSections": [
+    {
+      "id": "1",
+      "name": "Sector ganadero",
+      "elements": [
+        "Transporte mixto",
+        "Zona de viviendas",
+        "Zona de protección",
+        "Sendero",
+        "Cauce del río",
+        "Área inundable",
+        "Zona de protección",
+        "Sendero",
+        "Ganadería",
+        "Zona de viviendas"
+      ],
+      "note": "Aumento del cauce"
+    },
+    {
+      "id": "2",
+      "name": "Sector educativo",
+      "elements": [
+        "Transporte mixto",
+        "Terreno vacío",
+        "Zona de viviendas",
+        "Zona de protección",
+        "Sendero",
+        "Cauce del río",
+        "Área inundable",
+        "Zona de protección",
+        "Sendero",
+        "Estadio del COMIL",
+        "COMIL"
+      ],
+      "note": "Puente"
+    },
+    {
+      "id": "3",
+      "name": "Sector industrial",
+      "elements": [
+        "Transporte mixto",
+        "Zona de viviendas",
+        "Zona de protección",
+        "Sendero",
+        "Cauce del río",
+        "Área inundable",
+        "Zona de protección",
+        "Sendero",
+        "Terrenos privados para pastoreo"
+      ]
+    },
+    {
+      "id": "4",
+      "name": "Sector residencial",
+      "elements": [
+        "Transporte mixto",
+        "Zona de viviendas",
+        "Zona de protección",
+        "Sendero",
+        "Cauce del río",
+        "Área inundable",
+        "Zona de protección",
+        "Sendero",
+        "Zona de viviendas"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "393918683538",
+    "project_id": "guardianes-del-rio-dev",
+    "storage_bucket": "guardianes-del-rio-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:393918683538:android:526f571c1c2fff9b22494b",
+        "android_client_info": {
+          "package_name": "ec.edu.guardianesdelrio"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDI6lzqEhu8erhKrzIyNEO6yag9BR-j49A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

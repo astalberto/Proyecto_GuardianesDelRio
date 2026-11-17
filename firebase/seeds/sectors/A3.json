@@ -1,0 +1,282 @@
+{
+  "id": "A3",
+  "zoneId": "sur",
+  "order": 3,
+  "name": "Sector La Tebaida",
+  "rivers": [
+    "malacatos"
+  ],
+  "headline": "El desafío de recuperar su vínculo con el río Malacatos",
+  "sections": [
+    {
+      "id": "parque-lineal",
+      "title": "El desafío de recuperar su vínculo con el río Malacatos",
+      "paragraphs": [
+        "El Parque Lineal \"La Tebaida\" se constituye como el eje recreativo y ambiental fundamental del barrio Los Geranios, en el sur de Loja. Este espacio público, que integra el cauce del río Malacatos con áreas verdes y senderos, fue diseñado para recuperar la relación entre la naturaleza y la vida cotidiana de sus habitantes. A pesar de ello, existe una clara desconexión entre los habitantes y el río. Grandes avenidas separan las viviendas del parque y del cauce, mientras la falta de mantenimiento, la acumulación de residuos y los malos olores desincentivan el uso cotidiano del espacio.",
+        "Esta separación se hace más evidente durante la temporada de lluvias, cuando el río se desborda y genera inundaciones, llamando la atención de la comunidad solo en esos momentos. La situación evidencia la necesidad de una gestión integral que mejore el acceso, sanee el cauce y promueva la conciencia ambiental para recuperar la relación entre la ciudad y su río."
+      ]
+    },
+    {
+      "id": "por-que-se-inunda",
+      "kicker": "¿Por qué el parque lineal se inunda con cada lluvia intensa?",
+      "title": "Inundaciones, erosión y contaminación generan alarma",
+      "paragraphs": [
+        "En el sector se concentran problemáticas que requieren atención urgente, como la contaminación por vertidos sin tratamiento, la acumulación de residuos y sedimentos, la deforestación de riberas y el riesgo de inundaciones por falta de mantenimiento. A esto se suma una débil gestión ambiental y poca conciencia ciudadana que han deteriorado la vegetación, los accesos y el mobiliario urbano, impidiendo que el parque cumpla su función como espacio de encuentro entre naturaleza y ciudad.",
+        "Para regular su caudal y mitigar las afectaciones, el Municipio ha construido sistemas de regulación hidráulica, como el conocido \"desarenador\", una pequeña represa emplazada en uno de los tramos del parque; no obstante, esta infraestructura no es capaz de controlar las fuertes crecidas del río, provocando una acumulación casi instantánea de residuos orgánicos y sedimentos. De este modo, el parque se enfrenta al deterioro ambiental crónico y la vulnerabilidad ante desastres naturales. La situación actual exige una intervención urgente que combine el saneamiento del cauce con la mejora de la accesibilidad y el mobiliario urbano."
+      ]
+    },
+    {
+      "id": "ecos-de-un-parque",
+      "kicker": "Ecos de un parque",
+      "title": "Descubra la cotidianidad del parque y sus alrededores",
+      "paragraphs": [
+        "El sector posee un 70% de suelo residencial, teniendo una vocación primaria residencial. Cuenta con zonas ecológicas y de esparcimiento público, además de ser un corredor que conjuga 3 barrios: La Tebaida, La Argelia y Los Geranios."
+      ]
+    },
+    {
+      "id": "percepcion",
+      "title": "¿Cuál es la percepción de los lojanos?",
+      "paragraphs": [
+        "Lo perciben como un espacio de encuentro y bienestar donde predominan las experiencias ligadas a la relajación, la recreación y la convivencia familiar. Sus recorridos, áreas verdes y ambientes abiertos invitan al descanso y al disfrute compartido, generando relatos cotidianos de conexión con la naturaleza y con los demás. Este espacio urbano se convierte así en un lugar de identidad y disfrute social para la comunidad lojana. A pesar de ello, siempre resaltan el tema del río como una limitante para estar en el parque, especialmente en los días lluviosos."
+      ]
+    },
+    {
+      "id": "topografia-y-deterioro",
+      "kicker": "Topografía y deterioro",
+      "title": "La relación del relieve con los desastres de la inundación",
+      "subtitle": "¿Hasta dónde llega el nivel del agua cuando llueve?",
+      "paragraphs": [
+        "La topografía determina gran parte de su estructura espacial y de las dinámicas que se generan dentro de él. Las variaciones del relieve influyen en cómo los usuarios se desplazan, dónde se concentran y qué tipo de actividades se desarrollan en cada zona. En la parte superior del valle, donde las pendientes son menores al 5%, se ubican los espacios más activos y concurridos. Allí se concentran los juegos recreativos, áreas de descanso y zonas de encuentro social, aprovechando la planicie para garantizar accesibilidad y comodidad. Estos sectores se conectan mediante caminerías amplias que acompañan la topografía natural, evitando cortes o rellenos innecesarios.",
+        "A medida que el relieve desciende hacia el cauce del río, el parque se transforma en un corredor ecológico compuesto por senderos lineales. Estas zonas bajas, aunque ofrecen un contacto directo con el paisaje fluvial, presentan problemas de inundación en época de lluvias, debido a su proximidad al nivel del agua. Por ello, su uso se destina principalmente al tránsito y contemplación, más que a la permanencia."
+      ],
+      "items": [
+        "Estacionamiento y cancha de fútbol",
+        "Área de juegos y muro de escalada",
+        "Sendero y puente desarenador",
+        "Zona de calistenia"
+      ]
+    },
+    {
+      "id": "impacto-inundaciones",
+      "title": "¿Cuál es el impacto de las inundaciones?",
+      "paragraphs": [
+        "Cada desbordamiento cubre el área con grandes cantidades de lodo y basura arrastrados por el río contaminado. Esto inutiliza los espacios recreativos, genera malos olores y requiere costosas labores de limpieza y rehabilitación.",
+        "Las crecidas del río golpean los senderos y malecones adyacentes, provocando el socavamiento de bases y el colapso estructural.",
+        "La falta crónica de limpieza y dragado permite que el río se convierta en un receptáculo de basura. La ciudadanía arroja plásticos, fundas y escombros, y esta acumulación se estanca debido al mantenimiento casi nulo."
+      ]
+    },
+    {
+      "id": "diversidad-y-riqueza",
+      "kicker": "Diversidad y riqueza",
+      "title": "Conozca las especies que dan vida al parque y sus alrededores",
+      "paragraphs": [
+        "En el entramado urbano local, el parque lineal se erige como la única área verde plenamente aprovechada y funcional, consolidándose como un eje vital de actividades recreativas y deportivas. Su diseño y mantenimiento contrastan significativamente con otros espacios denominados \"áreas verdes\" en el sector; si bien algunos de estos son utilizados por los moradores cercanos como puntos de encuentro o para el ocio pasivo, su aprovechamiento es esporádico y su infraestructura limitada.",
+        "Una problemática persistente reside en la existencia de numerosas áreas verdes baldías, terrenos que, a pesar de haber sido debidamente inventariados por el municipio local con fines de esparcimiento público, permanecen en un estado de abandono. Estos espacios, desprovistos de infraestructura o mantenimiento, representan un potencial desaprovechado y, en muchos casos, focos de inseguridad o deterioro ambiental."
+      ]
+    },
+    {
+      "id": "pulmon-urbano",
+      "title": "Un pulmón urbano en la ciudad",
+      "paragraphs": [
+        "Adentrarse en la infraestructura verde del parque es descubrir un microecosistema que exhibe una notable, aunque contrastante, diversidad arbórea. Si bien la especie más predominante que define gran parte de su identidad paisajística es el sauce (Salix humboldtiana), cuya presencia masiva otorga una estética particular a los senderos y cursos de agua, el parque también alberga especies que evidencian la interacción entre lo nativo y lo introducido. Entre estas últimas destacan el eucalipto (Eucalyptus globulus) y la palma de abanico (Washingtonia filifera).",
+        "La presencia del eucalipto, aunque común en paisajes urbanos por su rápido crecimiento, plantea consideraciones sobre su impacto en la biodiversidad local y el consumo hídrico. Esta considerable diversidad de flora atrae a una notable variedad de fauna, especialmente aves, consolidando y fortaleciendo activamente este valioso microecosistema urbano."
+      ]
+    }
+  ],
+  "news": [
+    {
+      "headline": "Lluvias intensas causaron estragos en la urbe",
+      "body": "Emergencia: las lluvias de la madrugada del martes 20 de febrero de 2024 en Loja provocaron la acumulación de escombros arrastrados por el río.",
+      "source": null
+    }
+  ],
+  "affectedZones": [
+    "Punto estratégico (desarenador)",
+    "Sedimentos y troncos"
+  ],
+  "services": {
+    "coverage": {
+      "sewerage": true,
+      "drinkingWater": true,
+      "wasteCollection": true,
+      "electricity": true
+    },
+    "proximity": [
+      {
+        "service": "market",
+        "label": "Mercado",
+        "walkMin": 10,
+        "driveMin": 2
+      },
+      {
+        "service": "health_center",
+        "label": "Centro de salud",
+        "walkMin": 10,
+        "driveMin": 3
+      },
+      {
+        "service": "public_high_school",
+        "label": "Colegio público",
+        "walkMin": 10,
+        "driveMin": 5
+      },
+      {
+        "service": "bus_stop",
+        "label": "Parada de transporte",
+        "walkMin": 13,
+        "driveMin": 1
+      },
+      {
+        "service": "city_center",
+        "label": "Centro",
+        "walkMin": 20,
+        "driveMin": 15
+      },
+      {
+        "service": "public_school",
+        "label": "Escuela pública",
+        "walkMin": 10,
+        "driveMin": 4
+      }
+    ],
+    "landmarks": [
+      "Cementerio Municipal",
+      "Parque Lineal La Tebaida",
+      "Canchas deportivas",
+      "Locales comerciales",
+      "Desarenador",
+      "MIESS Loja",
+      "UPC",
+      "Hotel",
+      "Carpintería"
+    ]
+  },
+  "species": [
+    {
+      "commonName": "Aliso",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Calistemo",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Eucalipto",
+      "scientificName": "Eucalyptus globulus",
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Palmera de abanico",
+      "scientificName": "Washingtonia filifera",
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Fresno",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Arupo",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Sauce llorón",
+      "scientificName": "Salix humboldtiana",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Cedro",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    }
+  ],
+  "testimonies": [
+    {
+      "author": null,
+      "age": null,
+      "quote": "El río me da mucha tranquilidad, menos cuando llueve."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Siempre venimos al parque a dar un paseo con nuestro pequeño."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Es bonito salir con la familia a pasear en el lineal; siempre es bueno salir de la rutina y caminar por el sendero."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "El aspecto del río ha cambiado para mal, se llena de basura y ramas."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "El mal olor afecta las visitas."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Siempre me gusta venir a jugar, pero en las canchas; solo voy al sendero cuando estoy con la bici."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Siempre nos gusta planificar un partidito. Cuando llueve, lo malo es el lodo y la basura que no nos deja jugar tranquilamente."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "A mí sí me da confianza caminar y correr junto al río."
+    }
+  ],
+  "dataQuality": {
+    "needsReview": [
+      "El texto llama 'sauce (Salix humboldtiana)' a la especie predominante y la ficha la llama 'Sauce llorón'; se unieron en una sola entrada."
+    ]
+  },
+  "source": {
+    "pages": [
+      "A3"
+    ]
+  },
+  "waterLevelStates": [
+    "Crecida pluvial",
+    "Post-desastre",
+    "Normalidad"
+  ],
+  "activities": [
+    "Pasear con mi mascota por el sendero",
+    "Hacer ejercicio en las máquinas",
+    "Sentarnos a ver el río y los árboles",
+    "Correr por el sendero",
+    "Salir a jugar con mis amigos",
+    "Salir a caminar con mi familia"
+  ],
+  "sensoryPerceptions": [
+    "Visual (forma/color)",
+    "Olores (aromas)",
+    "Tacto (texturas)",
+    "Insectos (atracción)",
+    "Aves (atracción)",
+    "CO² (absorción)"
+  ],
+  "greenAreaTypes": [
+    "Área verde en uso",
+    "Parque Lineal",
+    "Áreas verdes baldías"
+  ]
+}

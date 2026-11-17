@@ -1,0 +1,287 @@
+{
+  "id": "C2",
+  "zoneId": "norte",
+  "order": 2,
+  "name": "Barrio La Paz",
+  "rivers": [
+    "zamora"
+  ],
+  "headline": "Zona urbana en crecimiento entre el río",
+  "sections": [
+    {
+      "id": "eje-natural",
+      "title": "El río Zamora: un eje natural que une",
+      "paragraphs": [
+        "El río Zamora atraviesa esta franja norte, actuando como un elemento de conexión ecológico y paisajista. A lo largo de su cauce existen zonas verdes y senderos que, pese al deterioro y la acumulación de desechos en algunos tramos, mantienen un alto valor ambiental y recreativo. Su presencia regula el microclima, es alimentado por las quebradas naturales y ofrece un potencial enorme para la gestión sostenible del territorio. En sectores como La Inmaculada y Las Pitas, los vecinos aún conservan áreas verdes de vegetación ribereña que actúan como barreras naturales frente a las crecidas del río.",
+        "A pesar de los avances en infraestructura y conectividad, el sector enfrenta problemas de erosión, acumulación de desechos y falta de espacios públicos adecuados. La planificación urbana debe considerar no solo el desarrollo constructivo, sino también la creación de áreas recreativas y corredores verdes que promuevan la convivencia y la identidad barrial."
+      ]
+    },
+    {
+      "id": "transformacion",
+      "title": "Los barrios La Paz, Las Pitas y La Inmaculada han experimentado una transformación profunda a lo largo de más de setenta años",
+      "paragraphs": [
+        "Durante las últimas décadas, los sectores del norte de la urbe lojana, entre ellos La Paz y Las Pitas, han experimentado un notable proceso de transformación. Lo que antes eran terrenos agrícolas y viviendas dispersas, hoy conforma un corredor urbano en constante crecimiento, articulado por nuevas infraestructuras y una mayor conexión con el centro de la ciudad. Este cambio ha sido impulsado por el desarrollo de vías principales, la consolidación de equipamientos públicos y la llegada de nuevos habitantes que buscan asentarse en zonas con mayor contacto con la naturaleza."
+      ]
+    },
+    {
+      "id": "trama-fragmentada",
+      "kicker": "Configuración del espacio: equipamiento y usos de suelo",
+      "title": "La trama fragmentada de La Paz y la búsqueda de nodos",
+      "paragraphs": [
+        "Por un lado, la falta de usos mixtos como comercio o servicios en los bajos de las viviendas obliga a los residentes a depender de otras zonas, resultando en un barrio que se aísla y \"duerme\" durante gran parte del día. Por otro lado, el escaso suelo público disponible fuerza a los pocos equipamientos existentes, como las canchas y parques, a adoptar una multifuncionalidad extrema, siendo utilizados simultáneamente para deporte, eventos sociales y, en casos de emergencia, como espacios de resguardo, demostrando una alta demanda comunitaria concentrada en pocos metros cuadrados."
+      ]
+    },
+    {
+      "id": "conflictos-del-habitar",
+      "title": "Conflictos del habitar",
+      "paragraphs": [
+        "La falta de conexión, el mal estado de los puentes, la ausencia de alumbrado y el mal olor del río por las tuberías hacen que pocos lo recorran."
+      ],
+      "issues": [
+        "Inseguridad",
+        "Desconexión",
+        "Sedimentación",
+        "Contaminación",
+        "Abandono"
+      ]
+    },
+    {
+      "id": "horizontes-verdes",
+      "kicker": "Horizontes verdes y vivos",
+      "title": "Sistema ecológico a orillas del Zamora",
+      "paragraphs": [
+        "Entre las especies más representativas destacan los sauces, alisos, faiques, que cumplen un papel importante en la estabilización de taludes y la protección de las riberas frente a la erosión. La vegetación arbustiva y herbácea también es abundante, que crece espontáneamente a lo largo del borde del camino.",
+        "Entre las aves más comunes se encuentran especies adaptadas a la vida urbana y ribereña como el gorrión, mirlo, colibríes, palomas y el tilal. Entre mamíferos se encuentran caballos, vacas, llamas, que vendrían a ser especies introducidas por el hombre; sin embargo, esto no afecta al ecosistema natural ni a las especies nativas del lugar."
+      ],
+      "items": [
+        "Verde privado",
+        "Lote baldío",
+        "Verde de protección",
+        "Verde público",
+        "Río"
+      ]
+    }
+  ],
+  "news": [],
+  "urbanEvolution": [
+    {
+      "year": 1970,
+      "builtPct": null,
+      "openPct": null
+    },
+    {
+      "year": 2003,
+      "builtPct": null,
+      "openPct": null
+    },
+    {
+      "year": 2014,
+      "builtPct": null,
+      "openPct": null
+    },
+    {
+      "year": 2024,
+      "builtPct": null,
+      "openPct": null
+    }
+  ],
+  "services": {
+    "coverage": {
+      "sewerage": true,
+      "drinkingWater": true,
+      "wasteCollection": true,
+      "electricity": true
+    },
+    "proximity": [
+      {
+        "service": "market",
+        "label": "Mercado",
+        "walkMin": 7,
+        "driveMin": 2
+      },
+      {
+        "service": "health_center",
+        "label": "Centro de salud",
+        "walkMin": 8,
+        "driveMin": 3
+      },
+      {
+        "service": "public_high_school",
+        "label": "Colegio público",
+        "walkMin": 3,
+        "driveMin": 1
+      },
+      {
+        "service": "bus_stop",
+        "label": "Parada de transporte",
+        "walkMin": 2,
+        "driveMin": 1
+      },
+      {
+        "service": "city_center",
+        "label": "Centro",
+        "walkMin": 20,
+        "driveMin": 8
+      },
+      {
+        "service": "public_school",
+        "label": "Escuela pública",
+        "walkMin": 4,
+        "driveMin": 2
+      }
+    ],
+    "landmarks": [
+      "Las Pitas",
+      "La Inmaculada",
+      "La Estancia",
+      "Sendero ecológico",
+      "Quebrada embaulada"
+    ]
+  },
+  "species": [
+    {
+      "commonName": "Higuera",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Eucalipto",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Aliso",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Faique",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Sauce llorón",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Fresno",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Gorrión",
+      "scientificName": null,
+      "kind": "fauna",
+      "origin": null
+    },
+    {
+      "commonName": "Mirlo",
+      "scientificName": null,
+      "kind": "fauna",
+      "origin": null
+    },
+    {
+      "commonName": "Colibrí",
+      "scientificName": null,
+      "kind": "fauna",
+      "origin": null
+    },
+    {
+      "commonName": "Paloma",
+      "scientificName": null,
+      "kind": "fauna",
+      "origin": null
+    },
+    {
+      "commonName": "Tilal",
+      "scientificName": null,
+      "kind": "fauna",
+      "origin": null
+    },
+    {
+      "commonName": "Caballo",
+      "scientificName": null,
+      "kind": "fauna",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Vaca",
+      "scientificName": null,
+      "kind": "fauna",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Llama",
+      "scientificName": null,
+      "kind": "fauna",
+      "origin": "introducida"
+    }
+  ],
+  "testimonies": [
+    {
+      "author": null,
+      "age": null,
+      "quote": "Cada lluvia se lleva otro pedazo del talud. Nadie viene a revisar ni a reforzar, y el sendero ni se diga: está lleno de lodo y sin mantenimiento."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Antes era bonito venir a caminar, pero ahora da miedo: cada lluvia se lleva otro pedazo del borde."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Trato de venir a trotar en las mañanas, porque en la noche todo es oscuro y peligroso."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Y si este sendero conectara bien con la avenida, llegaríamos más rápido a todas partes."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Además, está lleno de basura. No hay ni un bote cerca para tirar los desechos. La mayoría botan su basura al río."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Este sendero podría ser un espacio hermoso, pero sin luz, limpieza ni áreas de descanso, cada día se pierde más."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Ya no vuelvo a caminar por el sendero, el olor del río es insoportable."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Sí… y dicen que Loja es una ciudad limpia. Menos mal, ¿no?"
+    }
+  ],
+  "dataQuality": {
+    "needsReview": []
+  },
+  "source": {
+    "pages": [
+      "C2"
+    ]
+  },
+  "landUseLegend": [
+    "Residencial",
+    "Mixto",
+    "Equipamiento de servicio",
+    "Educativo",
+    "Religioso",
+    "Río Zamora",
+    "Área verde",
+    "Quebrada embaulada"
+  ]
+}

@@ -1,0 +1,289 @@
+{
+  "id": "A4",
+  "zoneId": "sur",
+  "order": 4,
+  "name": "Sector Supermaxi",
+  "rivers": [
+    "malacatos"
+  ],
+  "headline": "Lluvias en Loja: río Malacatos desborda y causa estragos en el Parque de la Tebaida",
+  "sections": [
+    {
+      "id": "crecimiento-urbano",
+      "title": "Crecimiento urbano guiado por el río",
+      "paragraphs": [
+        "Se observa una concentración lineal de edificaciones paralelas al río. Indica una etapa inicial de ocupación, probablemente cuando la zona se desarrollaba con estructuras más compactas y menos planificadas.",
+        "Se aprecia que la morfología del río sigue presente como eje estructurante, aunque el entorno se densifica. Refleja una urbanización moderna, pero que conserva la forma lineal del desarrollo inicial."
+      ],
+      "comic": [
+        "Así empezó el Malacatos, natural y abierto… pero la ciudad fue cambiando su curso.",
+        "Construyeron taludes para proteger las casas, aunque el río perdió su espacio.",
+        "¡Mira! Aquí el río corre libre, sin muros… parece un lugar feliz.",
+        "¿Y por qué más adelante está tan encerrado?"
+      ]
+    },
+    {
+      "id": "rio-y-servicios",
+      "kicker": "Río y servicios",
+      "title": "El recorrido muestra cómo el espacio cambia y las personas también",
+      "paragraphs": [
+        "El sector se consolida como un nodo de equipamiento de escala ciudad con una mixticidad de suelo que integra el uso residencial predominante con un corredor de servicios de alta intensidad. Articulado por la morfología lineal del río Malacatos, el tejido urbano combina armónicamente el equipamiento dotacional de salud, el comercio de cobertura regional y zonas de esparcimiento ecológico, funcionando como un eje de transición dinámica donde la actividad urbana de gran escala se disipa hacia la calma de las áreas residenciales consolidadas."
+      ]
+    },
+    {
+      "id": "voces-del-rio",
+      "title": "Voces del río: un sector, dos realidades",
+      "paragraphs": [
+        "En el entorno del Mercado La Tebaida y la esquina del Mall Don Daniel se evidencian los contrastes del sector. La falta de mantenimiento, el olor proveniente del río y la inseguridad en ciertos horarios restan vitalidad a los espacios públicos. Las esquinas congestionadas y la presencia de grupos en situación vulnerable generan una sensación de desorden y abandono. Son puntos donde el dinamismo urbano se convierte en fragilidad, mostrando los límites de la convivencia entre comercio, tránsito y vida cotidiana.",
+        "Aun así, estos mismos lugares guardan un enorme potencial. El movimiento constante de personas, la cercanía al río y la presencia de equipamientos comerciales y recreativos pueden convertirse en motores de renovación."
+      ],
+      "items": [
+        "Mall Don Daniel: autos y peatones cruzan sin pausa; el gimnasio Total Flex vibra con música y energía.",
+        "Clínica Hospital Municipal \"Julia Esther González Delgado\": gente entra y sale buscando atención médica.",
+        "Mercado La Tebaida: el aire huele a frutas y carnes; los vendedores saludan a quienes cruzan hacia el parque lineal.",
+        "Supermaxi: entre luces y vitrinas, el río queda oculto detrás de los muros."
+      ],
+      "issues": [
+        "Inseguridad de personas",
+        "Desolado",
+        "Tráfico",
+        "Inseguridad en esquinas",
+        "Inseguridad en la noche",
+        "Olores en los bordes"
+      ]
+    },
+    {
+      "id": "el-rio-tiene-memoria",
+      "kicker": "\"El río tiene memoria\"",
+      "title": "Niveles de inundación: una amenaza latente en temporada de lluvias",
+      "paragraphs": [
+        "La ciudad de Loja registra eventos repetidos de inundación por el río Malacatos, debido a lluvias intensas, saturación del suelo y obstrucción del cauce. Ejemplo: desbordamiento en marzo de 2025.",
+        "Estudios recientes señalan que el paisaje fluvial del río Malacatos en su tramo urbano se encuentra \"profundamente alterado\", con embalses, muros de contención rígidos, accesibilidad limitada y alta carga de contaminación (vertidos de aguas residuales y escombros)."
+      ],
+      "items": [
+        "Nivel del río",
+        "Nivel medio",
+        "Nivel máximo"
+      ]
+    },
+    {
+      "id": "bordes-en-contraste",
+      "title": "Bordes en contraste: entre el talud y el cauce abierto",
+      "paragraphs": [
+        "Tramo 1: en este tramo, el Malacatos fluye sin muros ni taludes. La vegetación crece de forma natural y el paisaje conserva su carácter abierto.",
+        "Tramo 2: aquí aparece un talud en la margen izquierda que protege las viviendas. Aunque el cauce sigue su curso natural, el acceso al agua se vuelve más limitado.",
+        "Tramo 3: en esta parte final, el río está confinado entre taludes en ambos lados. Su forma natural se transforma en una estructura controlada."
+      ]
+    },
+    {
+      "id": "el-verde-que-da-vida",
+      "title": "El verde que da vida al río Malacatos",
+      "subtitle": "Un recorrido a las especies del sector",
+      "paragraphs": [
+        "En las riberas del río Malacatos, una gran diversidad de especies nativas conforma el ecosistema natural que equilibra el paisaje urbano de Loja. Entre árboles, arbustos y hierbas ribereñas, este corredor ecológico funciona como un pulmón verde que regula la temperatura, filtra el aire y protege el suelo de la erosión. El río Malacatos no solo transporta agua: también lleva la historia viva de la flora que lo acompaña, recordándonos la importancia de preservar la naturaleza que nos rodea."
+      ]
+    },
+    {
+      "id": "reflejos-del-agua",
+      "title": "Reflejos del agua",
+      "paragraphs": [],
+      "items": [
+        "Senderos junto al río: caminerías ideales para paseos, ejercicio y conexión con la naturaleza.",
+        "Ritmos urbanos junto al río: el comercio junto al cauce, punto de encuentro para productos frescos y la vida local.",
+        "Deporte y encuentro comunitario: un espacio para la recreación activa y el compañerismo.",
+        "Aventura infantil a orillas del río: espacio lúdico y familiar, área de juegos segura para la diversión y el desarrollo infantil.",
+        "Movilidad y accesibilidad: facilitando el transporte público junto al cauce natural.",
+        "Unión de riberas: conecta el área comercial, el mercado y los espacios recreativos.",
+        "Recorridos saludables: rutas seguras para ciclistas, corredores y caminantes."
+      ]
+    }
+  ],
+  "news": [
+    {
+      "headline": "Lluvias en Loja: río Malacatos desborda y causa estragos en el Parque de la Tebaida",
+      "body": "Durante los últimos años, el río Malacatos ha registrado crecidas considerables que afectan a varios sectores. Especialmente en zonas como el sector del Supermaxi, el incremento del caudal se debe a las intensas precipitaciones que se concentran entre los meses de marzo y mayo, provocando que el río rebase su capacidad. Esto ha ocasionado daños en infraestructuras urbanas, pérdida de áreas verdes y riesgo para las viviendas ubicadas cerca del cauce. Ante esta situación, las autoridades locales han reforzado los planes de mitigación y limpieza del río para concientizar a la población.",
+      "source": "Información y fotografías adaptadas de Noticias RTU, diario La Hora y Hora 32"
+    }
+  ],
+  "urbanEvolution": [
+    {
+      "year": 1990,
+      "builtPct": null,
+      "openPct": null
+    },
+    {
+      "year": 2010,
+      "builtPct": null,
+      "openPct": null
+    },
+    {
+      "year": 2024,
+      "builtPct": null,
+      "openPct": null
+    }
+  ],
+  "services": {
+    "coverage": {
+      "sewerage": true,
+      "drinkingWater": true,
+      "wasteCollection": true,
+      "electricity": true
+    },
+    "proximity": [
+      {
+        "service": "market",
+        "label": "Mercado",
+        "walkMin": 2,
+        "driveMin": 1
+      },
+      {
+        "service": "health_center",
+        "label": "Centro de salud",
+        "walkMin": 4,
+        "driveMin": 2
+      },
+      {
+        "service": "public_high_school",
+        "label": "Colegio público",
+        "walkMin": 7,
+        "driveMin": 1
+      },
+      {
+        "service": "bus_stop",
+        "label": "Parada de transporte",
+        "walkMin": 4,
+        "driveMin": 3
+      },
+      {
+        "service": "public_school",
+        "label": "Escuela pública",
+        "walkMin": 3,
+        "driveMin": 2
+      },
+      {
+        "service": "city_center",
+        "label": "Centro",
+        "walkMin": 20,
+        "driveMin": 4
+      }
+    ],
+    "landmarks": [
+      "Supermaxi",
+      "Mall Don Daniel",
+      "Mercado La Tebaida",
+      "Clínica Hospital Municipal Julia Esther González Delgado",
+      "Parque lineal",
+      "Ciclovía"
+    ]
+  },
+  "species": [
+    {
+      "commonName": "Aliso",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Sauce llorón",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Pino",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Acacia",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Palma ornamental",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Higuerilla",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Chilca",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Palma pequeña",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Setos ornamentales",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Boj",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    }
+  ],
+  "testimonies": [
+    {
+      "author": null,
+      "age": null,
+      "quote": "Si el río está sano, la ciudad también respira mejor."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Antes la gente venía al río a descansar, ahora viene al mall… el ruido cambió."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "No soporto el tráfico de los domingos para hacer compras."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Qué horrible olor, caminaré más rápido."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Tengo que empezar a coger otra ruta."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Mejor me voy por otro lado que haya más gente."
+    }
+  ],
+  "dataQuality": {
+    "needsReview": [
+      "urbanEvolution: el mapa 1990/2010/2024 (vacío/lleno) no trae porcentajes."
+    ]
+  },
+  "source": {
+    "pages": [
+      "A4"
+    ]
+  },
+  "pressClippings": [
+    "Lluvias en Loja: Río Malacatos se desborda y causa estragos en el Parque de la Tebaida",
+    "Río Malacatos advierte con generar daños en la urbe",
+    "Municipio de Loja construye obras de alcantarillado en La Tebaida",
+    "\"Sendero ecológico\", de a poco, convertido en botadero de escombros"
+  ]
+}

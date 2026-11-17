@@ -1,6 +1,17 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-void main() {
+import 'core/config/app_config.dart';
+import 'core/data/firebase/firebase_options_dev.dart' as dev;
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Solo la config de dev vive en el repo (SECURITY.md §6); la de prod la
+  // genera CI con FlutterFire CLI.
+  if (AppConfig.isProd) {
+    throw UnsupportedError('firebase_options de prod solo se generan en CI');
+  }
+  await Firebase.initializeApp(options: dev.DefaultFirebaseOptions.currentPlatform);
   runApp(const MyApp());
 }
 

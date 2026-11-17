@@ -1,8 +1,23 @@
-### Firebase ###
-.idea
-**/node_modules/*
-**/.firebaserc
+# Secretos (SECURITY.md §6) — nunca commitear
+.env
+*.serviceaccount.json
+*-firebase-adminsdk-*.json
+service-account*.json
 
-### Firebase Patch ###
+# Python
+.venv/
+__pycache__/
+
+# Node (tests de reglas en firebase/)
+node_modules/
+
+# Firebase CLI / Emulator Suite
+# firebase/.firebaserc SÍ se versiona: solo contiene los alias dev/prod.
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
 .runtimeconfig.json
 .firebase/
+
+# IDE
+.idea/

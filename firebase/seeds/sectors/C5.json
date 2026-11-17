@@ -1,0 +1,250 @@
+{
+  "id": "C5",
+  "zoneId": "norte",
+  "order": 5,
+  "name": "Barrio Sauces Norte I",
+  "rivers": [
+    "zamora"
+  ],
+  "headline": "Un barrio con identidad invadido por la ciudadanía y su descuido",
+  "sections": [
+    {
+      "id": "historia",
+      "title": "Sauces en la historia natural: cómo la ciudad cambió su territorio",
+      "paragraphs": [
+        "A lo largo de las últimas décadas, Sauces Norte ha experimentado una significativa evolución tanto en su infraestructura como en su crecimiento urbano.",
+        "Hacia el año 1980, en la ciudad de Loja se inician programas de vivienda; la forma de asignación era similar en ese entonces. Se destinaban terrenos en la periferia de la ciudad de Loja, desarrollando así los programas de vivienda: Pradera I, II y III, Rivera I y II, Zamora Huayco, Yahuarcuna, Los Geranios y Sauces Norte. En 1986 se desarrolla el programa de vivienda Sauces Norte, que fue promovido por la Junta Nacional de Vivienda (JNV)."
+      ]
+    },
+    {
+      "id": "riesgo-de-inundaciones",
+      "title": "Riesgo de inundaciones y falta de drenaje",
+      "paragraphs": [
+        "La avenida principal termina acumulándose entre las viviendas. La topografía del sector, en la que el terreno desciende notablemente hacia el interior del barrio, hace que el agua pluvial fluya sin control, inundando calles y afectando a decenas de familias. Los vecinos señalan que, aunque la avenida cuenta con una elevación considerable, la ausencia de un sistema de drenaje pluvial eficiente impide canalizar correctamente el agua. Como resultado, las lluvias intensas no solo deterioran las vías y patios, sino que también exponen la falta de planificación urbana."
+      ]
+    },
+    {
+      "id": "factura-del-desorden",
+      "title": "Sauces Norte: la factura del desorden urbano",
+      "paragraphs": [
+        "En el barrio Sauces Norte, el río que atraviesa la zona se ha convertido en un reflejo de la falta de conciencia ambiental. A diario se observan residuos sólidos, llantas, plásticos y desechos domésticos acumulados en sus orillas y dentro del cauce. Esta contaminación, provocada en gran parte por el mal manejo de la basura, altera el equilibrio natural del ecosistema y afecta la salud de los vecinos."
+      ]
+    },
+    {
+      "id": "rio-que-pide-atencion",
+      "title": "Un río que pide atención: entre la ciudad, la ganadería y el olvido ambiental",
+      "paragraphs": [
+        "El río refleja las tensiones entre lo urbano y lo rural. A su izquierda, el tránsito de buses y peatones marca el ritmo del barrio; a la derecha, el ganado ocupa los bordes del cauce. Esta convivencia sin control ha generado contaminación y pérdida del paisaje natural."
+      ],
+      "items": [
+        "Corte A1: vía, viviendas, área verde, calle, sendero, río",
+        "Corte A2: viviendas, vía, área verde, viviendas, calle, río, zona de ganadería"
+      ]
+    },
+    {
+      "id": "barrio-lleno-de-vida",
+      "kicker": "Cuando el campo se volvió ciudad",
+      "title": "Un barrio lleno de vida",
+      "paragraphs": [
+        "Las familias aprovechan las tardes para reunirse, los jóvenes organizan partidos improvisados y los adultos mayores disfrutan de un espacio seguro para conversar y observar el movimiento del barrio. De esta forma, las canchas no solo promueven el deporte, sino que también fortalecen el sentido de comunidad, articulando el encuentro social que caracteriza a Sauces Norte."
+      ]
+    }
+  ],
+  "news": [
+    {
+      "headline": "Cuando el campo se volvió ciudad",
+      "body": "El crecimiento ha traído consigo la construcción de nuevas viviendas, servicios y la implementación de proyectos viales como el asfaltado de la vía Sauces Norte – Solamar – Jimbilla, que ha conectado de manera más eficiente esta zona con el resto de la ciudad. A pesar de los esfuerzos por preservar algunas áreas naturales y fomentar el desarrollo sostenible, el rápido crecimiento urbano ha generado retos en cuanto a la gestión ambiental de la zona, afectando la biodiversidad y modificando el microclima de la región.",
+      "source": "Información y fotografías adaptadas de Noticias RTU, diario La Hora y Hora 32"
+    },
+    {
+      "headline": "De lote baldío a corazón popular: la historia que no se cuenta",
+      "body": "Hace apenas unas décadas, Sauces Norte era un terreno polvoriento, lleno de lotes baldíos y caminos improvisados que apenas se distinguían entre la maleza; con el paso de los años, ese paisaje de polvo y promesas se transformó en un barrio con vida propia. Sauces Norte dejó de ser un límite urbano para convertirse en un punto de conexión vital entre sectores como Motupe, Sapapa, Obrapía y los barrios más altos.",
+      "source": "Información y fotografías adaptadas de Noticias RTU, diario La Hora y Hora 32"
+    },
+    {
+      "headline": "Se reparan sistemas de alcantarillado afectados por lluvias",
+      "body": "Las lluvias intensas que afectan la ciudad de Loja han provocado varios inconvenientes en los sistemas de alcantarillado sanitario.",
+      "source": null
+    },
+    {
+      "headline": "Municipio atiende emergencias por lluvias",
+      "body": "De forma inmediata, el Cuerpo de Bomberos, personal de la UMAPAL y Obras Públicas atienden las emergencias suscitadas en el barrio Sauces Norte por causa de las fuertes lluvias que se registran en la ciudad de Loja.",
+      "source": null
+    },
+    {
+      "headline": "Un proyecto de vinculación revitaliza los espacios públicos",
+      "body": "La UTPL contribuye a la consecución de los Objetivos de Desarrollo Sostenible (ODS) de las Naciones, específicamente a la meta 9, que se relaciona con la construcción de infraestructuras resilientes.",
+      "source": null
+    }
+  ],
+  "urbanEvolution": [
+    {
+      "year": 1962,
+      "builtPct": null,
+      "openPct": null
+    },
+    {
+      "year": 2024,
+      "builtPct": null,
+      "openPct": null
+    }
+  ],
+  "services": {
+    "coverage": {
+      "sewerage": true,
+      "drinkingWater": true,
+      "wasteCollection": true,
+      "electricity": true
+    },
+    "proximity": [
+      {
+        "service": "market",
+        "label": "Mercado",
+        "walkMin": 7,
+        "driveMin": 2
+      },
+      {
+        "service": "health_center",
+        "label": "Centro de salud",
+        "walkMin": 8,
+        "driveMin": 3
+      },
+      {
+        "service": "public_high_school",
+        "label": "Colegio público",
+        "walkMin": 3,
+        "driveMin": 1
+      },
+      {
+        "service": "bus_stop",
+        "label": "Parada de transporte",
+        "walkMin": 2,
+        "driveMin": 1
+      },
+      {
+        "service": "city_center",
+        "label": "Centro",
+        "walkMin": 20,
+        "driveMin": 8
+      },
+      {
+        "service": "public_school",
+        "label": "Escuela pública",
+        "walkMin": 4,
+        "driveMin": 2
+      }
+    ],
+    "landmarks": [
+      "Canchas del barrio",
+      "Puente",
+      "Vía Sauces Norte – Solamar – Jimbilla"
+    ]
+  },
+  "species": [
+    {
+      "commonName": "Aliso",
+      "scientificName": "Alnus glutinosa",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Sauce",
+      "scientificName": "Salix sp.",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Higuerón",
+      "scientificName": "Ficus luschnathiana",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Nogal",
+      "scientificName": "Juglans sp.",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Faique",
+      "scientificName": "Vachellia macracantha",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Acacia negra",
+      "scientificName": "Acacia melanoxylon",
+      "kind": "flora",
+      "origin": null
+    }
+  ],
+  "testimonies": [
+    {
+      "author": null,
+      "age": null,
+      "quote": "Antes aquí no había nada, ni calles, ni luz, ni agua. Ahora tenemos de todo, aunque falta mejorar muchas cosas."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "¿¡Quién dejó el carro frente a mi portón!?"
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Ni los niños pueden pasar a jugar."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Wow. Quién lo diría, antes no era así: los callejones eran para caminar, para conversar… no para guardar carros."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "¡Innovadora propuesta de tener al alcance un corredor peatonal sin carros!"
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Amo jugar aquí."
+    }
+  ],
+  "issues": [
+    "Basura",
+    "Olores",
+    "Contaminación",
+    "Ganadería en el cauce",
+    "Malos olores",
+    "Estacionamiento de buses"
+  ],
+  "dataQuality": {
+    "needsReview": [
+      "Proximidad idéntica a C2 (Barrio La Paz), impresa así en el original.",
+      "Cobertura de servicios dice 'todo sí', pero C6 (mismo barrio, etapa II) dice que no hay alcantarillado ni recolección.",
+      "Aliso aparece como 'Alnus glutinosa' (especie europea); en el resto del periódico es 'Alnus acuminata'.",
+      "La noticia 'Cuando el campo se volvió ciudad' tiene las dos columnas mezcladas en el original; se reordenó el texto.",
+      "La cita 'Wow. Quién lo diría…' está parcialmente tapada por el dibujo; revisar redacción.",
+      "moreInfoUrl sale del código QR del reportaje; verificar que siga activo.",
+      "La noticia de la UTPL dice 'ODS de las Naciones ... meta 9'; se dejó tal cual (probablemente 'Naciones Unidas' y 'objetivo 9')."
+    ]
+  },
+  "source": {
+    "pages": [
+      "C5"
+    ]
+  },
+  "reportage": {
+    "title": "¿Cómo se siente vivir en Sauces Norte?",
+    "moreInfoUrl": "https://view.page/s2N78H"
+  },
+  "landCoverLegend": [
+    "Escalinatas",
+    "Construido",
+    "Canteras",
+    "Arbolado",
+    "Cultivo",
+    "Pastizales",
+    "Bosques"
+  ]
+}
