@@ -112,14 +112,14 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 | # | Decisión | Por qué importa | Se necesita antes de | Responsable |
 |---|---|---|---|---|
 | **D1** | **Tótems QR.** El estándar y el wireframe los incluyen (botón central "Escanear", álbum de sellos, +150 XP), pero no están en DATA_MODEL ni en API_CONTRACTS | Requiere una entidad `Totem`, un evento `totem_scanned` y validar el QR en el backend, es decir, un cambio de contrato (PR de los tres + ADR-0009). Además, alguien tiene que fabricar e instalar los tótems físicos | Sprint 1 (contrato) y Sprint 7 (implementación) | Cody + Alberto |
-| **D2** | **Barra inferior.** RF-09 dice Inicio·Mapa·Jugar·Misiones·Perfil; el estándar (§8.2) dice Inicio·Mapa·[Escanear]·Jugar·Perfil | Se recomienda seguir el estándar, que es más reciente y la fuente de verdad visual; Misiones quedaría dentro de Inicio | Sprint 2 | Josué |
+| ~~D2~~ | ✅ **Decidida: barra inferior del estándar (§8.2): Inicio · Mapa · [Escanear] · Jugar · Perfil.** Misiones vive dentro de Inicio (reto diario y "Ver todas las misiones"). Reemplaza la barra de RF-09 | Escanear es el botón central lima; mientras no existan tótems (D1) abre la pantalla del escáner con un mensaje de "próximamente" | — | Josué implementa (Sprint 2) |
 | **D3** | **Cuentas y consentimiento de menores.** ¿Cuenta escolar por código de aula? ¿Cómo se registra el consentimiento del representante? Confirmar con el docente o asesor el umbral de edad del art. 21 de la LOPDP | Define el onboarding y las reglas de acceso | Sprint 2 | Alberto + Cody → ADR-0010 |
 | **D4** | **Tamaño del texto de lectura.** El estándar fija el cuerpo en 12–13; para lecciones y fichas largas que leen niños se propone un token `type.reading` de 16 | Legibilidad para niños de 8 a 10 años. Es una enmienda al estándar | Sprint 1 | Alberto |
 | **D5** | **Proveedor real de la API de calidad del agua** y sus índices (el wireframe muestra "Índice de crecida segura", "Confort microbiano", "Impacto urbano") | Sin proveedor se usa `FakeWaterQualityProvider` con fuente "editorial" | Sprint 5 | Cody |
-| **D6** | **Canjes en el mundo real** (wireframe: "Planta tu árbol nativo", "Pase al Bioparque") | Requiere aliados reales y lógica de canje en el backend; queda fuera de la v1 salvo que haya un acuerdo firmado | Sprint 6 | Alberto |
+| **D6** | **Sistema de recompensas** (diferido a propósito): cuántas Gotas XP da cada acción, topes diarios, niveles y canjes en el mundo real ("Planta tu árbol nativo", "Pase al Bioparque") | Hasta entonces el motor usa **valores provisionales** en la tabla de reglas del backend y las insignias leen su regla desde Firestore, así que rebalancear no cambia código. Los canjes requieren aliados reales: fuera de la v1 salvo acuerdo firmado | Sprint 6 | Alberto |
 | **D7** | **Río Punzara** (aparece en el wireframe, no en el periódico) | Contenido | Sprint 3 | Cody |
 | **D8** | **Librería de animación de la mascota** (`lottie`, `rive` o animaciones propias de Flutter) | Peso y rendimiento en gama básica | Sprint 7 | Alberto + Josué |
-| **D9** | **Un solo término para la recompensa.** El wireframe mezcla "pts", "XP" y "Gotas XP"; se propone **Gotas XP** | Consistencia en app, backend y contenido | Sprint 1 | Equipo |
+| ~~D9~~ | ✅ **Decidida: la recompensa se llama Gotas XP** en app, backend y contenido (el wireframe aún mezcla "pts" y "XP"; se corrige en Figma). **Jugar y Misiones dan Gotas XP**: son fuentes distintas de la misma economía. Jugar premia cada partida (minijuegos y trivias, con tope diario) y Misiones premia cumplir un objetivo, que puede incluir jugar. Los valores concretos son parte de D6 | — | — | — |
 | **D10** | **Duración real del semestre** | Ajusta el número de sprints | Sprint 1 | Equipo |
 
 ---
@@ -149,7 +149,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 | Quién | Historia | Tareas |
 |---|---|---|
 | Cody | F0.1 | Dejar Android, iOS y web solo para desarrollo (quitar `windows/`, `linux/` y `macos/`) · configuración de Firebase también para web · orientación vertical bloqueada y `minSdk` definido · Proyectos Firebase `dev` y `prod` (Spark) · FlutterFire y flavors · `.github/workflows/ci.yml` (format, analyze, test) · `CODEOWNERS` y protección de `main` · `firebase/` con `firestore.rules` que niega todo y `firebase.json` de emuladores · `backend/` con FastAPI, `/healthz`, Dockerfile y despliegue `dev` en Render |
-| Alberto | F0.2 | Tokens del estándar en `core/theme/` (color, Plus Jakarta Sans empaquetada en `assets/fonts/`, espaciado, radios) · componentes en `core/widgets/`: botones, tarjetas estándar/héroe/compacta, chips, barra de progreso, filtros segmentados, cabecera de marca y barra inferior con botón Escanear · `DesignSystemScreen` de muestra · propuestas D4 y D9 |
+| Alberto | F0.2 | Tokens del estándar en `core/theme/` (color, Plus Jakarta Sans empaquetada en `assets/fonts/`, espaciado, radios) · componentes en `core/widgets/`: botones, tarjetas estándar/héroe/compacta, chips, barra de progreso, filtros segmentados, cabecera de marca y barra inferior con botón Escanear · `DesignSystemScreen` de muestra · propuesta D4 |
 | Josué | F0.4 y preparación de F0.5 | Agregar `flutter_riverpod` y `go_router` (PR compartido) · `core/navigation/` con las rutas del estándar (§13) · entidades, contratos y `Fake…Repository` de `learning`, `games` y `missions` con contenido del periódico |
 | Todos | F0.4 | Cada dueño escribe los contratos (`domain/repositories/`) y los fakes de su módulo; Cody revisa la coherencia con API_CONTRACTS.md · si se aprueba D1: PR de contrato `Totem` + `totem_scanned` y ADR-0009 |
 
@@ -164,7 +164,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 |---|---|---|
 | Cody | F0.3 (técnica) | `FirebaseAuthDataSource` + `AuthRepositoryImpl`: email, Google, anónimo y vinculación de la cuenta anónima · persistencia de sesión · backend: verificación del ID token como dependencia de FastAPI y `POST /admin/users/{uid}/role` · `core/data/api/ApiClient` que adjunta el token |
 | Alberto | F0.3 (experiencia) | Onboarding según el estándar (§9): "Empezar aventura" y "Ya tengo cuenta escolar" · avatar y alias (generador para `child`) · rango de edad y flujo de consentimiento según D3 · el modo invitado como camino más corto |
-| Josué | F0.5 | Estructura con barra inferior (una variante por destino) y todas las rutas del estándar con fakes · estados vacío, error y carga con la mascota en `core/widgets/` |
+| Josué | F0.5 | Estructura con la barra inferior decidida (D2): Inicio · Mapa · [Escanear] · Jugar · Perfil, una variante por destino, y el botón central lima abriendo el escáner provisional · Misiones accesible desde Inicio · todas las rutas del estándar con fakes · estados vacío, error y carga con la mascota en `core/widgets/` |
 
 **Criterio de salida:** un niño entra como invitado en 3 toques o menos · la sesión sobrevive al cierre de la app (F0.3) · se recorren todas las pantallas sin errores (F0.5) · prueba de pasillo del onboarding con 2 o 3 niños o jóvenes del entorno del equipo, con permiso de su representante.
 **Dependencias nuevas:** `firebase_auth`, `cloud_firestore`, `google_sign_in`, `http`.
@@ -175,7 +175,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 |---|---|---|
 | Cody | F1.1 | Seeds en `firebase/seeds/`: Malacatos, Zamora, Jipiro y los 12 sectores en dos niveles de lectura (§2.2), más las especies del atlas · script de carga en Python (Admin SDK) · `FirebaseRiverDataSource` · Inicio con tarjetas de ríos y semáforo con texto · cerrar D7 |
 | Josué | F1.4 | `Lesson` y `LessonStep` · render de pasos (texto, imagen, bloque de preguntas) con barra de progreso · lecciones de 3 a 5 minutos como máximo · botón "Escuchar" preparado (la voz llega en F4.4) · una lección de prueba en Firestore |
-| Alberto | F2.3 y preparación de F2.2 | Perfil de guardián con puntos simulados (patrón "Colección / Perfil") · cambio de avatar y alias, validados por reglas · backend: `schemas/events.py`, tabla de reglas de puntos y `POST /events` idempotente contra el emulador |
+| Alberto | F2.3 y preparación de F2.2 | Perfil de guardián con puntos simulados (patrón "Colección / Perfil") · cambio de avatar y alias, validados por reglas · backend: `schemas/events.py`, tabla de reglas de Gotas XP con valores provisionales (D6) y `POST /events` idempotente contra el emulador |
 
 **Criterio de salida:** ríos y sectores reales desde Firestore (F1.1) · la lección de prueba se recorre completa (F1.4) · el test de idempotencia del backend pasa.
 
@@ -205,7 +205,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 | Quién | Historia | Tareas |
 |---|---|---|
 | Josué | F3.1 | Dos minijuegos: **Limpiador de ríos** (del wireframe) y **Sopa de letras** (del periódico) · configuración desde `games/{id}.configJson` · sin temporizador para `child` · ambos emiten `game_completed` |
-| Alberto | F3.2, F3.3 | Insignias completas y niveles con nombre ("Explorador de Cobre") · ranking seudonimizado por aula y global, en un documento agregado y con nota de privacidad (estándar §8.11) · moderación con `PATCH /admin/reports/{id}` · cerrar D6 |
+| Alberto | F3.2, F3.3 | Insignias completas y niveles con nombre ("Explorador de Cobre") · ranking seudonimizado por aula y global, en un documento agregado y con nota de privacidad (estándar §8.11) · moderación con `PATCH /admin/reports/{id}` · diseñar el sistema de recompensas (D6): Gotas XP por acción de Jugar y de Misiones, topes diarios y niveles definitivos, reemplazando los valores provisionales |
 | Cody | RF-07 | "Nuevo reporte" (patrón "Formulario"): caja de seguridad primero, categoría con íconos, foto con firma de Cloudinary, ubicación con consentimiento y casilla de confirmación · adaptación para `child` (§2.3) · seguimiento Recibido → En revisión → Atendido · capa de reportes aprobados en el mapa |
 
 **Criterio de salida:** juego → progreso → puntos (F3.1) · la insignia aparece al cumplir su condición (F3.2) · el ranking no contiene uid ni datos personales, verificado con test de reglas (F3.3) · un reporte aprobado aparece en el mapa.

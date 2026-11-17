@@ -16,7 +16,9 @@ App móvil educativa sobre los ríos de Loja (Ecuador). Equipo universitario de 
 ## Documentos de referencia (leer antes de diseñar o cambiar algo)
 
 - `docs/PLAN_DE_IMPLEMENTACION.md` — sprints, quién hace qué, decisiones pendientes (D1–D10), línea de corte del MVP.
-- `docs/ESTANDAR_DE_DISENO.md` — **única fuente de verdad visual**: tokens, componentes, patrones de pantalla, navegación (Inicio·Mapa·[Escanear]·Jugar·Perfil). La UI no usa valores fuera de él.
+- `docs/ESTANDAR_DE_DISENO.md` — **única fuente de verdad visual**: tokens, componentes, patrones de pantalla. La UI no usa valores fuera de él.
+- **Barra inferior decidida:** Inicio · Mapa · [Escanear] · Jugar · Perfil (estándar §8.2; reemplaza RF-09). Misiones vive dentro de Inicio.
+- **Recompensa = "Gotas XP".** Jugar y Misiones otorgan Gotas XP (fuentes distintas de la misma economía), siempre calculadas en el backend. Los valores, topes, niveles y canjes se diseñan en el Sprint 6 (D6); hasta entonces son provisionales y viven como datos/configuración, nunca hardcodeados en la app.
 - `docs/architecture/ARCHITECTURE.md` — capas, flujos, responsabilidades Firebase vs API.
 - `docs/architecture/PROJECT_STRUCTURE.md` — dónde vive cada pieza (seguir exactamente).
 - `docs/architecture/DATA_MODEL.md` — entidades y colecciones Firestore.
