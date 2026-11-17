@@ -1,0 +1,265 @@
+{
+  "id": "C1",
+  "zoneId": "norte",
+  "order": 1,
+  "name": "Sector Parque Jipiro",
+  "rivers": [
+    "zamora",
+    "jipiro"
+  ],
+  "headline": "Jipiro: entre la belleza y la amenaza fluvial",
+  "sections": [
+    {
+      "id": "crecimiento",
+      "title": "Crecimiento del sector Jipiro",
+      "paragraphs": [
+        "El barrio ha evolucionado desde una finca agropecuaria de la familia Álvarez hasta convertirse en un área de desarrollo urbano centrado en el espacio público tras la creación del Parque Recreacional Jipiro. Este proceso, aunque afectado por la paralización de proyectos de vivienda, culmina actualmente con la consolidación de equipamiento comunitario y una renovación integral impulsada por la gestión municipal."
+      ]
+    },
+    {
+      "id": "espacio-habitado",
+      "kicker": "Espacio habitado",
+      "title": "El crecimiento de la ciudad y su impacto en el uso del suelo",
+      "paragraphs": [],
+      "items": [
+        "Laguna de Jipiro",
+        "Administración del Municipio de Loja",
+        "Cancha de fútbol",
+        "Planetario",
+        "Puestos de artesanías",
+        "Piscina Municipal"
+      ]
+    },
+    {
+      "id": "jipiro-entre-corrientes",
+      "kicker": "Jipiro entre corrientes",
+      "title": "Cuando el terreno dicta el curso del agua",
+      "paragraphs": [
+        "El mapa muestra la topografía del sector Jipiro, destacando las pendientes del terreno y su relación con el entorno. Las áreas con pendientes menores al 5% son planas y aptas para urbanización, mientras que las zonas con pendientes de 5% a 10% y de 10% a 15% son más inclinadas, limitando el uso del suelo. Las áreas con pendientes mayores al 20% son escarpadas y difíciles para la construcción, generalmente reservadas para áreas verdes o de conservación."
+      ]
+    },
+    {
+      "id": "riesgo-inundacion",
+      "title": "Análisis del riesgo de inundación y contaminación",
+      "paragraphs": [
+        "El Parque Jipiro, uno de los espacios recreativos más emblemáticos de Loja, se encuentra atravesado por el río Jipiro, un afluente del río Zamora, el más caudaloso y dominante del valle. Esta cercanía al sistema hídrico, si bien otorga vida al paisaje, también representa un riesgo latente frente a posibles inundaciones.",
+        "Durante la temporada de lluvias, el incremento del caudal del Zamora provoca desbordamientos que repercuten en las zonas bajas del parque, afectando tanto a su ecosistema como a la seguridad de los visitantes. La laguna interna, que actúa como espejo natural y refugio de aves, también sufre las consecuencias de este desequilibrio, acumulando residuos y aguas contaminadas.",
+        "Ante esta crisis recurrente, la falta de infraestructuras de mitigación adecuadas deja al parque y a sus usuarios en una vulnerabilidad constante cada invierno. Es urgente implementar soluciones de ingeniería hidráulica que protejan este pulmón urbano y devuelvan la salubridad a sus espacios recreativos. Sin una intervención técnica integral, el patrimonio natural de Jipiro seguirá deteriorándose bajo la fuerza incontrolable del río Zamora."
+      ]
+    },
+    {
+      "id": "entorno-vivo",
+      "title": "El entorno vivo que define el Parque Jipiro",
+      "paragraphs": [
+        "El Parque Jipiro se distingue por un entorno vegetal diverso que equilibra la recreación con la conservación natural. Especies nativas como el guayacán, el cedro, el aliso y la sangre de drago estructuran el paisaje, proporcionando sombra y refugio a la fauna local. Esta composición de distintas especies no solo embellece el diseño urbano del parque, sino que reafirma su rol como el principal pulmón verde de la ciudad de Loja. La preservación de esta infraestructura verde resulta fundamental para mitigar el impacto ambiental y garantizar un espacio de bienestar colectivo para las futuras generaciones."
+      ]
+    },
+    {
+      "id": "reflexion",
+      "kicker": "Entre lo natural y lo construido",
+      "title": "Reflexión post-análisis",
+      "paragraphs": [
+        "La dependencia que tiene el Parque Jipiro del sistema hídrico genera una paradoja donde el agua, motor de su belleza, es también su principal amenaza de deterioro ambiental y físico. Resulta oportuno pasar de la contemplación a la acción técnica, implementando infraestructuras de control que aseguren la permanencia de este entorno urbano frente a las crecidas del río Zamora."
+      ]
+    }
+  ],
+  "news": [
+    {
+      "headline": "Jipiro en alerta: el desbordamiento del Zamora amenaza el ícono recreativo de Loja",
+      "body": "El Parque Jipiro enfrenta una situación crítica por los constantes desbordamientos del río Zamora y su afluente durante el invierno. Las inundaciones afectan las zonas bajas del recinto, comprometiendo la seguridad de los usuarios y la integridad del ecosistema local. La laguna interna, refugio de aves, sufre un grave deterioro al acumular sedimentos, residuos y aguas contaminadas tras cada crecida. Este desequilibrio hídrico exige soluciones técnicas urgentes para proteger este emblemático pulmón recreativo de la ciudad de Loja. Así, el parque se debate hoy entre su belleza paisajística y la amenaza latente de un sistema fluvial sin control.",
+      "source": "Fotografías adaptadas de El Universo"
+    },
+    {
+      "headline": "Crisis en la laguna: residuos y contaminación tras las crecidas",
+      "body": "La laguna interna del parque está sufriendo las consecuencias del desequilibrio hídrico. Tras los eventos de inundación, el cuerpo de agua acumula residuos y aguas contaminadas, transformando un espacio de conservación en un foco de riesgo ambiental. Los usuarios del parque y moradores del sector esperan soluciones que mitiguen el impacto de estas inundaciones recurrentes.",
+      "source": "Fotografías adaptadas de El Universo"
+    }
+  ],
+  "population": [
+    {
+      "year": 2005,
+      "estimated": 145000
+    },
+    {
+      "year": 2015,
+      "estimated": 213000
+    },
+    {
+      "year": 2025,
+      "estimated": 250000
+    }
+  ],
+  "slopes": [
+    {
+      "level": "plana",
+      "label": "Menor a 5%",
+      "minPct": 0,
+      "maxPct": 5
+    },
+    {
+      "level": "baja",
+      "label": "De 5% a 10%",
+      "minPct": 5,
+      "maxPct": 10
+    },
+    {
+      "level": "media",
+      "label": "De 10% a 15%",
+      "minPct": 10,
+      "maxPct": 15
+    },
+    {
+      "level": "alta",
+      "label": "De 15% a 20%",
+      "minPct": 15,
+      "maxPct": 20
+    },
+    {
+      "level": "muy_alta",
+      "label": "Mayor a 20%",
+      "minPct": 20,
+      "maxPct": null
+    }
+  ],
+  "services": {
+    "coverage": {
+      "sewerage": true,
+      "drinkingWater": true,
+      "wasteCollection": true,
+      "electricity": true
+    },
+    "proximity": [
+      {
+        "service": "market",
+        "label": "Mercado",
+        "walkMin": 25,
+        "driveMin": 5
+      },
+      {
+        "service": "health_center",
+        "label": "Centro de salud",
+        "walkMin": 15,
+        "driveMin": 3
+      },
+      {
+        "service": "public_high_school",
+        "label": "Colegio público",
+        "walkMin": 18,
+        "driveMin": 4
+      },
+      {
+        "service": "bus_stop",
+        "label": "Parada de transporte",
+        "walkMin": 8,
+        "driveMin": 1
+      },
+      {
+        "service": "city_center",
+        "label": "Centro",
+        "walkMin": 35,
+        "driveMin": 7
+      },
+      {
+        "service": "public_school",
+        "label": "Escuela pública",
+        "walkMin": 12,
+        "driveMin": 3
+      }
+    ],
+    "landmarks": [
+      "Parque Jipiro",
+      "Hospital Solca",
+      "Conservatorio de Música Salvador Bustamante Celi",
+      "Teatro Benjamín Carrión",
+      "Av. Salvador Bustamante Celi",
+      "Calle Velasco Ibarra"
+    ]
+  },
+  "species": [
+    {
+      "commonName": "Guayacán",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Aliso",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Cedro",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Sangre de drago",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    }
+  ],
+  "testimonies": [
+    {
+      "author": "David",
+      "age": 35,
+      "quote": "Traigo a mis hijos a mirar los patos. Ellos dicen que el río tiene brillo propio. Yo creo que sí, porque cuando cae el sol, parece que todo se enciende por un momento.",
+      "role": "Padre"
+    },
+    {
+      "author": "Rosa",
+      "age": 35,
+      "quote": "El río antes sonaba más limpio. Ahora a veces huele distinto, como si trajera cansancio.",
+      "role": "Vendedora de helados"
+    },
+    {
+      "author": "Isabel",
+      "age": 28,
+      "quote": "Cuando llueve, la pista se inunda y se vuelve peligroso. Pero entrenar aquí es algo que no quiero perder. Es como una ruta viva que cambia cada día.",
+      "role": "Patinadora habitual"
+    },
+    {
+      "author": "Carmen",
+      "age": 20,
+      "quote": "El recorrido junto al río es mi escape. Me gusta sentir el cambio de temperatura cuando paso bajo los árboles. Es como si el parque respirara conmigo.",
+      "role": "Corredora habitual"
+    },
+    {
+      "author": "Don Ernesto",
+      "age": 73,
+      "quote": "Ahora solo vengo a mirar. Pero cada vez que me siento junto al agua, siento que todavía pertenezco a este lugar.",
+      "role": "Jubilado"
+    }
+  ],
+  "dataQuality": {
+    "needsReview": [
+      "population: 145.000 / 213.000 / 250.000 se rotulan como población del sector Jipiro, pero parecen cifras de toda la ciudad de Loja."
+    ]
+  },
+  "source": {
+    "pages": [
+      "C1"
+    ]
+  },
+  "habitatPerceptions": [
+    "Las sombras de los árboles como refugio emocional.",
+    "El reflejo del agua, un espejo donde los visitantes reconocen su paso por el tiempo.",
+    "El sonido del río como hilo conductor del espacio.",
+    "El olor a tierra mojada tras la lluvia que anuncia calma."
+  ],
+  "mapLegend": [
+    "Laguna de Jipiro",
+    "Río Jipiro",
+    "Río Malacatos",
+    "Riesgo de inundación",
+    "Zona de inundación",
+    "Contaminación dispersa",
+    "Caminería",
+    "Puente peatonal",
+    "Entradas principales",
+    "Puntos de iluminación",
+    "Parada de bus"
+  ]
+}

@@ -1,0 +1,61 @@
+# Seed de contenido editorial — Guardianes del Río
+
+Contenido del *Periódico General "Alojario" — Taller de proyectos urbano arquitectónicos II* (1.ª edición, enero 2026), estructurado para Firestore.
+
+**Verificado contra el PDF original (56 páginas)**: textos, cifras, tablas de servicios, especies, testimonios y juegos se compararon página por página. También se transcribió el texto que solo estaba dentro de infografías (testimonios de C1 y C6, notas de evolución urbana de B1, globos de diálogo, etc.).
+
+**Sin imágenes**: la app no usará imágenes, así que no hay campos de imagen ni pies de foto. Las actividades que dependen de un dibujo se marcan con `requiresImage: true` para que la app las oculte o las adapte.
+
+## Archivos → colecciones
+
+| Archivo | Colección / doc | ID del documento |
+|---|---|---|
+| `zones.json` (array) | `zones/{id}` | `sur`, `centro`, `norte` |
+| `sectors/*.json` | `sectors/{id}` | `A1`…`A4`, `B1`…`B3`, `C1`…`C6` |
+| `games.json` (array) | `games/{id}` | `A5`, `B4`, `C7` |
+| `home.json` | `content/home` | `home` |
+| `about.json` | `content/about` | `about` |
+
+Los IDs son fijos para que el seed sea idempotente (`set()` sobrescribe en lugar de duplicar).
+
+## Esquema de `sectors/{id}`
+
+Campos comunes:
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id`, `zoneId`, `order`, `name`, `headline` | string / int | `zoneId` ∈ `sur`, `centro`, `norte` |
+| `rivers` | string[] | `malacatos`, `zamora`, `jipiro` |
+| `sections[]` | map[] | `id`, `title`, opcionales `kicker`, `subtitle`, `paragraphs[]`, `items[]`, `issues[]`, `comic[]`, `areas[]`, `places[]` |
+| `news[]` | map[] | `headline`, `body` (nullable), `source` (nullable) |
+| `services.coverage` | map<bool> | `sewerage`, `drinkingWater`, `wasteCollection`, `electricity` |
+| `services.proximity[]` | map[] | `service` (enum), `label`, `walkMin`, `driveMin`. **`0.5` = "menos de 1 minuto"** |
+| `services.landmarks` | string[] | Lugares de referencia que aparecen en los mapas |
+| `species[]` | map[] | `commonName`, `scientificName` (nullable), `kind` ∈ `flora`/`fauna`, `origin` ∈ `nativa`/`introducida`/`cultivada`/null, opcional `heightM` |
+| `testimonies[]` | map[] | `author` (nullable), `age` (nullable), `quote`, opcionales `role`, `topic` |
+| `dataQuality.needsReview` | string[] | Pendientes a verificar con el equipo de arquitectura. **No mostrar en la app.** |
+| `source.pages` | string[] | Código de página del periódico |
+
+Campos que solo aparecen en algunos sectores (según lo que trae el periódico):
+
+`urbanEvolution[]` (`year`, `builtPct`, `openPct`, `note`), `crossSections[]` (`id`, `name`, `elements[]`, `heightM`, `note`), `slopes[]`, `hydrology[]`, `protectionMargins[]`, `walkingRadii[]`, `problemMap[]`, `streams[]`, `affectedZones[]`, `landUse[]`, `landUseUnits[]`, `landUseLegend[]`, `landCoverLegend[]`, `greenAreaTypes[]`, `stats[]`, `perceptionStats[]`, `sensoryPerceptions[]`, `habitatPerceptions[]`, `activities[]`, `waterLevelStates[]`, `pressClippings[]`, `population[]`, `rainfallEvent`, `waterTreatment`, `firstPerceptions[]`, `mapLegend[]`, `issues[]`, `reportage`.
+
+Enum `service`: `market`, `health_center`, `public_high_school`, `private_high_school`, `public_school`, `bus_stop`, `city_center`, `restaurant`, `church`.
+
+## Esquema de `games/{id}`
+
+`activities[]` con `type` ∈ `quiz`, `word_search`, `crossword`, `true_false`, `open_questions`, `maze`, `spot_the_errors`, `match_lines`, `visual_challenge`, `comic`, `story`, `joke`, `fun_fact`.
+
+- `word_search.grid`: filas del tablero tal como están en el periódico. Se comprobó por código que todas las palabras aparecen en cada tablero.
+- `crossword.clues[].answer`: deducidas de las letras impresas en el crucigrama.
+- `quiz`: el periódico no trae respuestas; `correctOptionId` es una inferencia y `null` cuando no hay una opción claramente correcta.
+- `requiresImage: true`: la actividad depende de una ilustración (laberinto, encuentra los errores, une con líneas, reto visual).
+
+## Pendientes principales de revisión
+
+1. **Menores de edad con nombre**: Brithany (17 años, B2) y José Miguel (10 años, C3). Confirmar consentimiento antes de mostrar sus nombres (LOPDP).
+2. Tablas de proximidad repetidas en el original: **C6 = B2** y **C5 = C2**. Además, C5 y C6 se contradicen en la cobertura de servicios del mismo barrio.
+3. Errores que están en el propio periódico y se dejaron tal cual: B2 dice "río Zamora y río Catamayo"; C4 habla del "río Malacatos" en Motupe y Comil; la población de C1 parece ser la de toda la ciudad.
+4. Quiz A5, pregunta 2: ninguna opción es claramente correcta.
+5. C4: Cicuta y Ricino son plantas tóxicas; conviene advertirlo en una app para niños.
+6. C5: el enlace `reportage.moreInfoUrl` sale de un código QR del periódico; verificar que siga activo.

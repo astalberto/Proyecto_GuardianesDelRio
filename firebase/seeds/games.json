@@ -1,0 +1,373 @@
+[
+  {
+    "id": "A5",
+    "zoneId": "sur",
+    "title": "Entretenimiento — Zona Sur",
+    "activities": [
+      {
+        "id": "A5-joke",
+        "type": "joke",
+        "title": "Chiste",
+        "lines": [
+          "—Papá, ¿cuál es el deporte más popular aquí?",
+          "—¡Cruzar la calle sin que te atropellen!",
+          "¡Y sin que huelas el río!"
+        ]
+      },
+      {
+        "id": "A5-wordsearch",
+        "type": "word_search",
+        "title": "Encuentra las palabras",
+        "words": [
+          "RÍOMALACATOS",
+          "LOJA",
+          "URBANO",
+          "CANALIZADO",
+          "TALUDES",
+          "INUNDACIÓN",
+          "CONTAMINACIÓN",
+          "SUPERMAXI",
+          "RECREACIÓN",
+          "VEGETACIÓN",
+          "MEMORIA",
+          "TEBAIDA"
+        ],
+        "grid": [
+          "CÉONÑMMÍEVTÚS",
+          "ONDIÓÑELBEÓOC",
+          "NÓAIIIOMBDTKK",
+          "TIZRXJCAOAPRC",
+          "ACISAAIACREQO",
+          "MALOBDMATCINÍ",
+          "IDAOATLRREAAÁ",
+          "NNNÜCAAEEBGSS",
+          "AUACMJALRPIEZ",
+          "CNCOJCKUUCUOV",
+          "IIÍAIYÍÉHDHSÓ",
+          "ÓREÓÑVQWMVEÚY",
+          "NHNYÁJÓBKQTSÜ"
+        ],
+        "subtitle": "Flood e-scape"
+      },
+      {
+        "id": "A5-detective",
+        "type": "open_questions",
+        "title": "Detective del río",
+        "instructions": "Tu misión: resolver las causas de la inundación.",
+        "questions": [
+          "¿Por qué se inundó el barrio?",
+          "¿Qué elementos empeoraron la crecida?",
+          "¿Qué se debería retirar del río?"
+        ]
+      },
+      {
+        "id": "A5-maze",
+        "type": "maze",
+        "title": "Sigue el recorrido del agua",
+        "instructions": "Sigue el camino del agua durante una lluvia fuerte.",
+        "requiresImage": true
+      },
+      {
+        "id": "A5-spot",
+        "type": "spot_the_errors",
+        "title": "Encuentra los errores",
+        "instructions": "Encierra las malas prácticas urbanas que afectan el río.",
+        "requiresImage": true
+      },
+      {
+        "id": "A5-quiz",
+        "type": "quiz",
+        "title": "¿Cuánto sabes del río Malacatos?",
+        "questions": [
+          {
+            "id": "q1",
+            "prompt": "¿Dónde nace el río Malacatos?",
+            "options": [
+              {
+                "id": "a",
+                "text": "En el Parque Jipiro"
+              },
+              {
+                "id": "b",
+                "text": "En las montañas de Malacatos"
+              },
+              {
+                "id": "c",
+                "text": "En el valle del Zamora"
+              }
+            ],
+            "correctOptionId": "b"
+          },
+          {
+            "id": "q2",
+            "prompt": "¿Qué otro río se une con el Malacatos para formar el río Zamora?",
+            "options": [
+              {
+                "id": "a",
+                "text": "El río Catamayo"
+              },
+              {
+                "id": "b",
+                "text": "El río Jipiro"
+              },
+              {
+                "id": "c",
+                "text": "El río Zamora no se forma con el Malacatos"
+              }
+            ],
+            "correctOptionId": null
+          },
+          {
+            "id": "q3",
+            "prompt": "¿Cuál es el olor característico del río en época seca?",
+            "options": [
+              {
+                "id": "a",
+                "text": "A flores silvestres"
+              },
+              {
+                "id": "b",
+                "text": "A contaminación"
+              },
+              {
+                "id": "c",
+                "text": "No tiene olor"
+              }
+            ],
+            "correctOptionId": "b"
+          },
+          {
+            "id": "q4",
+            "prompt": "¿Por qué muchas personas visitan el tramo del río cerca del mercado La Tebaida?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Porque es un lugar de pesca"
+              },
+              {
+                "id": "b",
+                "text": "Porque hay comercio y recreación"
+              },
+              {
+                "id": "c",
+                "text": "Porque hay cascadas"
+              }
+            ],
+            "correctOptionId": "b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B4",
+    "zoneId": "centro",
+    "title": "Entretenimiento — Zona Centro",
+    "activities": [
+      {
+        "id": "B4-comic",
+        "type": "comic",
+        "title": "Lo que el río se llevó",
+        "subtitle": "Una pequeña historia de concientización sobre el futuro del río",
+        "panels": [
+          {
+            "narration": null,
+            "dialogue": [
+              "Debemos hacer algo con el río; la ciudad está creciendo.",
+              "Debemos embaular el río, será lo mejor."
+            ],
+            "sfx": "¡ENCARCELAR!"
+          },
+          {
+            "narration": "En Loja, Ecuador, el río fue aprisionado en muros de hormigón, privándolo de su cauce natural.",
+            "dialogue": [],
+            "sfx": null
+          },
+          {
+            "narration": "Una noche, el río decidió tomar acciones para que entiendan el mal que le hicieron.",
+            "dialogue": [],
+            "sfx": null
+          },
+          {
+            "narration": null,
+            "dialogue": [
+              "Debo tomar a la fuerza lo que una vez fue mío por naturaleza, lo siento."
+            ],
+            "sfx": "¡REBALSAR!"
+          },
+          {
+            "narration": null,
+            "dialogue": [
+              "Mi casa y mi negocio se inundaron; esto no puede seguir…",
+              "¡Se hará algo al respecto!"
+            ],
+            "sfx": null
+          },
+          {
+            "narration": "Las autoridades decidieron devolver su cauce natural al río y acercarlo más a las personas que lo rodean.",
+            "dialogue": [],
+            "sfx": "¡LIBERAR!"
+          }
+        ]
+      },
+      {
+        "id": "B4-night-tale",
+        "type": "story",
+        "title": "Relatos nocturnos",
+        "subtitle": "La inseguridad que acecha los tramos abandonados del río",
+        "lines": [
+          "Mijito, sabe que por el río de noche ya poquitos preguntan por dónde está el puente…",
+          "…porque los que responden salen de los arbustos y se llevan hasta las ganas de cruzarlo."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C7",
+    "zoneId": "norte",
+    "title": "El río Zamora: aprende jugando",
+    "activities": [
+      {
+        "id": "C7-true-false",
+        "type": "true_false",
+        "title": "Verdadero o falso: mitos y verdades del río Zamora",
+        "statements": [
+          {
+            "text": "El río Zamora es importante para el ecosistema urbano.",
+            "answer": true
+          },
+          {
+            "text": "El río no necesita cuidado humano.",
+            "answer": false
+          },
+          {
+            "text": "La vegetación ayuda a proteger el río.",
+            "answer": true
+          },
+          {
+            "text": "Todos somos responsables de su conservación.",
+            "answer": true
+          }
+        ]
+      },
+      {
+        "id": "C7-crossword",
+        "type": "crossword",
+        "title": "Crucigrama ecológico: el río Zamora y su entorno",
+        "clues": [
+          {
+            "direction": "vertical",
+            "clue": "Plantas que crecen cerca del río",
+            "answer": "VEGETACION"
+          },
+          {
+            "direction": "vertical",
+            "clue": "Río principal de la ciudad de Loja",
+            "answer": "ZAMORA"
+          },
+          {
+            "direction": "vertical",
+            "clue": "Elemento indispensable para la vida",
+            "answer": "AGUA"
+          },
+          {
+            "direction": "horizontal",
+            "clue": "Conjunto de seres vivos y su entorno",
+            "answer": "ECOSISTEMA"
+          },
+          {
+            "direction": "horizontal",
+            "clue": "Acción necesaria para proteger el río",
+            "answer": "CUIDAR"
+          },
+          {
+            "direction": "horizontal",
+            "clue": "Zona natural que bordea el río",
+            "answer": "RIBERA"
+          }
+        ]
+      },
+      {
+        "id": "C7-match",
+        "type": "match_lines",
+        "title": "Une con líneas: ¿conoces el río Zamora?",
+        "options": [
+          "Contaminación",
+          "Río Zamora",
+          "Vegetación ribereña"
+        ],
+        "requiresImage": true
+      },
+      {
+        "id": "C7-wordsearch",
+        "type": "word_search",
+        "title": "Sopa de letras: descubre el río Zamora",
+        "words": [
+          "DIVERSIDAD",
+          "ALISO",
+          "RIBERA",
+          "VIDA",
+          "SANEAMIENTO",
+          "CAUCE",
+          "ZAMORA",
+          "PUENTES",
+          "COLECTORES",
+          "SAUCE",
+          "LIMPIEZA",
+          "HUMEDALES"
+        ],
+        "grid": [
+          "FDADISREVIDA",
+          "OOLJAAIBERAA",
+          "TVAUAUFLORZS",
+          "NSIBECAUCEME",
+          "EEODTENPIENR",
+          "ILDIAGOPALPO",
+          "MAALOJMZAAUT",
+          "ADUOIIVIDREC",
+          "EEASLORABENE",
+          "NMNIUAGETBTL",
+          "AUALENEIDIEO",
+          "SHZAMORAARSC"
+        ],
+        "instructions": "Encuentra las palabras relacionadas con el río que atraviesa nuestra ciudad."
+      },
+      {
+        "id": "C7-visual",
+        "type": "visual_challenge",
+        "title": "Reto visual: detectives del río Zamora",
+        "instructions": "Observa con atención las dos ilustraciones del río Zamora y realiza las siguientes actividades.",
+        "parts": [
+          {
+            "title": "Parte 1 · Colorea con intención",
+            "tasks": [
+              "En el río limpio colorea: plantas y árboles, animales, el agua, el entorno natural"
+            ]
+          },
+          {
+            "title": "Parte 2 · Encuentra y encierra",
+            "tasks": [
+              "En el río contaminado busca: 5 objetos que contaminan el agua",
+              "1 animal afectado",
+              "1 señal de daño ambiental"
+            ]
+          },
+          {
+            "title": "Parte 3 · Reflexiona",
+            "tasks": [
+              "Completa la frase: El río Zamora es importante porque ______"
+            ]
+          }
+        ],
+        "requiresImage": true
+      },
+      {
+        "id": "C7-fact",
+        "type": "fun_fact",
+        "title": "¿Sabías que…?",
+        "text": "El río Zamora no solo atraviesa la ciudad de Loja, sino que ha sido parte fundamental de su historia, paisaje y desarrollo urbano desde sus inicios. Muchas zonas verdes y senderos se han formado gracias a su recorrido."
+      }
+    ],
+    "closingPhrase": "Cuidar el río Zamora es proteger la vida y la identidad de Loja"
+  }
+]

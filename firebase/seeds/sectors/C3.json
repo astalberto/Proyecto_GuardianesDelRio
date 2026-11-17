@@ -1,0 +1,238 @@
+{
+  "id": "C3",
+  "zoneId": "norte",
+  "order": 3,
+  "name": "Amable María",
+  "rivers": [
+    "zamora",
+    "jipiro"
+  ],
+  "headline": "Río, residencia y verde natural",
+  "sections": [
+    {
+      "id": "borde-y-conflicto",
+      "title": "Borde y conflicto urbano",
+      "paragraphs": [],
+      "issues": [
+        "Escombros",
+        "Senderismo",
+        "Agua de pavimentos: al río",
+        "Inundaciones"
+      ]
+    },
+    {
+      "id": "si-se-puede-rescatar",
+      "title": "¡Sí, se puede rescatar!",
+      "subtitle": "Tramas del día a día",
+      "paragraphs": []
+    },
+    {
+      "id": "colapso",
+      "title": "Colapso",
+      "paragraphs": [
+        "En temporada de altas lluvias las inundaciones son insostenibles: la topografía define la ruta de canalización del agua hacia las quebradas, arrasando con viviendas de la parte más baja, donde el agua se empoza y, aunque está a pocos metros del río, no hay fuerza natural que la empuje. Por consiguiente, la filtración de agua en zonas aledañas ha ido incrementando, sumado a la falta de un correcto sistema de aguas pluviales en la zona, que resulta colapsado con cada lluvia.",
+        "La presencia de desechos sólidos y la contaminación del agua en el río Zamora ocurren por la descarga de aguas residuales sin tratamiento, no necesariamente en el lugar.",
+        "Algunos residuos orgánicos por parte de los habitantes liberan olores desagradables, mientras que los desechos sólidos obstruyen el cauce y, con el aumento del caudal durante las lluvias, producen erosión en las riberas, alterando parte del ecosistema.",
+        "Durante la temporada de lluvias, la quebrada de Bellavista arrastra una gran cantidad de sedimentos. El arrastre de sedimentos hacia las vías genera acumulación de lodo y piedras, afectando la movilidad vehicular y la seguridad de los peatones."
+      ],
+      "issues": [
+        "Contaminación sonora",
+        "Contaminación odorífera",
+        "Desechos sólidos",
+        "Arrastre de sedimentos"
+      ],
+      "items": [
+        "Zona verde",
+        "Sendero",
+        "Residencial",
+        "Eje comercial",
+        "Suelo urbanizable",
+        "Conjunto residencial La Gran Manzana",
+        "Actividad ganadera",
+        "Actividades recreativas / físicas"
+      ]
+    },
+    {
+      "id": "bajo-la-sombra",
+      "kicker": "Bajo la sombra",
+      "title": "Protagonistas del paisaje",
+      "paragraphs": [
+        "El corredor verde que acompaña el cauce del río funciona como una franja natural que, aunque marca una división entre los barrios, actúa al mismo tiempo como un espacio útil y de integración ambiental. Además, este corredor contribuye a mitigar el calor, reduce la contaminación acústica y se convierte en un lugar de encuentro visual entre los sectores vecinos, reforzando la conexión entre la naturaleza y la vida cotidiana de la ciudad, o al menos ese sería el contexto más óptimo y funcional de este espacio.",
+        "Tiene una potencialidad increíble, pues crea un ambiente propicio para realizar diversas actividades al aire libre. En sus senderos y zonas abiertas, las personas pueden caminar, practicar ciclismo, trotar o pasear a sus mascotas, aprovechando el contacto directo con la naturaleza. Del mismo modo, los amplios espacios junto al cauce invitan a realizar picnics, descansar, leer o simplemente despejar la mente del ritmo urbano. Este corredor no solo cumple una función ecológica, sino también social y recreativa, promoviendo la convivencia, la salud y la conexión con el entorno natural dentro de la ciudad.",
+        "En las riberas del río, árboles como la acacia blanca, álamo, fresno, aliso, eucalipto y sauce crean un paisaje armónico y natural. La acacia blanca aporta color, sombra y calma; el álamo destaca por su altura y movimiento que acompañan el cauce; el aliso brinda frescura y protege los taludes; el eucalipto aporta estructura y aroma, aunque puede secar el entorno si abunda; y el sauce, con sus ramas colgantes, transmite serenidad y conexión con el agua. En conjunto, estos árboles conforman un corredor ecológico que equilibra frescura, verticalidad y belleza natural a lo largo del río."
+      ]
+    }
+  ],
+  "news": [
+    {
+      "headline": "Lluvias intensas inundan Loja y dejan sectores en emergencia",
+      "body": "Las fuertes precipitaciones registradas en la ciudad de Loja han puesto en evidencia la relación conflictiva entre el río Zamora y los barrios que se desarrollan en sus riberas. En el barrio Amable María, el aumento del caudal, la acumulación de sedimentos y la limitada capacidad del sistema de drenaje generan escenarios recurrentes de riesgo, afectando la movilidad, la seguridad y la calidad de vida de los habitantes. La cercanía del barrio al cauce del río, sumada al crecimiento urbano progresivo, ha convertido a este tramo en un punto crítico durante la temporada invernal, donde el río deja de ser un elemento paisajístico para transformarse en una amenaza latente.",
+      "source": null
+    },
+    {
+      "headline": "El río Zamora divide barrios, pero también concentra los principales conflictos ambientales",
+      "body": "La contaminación del río Zamora, en Loja, ha desencadenado una crisis ambiental y sanitaria. Los intensos olores han exacerbado la fetidez del agua contaminada proveniente de basura y residuos orgánicos de los barrios surorientales y noroccidentales de la ciudad, afectando severamente a barrios periféricos del norte como Sauces Norte. Según los moradores, este problema persiste desde hace varios años y aún siguen en respuesta de soluciones concretas; asimismo, manifiestan que el riesgo es tanto para ellos como para quienes transitan por el sendero ecológico, cerca del río.",
+      "source": null
+    },
+    {
+      "headline": "Crecimiento urbano sin control aumenta la presión sobre el cauce del río",
+      "body": "El análisis de la evolución de la mancha urbana muestra cómo, desde mediados del siglo XX, el crecimiento progresivo de áreas residenciales y comerciales ha reducido las zonas naturales de absorción. Esta expansión urbana ha incrementado la impermeabilización del suelo, acelerando la escorrentía superficial hacia el río Zamora y elevando el riesgo de inundaciones en sectores bajos del barrio Amable María.",
+      "source": null
+    }
+  ],
+  "services": {
+    "coverage": {
+      "sewerage": true,
+      "drinkingWater": true,
+      "wasteCollection": true,
+      "electricity": true
+    },
+    "proximity": [
+      {
+        "service": "market",
+        "label": "Mercado",
+        "walkMin": 30,
+        "driveMin": 9
+      },
+      {
+        "service": "health_center",
+        "label": "Centro de salud",
+        "walkMin": 30,
+        "driveMin": 35
+      },
+      {
+        "service": "private_high_school",
+        "label": "Colegio privado",
+        "walkMin": 10,
+        "driveMin": 3
+      },
+      {
+        "service": "bus_stop",
+        "label": "Parada de transporte",
+        "walkMin": 1,
+        "driveMin": 1
+      },
+      {
+        "service": "city_center",
+        "label": "Centro",
+        "walkMin": 200,
+        "driveMin": 22
+      },
+      {
+        "service": "public_school",
+        "label": "Escuela pública",
+        "walkMin": 11,
+        "driveMin": 4
+      }
+    ],
+    "landmarks": [
+      "Quebrada de Bellavista",
+      "Quebrada de Consacola",
+      "Río Jipiro",
+      "Conjunto residencial La Gran Manzana",
+      "Casa comunal",
+      "Sendero ecológico"
+    ]
+  },
+  "species": [
+    {
+      "commonName": "Acacia blanca",
+      "scientificName": "Acacia dealbata A. Cunn",
+      "kind": "flora",
+      "origin": null,
+      "heightM": "10"
+    },
+    {
+      "commonName": "Álamo",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null,
+      "heightM": "20"
+    },
+    {
+      "commonName": "Aliso",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null,
+      "heightM": "15-20"
+    },
+    {
+      "commonName": "Eucalipto",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null,
+      "heightM": "+25"
+    },
+    {
+      "commonName": "Sauce",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null,
+      "heightM": "15-25"
+    },
+    {
+      "commonName": "Chilca",
+      "scientificName": "Baccharis latifolia",
+      "kind": "flora",
+      "origin": null,
+      "heightM": "2"
+    },
+    {
+      "commonName": "Palma ornamental",
+      "scientificName": "Familia Arecaceae",
+      "kind": "flora",
+      "origin": null,
+      "heightM": "5"
+    },
+    {
+      "commonName": "Fresno",
+      "scientificName": "Fraxinus",
+      "kind": "flora",
+      "origin": null,
+      "heightM": "15-40"
+    }
+  ],
+  "testimonies": [
+    {
+      "author": "José Miguel",
+      "age": 10,
+      "quote": "Relata que se suele encontrar con sus amigos del barrio en el parque cuando hay reuniones en la casa comunal; mientras sus padres están ahí, ellos aprovechan para jugar en los columpios o la cancha de básquet."
+    },
+    {
+      "author": "Laura",
+      "age": 42,
+      "quote": "Esta ganadera cuenta que las inundaciones dentro de sus terrenos no suelen ocasionar grandes daños, ya que al tener una gran extensión de verde no se encharca el agua.",
+      "role": "Ganadera"
+    },
+    {
+      "author": "Rosario",
+      "age": 53,
+      "quote": "Esta vendedora nos dijo que va 2 años yendo a esa escuelita a ubicarse en la puerta, en horarios específicos como a las 7 am y 1 pm.",
+      "role": "Vendedora"
+    },
+    {
+      "author": "Alberto",
+      "age": 70,
+      "quote": "Esta zona se inunda cuando las precipitaciones son fuertes, porque las alcantarillas no abastecen y se tapan. Provocan que hasta las veredas se inunden, y tenemos que cambiar de ruta."
+    },
+    {
+      "author": "Luis",
+      "age": 65,
+      "quote": "Todas las mañanas sale al sendero a caminar, ya que es la hora más segura para darse una vuelta. Cuando llueve fuerte procuro no salir por mi edad y por el barro que se genera."
+    }
+  ],
+  "dataQuality": {
+    "needsReview": [
+      "Testimonio de José Miguel (10 años): es menor de edad; confirmar consentimiento antes de mostrar su nombre en la app (LOPDP).",
+      "Proximidad: el centro de salud aparece como 30' a pie y '35' en vehículo (sin símbolo de minutos); se dejó tal cual.",
+      "La segunda noticia repite casi literalmente el texto de C6 (Sauces Norte II).",
+      "Los números de página de esta sección en el original (01, 02, 03, 04) no siguen la numeración de la Zona Norte (03).",
+      "Noticia de contaminación: 'aún siguen en respuesta de soluciones' (probablemente 'en espera'); se dejó como en el original."
+    ]
+  },
+  "source": {
+    "pages": [
+      "C3"
+    ]
+  }
+}

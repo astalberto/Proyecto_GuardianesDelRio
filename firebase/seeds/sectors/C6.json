@@ -1,0 +1,278 @@
+{
+  "id": "C6",
+  "zoneId": "norte",
+  "order": 6,
+  "name": "Barrio Sauces Norte II",
+  "rivers": [
+    "zamora"
+  ],
+  "headline": "Primicias de un barrio en zona de alto riesgo por inundaciones",
+  "sections": [
+    {
+      "id": "carencia-y-organizacion",
+      "kicker": "Entre la carencia y la organización",
+      "title": "Un barrio productivo con servicios incompletos",
+      "subtitle": "Así se sostienen los servicios del barrio: un vistazo al uso que la comunidad le da a su territorio",
+      "paragraphs": [
+        "El sector combina viviendas, áreas agrícolas y actividades productivas, aunque aún enfrenta limitaciones en servicios básicos y recolección de desechos.",
+        "En Sauces Norte, las viviendas conviven con zonas agrícolas y actividades productivas que sostienen la economía local. El uso del suelo refleja un equilibrio entre lo rural y lo urbano, donde el río sigue siendo un elemento central del paisaje, mezclándose espacios de cultivo, talleres y áreas de extracción de material, conformando un tejido urbano-rural que refleja la dinámica productiva del sector.",
+        "Aunque el barrio cuenta con agua potable y energía eléctrica, aún carece de alcantarillado y recolección de basura. Esta falta de servicios básicos preocupa a los moradores, que ven cómo los desechos y las aguas residuales terminan afectando el entorno natural."
+      ]
+    },
+    {
+      "id": "trayectoria-del-agua",
+      "kicker": "La trayectoria del agua en el río y sus alrededores",
+      "title": "¿Cómo es el recorrido de las aguas hacia el río?",
+      "paragraphs": [
+        "Aunque el barrio cuenta con una planta de tratamiento, gran parte de las aguas residuales sigue llegando al río sin ningún tipo de depuración. Los sistemas existentes no alcanzan a procesar todo el caudal, y los vertidos contaminados continúan tiñendo el cauce y afectando su entorno.",
+        "El agua que sí es tratada vuelve al mismo río, pero al mezclarse con la que llega sin limpieza, el resultado es el mismo: contaminación. Así, se mantiene la apariencia de un tratamiento efectivo, mientras el río sigue recibiendo desechos día tras día."
+      ],
+      "items": [
+        "Planta de aguas residuales",
+        "Colector Suroriental",
+        "Colector Noroccidental (tramo quebrada Carigán)",
+        "Quebrada de la Florencia",
+        "Cementerio Municipal",
+        "Isla de sedimentos",
+        "Pastizal para pastoreo",
+        "Cantera municipal",
+        "Capilla de la Florencia",
+        "Puente de paso"
+      ]
+    },
+    {
+      "id": "campos-y-cultivos",
+      "title": "Campos y cultivos verdes",
+      "subtitle": "Un territorio donde el verde todavía prevalece",
+      "paragraphs": []
+    },
+    {
+      "id": "luces-y-sombras",
+      "kicker": "Luces y sombras: lo positivo y lo que queda pendiente en Sauces",
+      "title": "Reflexión post-análisis",
+      "paragraphs": [
+        "El análisis abordado en el barrio y su interacción con el río Zamora revela un panorama complejo: una comunidad arraigada, productiva, que convive entre la riqueza de sus tradiciones y el riesgo ambiental constante. Las pistas para una solución eficiente son tan claras como contundentes, obligándonos a mirar la realidad desde una dualidad de fortalezas y debilidades.",
+        "La gran pista positiva es la fuerte identidad productiva de sus habitantes, ligada a la tierra y al río. Esto es la base para generar soluciones sostenibles y coherentes con el contexto y las prácticas cotidianas del sector."
+      ],
+      "items": [
+        "Positivo: mayor concentración de zona productiva",
+        "Negativo: mayor concentración de residuos, basura, polvo y sedimentos",
+        "Riesgo de deslizamientos",
+        "Huella del agua por inundaciones",
+        "Zonas de conexión (puentes provisionales y permanentes)"
+      ],
+      "places": [
+        "Planta de tratamiento",
+        "Cementerio municipal",
+        "Planada de extracción de material pétreo",
+        "Asentamiento informal \"La Florencia\"",
+        "Cantera municipal"
+      ]
+    }
+  ],
+  "news": [
+    {
+      "headline": "Lluvias intensas inundan Loja y dejan sectores en emergencia",
+      "body": "El 13 de marzo de 2025, fuertes lluvias inundaron ocho sectores de Loja, principalmente en el norte de la ciudad. El barrio La Banda, en la vía a San Jacinto, fue uno de los más afectados, con una vía convertida en un torrente de agua. Otros barrios, como Sauces Norte, Consacola, Colinas del Norte, Motupe, Clodoveo, Isidro Ayora y Pucacocha, también sufrieron incidentes.",
+      "source": "Información y fotografías adaptadas de Noticias RTU, diario La Hora y Hora 32"
+    },
+    {
+      "headline": "En Sauces Norte, la vía asusta más que los aluviones",
+      "body": "Han transcurrido unos 20 años y el malestar en los moradores de las cinco etapas del barrio Sauces Norte a convivir diariamente con el lodo, en invierno, y el polvo, en el esporádico verano, de sus calles no ha concluido, y eso los desespera y hasta los tiene con su salud deteriorada. Él recuerda que antes las lluvias causaban bastantes destrozos: hace 10 años las aulas de la escuela fiscal Pompilio Reinoso Jaramillo, ubicada en ese barrio, se inundaron. La acumulación del agua lluvia en la parte alta del barrio bajaba por la carretera y parecía un río. El afluente del sector también se desbordaba.",
+      "source": "Información y fotografías adaptadas de Noticias RTU, diario La Hora y Hora 32"
+    },
+    {
+      "headline": "Contaminación del río Zamora, un riesgo a la salud de moradores y usuarios",
+      "body": "La contaminación del río Zamora, en Loja, ha desencadenado una crisis ambiental y sanitaria. Los intensos olores han exacerbado la fetidez del agua contaminada proveniente de basura y residuos orgánicos de los barrios surorientales y noroccidentales de la ciudad, afectando severamente a barrios periféricos del norte como Sauces Norte. Según los moradores, este problema persiste desde hace varios años y aún siguen en respuesta de soluciones concretas; asimismo, manifiestan que el riesgo es tanto para ellos como para quienes transitan por el sendero ecológico, cerca del río.",
+      "source": "Información y fotografías adaptadas de Noticias RTU, diario La Hora y Hora 32"
+    }
+  ],
+  "waterTreatment": {
+    "treatedPct": 40,
+    "untreatedPct": 60
+  },
+  "services": {
+    "coverage": {
+      "sewerage": false,
+      "drinkingWater": true,
+      "wasteCollection": false,
+      "electricity": true
+    },
+    "proximity": [
+      {
+        "service": "market",
+        "label": "Mercado",
+        "walkMin": 70,
+        "driveMin": 9
+      },
+      {
+        "service": "health_center",
+        "label": "Centro de salud",
+        "walkMin": 27,
+        "driveMin": 3
+      },
+      {
+        "service": "public_high_school",
+        "label": "Colegio público",
+        "walkMin": 24,
+        "driveMin": 3
+      },
+      {
+        "service": "bus_stop",
+        "label": "Parada de transporte",
+        "walkMin": 13,
+        "driveMin": 1
+      },
+      {
+        "service": "city_center",
+        "label": "Centro",
+        "walkMin": 110,
+        "driveMin": 17
+      },
+      {
+        "service": "public_school",
+        "label": "Escuela pública",
+        "walkMin": 11,
+        "driveMin": 4
+      }
+    ],
+    "landmarks": [
+      "Cantera",
+      "Chancón del Municipio",
+      "Cementerio",
+      "Capilla",
+      "Planta de aguas residuales",
+      "Cultivos",
+      "Pastoreo",
+      "Parada de buses",
+      "Escuela fiscal Pompilio Reinoso Jaramillo"
+    ]
+  },
+  "species": [
+    {
+      "commonName": "Plátano",
+      "scientificName": "Musa paradisiaca",
+      "kind": "flora",
+      "origin": "cultivada"
+    },
+    {
+      "commonName": "Café",
+      "scientificName": "Coffea arabica",
+      "kind": "flora",
+      "origin": "cultivada"
+    },
+    {
+      "commonName": "Guineo",
+      "scientificName": "Musa acuminata",
+      "kind": "flora",
+      "origin": "cultivada"
+    },
+    {
+      "commonName": "Álamo",
+      "scientificName": "Populus nigra",
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Sauce",
+      "scientificName": "Salix humboldtiana",
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Bejuco de monte",
+      "scientificName": "Mikania micrantha",
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Aliso",
+      "scientificName": "Alnus acuminata",
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Hierba",
+      "scientificName": "Cynodon dactylon",
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Caña de azúcar",
+      "scientificName": "Saccharum officinarum",
+      "kind": "flora",
+      "origin": "cultivada"
+    },
+    {
+      "commonName": "Dracaena",
+      "scientificName": "Dracaena fragrans",
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Yuca gigante",
+      "scientificName": "Yucca elephantipes (Yucca gigantea)",
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Ojo de poeta",
+      "scientificName": "Thunbergia alata",
+      "kind": "flora",
+      "origin": "introducida"
+    }
+  ],
+  "testimonies": [
+    {
+      "author": "Sr. Vélez",
+      "age": 56,
+      "quote": "Desde niño vivo aquí. Mi taller está frente al río, y cuando llueve me preocupa que se crezca. Antes era tranquilo, ahora hay más robos y menos calma.",
+      "role": "Mecánica Sr. Vélez"
+    },
+    {
+      "author": "Don Ernesto",
+      "age": 65,
+      "quote": "Hace nueve años abrí mi tiendita aquí. Conozco a todos los vecinos y ya uno se acostumbra al movimiento. Antes el olor del río era insoportable, ahora ha mejorado un poco con las nuevas tuberías, pero no del todo. Cuando llueve, el miedo es que se desborde.",
+      "role": "Tienda"
+    },
+    {
+      "author": "Doña Rosa",
+      "age": 58,
+      "quote": "Cada mañana llevo mis vacas cerca del río. El pasto es bueno, aunque el agua está sucia. Cuando llueve fuerte me da miedo que se desborde, pero aquí está mi vida.",
+      "role": "Agricultores y ganaderos"
+    },
+    {
+      "author": "María Elena",
+      "age": 43,
+      "quote": "Siembro junto al río porque la tierra siempre está húmeda. No puedo usar el agua, pero me sirve igual. El sonido del río me acompaña todos los días.",
+      "role": "Agricultores y ganaderos"
+    },
+    {
+      "author": "José Luis",
+      "age": 39,
+      "quote": "Trabajo donde sacan material del río. No vivo aquí, pero paso todo el día. A veces el olor es fuerte, aunque uno ya se acostumbra al ruido y al agua.",
+      "role": "Extracción de material"
+    }
+  ],
+  "dataQuality": {
+    "needsReview": [
+      "Proximidad idéntica a B2 (Parque Bolívar), impresa así en el original.",
+      "Cynodon dactylon está marcada como 'nativa' en el original, pero normalmente se considera introducida.",
+      "La noticia 'En Sauces Norte, la vía asusta…' dice 'Él recuerda' sin decir quién; se dejó como en el original.",
+      "Noticia de contaminación: 'aún siguen en respuesta de soluciones' (probablemente 'en espera'); se dejó como en el original."
+    ]
+  },
+  "source": {
+    "pages": [
+      "C6"
+    ]
+  },
+  "firstPerceptions": [
+    "Relación comunidad",
+    "Agricultura y ganadería",
+    "Río Zamora",
+    "PTAR",
+    "Conexiones",
+    "Sauces Norte"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "dev": "guardianes-del-rio-dev",
+    "prod": "guardianes-del-rio-prod"
+  }
+}

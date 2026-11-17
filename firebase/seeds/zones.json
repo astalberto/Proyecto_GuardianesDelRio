@@ -1,0 +1,32 @@
+[
+  {
+    "id": "sur",
+    "order": 1,
+    "code": "01",
+    "name": "Zona Sur",
+    "title": "Donde el río ingresa a la ciudad",
+    "rivers": ["malacatos"],
+    "sectorIds": ["A1", "A2", "A3", "A4"],
+    "gameId": "A5"
+  },
+  {
+    "id": "centro",
+    "order": 2,
+    "code": "02",
+    "name": "Zona Centro",
+    "title": "El cauce creciente",
+    "rivers": ["malacatos", "zamora"],
+    "sectorIds": ["B1", "B2", "B3"],
+    "gameId": "B4"
+  },
+  {
+    "id": "norte",
+    "order": 3,
+    "code": "03",
+    "name": "Zona Norte",
+    "title": "Donde el río busca su salida",
+    "rivers": ["zamora", "jipiro"],
+    "sectorIds": ["C1", "C2", "C3", "C4", "C5", "C6"],
+    "gameId": "C7"
+  }
+]
