@@ -1,0 +1,294 @@
+# Plan de implementación — Guardianes del Río
+
+> Hoja de ruta para construir la v1, sprint a sprint. Complementa a [Reparto.md](Reparto.md) (qué y quién), [ARCHITECTURE.md](architecture/ARCHITECTURE.md) (cómo se construye) y [ESTANDAR_DE_DISENO.md](ESTANDAR_DE_DISENO.md) (cómo se ve). Se revisa al cierre de cada sprint.
+
+---
+
+## 1. Punto de partida
+
+**Ya está hecho**
+- Arquitectura documentada en `docs/architecture/`, 8 ADRs, `CLAUDE.md` y `CONTRIBUTING.md`.
+- Estándar de diseño y wireframe aprobado en Figma.
+- En `guardianes_del_rio/`: base de `core/` (`Failure`, `AppConfig`, `AppUser`, `ProgressEvent` con su test), las 11 carpetas de features con su README y `assets/` declarado en el pubspec.
+
+**Supuestos del calendario**
+- Sprints de 2 semanas; 9 sprints son unas 18 semanas. Si el semestre es más corto, se aplica la línea de corte de la §7. El orden de dependencias del Reparto no cambia.
+- Cada sprint cierra con una demo de 15 minutos y la actualización de este plan.
+
+---
+
+## 2. Para quién construimos
+
+La app es para todo público, pero **se diseña primero para niños y jóvenes**: si funciona para un niño de 8 años, funciona para un adulto; al revés, no.
+
+| Público | Qué necesita | Cómo lo atiende la app |
+|---|---|---|
+| **Niños de 8 a 12 años** (foco principal) | Textos cortos, mucho apoyo visual, recompensa inmediata, acompañamiento adulto y seguridad física | Mascota guía, lectura en voz alta, alias generado, reportes guiados "con una persona adulta", juegos sin presión de tiempo |
+| **Jóvenes de 13 a 17 años** (foco principal) | Reto, autonomía, sentirse útiles, compararse con sus pares | Ranking por aula, misiones de acción real, reportes completos, circuito de tótems, trivias difíciles |
+| **Adultos** (familias, docentes, vecinos) | Datos con contexto, seguimiento y control | Capa "Saber más" con los datos del periódico, vista docente/familia, seguimiento de reportes |
+
+Los menores de 8 años no son usuarios autónomos: pueden usar la app acompañados, pero no se diseña un flujo específico para ellos.
+
+### 2.1 Checklist de experiencia infantil
+
+Forma parte de la Definición de Hecho (CONTRIBUTING.md §9) y complementa los criterios de conformidad del estándar (§15). Toda pantalla, antes de mergear:
+
+- [ ] **Una idea, una acción.** Un solo botón primario visible; el objetivo de la pantalla se entiende sin leer el texto largo.
+- [ ] **Máximo 3 toques** desde la barra inferior hasta cualquier contenido (RNF-04).
+- [ ] **Toque cómodo.** Mínimo 44×44 (estándar) y 48×48 en juegos, opciones de respuesta y controles que un niño usa con prisa.
+- [ ] **Texto escalable.** Se ve bien con el tamaño de texto del sistema al 130 %, sin cortes ni desbordes.
+- [ ] **Lector de pantalla.** Íconos y botones con etiqueta (`Semantics`), orden de lectura lógico, probado con TalkBack.
+- [ ] **Ningún estado se comunica solo con color** (estándar §12).
+- [ ] **Error amable.** Nunca regaña ni borra progreso ("¡Casi! Mira la pista e inténtalo otra vez"). No hay pantallas de error técnicas: los estados vacíos y de error llevan a la mascota y una acción para salir.
+- [ ] **Sin presión.** Temporizadores opcionales o desactivados para `child`; perder una racha no quita nada de lo ganado.
+- [ ] **Seguridad física visible** cuando la acción involucra el entorno: "desde un lugar seguro", "con una persona adulta" (estándar §10).
+- [ ] **Privacidad explícita** en formularios y rankings: se dice qué NO se recopila (estándar §2.5).
+- [ ] **Movimiento con moderación.** Animaciones de menos de 1 segundo que respetan la opción "reducir movimiento" del sistema.
+- [ ] **Probada en un Android de gama básica** si tiene mapa, animación o juego, y revisada a 360 de ancho (§2.5).
+
+### 2.2 Guía de contenido: dos niveles de lectura
+
+Todo el contenido (fichas, sectores, lecciones, especies) se escribe en dos capas:
+
+| Capa | Para quién | Regla |
+|---|---|---|
+| **Nivel 1**: lo que se ve primero | Niños, y por extensión todos | De 2 a 4 frases de 15 palabras o menos, en segunda persona, con una imagen y un dato curioso. Sin siglas ni jerga: no "PTAR", sino "la planta que limpia el agua". |
+| **Nivel 2**: "Saber más" (desplegable) | Jóvenes y adultos | Datos del periódico del taller: pendientes, fechas, nombres científicos, uso de suelo, cobertura de servicios. |
+
+Encaja en el modelo de datos sin cambiar el esquema: `shortDescription`/`description` es el nivel 1 y `history`/detalle es el nivel 2.
+
+**Temas sensibles del periódico** (inseguridad, delincuencia, "relatos nocturnos", contaminación fecal, inundaciones con daños):
+- Se cuentan como causa → solución → qué puedo hacer yo, en línea con el objetivo pedagógico de resaltar lo positivo.
+- En el nivel 1 no hay imágenes de daños graves ni testimonios que asusten. Los relatos de inseguridad nocturna van solo al nivel 2 o se reescriben como relatos de cuidado.
+- Ningún contenido sugiere ir al río solo, de noche o durante una crecida.
+- Un docente del taller revisa el contenido antes de publicarlo (casilla obligatoria en el PR de contenido).
+
+### 2.3 Adaptaciones por rango de edad (propuesta a validar en el Sprint 2)
+
+`AgeRange` ya existe en `core`. Las diferencias son mínimas y no duplican pantallas:
+
+| Comportamiento | `child` | `teen` / `adult` |
+|---|---|---|
+| Alias | Generado (por ejemplo, "Colibrí Veloz 23"); el niño elige entre 3 opciones | Libre, con filtro de palabras |
+| Cuenta | Invitado o cuenta escolar por código de aula, con consentimiento del representante | Email o Google |
+| Reporte de contaminación | Guiado "con una persona adulta", solo chips de categoría (sin texto libre) y foto opcional | Completo |
+| Juegos | Sin temporizador por defecto; las vidas se recargan | Temporizador y vidas según el juego |
+| Notificaciones | Solo con permiso del representante | Activación normal por el usuario |
+
+Para todos: no se envían notificaciones entre las 20:00 y las 07:00.
+
+### 2.4 Lo que la app nunca tendrá
+
+- Publicidad, compras dentro de la app, chat ni mensajes entre usuarios.
+- SDKs de rastreo o publicidad, ni recolección del ID de publicidad (requisito del programa Familias de Google Play). La analítica de uso que piden los requerimientos administrativos se calcula en el backend a partir de `progress_events`, sin herramientas de terceros.
+- Telemetría de Mapbox activa: se desactiva al iniciar el mapa (verificar la opción exacta del SDK en el Sprint 4).
+- Enlaces a sitios externos sin una "puerta para adultos" (por ejemplo, una suma sencilla).
+- Datos reales del niño: nombre, fecha de nacimiento, foto de su rostro o ubicación continua.
+
+### 2.5 Una app 100 % móvil
+
+Guardianes del Río es una app para teléfono. No hay versión web ni de escritorio, y la administración de la v1 se hace con scripts y endpoints de la API, no con un panel web.
+
+- **Plataformas de producto:** Android (prioritario) e iOS (RNF-01). En el Sprint 1 se quitan del scaffold `windows/`, `linux/` y `macos/`; si algún día hicieran falta, se regeneran con `flutter create --platforms=…`.
+- **Web solo para desarrollo.** `web/` se conserva para probar rápido en Chrome sin levantar el emulador de Android: `flutter run -d chrome`, con las DevTools en modo dispositivo a 390 y a 360 de ancho. No se publica ni es un producto. Reglas para que siga siendo útil:
+  - Lo que no funciona en web queda detrás de su DataSource o widget con un sustituto. El SDK de Mapbox para Flutter solo soporta Android e iOS, así que en web el mapa muestra un marcador de posición con la lista de sectores. El push (FCM) y la cámara se desactivan en web.
+  - Los chequeos de plataforma (`kIsWeb`) viven solo en `data/` o en la composición de providers, nunca en Domain ni en los ViewModels.
+  - Web sirve para iterar en UI, flujos y lógica. **No valida** rendimiento, permisos, gesto "atrás", áreas seguras ni la sensación táctil: eso se prueba en un **teléfono Android físico por USB** (el de gama básica de referencia), no en el emulador.
+- **Orientación vertical bloqueada**, con 390 de ancho de referencia (estándar §1).
+- **Teléfono de referencia: Android de gama básica** (2–3 GB de RAM), que es el que tienen muchas familias y escuelas. El `minSdk` lo fija el SDK más exigente (Mapbox o Firebase) y se confirma en el Sprint 1.
+- **Pantallas pequeñas:** el estándar usa 390 de ancho, pero muchos Android económicos miden 360. Ningún layout fija anchos absolutos: todo se prueba también a 360.
+- **Datos móviles caros:** muchas familias usan planes prepago. Imágenes comprimidas (miniaturas de Cloudinary), descarga de lecciones y mapas solo con Wi-Fi por defecto y app bundle por arquitectura para que la descarga sea liviana.
+- **Batería:** GPS solo bajo demanda y nada en segundo plano salvo las notificaciones push.
+- **Comportamiento nativo:** el botón o gesto "atrás" de Android lleva al mismo destino que el enlace `← Padre`; se respetan las áreas seguras (notch y barra de gestos); el teclado nunca tapa el campo activo.
+- **Permisos en contexto:** cámara, ubicación y notificaciones (Android 13+) se piden solo al usar la función, tras una pantalla que explica en lenguaje de niño para qué sirven. Si el usuario dice que no, la app sigue funcionando.
+- **Interrupciones:** una llamada o un cambio de app en mitad de una trivia o un juego no hace perder el progreso.
+- **Teléfono compartido:** en familias y aulas varios niños usan el mismo dispositivo, así que cerrar sesión y cambiar de usuario tiene que ser fácil y visible en Perfil.
+- **Tablets:** se admiten, pero sin diseño propio; la columna de contenido se centra con un ancho máximo.
+
+---
+
+## 3. Decisiones pendientes
+
+| # | Decisión | Por qué importa | Se necesita antes de | Responsable |
+|---|---|---|---|---|
+| **D1** | **Tótems QR.** El estándar y el wireframe los incluyen (botón central "Escanear", álbum de sellos, +150 XP), pero no están en DATA_MODEL ni en API_CONTRACTS | Requiere una entidad `Totem`, un evento `totem_scanned` y validar el QR en el backend, es decir, un cambio de contrato (PR de los tres + ADR-0009). Además, alguien tiene que fabricar e instalar los tótems físicos | Sprint 1 (contrato) y Sprint 7 (implementación) | Cody + Alberto |
+| **D2** | **Barra inferior.** RF-09 dice Inicio·Mapa·Jugar·Misiones·Perfil; el estándar (§8.2) dice Inicio·Mapa·[Escanear]·Jugar·Perfil | Se recomienda seguir el estándar, que es más reciente y la fuente de verdad visual; Misiones quedaría dentro de Inicio | Sprint 2 | Josué |
+| **D3** | **Cuentas y consentimiento de menores.** ¿Cuenta escolar por código de aula? ¿Cómo se registra el consentimiento del representante? Confirmar con el docente o asesor el umbral de edad del art. 21 de la LOPDP | Define el onboarding y las reglas de acceso | Sprint 2 | Alberto + Cody → ADR-0010 |
+| **D4** | **Tamaño del texto de lectura.** El estándar fija el cuerpo en 12–13; para lecciones y fichas largas que leen niños se propone un token `type.reading` de 16 | Legibilidad para niños de 8 a 10 años. Es una enmienda al estándar | Sprint 1 | Alberto |
+| **D5** | **Proveedor real de la API de calidad del agua** y sus índices (el wireframe muestra "Índice de crecida segura", "Confort microbiano", "Impacto urbano") | Sin proveedor se usa `FakeWaterQualityProvider` con fuente "editorial" | Sprint 5 | Cody |
+| **D6** | **Canjes en el mundo real** (wireframe: "Planta tu árbol nativo", "Pase al Bioparque") | Requiere aliados reales y lógica de canje en el backend; queda fuera de la v1 salvo que haya un acuerdo firmado | Sprint 6 | Alberto |
+| **D7** | **Río Punzara** (aparece en el wireframe, no en el periódico) | Contenido | Sprint 3 | Cody |
+| **D8** | **Librería de animación de la mascota** (`lottie`, `rive` o animaciones propias de Flutter) | Peso y rendimiento en gama básica | Sprint 7 | Alberto + Josué |
+| **D9** | **Un solo término para la recompensa.** El wireframe mezcla "pts", "XP" y "Gotas XP"; se propone **Gotas XP** | Consistencia en app, backend y contenido | Sprint 1 | Equipo |
+| **D10** | **Duración real del semestre** | Ajusta el número de sprints | Sprint 1 | Equipo |
+
+---
+
+## 4. Vista general
+
+| Sprint | Fase | Objetivo | Hito al cerrar |
+|---|---|---|---|
+| 1 | F0 | Repositorio, CI, sistema de diseño y contratos | Todos compilan; pantalla de muestra del sistema de diseño |
+| 2 | F0 | Sesión y navegación | App navegable con datos simulados; login e invitado |
+| 3 | F1 | Ríos y lecciones desde Firestore | Inicio con ríos reales; lección de prueba completa |
+| 4 | F1–F2 | Mapa, fichas, eventos y puntos | **Hito "MVP de contenido"**: mapa → ficha → lección → Gotas XP. Primera prueba con niños |
+| 5 | F2 | Trivia y calidad del agua | Trivia que suma puntos; pantalla de sensores |
+| 6 | F3 | Juegos, insignias, ranking y reportes | Minijuego, álbum de insignias, ranking del aula, reporte moderado |
+| 7 | F3 | Misiones, mascota y tótems | Misión de punta a punta; mascota animada. Segunda prueba, en aula |
+| 8 | F4 | Notificaciones, offline, docentes y accesibilidad | Lección sin señal; flujo principal usable con TalkBack |
+| 9 | F5 | Estabilización y publicación | **Release candidate** en App Distribution. Tercera prueba |
+
+---
+
+## 5. Detalle por sprint
+
+### Sprint 1 — Cimientos: repositorio, diseño y contratos (F0.1 · F0.2 · F0.4)
+
+**Objetivo:** cualquier integrante clona, compila y ve el sistema de diseño; cada módulo tiene sus contratos con datos falsos.
+
+| Quién | Historia | Tareas |
+|---|---|---|
+| Cody | F0.1 | Dejar Android, iOS y web solo para desarrollo (quitar `windows/`, `linux/` y `macos/`) · configuración de Firebase también para web · orientación vertical bloqueada y `minSdk` definido · Proyectos Firebase `dev` y `prod` (Spark) · FlutterFire y flavors · `.github/workflows/ci.yml` (format, analyze, test) · `CODEOWNERS` y protección de `main` · `firebase/` con `firestore.rules` que niega todo y `firebase.json` de emuladores · `backend/` con FastAPI, `/healthz`, Dockerfile y despliegue `dev` en Render |
+| Alberto | F0.2 | Tokens del estándar en `core/theme/` (color, Plus Jakarta Sans empaquetada en `assets/fonts/`, espaciado, radios) · componentes en `core/widgets/`: botones, tarjetas estándar/héroe/compacta, chips, barra de progreso, filtros segmentados, cabecera de marca y barra inferior con botón Escanear · `DesignSystemScreen` de muestra · propuestas D4 y D9 |
+| Josué | F0.4 y preparación de F0.5 | Agregar `flutter_riverpod` y `go_router` (PR compartido) · `core/navigation/` con las rutas del estándar (§13) · entidades, contratos y `Fake…Repository` de `learning`, `games` y `missions` con contenido del periódico |
+| Todos | F0.4 | Cada dueño escribe los contratos (`domain/repositories/`) y los fakes de su módulo; Cody revisa la coherencia con API_CONTRACTS.md · si se aprueba D1: PR de contrato `Totem` + `totem_scanned` y ADR-0009 |
+
+**Criterio de salida:** la app compila en los tres equipos y el CI pasa (F0.1) · `DesignSystemScreen` cumple el estándar (§15) y el checklist §2.1, incluido el texto al 130 % · contratos de los tres módulos mergeados.
+**Dependencias nuevas:** `flutter_riverpod`, `go_router`, `firebase_core`; para desarrollo, `mocktail`.
+
+### Sprint 2 — Cimientos: sesión y navegación (F0.3 · F0.5)
+
+**Objetivo:** recorrer toda la app con datos simulados, entrando como invitado o con cuenta.
+
+| Quién | Historia | Tareas |
+|---|---|---|
+| Cody | F0.3 (técnica) | `FirebaseAuthDataSource` + `AuthRepositoryImpl`: email, Google, anónimo y vinculación de la cuenta anónima · persistencia de sesión · backend: verificación del ID token como dependencia de FastAPI y `POST /admin/users/{uid}/role` · `core/data/api/ApiClient` que adjunta el token |
+| Alberto | F0.3 (experiencia) | Onboarding según el estándar (§9): "Empezar aventura" y "Ya tengo cuenta escolar" · avatar y alias (generador para `child`) · rango de edad y flujo de consentimiento según D3 · el modo invitado como camino más corto |
+| Josué | F0.5 | Estructura con barra inferior (una variante por destino) y todas las rutas del estándar con fakes · estados vacío, error y carga con la mascota en `core/widgets/` |
+
+**Criterio de salida:** un niño entra como invitado en 3 toques o menos · la sesión sobrevive al cierre de la app (F0.3) · se recorren todas las pantallas sin errores (F0.5) · prueba de pasillo del onboarding con 2 o 3 niños o jóvenes del entorno del equipo, con permiso de su representante.
+**Dependencias nuevas:** `firebase_auth`, `cloud_firestore`, `google_sign_in`, `http`.
+
+### Sprint 3 — Contenido I: ríos y motor de lecciones (F1.1 · F1.4 · F2.3)
+
+| Quién | Historia | Tareas |
+|---|---|---|
+| Cody | F1.1 | Seeds en `firebase/seeds/`: Malacatos, Zamora, Jipiro y los 12 sectores en dos niveles de lectura (§2.2), más las especies del atlas · script de carga en Python (Admin SDK) · `FirebaseRiverDataSource` · Inicio con tarjetas de ríos y semáforo con texto · cerrar D7 |
+| Josué | F1.4 | `Lesson` y `LessonStep` · render de pasos (texto, imagen, bloque de preguntas) con barra de progreso · lecciones de 3 a 5 minutos como máximo · botón "Escuchar" preparado (la voz llega en F4.4) · una lección de prueba en Firestore |
+| Alberto | F2.3 y preparación de F2.2 | Perfil de guardián con puntos simulados (patrón "Colección / Perfil") · cambio de avatar y alias, validados por reglas · backend: `schemas/events.py`, tabla de reglas de puntos y `POST /events` idempotente contra el emulador |
+
+**Criterio de salida:** ríos y sectores reales desde Firestore (F1.1) · la lección de prueba se recorre completa (F1.4) · el test de idempotencia del backend pasa.
+
+### Sprint 4 — Contenido II: mapa, fichas y puntos (F1.2 · F1.3 · F1.5 · F2.1 · F2.2)
+
+| Quién | Historia | Tareas |
+|---|---|---|
+| Cody | F1.2, F1.3 | Mapbox con los ríos (navy el Zamora, celeste el Malacatos), marcadores de sectores y filtros de capas · al tocar un marcador, tarjeta del sector y luego su ficha · ficha con pestañas Historia / Fauna / Amenazas / Voces y "Saber más" · telemetría de Mapbox desactivada · geolocalización solo bajo demanda y con consentimiento · en web, marcador de posición con la lista de sectores (con import condicional si el SDK no compila para web), para que `flutter run -d chrome` siga funcionando |
+| Josué | F1.5, F2.1 | Carga de lecciones y preguntas desde JSON (script + `POST /admin/content/*`; sin panel web en la v1) · `ProgressEventRepository` y `EventQueue` offline en `core/`, revisados por los tres · completar una lección emite `lesson_completed` |
+| Alberto | F2.2 | Motor de puntos completo: transacción, niveles y racha · escucha de `user_points` en la cabecera, Inicio y Perfil · pantalla de celebración de puntos (patrón "Resultado / Confirmación") |
+
+**Criterio de salida (Hito "MVP de contenido"):** mapa → ficha → lección → Gotas XP en la cabecera · reenviar el mismo evento no duplica puntos (F2.2) · el equipo crea una lección nueva sin tocar código (F1.5) · **prueba con usuarios n.º 1** (§6).
+**Dependencias nuevas:** `mapbox_maps_flutter` y persistencia local para la cola (`shared_preferences` o `drift`; decide Josué).
+
+### Sprint 5 — Jugar y calidad del agua (F2.4 · RF-05 · inicio de F3.2)
+
+| Quién | Historia | Tareas |
+|---|---|---|
+| Josué | F2.4 | Trivia por río o sector (patrón "Pregunta / Juego"): pregunta N de total, vidas, retroalimentación inmediata con explicación y opciones de al menos 48 de alto · resultado "Tu conocimiento suma" · envía las respuestas crudas en `quiz_completed`; el backend calcula los puntos |
+| Cody | RF-05 | Backend: `GET /water-quality/{riverId}` con `FakeWaterQualityProvider` (o el real, según D5) y caché en Firestore · pantalla "Sensores y calidad del agua" (patrón "Detalle de datos"): índice con unidad, interpretación en lenguaje llano, fuente visible y aviso de seguridad |
+| Alberto | F3.2 (inicio) | Catálogo de insignias en Firestore · evaluación de reglas en el motor · álbum de insignias: lograda, en progreso y bloqueada |
+
+**Criterio de salida:** el resultado del quiz queda registrado y suma puntos (F2.4) · cada métrica muestra unidad, interpretación y fuente.
+
+### Sprint 6 — Juegos, insignias, ranking y reportes (F3.1 · F3.2 · F3.3 · RF-07)
+
+| Quién | Historia | Tareas |
+|---|---|---|
+| Josué | F3.1 | Dos minijuegos: **Limpiador de ríos** (del wireframe) y **Sopa de letras** (del periódico) · configuración desde `games/{id}.configJson` · sin temporizador para `child` · ambos emiten `game_completed` |
+| Alberto | F3.2, F3.3 | Insignias completas y niveles con nombre ("Explorador de Cobre") · ranking seudonimizado por aula y global, en un documento agregado y con nota de privacidad (estándar §8.11) · moderación con `PATCH /admin/reports/{id}` · cerrar D6 |
+| Cody | RF-07 | "Nuevo reporte" (patrón "Formulario"): caja de seguridad primero, categoría con íconos, foto con firma de Cloudinary, ubicación con consentimiento y casilla de confirmación · adaptación para `child` (§2.3) · seguimiento Recibido → En revisión → Atendido · capa de reportes aprobados en el mapa |
+
+**Criterio de salida:** juego → progreso → puntos (F3.1) · la insignia aparece al cumplir su condición (F3.2) · el ranking no contiene uid ni datos personales, verificado con test de reglas (F3.3) · un reporte aprobado aparece en el mapa.
+**Dependencias nuevas:** `image_picker` en la app; `cloudinary` en el backend.
+
+### Sprint 7 — Misiones, mascota y tótems (F3.4 · F3.5 · D1)
+
+| Quién | Historia | Tareas |
+|---|---|---|
+| Cody + Josué | F3.4 | Reto diario en Inicio · misiones semanales y especiales · misiones ambientales ("conoce el río X y completa su quiz") con mapa del recorrido · jornadas de limpieza con "Unirme", siempre con el aviso "con una persona adulta" · el backend evalúa el cumplimiento |
+| Alberto + Josué | F3.5 | Mascota que reacciona a aciertos, errores y logros · animaciones de menos de 1 segundo que respetan "reducir movimiento" · medición de rendimiento en gama básica |
+| Cody + Alberto | Tótems (si se aprueba D1) | Escáner QR desde el botón central · validación del código en el backend con `totem_scanned` idempotente (un sello por tótem) · pantalla "Tótem encontrado" con dato secreto · álbum de sellos con progreso segmentado |
+
+**Criterio de salida:** una misión se inicia y se completa de punta a punta (F3.4) · las animaciones no bajan el rendimiento en gama básica (F3.5) · escanear el mismo tótem dos veces no duplica puntos · **prueba con usuarios n.º 2**, en un aula.
+**Dependencias nuevas:** `mobile_scanner` y la librería de animación elegida en D8.
+
+### Sprint 8 — Experiencia completa (F4.1 · F4.2 · F4.3 · F4.4)
+
+| Quién | Historia | Tareas |
+|---|---|---|
+| Alberto | F4.1, F4.4 | FCM y bandeja de notificaciones · recordatorios por cron de GitHub Actions con horario silencioso de 20:00 a 07:00 · aviso de cambio de estado de reporte · lectura en voz alta en lecciones, fichas y trivia · ajuste del tamaño de texto en Perfil · auditoría con TalkBack |
+| Cody | F4.2 | Persistencia offline de Firestore · descarga de lecciones · caché del mapa · sincronización de la `EventQueue` · prueba en modo avión |
+| Cody + Alberto | F4.3 | Vista docente y familia dentro de la app: crear aula con código, ver el progreso del aula o de los hijos vinculados (solo lo propio, garantizado por reglas) |
+| Josué | Contenido | Lecciones y banco de preguntas de los 12 sectores en tres dificultades · revisión docente · tercer juego (crucigrama o detective) solo si sobra tiempo |
+
+**Criterio de salida:** una lección descargada se completa sin señal y se sincroniza después (F4.2) · el flujo principal (onboarding → lección → trivia → perfil) se puede usar solo con TalkBack y con el texto al 130 %.
+**Dependencias nuevas:** `firebase_messaging`, `flutter_tts`.
+
+### Sprint 9 — Estabilización y publicación (F5.1 · F5.2 · F5.3)
+
+| Quién | Historia | Tareas |
+|---|---|---|
+| Alberto | F5.1 | **Prueba con usuarios n.º 3** y cierre de hallazgos |
+| Cody | F5.2, F5.3 | Bug bash, pruebas de integración y rendimiento · checklist de seguridad (TESTING_DEPLOYMENT §1.6) · ícono con `flutter_launcher_icons`, capturas y descripción · política de privacidad con el tratamiento de datos de menores · formulario de Seguridad de los datos y declaración de público objetivo (programa Familias) en Google Play |
+| Josué | — | Pulido de juegos y textos con docentes · revisión del microcopy contra el estándar (§10) |
+
+**Criterio de salida:** cero errores críticos abiertos (F5.2) · APK en Firebase App Distribution para docentes · app lista para revisión en Google Play (F5.3).
+
+---
+
+## 6. Pruebas con niños y jóvenes (F5.1, continuo)
+
+Hay tres sesiones planificadas (sprints 4, 7 y 9), más pruebas de pasillo cuando hagan falta.
+
+- **Permisos primero.** Autorización de la institución y consentimiento escrito de los representantes, pedidos en el Sprint 2. Docente presente, sin grabar rostros ni guardar nombres, con cuentas de prueba en `dev`.
+- **Formato.** 20 minutos por grupo pequeño con 3 a 5 tareas concretas ("encuentra el río Zamora en el mapa", "gana tus primeras Gotas XP"). Se observa sin ayudar y se pregunta "¿qué crees que pasa si tocas aquí?".
+- **Qué se mide.** Tareas completadas sin ayuda, toques hasta el objetivo, momentos de confusión, palabras que no entienden y si quieren seguir jugando.
+- **Quiénes.** Al menos un grupo de 8 a 12 años y otro de 13 a 17; en la tercera sesión, también docentes y familias.
+- **Registro.** `docs/user-testing/sesion-N.md`, del que salen issues priorizados para el sprint siguiente.
+
+---
+
+## 7. Línea de corte del MVP (si falta tiempo)
+
+**No se recorta**, porque es la promesa de la v1 y lo que protege a los niños: F0 completo · ríos, mapa y fichas · lecciones y trivia · eventos y puntos seguros · calidad del agua (aunque sea con datos editoriales) · reportes con moderación · insignias básicas · offline básico (persistencia de Firestore) · checklist infantil §2.1 · toda la fase F5.
+
+**Se recorta en este orden** si el calendario aprieta:
+
+1. Canjes en el mundo real (D6).
+2. Tercer minijuego y relatos interactivos.
+3. Vista docente y familia (F4.3), que se reemplaza por una exportación CSV desde el backend.
+4. Notificaciones push (F4.1; RF-10 ya las marcaba como fase 2).
+5. Tótems QR (D1); el botón central abriría el reto diario.
+6. Mascota animada (F3.5), que queda como mascota estática.
+7. Segundo minijuego.
+
+---
+
+## 8. Riesgos del plan
+
+| Riesgo | Mitigación |
+|---|---|
+| Escribir contenido en dos niveles para 12 sectores es mucho trabajo y no es código | Carril de contenido en todos los sprints: cada dueño carga el contenido de su módulo; se pide apoyo a estudiantes del taller y revisión docente |
+| Los permisos para probar con menores llegan tarde | Pedirlos en el Sprint 2 para la sesión del Sprint 4 |
+| Los tótems físicos dependen de terceros | Probar con QR impresos en la universidad; la app no depende de que los tótems existan |
+| Mapbox y las animaciones pesan en teléfonos de gama básica | Conseguir un dispositivo de referencia en el Sprint 1 y medir desde el Sprint 4 |
+| Arranque lento del backend gratuito (Render) | Cola de eventos con interfaz optimista (ADR-0004) |
+| Cambios del wireframe a mitad de camino | El estándar es la fuente de verdad visual; los cambios grandes entran como enmienda al estándar, no en PRs sueltos |
+| Alberto concentra muchas historias (F0.2, F2.2, F2.3, F3.2, F3.3, F4.1, F4.4, F5.1) | Revisar la carga al cerrar cada sprint; Josué apoya en F3.5 y Cody en F4.3 |
+
+---
+
+## 9. Mantenimiento de este plan
+
+- Se actualiza al cerrar cada sprint: marcar lo hecho, mover lo pendiente y registrar las decisiones D1–D10 a medida que se cierran.
+- Las decisiones de arquitectura se registran como ADR en `docs/adr/`; las visuales, como enmienda a `ESTANDAR_DE_DISENO.md`.

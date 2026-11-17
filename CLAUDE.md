@@ -1,6 +1,9 @@
 # CLAUDE.md — Guardianes del Río
 
-App móvil educativa sobre los ríos de Loja (Ecuador) para niños/jóvenes. Equipo universitario de 3 devs con **división vertical por features**: Cody (ríos/mapa/calidad del agua), Josué (lecciones/juegos/misiones), Alberto (auth/perfil/gamificación/notificaciones).
+App móvil educativa sobre los ríos de Loja (Ecuador). Equipo universitario de 3 devs con **división vertical por features**: Cody (ríos/mapa/calidad del agua), Josué (lecciones/juegos/misiones), Alberto (auth/perfil/gamificación/notificaciones).
+
+**Público:** todo público, pero se diseña primero para niños (8–12) y jóvenes (13–17). Toda pantalla cumple el checklist de experiencia infantil y la guía de contenido en dos niveles de `docs/PLAN_DE_IMPLEMENTACION.md` §2.
+**Solo móvil:** Android (prioritario, gama básica como referencia) e iOS, orientación vertical, probado a 360 de ancho. Sin escritorio y sin web como producto; la administración de la v1 es por scripts y API. **Web se usa solo para desarrollo** (`flutter run -d chrome`, sin emulador de Android): lo que no soporta web (Mapbox, FCM, cámara) va detrás de su DataSource con un sustituto, y `kIsWeb` nunca aparece en Domain ni en los ViewModels. Rendimiento, permisos y gestos se validan en un Android físico por USB (§2.5 del plan).
 
 ## Stack (decidido — no proponer alternativas sin ADR nuevo)
 
@@ -12,6 +15,8 @@ App móvil educativa sobre los ríos de Loja (Ecuador) para niños/jóvenes. Equ
 
 ## Documentos de referencia (leer antes de diseñar o cambiar algo)
 
+- `docs/PLAN_DE_IMPLEMENTACION.md` — sprints, quién hace qué, decisiones pendientes (D1–D10), línea de corte del MVP.
+- `docs/ESTANDAR_DE_DISENO.md` — **única fuente de verdad visual**: tokens, componentes, patrones de pantalla, navegación (Inicio·Mapa·[Escanear]·Jugar·Perfil). La UI no usa valores fuera de él.
 - `docs/architecture/ARCHITECTURE.md` — capas, flujos, responsabilidades Firebase vs API.
 - `docs/architecture/PROJECT_STRUCTURE.md` — dónde vive cada pieza (seguir exactamente).
 - `docs/architecture/DATA_MODEL.md` — entidades y colecciones Firestore.
@@ -56,5 +61,6 @@ firebase deploy --only firestore:rules        # solo desde main
 
 ## Estado actual
 
-- Scaffold Flutter por defecto en `guardianes_del_rio/` (sin dependencias todavía); `backend/`, `firebase/` y `.github/workflows/` aún no existen — crearlos siguiendo PROJECT_STRUCTURE.md cuando empiece F0.
-- Pendientes conocidos: proveedor real de calidad del agua (mientras tanto `FakeWaterQualityProvider` con `source: "editorial"`), proceso de verificación de docentes, contenido del río Punzara (decisión editorial).
+- `guardianes_del_rio/`: base de `core/` (Failure, AppConfig, AppUser, ProgressEvent + test), 11 carpetas de features solo con README (las subcarpetas `domain/data/presentation` se crean con la primera pieza), `assets/{logos,icons,images}` declarado en el pubspec. Sin dependencias externas todavía. Aún conserva las carpetas `windows/`, `linux/` y `macos/` del scaffold (se quitan en el Sprint 1); `web/` se mantiene para desarrollo.
+- `backend/`, `firebase/` y `.github/workflows/` aún no existen: se crean en el Sprint 1 siguiendo PROJECT_STRUCTURE.md.
+- Brechas abiertas entre el estándar de diseño y la arquitectura: tótems QR y canjes no están todavía en DATA_MODEL ni en API_CONTRACTS (decisiones D1 y D6 del plan).
