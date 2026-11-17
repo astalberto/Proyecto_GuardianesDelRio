@@ -202,3 +202,26 @@ erDiagram
 | `User.role` | `users/{uid}` (origen: custom claims) | Mostrar rol en UI sin decodificar token | Backend, al asignar rol |
 
 Cualquier otra duplicación requiere justificarse aquí vía PR.
+
+## 4. PROPUESTA (pendiente de aprobación de los 3): contenido editorial del periódico
+
+> Estado: **borrador, no aprobado**. Cambia el contrato de datos, así que requiere el PR aprobado por Cody, Josué y Alberto. Ya está cargado en `guardianes-del-rio-dev` (seed de `firebase/seeds/`, script `backend/scripts/seed_firestore.py`) solo para poder desarrollar contra datos reales. Esquema completo en `firebase/seeds/README.md`.
+
+### Colecciones nuevas
+
+| Colección | ID | Contenido | Escribe | Lee |
+|---|---|---|---|---|
+| `zones/{zoneId}` | `sur`, `centro`, `norte` | `order`, `code`, `name`, `title`, `rivers[]`, `sectorIds[]`, `gameId` | Solo backend/seed | Usuario autenticado |
+| `sectors/{sectorId}` | `A1`…`A4`, `B1`…`B3`, `C1`…`C6` | `zoneId`, `order`, `name`, `headline`, `rivers[]`, `sections[]`, `news[]`, `services` (`coverage`, `proximity[]`, `landmarks[]`), `species[]` (embebidas), `testimonies[]`, `source.pages[]` + campos opcionales por sector | Solo backend/seed | Usuario autenticado |
+| `games/{gameId}` | `A5`, `B4`, `C7` | `zoneId`, `title`, `activities[]` (`type` ∈ quiz, word_search, crossword, true_false, open_questions, maze, spot_the_errors, match_lines, visual_challenge, comic, story, joke, fun_fact; `requiresImage`), `closingPhrase?` | Solo backend/seed | Usuario autenticado |
+| `content/{docId}` | `home`, `about` | Textos de inicio y créditos del periódico | Solo backend/seed | Usuario autenticado |
+
+Todos los documentos llevan `updatedAt` (timestamp del servidor). `dataQuality` (notas internas de revisión) **nunca se sube**.
+
+### Conflictos con este documento a resolver antes de aprobar
+
+1. **Sector:** §1 lo define como subcolección `rivers/{riverId}/sectors/{sectorId}` con ID slug (`capuli-ii`) y `zone` ∈ `south|center|north`. La propuesta lo deja en una colección `sectors` de primer nivel con ID del periódico (`A1`) y `zoneId` ∈ `sur|centro|norte`, porque un sector puede tocar varios ríos (`rivers[]`). Hay que elegir uno y actualizar §0, §1 y §2.
+2. **Game (dueño: Josué):** §1 define `games/{gameId}` con `name`, `type`, `configJson`, `pointsRule`, `published`. Los juegos del periódico son "páginas de actividades" (`activities[]`) sin `pointsRule` ni `published`. Opciones: (a) unificar el esquema agregando `activities[]`, `pointsRule` y `published`, o (b) renombrar los editoriales (ej. `zone_activities`).
+3. **Species:** §1 tiene una colección `species` con N–N hacia Sector (`speciesIds[]`); la propuesta embebe las especies en cada sector. Se puede extraer a `species` más adelante si hace falta reutilizarlas.
+4. **Reglas:** `firebase/firestore.rules` de esta rama solo cubre estas 4 colecciones (lectura autenticada, sin escritura). La matriz completa de SECURITY.md §3 sigue pendiente.
+5. **Privacidad (LOPDP / regla 7):** los sectores B2 y C3 incluyen nombres de menores (Brithany, 17; José Miguel, 10). Falta el consentimiento antes de cualquier carga a prod.
