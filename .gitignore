@@ -1,0 +1,17 @@
+# Secretos (SECURITY.md §6) — nunca commitear
+.env
+*.serviceaccount.json
+*-firebase-adminsdk-*.json
+service-account*.json
+
+# Python
+.venv/
+__pycache__/
+
+# Node (tests de reglas en firebase/)
+node_modules/
+
+# Firebase CLI / Emulator Suite
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
