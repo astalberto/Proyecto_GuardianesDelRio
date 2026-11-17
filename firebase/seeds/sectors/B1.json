@@ -1,0 +1,345 @@
+{
+  "id": "B1",
+  "zoneId": "centro",
+  "order": 1,
+  "name": "Sector El León",
+  "rivers": [
+    "malacatos"
+  ],
+  "headline": "El León bajo el agua",
+  "sections": [
+    {
+      "id": "el-leon-bajo-el-agua",
+      "title": "El León bajo el agua",
+      "paragraphs": [
+        "Cuando las lluvias se intensifican, el río se convierte en una amenaza. El aumento del caudal arrastra palos, troncos y arena que se acumulan en los puentes, provocando desbordamientos y afectaciones al entorno urbano."
+      ]
+    },
+    {
+      "id": "costo-ambiental",
+      "title": "Agua en peligro: el costo ambiental del progreso en Loja",
+      "paragraphs": [
+        "Han transcurrido varias décadas desde que el río Malacatos quedó integrado al crecimiento urbano del sector El León. Con el paso de los años, el cauce ha convivido de forma constante con la expansión de la ciudad, el aumento del tránsito y la actividad comercial. Sin embargo, esta relación no ha estado exenta de conflictos.",
+        "Desde hace más de veinte años, los moradores y comerciantes del sector enfrentan problemas recurrentes durante la temporada invernal, cuando las lluvias intensas provocan el desbordamiento del río, arrastrando lodo, residuos y afectando la movilidad. Aunque los eventos varían en intensidad, el riesgo persiste en el tiempo, evidenciando una problemática que no ha sido resuelta de manera definitiva."
+      ]
+    },
+    {
+      "id": "resistiendo",
+      "title": "Resistiendo a las inundaciones",
+      "paragraphs": [
+        "El tramo del río Malacatos en el sector El León presenta una problemática ambiental persistente. La contaminación por descargas residuales y desechos sólidos ha deteriorado la calidad del agua y su entorno. En época invernal, las lluvias provocan desbordamientos que afectan viviendas, comercios y vías cercanas, evidenciando la necesidad de acciones de prevención y recuperación."
+      ]
+    },
+    {
+      "id": "suelo-activo",
+      "kicker": "Suelo activo",
+      "title": "Ocupar el suelo y convivir con el río: una relación urbana que se tensiona cada temporada de lluvias en El León",
+      "paragraphs": [
+        "El sector El León forma parte del tejido urbano consolidado del centro de Loja y se caracteriza por una intensa ocupación del suelo y una dinámica activa durante todo el día. Su localización ha favorecido la concentración de usos residenciales, comerciales y de servicios, configurando un entorno urbano compacto y funcional.",
+        "El uso del suelo presenta una condición mixta, donde la vivienda convive con actividades económicas y de servicios, generando un flujo constante de personas y movilidad. Esta combinación de usos fortalece la vitalidad del sector, pero también incrementa la presión sobre el espacio construido y el espacio público.",
+        "El uso mixto predomina con un 40%, seguido del uso residencial (25%) y comercial (18%), lo que confirma la vocación central del sector como un área de intercambio y permanencia. Los usos de servicios representan el 10% y los espacios recreativos apenas el 7%, lo que evidencia una limitada disponibilidad de áreas libres y de esparcimiento dentro de un territorio densamente ocupado."
+      ]
+    },
+    {
+      "id": "voces-del-territorio",
+      "title": "Voces del territorio: relatos y percepciones de El León",
+      "paragraphs": [
+        "El sector ha cambiado mucho en los últimos años: pasó de ser un lugar tranquilo, con campos y huertos, a un espacio más urbanizado, con mayor actividad comercial. Aunque conserva su ambiente de barrio, el tráfico se ha intensificado y, cuando llueve, la cercanía del río genera inundaciones que afectan a viviendas y negocios."
+      ]
+    },
+    {
+      "id": "entre-pendientes-y-desbordes",
+      "kicker": "El río y su borde",
+      "title": "Entre pendientes y desbordes",
+      "paragraphs": [
+        "La topografía del sector influye directamente en el comportamiento del río y en los procesos de inundación, ya que las pendientes y cotas bajas favorecen la acumulación y el desbordamiento del agua durante las lluvias. Las secciones transversales permiten entender la relación entre el cauce, el terreno y la ocupación urbana, identificando los puntos más vulnerables y apoyando el análisis para la mitigación del riesgo de inundaciones. Este enfoque facilita la lectura del territorio y aporta criterios para una planificación urbana más consciente frente a las dinámicas naturales del río."
+      ],
+      "items": [
+        "Alonso de Mercadillo",
+        "Puente vulnerable",
+        "Parada de transporte público",
+        "Acumulación de residuos",
+        "Av. Manuel Agustín Aguirre"
+      ]
+    },
+    {
+      "id": "lo-que-fluye",
+      "title": "Lo que fluye y lo que se estanca",
+      "paragraphs": [],
+      "items": [
+        "La falta de espacios libres",
+        "Mayores impactos por desbordamientos",
+        "Relación frágil entre infraestructura, agua y paisaje",
+        "Tejido urbano continuo"
+      ]
+    }
+  ],
+  "landUse": [
+    {
+      "use": "mixto",
+      "pct": 40
+    },
+    {
+      "use": "residencial",
+      "pct": 25
+    },
+    {
+      "use": "comercial",
+      "pct": 18
+    },
+    {
+      "use": "servicios",
+      "pct": 10
+    },
+    {
+      "use": "recreativo",
+      "pct": 7
+    }
+  ],
+  "services": {
+    "coverage": {
+      "sewerage": true,
+      "drinkingWater": true,
+      "wasteCollection": true,
+      "electricity": true
+    },
+    "proximity": [
+      {
+        "service": "market",
+        "label": "Mercado",
+        "walkMin": 10,
+        "driveMin": 5
+      },
+      {
+        "service": "health_center",
+        "label": "Centro de salud",
+        "walkMin": 10,
+        "driveMin": 5
+      },
+      {
+        "service": "public_high_school",
+        "label": "Colegio público",
+        "walkMin": 5,
+        "driveMin": 2
+      },
+      {
+        "service": "bus_stop",
+        "label": "Parada de transporte",
+        "walkMin": 13,
+        "driveMin": 1
+      },
+      {
+        "service": "city_center",
+        "label": "Centro",
+        "walkMin": 15,
+        "driveMin": 5
+      },
+      {
+        "service": "public_school",
+        "label": "Escuela pública",
+        "walkMin": 5,
+        "driveMin": 2
+      }
+    ]
+  },
+  "species": [
+    {
+      "commonName": "Casuarina",
+      "scientificName": "Casuarina equisetifolia",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Fresno",
+      "scientificName": "Fraxinus chinensis Roxb.",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Grevillea",
+      "scientificName": "Grevillea robusta A. Cunn. ex R. Br.",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Fresno blanco",
+      "scientificName": "Fraxinus americana L.",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Arabisco",
+      "scientificName": "Jacaranda mimosifolia",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Faique",
+      "scientificName": "Vachellia macracantha",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Sauce",
+      "scientificName": "Salix humboldtiana Willd.",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Ficus",
+      "scientificName": "Ficus benjamina Willd.",
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Aliso, encina",
+      "scientificName": "Alnus acuminata Kunth",
+      "kind": "flora",
+      "origin": null
+    }
+  ],
+  "testimonies": [
+    {
+      "author": null,
+      "age": null,
+      "quote": "Antes el sector era más tranquilo; hoy es un punto activo de la ciudad, con ventajas para el comercio, pero con menos espacios para detenerse y estar."
+    }
+  ],
+  "dataQuality": {
+    "needsReview": [
+      "crossSections: 'A.Ve' se interpretó como 'Área verde'.",
+      "Proximidad: el tiempo en vehículo al centro aparece como '5' sin el símbolo de minutos."
+    ]
+  },
+  "source": {
+    "pages": [
+      "B1"
+    ]
+  },
+  "urbanEvolution": [
+    {
+      "year": 1952,
+      "builtPct": 80,
+      "openPct": 20,
+      "note": "El 80% del suelo urbano está ocupado por edificaciones y solo un 20% permanece libre, reflejando una alta densidad constructiva que reduce los espacios abiertos y de área verde."
+    },
+    {
+      "year": 1998,
+      "builtPct": 90,
+      "openPct": 10,
+      "note": "El 90% del suelo urbano se encuentra ocupado por edificaciones y solo un 10% permanece libre, evidenciando una expansión acelerada."
+    },
+    {
+      "year": 2020,
+      "builtPct": 95,
+      "openPct": 5,
+      "note": "El 95% del suelo urbano está ocupado por edificaciones y solo un 5% queda libre, reflejando una ocupación casi total del territorio y una pérdida crítica de espacios naturales."
+    }
+  ],
+  "crossSections": [
+    {
+      "id": "A-A",
+      "elements": [
+        {
+          "label": "Acera",
+          "widthM": 7.7
+        },
+        {
+          "label": "Calle",
+          "widthM": 9.0
+        },
+        {
+          "label": "Área verde",
+          "widthM": 1.6
+        },
+        {
+          "label": "Acera",
+          "widthM": 3
+        },
+        {
+          "label": "Río",
+          "widthM": 10.2
+        },
+        {
+          "label": "Acera",
+          "widthM": 3
+        },
+        {
+          "label": "Área verde",
+          "widthM": 1.6
+        },
+        {
+          "label": "Calle",
+          "widthM": 10.0
+        },
+        {
+          "label": "Acera",
+          "widthM": 7.3
+        }
+      ]
+    },
+    {
+      "id": "B-B",
+      "elements": [
+        {
+          "label": "Acera",
+          "widthM": 7.7
+        },
+        {
+          "label": "Calle",
+          "widthM": 9.0
+        },
+        {
+          "label": "Acera",
+          "widthM": 1.5
+        },
+        {
+          "label": "Talud",
+          "widthM": 4.1
+        },
+        {
+          "label": "Río",
+          "widthM": 10.2
+        },
+        {
+          "label": "Talud",
+          "widthM": 4.1
+        },
+        {
+          "label": "Acera",
+          "widthM": 2.1
+        },
+        {
+          "label": "Calle",
+          "widthM": 10.0
+        },
+        {
+          "label": "Acera",
+          "widthM": 7.3
+        }
+      ]
+    }
+  ],
+  "perceptionStats": [
+    {
+      "label": "Contaminación / malos olores",
+      "pct": 55
+    },
+    {
+      "label": "Centro urbano",
+      "pct": 50
+    },
+    {
+      "label": "Predominio vehicular",
+      "pct": 40
+    },
+    {
+      "label": "Inundaciones",
+      "pct": 35
+    },
+    {
+      "label": "Paisaje natural",
+      "pct": 25
+    }
+  ]
+}

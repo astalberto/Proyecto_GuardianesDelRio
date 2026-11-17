@@ -1,0 +1,334 @@
+{
+  "id": "A1",
+  "zoneId": "sur",
+  "order": 1,
+  "name": "Sector Capulí II",
+  "rivers": [
+    "malacatos"
+  ],
+  "headline": "El Capulí: de zona rural olvidada a barrio en crecimiento",
+  "sections": [
+    {
+      "id": "evolucion-urbana",
+      "title": "El Capulí: de zona rural olvidada a barrio en crecimiento",
+      "paragraphs": [
+        "Hasta la década de 1990, el barrio El Capulí se reconocía principalmente como una zona verde, sin vocación urbanizable. En 1997, la ampliación del perímetro urbano incrementó en aproximadamente un 56% la superficie urbana, incorporando el sector sin criterios claros de planificación. Posteriormente, en 2008, El Capulí fue declarado área de reserva urbana para la conservación de espacios naturales cercanos a la ciudad, y en 2009 se incluyó de manera general en el Plan de Ordenamiento Urbano de Loja, aunque sin un desarrollo detallado.",
+        "El crecimiento urbano ha sido limitado y disperso, concentrado principalmente a lo largo de la vía hacia Vilcabamba, con escasa consolidación debido a la insuficiente intervención municipal y a la falta de definición de servicios básicos. A partir de la Av. Reinaldo Espinoza se evidencia una mayor dispersión de asentamientos vinculados a la proximidad del río Malacatos y la quebrada Namanda, en un territorio que combina zonas protegidas y no urbanizables."
+      ]
+    },
+    {
+      "id": "fuente-de-vida",
+      "title": "Río Malacatos, nuestra fuente de vida",
+      "paragraphs": [
+        "Antes de la plena expansión de los servicios públicos, el río no solo era una fuente de agua para riego de los huertos y cultivos, manteniendo la vocación agrícola del barrio, sino que también era utilizado para diversas necesidades domésticas. Esta cercanía al recurso natural fundamental cimentó una relación directa con el entorno, convirtiéndolo en un elemento central para solventar las necesidades básicas y sustentar la vida del campo que aún caracteriza a la comunidad."
+      ]
+    },
+    {
+      "id": "pulso-del-barrio",
+      "kicker": "El pulso del barrio",
+      "title": "Entre la vida urbana y la herencia rural",
+      "paragraphs": [
+        "El Capulí no ha renunciado a su identidad rural. La manera de vivir en este sector es un híbrido único: sus residentes se benefician de la cercanía a los centros laborales, educativos y comerciales de la ciudad, pero su cotidianidad sigue marcada por los hábitos agrarios. No es raro que las mañanas comiencen con el cuidado de huertos familiares, la atención de pequeños corrales de animales o el mantenimiento de vastas áreas verdes que actúan como reguladores térmicos y visuales."
+      ]
+    },
+    {
+      "id": "dialogos-cotidianos",
+      "title": "Diálogos cotidianos: habitar junto a la orilla",
+      "paragraphs": [
+        "El barrio El Capulí se erige como un fascinante enclave donde la proximidad geográfica a la ciudad de Loja coexiste con un profundo arraigo a las costumbres y modos de vida del campo, a pesar de su incorporación gradual al perímetro de influencia urbana, evidenciada por la mejora de vías y la presencia de servicios básicos."
+      ],
+      "items": [
+        "Agricultura",
+        "Ganadería",
+        "Lavado de oro"
+      ]
+    },
+    {
+      "id": "geografia-del-borde",
+      "kicker": "Geografía del borde",
+      "title": "El desafío de habitar la pendiente",
+      "paragraphs": [
+        "La topografía del polígono es muy notoria por altitud y su irregular perfil, con pendientes \"más altas\" desde 47% y altas desde 32%, lo que provoca dentro del polígono áreas propensas a deslizamiento. Las montañas a los alrededores del polígono forman una hoya; en su zona más baja, cercana a la vía, se encuentran las viviendas rurales, las cuales se colocan en estas zonas peligrosas debido al fácil acceso a la tierra y a extensiones de terreno amplias, lo que les permite desarrollar la agricultura y la ganadería pese a encontrarse muy apartados del resto del barrio."
+      ]
+    },
+    {
+      "id": "simbiosis-urbana",
+      "title": "Simbiosis urbana: el diálogo entre el barrio y su contexto natural",
+      "paragraphs": []
+    },
+    {
+      "id": "paisaje-biodiverso",
+      "kicker": "Paisaje biodiverso",
+      "title": "La estructura ecológica que sostiene al sector",
+      "paragraphs": [
+        "Este sector presenta condiciones climáticas particulares que favorecen el desarrollo de una biodiversidad adaptada a ambientes templados y ligeramente áridos. La combinación de áreas urbanas, zonas residenciales con huertos familiares, quebradas y espacios verdes ha generado un mosaico de hábitats donde coexisten especies nativas y algunas introducidas que se han naturalizado con el tiempo. A pesar de la creciente urbanización, el barrio conserva elementos de su patrimonio natural que se manifiestan en la presencia de árboles frutales tradicionales, arbustos medicinales y una variada fauna, especialmente aves, que han logrado adaptarse a la convivencia con el ser humano."
+      ]
+    }
+  ],
+  "affectedZones": [
+    "Contaminación por desagües e isla de sedimentos",
+    "Agua contaminada y mal olor",
+    "Contaminación de basura",
+    "Zona de deslaves"
+  ],
+  "slopes": [
+    {
+      "level": "muy_alta",
+      "label": "Pendiente muy alta",
+      "minPct": 47,
+      "maxPct": 81
+    },
+    {
+      "level": "alta",
+      "label": "Pendiente alta",
+      "minPct": 32,
+      "maxPct": 47
+    },
+    {
+      "level": "media",
+      "label": "Pendiente media",
+      "minPct": 18,
+      "maxPct": 32
+    },
+    {
+      "level": "baja",
+      "label": "Pendiente baja",
+      "minPct": 10,
+      "maxPct": 14
+    }
+  ],
+  "protectionMargins": [
+    {
+      "element": "quebrada",
+      "widthM": "10-15"
+    },
+    {
+      "element": "río",
+      "widthM": "30"
+    }
+  ],
+  "services": {
+    "coverage": {
+      "sewerage": false,
+      "drinkingWater": true,
+      "wasteCollection": true,
+      "electricity": true
+    },
+    "proximity": [
+      {
+        "service": "restaurant",
+        "label": "Restaurante",
+        "walkMin": 3,
+        "driveMin": 0.5
+      },
+      {
+        "service": "health_center",
+        "label": "Centro de salud",
+        "walkMin": 27,
+        "driveMin": 3
+      },
+      {
+        "service": "private_high_school",
+        "label": "Colegio privado",
+        "walkMin": 6,
+        "driveMin": 1
+      },
+      {
+        "service": "bus_stop",
+        "label": "Parada de transporte",
+        "walkMin": 1,
+        "driveMin": 0.5
+      },
+      {
+        "service": "city_center",
+        "label": "Centro",
+        "walkMin": 30,
+        "driveMin": 10
+      },
+      {
+        "service": "church",
+        "label": "Iglesia",
+        "walkMin": 5,
+        "driveMin": 1
+      }
+    ],
+    "landmarks": [
+      "Escuela Dorotea Carrión",
+      "Lavadora ecológica",
+      "Restaurante El Arca",
+      "Colegio San Gerardo",
+      "Iglesia Santa Cruz"
+    ]
+  },
+  "species": [
+    {
+      "commonName": "Faique",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Falso laurel",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Higuera",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Capulí",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Café",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Eucalipto azul",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": null
+    },
+    {
+      "commonName": "Tórtola orejuda",
+      "scientificName": null,
+      "kind": "fauna",
+      "origin": null
+    },
+    {
+      "commonName": "Mirlo grande",
+      "scientificName": null,
+      "kind": "fauna",
+      "origin": null
+    },
+    {
+      "commonName": "Colibrí (varias especies)",
+      "scientificName": null,
+      "kind": "fauna",
+      "origin": null
+    },
+    {
+      "commonName": "Stenocercus",
+      "scientificName": "Stenocercus",
+      "kind": "fauna",
+      "origin": null
+    }
+  ],
+  "testimonies": [
+    {
+      "author": "Sra. María",
+      "age": null,
+      "quote": "La basura y desechos siempre llegan a donde tengo mis cultivos y se llena de mal olor."
+    },
+    {
+      "author": "Sr. Joaquín",
+      "age": null,
+      "quote": "Antes mi mujer bañaba a mis hijos en el río, ahora ya no se puede por la suciedad."
+    }
+  ],
+  "dataQuality": {
+    "needsReview": []
+  },
+  "source": {
+    "pages": [
+      "A1"
+    ]
+  },
+  "problemMap": [
+    {
+      "label": "Confluencia de aguas limpias y contaminadas"
+    },
+    {
+      "label": "Contaminación por basura",
+      "quote": "Sra. María"
+    },
+    {
+      "label": "Contaminación por desprendimiento de la montaña"
+    },
+    {
+      "label": "Contaminación de ríos por desagües de vivienda",
+      "quote": "Sr. Joaquín"
+    }
+  ],
+  "streams": [
+    "Quebrada Las Violetas",
+    "Quebrada Namada"
+  ],
+  "walkingRadii": [
+    {
+      "radiusM": 150,
+      "walkMin": 15
+    },
+    {
+      "radiusM": 250,
+      "walkMin": 25
+    },
+    {
+      "radiusM": 450,
+      "walkMin": 45
+    }
+  ],
+  "hydrology": [
+    {
+      "type": "Vertientes",
+      "pct": 13
+    },
+    {
+      "type": "Quebradas",
+      "pct": 26.1
+    },
+    {
+      "type": "Río",
+      "pct": 60.9
+    }
+  ],
+  "crossSections": [
+    {
+      "id": "A",
+      "elements": [
+        "Edificaciones",
+        "Sendero",
+        "Vía de integración",
+        "Área verde",
+        "Río",
+        "Vía",
+        "Edificaciones",
+        "Área verde"
+      ]
+    },
+    {
+      "id": "B",
+      "elements": [
+        "Área verde",
+        "Quebrada",
+        "Área verde",
+        "Vía de integración",
+        "Río",
+        "Vía",
+        "Edificaciones",
+        "Área verde"
+      ],
+      "note": "Riesgo de deslave"
+    },
+    {
+      "id": "C",
+      "elements": [
+        "Área verde",
+        "Vía de integración",
+        "Río",
+        "Vía",
+        "Edificaciones",
+        "Sendero",
+        "Área verde"
+      ]
+    }
+  ]
+}

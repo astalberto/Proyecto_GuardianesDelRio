@@ -1,0 +1,370 @@
+{
+  "id": "B3",
+  "zoneId": "centro",
+  "order": 3,
+  "name": "Sector El Mayorista",
+  "rivers": [
+    "zamora"
+  ],
+  "headline": "Entre memorias y el abandono",
+  "sections": [
+    {
+      "id": "memorias-y-abandono",
+      "title": "Entre memorias y el abandono",
+      "paragraphs": [
+        "En la década de los 60, el sector Mayorista de la ciudad de Loja ya se consolidaba como uno de los núcleos más dinámicos de la ciudad, por su ubicación estratégica sobre el antiguo llamado \"Carretero Norte\", vía principal que conectaba el sur con el norte del país. Su cercanía al sector de \"El Valle\", uno de los primeros en asentarse y expandirse, impulsó su crecimiento.",
+        "En aquel entonces, el entorno relacionaba las dinámicas socioeconómicas con el suelo agrícola, favorecido por la presencia de los ríos Zamora y Malacatos, cuya intersección dio origen al histórico \"Puente Bolívar\", actualmente \"Puerta de la Ciudad\". Antiguamente, en el sector funcionaba una plaza de ganado rodeada de terrenos fértiles y cultivos a orillas del río Zamora.",
+        "Sin embargo, las obras de canalización emprendidas desde los años 60 transformaron radicalmente el paisaje. La semicanalización del río Zamora y la construcción de la Av. Orillas del Zamora marcaron la pérdida de amplias e importantes áreas agrícolas, convirtiendo al cauce en un nuevo eje de expansión urbana de una \"Loja moderna\".",
+        "Cada invierno, las crecidas del río muestran escenarios catastróficos para el sector, dejando las calles, comercios y viviendas cubiertas de lodo, afectando gravemente su calidad de vida. Además, la escasez de áreas verdes y las dinámicas comerciales del sector han condenado al río Zamora a convertirse en un foco activo de contaminación, dejando de lado la oportunidad de aprovechar sus orillas para recorrerlas.",
+        "Hoy, el Mayorista continúa siendo un punto importante para la ciudad, símbolo de su carácter comercial, pero también muestra un testimonio de los retos ambientales y urbanos que enfrenta la ciudad de Loja, entre el cauce y la ciudad. \"¿Cuánto más podrá el Mayorista mirar al río sin reconocer en su cauce el reflejo de sus propias heridas?\""
+      ]
+    },
+    {
+      "id": "influencia-del-comercio",
+      "kicker": "Servicios urbanos",
+      "title": "Influencia del comercio",
+      "paragraphs": [
+        "El barrio Mayorista, uno de los sectores con mayor movimiento económico de la ciudad de Loja, ha experimentado una transformación en el uso de suelos. Debido a la ubicación estratégica del mercado Gran Colombia en el sector, se impulsó el crecimiento urbano de ocupación comercial y posteriormente residencial.",
+        "Al revisar el mapa del sector se observa una alta concentración de equipamientos: centros educativos, espacios de salud, centros de abastecimiento y parques. Asimismo, en las áreas más cercanas al río Zamora y a la vía principal se concentran múltiples viviendas de uso mixto que coexisten con bodegas y locales comerciales, lo que hace especialmente visible la diversidad de usos del suelo en el eje Mayorista.",
+        "La influencia del comercio ha sido un motor clave en el desarrollo de esta área y a su vez genera problemas de congestión vehicular, transporte público, reducción del verde público y embaulamiento del río, que posteriormente en época de lluvia se desborda.",
+        "A pesar de la vitalidad económica que el desarrollo trajo, el barrio Mayorista está rodeado por algunas zonas que conservan un carácter residencial con una estructura urbana más tranquila, que sufren impactos indirectos del crecimiento comercial: el aumento del ruido, pérdida de áreas verdes, invasión de aceras y transformación de viviendas en locales comerciales. Todo ello deteriora la calidad del espacio público y la función habitacional del entorno, reflejando la falta de planificación y regulación."
+      ],
+      "areas": [
+        {
+          "id": "A",
+          "name": "Mercado Mayorista",
+          "character": "Fuerza y dinamismo"
+        },
+        {
+          "id": "B",
+          "name": "Ciudadela del Maestro",
+          "character": "Orden y quietud"
+        },
+        {
+          "id": "C",
+          "name": "El Valle",
+          "character": "Transición y más vida de barrio"
+        }
+      ]
+    },
+    {
+      "id": "conflictos-del-habitar",
+      "title": "Conflictos del habitar frente al río Zamora",
+      "subtitle": "El río, fuente de vida y de constante peligro",
+      "paragraphs": [
+        "El sector Mayorista en la actualidad enfrenta un importante deterioro ambiental y social. El río que lo cruza está contaminado por aguas servidas y desechos del comercio, mientras sus muros, hoy en ruinas, evidencian el abandono. Los olores, el ruido y la falta de limpieza y mantenimiento agravan el panorama. La venta informal y la presencia de personas vulnerables aumentan el desorden urbano, en un entorno donde escasean los espacios públicos y las áreas verdes que den espacio al crecimiento del río."
+      ],
+      "issues": [
+        "Caminerías inaccesibles",
+        "Congestión vehicular",
+        "Informalidad",
+        "Inseguridad",
+        "Espacio público ineficiente",
+        "Escasez de áreas verdes",
+        "Muros ciegos",
+        "Inundaciones",
+        "Contaminación"
+      ],
+      "comic": [
+        "El río Malacatos parece tranquilo",
+        "Pero cuando llueve…",
+        "Casas, calles, todo en peligro."
+      ],
+      "items": [
+        "Los restos de los muros alteran el paso natural del agua, afectando puentes e infraestructura."
+      ]
+    },
+    {
+      "id": "fragmentos-de-verde",
+      "title": "Fragmentos de verde en el Mayorista",
+      "paragraphs": [
+        "La vegetación refleja una combinación de especies nativas e introducidas que han logrado adaptarse a las condiciones de la zona."
+      ],
+      "items": [
+        "Sección A-A': Mercado Mayorista",
+        "Sección B-B': Hospital IESS",
+        "Sección C-C': Parque \"Ciudadela del Maestro\"",
+        "Sección D-D': Puente peatonal"
+      ]
+    }
+  ],
+  "urbanEvolution": [
+    {
+      "year": 1960,
+      "builtPct": null,
+      "openPct": null
+    },
+    {
+      "year": 1996,
+      "builtPct": null,
+      "openPct": null
+    },
+    {
+      "year": 2019,
+      "builtPct": null,
+      "openPct": null
+    }
+  ],
+  "landUseUnits": [
+    {
+      "use": "mixto (residencial + comercial)",
+      "units": 314
+    },
+    {
+      "use": "residencial",
+      "units": 305
+    },
+    {
+      "use": "comercial",
+      "units": 128
+    },
+    {
+      "use": "vacío urbano",
+      "units": 25
+    },
+    {
+      "use": "equipamiento de servicio",
+      "units": 17
+    },
+    {
+      "use": "estacionamientos",
+      "units": 7
+    },
+    {
+      "use": "equipamientos educativos",
+      "units": 6
+    },
+    {
+      "use": "parques y plazas",
+      "units": 6
+    }
+  ],
+  "services": {
+    "coverage": {
+      "sewerage": true,
+      "drinkingWater": true,
+      "wasteCollection": true,
+      "electricity": true
+    },
+    "proximity": [
+      {
+        "service": "market",
+        "label": "Mercado",
+        "walkMin": 5,
+        "driveMin": 9
+      },
+      {
+        "service": "health_center",
+        "label": "Centro de salud",
+        "walkMin": 5,
+        "driveMin": 3
+      },
+      {
+        "service": "public_high_school",
+        "label": "Colegio público",
+        "walkMin": 10,
+        "driveMin": 3
+      },
+      {
+        "service": "bus_stop",
+        "label": "Parada de transporte público",
+        "walkMin": 5,
+        "driveMin": 1
+      },
+      {
+        "service": "city_center",
+        "label": "Centro",
+        "walkMin": 30,
+        "driveMin": 17
+      },
+      {
+        "service": "public_school",
+        "label": "Escuela pública",
+        "walkMin": 10,
+        "driveMin": 4
+      }
+    ],
+    "landmarks": [
+      "Mercado Gran Colombia (Mayorista)",
+      "Hospital IESS",
+      "Plaza del Valle Shopping",
+      "Gobierno Zonal 7",
+      "Gran Akí",
+      "Hipervalle",
+      "Colegio Daniel Álvarez Burneo",
+      "Colegio Técnico",
+      "Biblioteca",
+      "Parque Ciudadela del Maestro",
+      "Iglesia San Juan del Valle"
+    ]
+  },
+  "species": [
+    {
+      "commonName": "Sauce",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Molle",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Guararo",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Leucaena",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Arabisco",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Álamo",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Faique",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Capulí",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Aliso",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Pino",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Guato",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Jacaranda",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Eucalipto",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Fresno",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Acacia negra",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Palma fénix",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Porotillo",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Arbustos frutales",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Arbustos",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Planta ornamental",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    }
+  ],
+  "testimonies": [
+    {
+      "author": null,
+      "age": null,
+      "quote": "Las fuertes lluvias ocasionaron el colapso de los muros que canalizan el río. No puedo caminar, ¡las veredas ya no existen!"
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "El río recuperando lo que es suyo… Las caminerías se han convertido en una huella intransitable."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Qué triste… hay tantos escombros en la orilla del río."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "¡Oh! Mi pelota ha caído al río."
+    },
+    {
+      "author": null,
+      "age": null,
+      "quote": "Este parque está muy bonito… pero el sol es insoportable. Hay tanto espacio verde, y ni un solo árbol grande que dé sombra."
+    }
+  ],
+  "dataQuality": {
+    "needsReview": [
+      "Proximidad impresa así: mercado 5' a pie y 9' en vehículo (más tiempo en vehículo que a pie).",
+      "Especies: el periódico agrupa como 'introducidas y varias' a Aliso, Pino, Guato, Jacaranda, Eucalipto, Fresno, Acacia negra, Palma fénix, Porotillo y arbustos; se marcaron como 'introducida' aunque algunas (aliso) son nativas.",
+      "Se corrigió 'restos ambientales' por 'retos ambientales' y 'cultivas' por 'cultivos'."
+    ]
+  },
+  "source": {
+    "pages": [
+      "B3"
+    ]
+  },
+  "greenAreaTypes": [
+    "Área verde de protección",
+    "Área verde pública",
+    "Área verde privada",
+    "Parques y plazas",
+    "Bordes verdes",
+    "Vacíos urbanos"
+  ]
+}

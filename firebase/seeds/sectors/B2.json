@@ -1,0 +1,297 @@
+{
+  "id": "B2",
+  "zoneId": "centro",
+  "order": 2,
+  "name": "Parque Bolívar - Puerta de la Ciudad",
+  "rivers": [
+    "malacatos",
+    "zamora"
+  ],
+  "headline": "El olvido del río Malacatos que en la actualidad nos pasa factura",
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Dos ríos que atraviesan la ciudad",
+      "paragraphs": [
+        "Dos ríos que atraviesan la ciudad de Loja, el río Zamora y el río Catamayo, ríos que guardan historias, memorias y el futuro de Loja, Ecuador."
+      ]
+    },
+    {
+      "id": "el-olvido-del-rio",
+      "title": "El olvido del río Malacatos que en la actualidad nos pasa factura",
+      "paragraphs": [
+        "El fuerte temporal invernal del 10 de marzo de 2025 marcó en Loja una huella nunca antes vista; dejó a su paso grandes afectaciones en distintos sectores de la ciudad: escombros, lodo y, sobre todo, pérdidas económicas. La crecida del río Malacatos provocó su desbordamiento, recordando a los lojanos el gran poder del agua. Provocó no solo daños materiales, sino que a su paso sembró temor entre los habitantes de las riberas del río.",
+        "En estos sectores céntricos se observó una gruesa capa de lodo tanto en el asfalto como en las veredas; escombros, troncos de árboles, basura y el mal olor acompañaron la tragedia."
+      ]
+    },
+    {
+      "id": "desbordamiento",
+      "title": "1. Desbordamiento del río Malacatos",
+      "paragraphs": [
+        "Otro de los puntos más afectados fue el colapso del puente en la calle Imbabura; el incremento del caudal debilitó su estructura y provocó que cediera parcialmente. Esto interrumpió el paso vehicular y peatonal, afectando a decenas de familias, al tránsito y a las rutas del transporte urbano, obligándolos a buscar rutas alternas y generando congestión."
+      ],
+      "comic": [
+        "¡Todo quedó destruido! Las calles están llenas de lodo, varios negocios arruinados… Esto complica el transporte, educación, trabajo. ¡No se puede vivir así! ¡Loja necesita ayuda, ya!",
+        "¡Oh no! ¡El puente está destruido! ¿Cómo cruzaremos? ¡La ciudad está aislada!"
+      ]
+    },
+    {
+      "id": "inseguridad",
+      "title": "2. Inseguridad a la orilla del río",
+      "paragraphs": [
+        "El abandono de las márgenes del río Malacatos no solo se manifiesta en la falta de mantenimiento hidráulico, sino también en una creciente percepción de inseguridad, especialmente en el tramo que conecta la Puerta de la Ciudad con el Parque Bolívar. La falta de iluminación adecuada tras los daños causados por el temporal y la acumulación de maleza y escombros han convertido a estas zonas emblemáticas en puntos vulnerables.",
+        "Los transeúntes que circulan por el centro de Loja reportan que la falta de vigilancia en las riberas del río facilita actos delictivos, alejando el turismo de la Puerta de la Ciudad. La infraestructura descuidada y los senderos lodosos post-inundación han creado espacios propicios para la inseguridad, dejando claro que la recuperación del sector no solo debe ser estructural, sino también enfocada en la protección del ciudadano que transita por el corazón de la urbe."
+      ]
+    },
+    {
+      "id": "equipamiento-vs-inundacion",
+      "kicker": "\"Equipamiento vs. inundación\"",
+      "title": "El río como corredor natural",
+      "paragraphs": [
+        "El río Malacatos se convierte en un corredor natural que da vida al paisaje urbano. La vegetación que acompaña su cauce no solo embellece, sino que cumple funciones vitales para la ciudad: regula la temperatura, filtra el aire y brinda refugio a la fauna. Cada sombra proyectada es un respiro para los habitantes y un recordatorio de lo que aún podemos conservar."
+      ]
+    },
+    {
+      "id": "efecto-represa",
+      "title": "\"Efecto represa\" de la basura sólida",
+      "paragraphs": [
+        "Los residuos sólidos (plásticos, palos, escombros) arrojados constantemente por el comercio y los transeúntes se acumulan. Esta basura viaja aguas abajo y se atora bajo los puentes y en los tramos más angostos del cauce.",
+        "Resultado: estas pilas de basura actúan como micro-represas y taponamientos, reduciendo drásticamente la capacidad hidráulica del río para evacuar el agua. En una tormenta, el río se desborda inmediatamente antes de los tapones."
+      ]
+    },
+    {
+      "id": "ecuacion-del-riesgo",
+      "title": "La ecuación del riesgo",
+      "paragraphs": [
+        "La densificación letal redujo el espacio del río, y la desidia en la gestión de residuos y vertidos lo tapona. El resultado es que, en cada temporada invernal, la población que vive y comercia en las riberas está expuesta a un peligro que fue construido, ladrillo a ladrillo y basura a basura, por la propia expansión urbana sin control."
+      ]
+    },
+    {
+      "id": "el-rio-y-su-huella",
+      "kicker": "El río y su huella",
+      "title": "Amenaza de inundación: el día que el río se cobró la ciudad",
+      "paragraphs": [
+        "El lunes 10 de marzo quedó marcado como la fecha en que la naturaleza desnudó la fragilidad de Loja. Un aguacero torrencial, que descargó una cifra récord de 76,6 l/m² en apenas 24 horas, transformó al río Malacatos en una fuerza destructiva que superó todo cálculo de ingeniería.",
+        "El cauce, asfixiado por décadas de urbanización impermeabilizada, se vio incapaz de evacuar los 35 l/m² que cayeron en un lapso crítico de seis horas, provocando un desbordamiento que colapsó infraestructuras emblemáticas como el puente de la calle Imbabura.",
+        "La corriente no solo arrastró vehículos y anegó comercios con más de 50 centímetros de lodo y agua; también arrastró consigo la falsa sensación de seguridad de una ciudad que ha crecido dándole la espalda a su geografía."
+      ]
+    },
+    {
+      "id": "refugio-verde",
+      "title": "El refugio verde del centro",
+      "paragraphs": [
+        "El río Malacatos se convierte en un corredor natural que da vida al paisaje urbano. La vegetación que acompaña su cauce no solo embellece, sino que cumple funciones vitales para la ciudad: regula la temperatura, filtra el aire y brinda refugio a la fauna.",
+        "Sin embargo, ese equilibrio se ve amenazado por el abandono y la contaminación. Los árboles crecen junto a desechos, las raíces se mezclan con el cemento y el cauce pierde su voz entre los desagües. Aun así, el Malacatos resiste: sus ramas siguen ofreciendo sombra y sus aves, canto. Si le devolvemos el cuidado que merece, este corredor podría volver a ser el pulmón verde que la ciudad necesita."
+      ]
+    },
+    {
+      "id": "tipos-de-vegetacion",
+      "title": "Tipos de vegetación a la orilla del río",
+      "paragraphs": [
+        "Árboles como el sauce criollo, el molle, el ceibo y el cedro colorado protegen el suelo de la erosión, mantienen la humedad y sirven de refugio para aves y pequeños animales, además de aportar sombra y aire fresco.",
+        "Las especies introducidas, como la jacaranda, la palma fénix, la morera, el arabisco y la grevilla, fueron incorporadas por su valor ornamental y rápido crecimiento. Embellecen el paisaje, atraen polinizadores y crean espacios agradables para la comunidad, reforzando la conexión de los habitantes con la naturaleza en la ciudad.",
+        "Sin embargo, mantener esta vegetación en zonas urbanas implica ciertos desafíos. Algunas raíces fuertes pueden afectar bordes y caminos, mientras que hojas y flores acumuladas pueden obstaculizar el flujo del agua. Aun así, el Malacatos sigue siendo un pulmón urbano vital, cuya protección es clave para preservar la vida, la sombra y la frescura que aún ofrece a Loja."
+      ]
+    }
+  ],
+  "stats": [
+    {
+      "label": "Contacto con las personas",
+      "values": [
+        {
+          "label": "Circulación peatonal",
+          "pct": 85.7
+        },
+        {
+          "label": "No circulan",
+          "pct": 14.3
+        }
+      ]
+    },
+    {
+      "label": "Flora existente",
+      "values": [
+        {
+          "label": "Nativas",
+          "pct": 66.7
+        },
+        {
+          "label": "Introducidas",
+          "pct": 33.3
+        }
+      ]
+    },
+    {
+      "label": "Fauna existente",
+      "values": [
+        {
+          "label": "Aves",
+          "pct": 66.7
+        },
+        {
+          "label": "Ratas",
+          "pct": 33.3
+        }
+      ]
+    }
+  ],
+  "rainfallEvent": {
+    "date": "2025-03-10",
+    "rain24hLm2": 76.6,
+    "rainCritical6hLm2": 35,
+    "mudDepthCm": 50
+  },
+  "services": {
+    "coverage": {
+      "sewerage": true,
+      "drinkingWater": true,
+      "wasteCollection": true,
+      "electricity": true
+    },
+    "proximity": [
+      {
+        "service": "market",
+        "label": "Mercado",
+        "walkMin": 70,
+        "driveMin": 9
+      },
+      {
+        "service": "health_center",
+        "label": "Centro de salud",
+        "walkMin": 27,
+        "driveMin": 3
+      },
+      {
+        "service": "public_high_school",
+        "label": "Colegio público",
+        "walkMin": 24,
+        "driveMin": 3
+      },
+      {
+        "service": "bus_stop",
+        "label": "Parada de transporte",
+        "walkMin": 13,
+        "driveMin": 1
+      },
+      {
+        "service": "city_center",
+        "label": "Centro",
+        "walkMin": 110,
+        "driveMin": 17
+      },
+      {
+        "service": "public_school",
+        "label": "Escuela pública",
+        "walkMin": 11,
+        "driveMin": 4
+      }
+    ]
+  },
+  "species": [
+    {
+      "commonName": "Sauce criollo",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Molle",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Ceibo",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Cedro colorado",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "nativa"
+    },
+    {
+      "commonName": "Jacaranda",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Palma fénix",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Morera",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Arabisco",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Grevilla",
+      "scientificName": null,
+      "kind": "flora",
+      "origin": "introducida"
+    },
+    {
+      "commonName": "Aves",
+      "scientificName": null,
+      "kind": "fauna",
+      "origin": null
+    },
+    {
+      "commonName": "Ratas",
+      "scientificName": null,
+      "kind": "fauna",
+      "origin": null
+    }
+  ],
+  "testimonies": [
+    {
+      "author": "Brithany",
+      "age": 17,
+      "topic": "comercio",
+      "quote": "Nos vemos afectados los emprendedores cuando se desborda el río, ya que afecta a nuestros productos y se suspenden nuestras actividades."
+    },
+    {
+      "author": "Katherine Ruiz",
+      "age": 22,
+      "topic": "inseguridad",
+      "quote": "Mi percepción con respecto al río es que me da una sensación de inseguridad e incomodidad caminar por las aceras a la orilla del río; se debería implementar una mayor iluminación."
+    },
+    {
+      "author": "Wilson Cabrera",
+      "age": 33,
+      "topic": "relacion-comunidad",
+      "quote": "No todo es culpa del municipio, las personas también tenemos que ser conscientes de contaminar el río y cuidarlo, porque luego en tiempos de lluvias se ven las consecuencias: las alcantarillas rebotan y todo el sector se inunda."
+    },
+    {
+      "author": "Trabajadora de gasolinera",
+      "age": 40,
+      "topic": "olor",
+      "quote": "El olor que emana del río es muy fuerte por los residuos que se botan allí. Cuando este sector se inunda no recibimos ningún tipo de ayuda por parte de las autoridades; nosotros mismos tenemos que hacer frente a la situación."
+    }
+  ],
+  "dataQuality": {
+    "needsReview": [
+      "Texto original: 'el río Zamora y el río Catamayo'. Los ríos que atraviesan Loja según el resto del periódico son Malacatos y Zamora; se dejó tal cual, confirmar con el equipo.",
+      "Testimonio de Brithany (17 años): es menor de edad; confirmar consentimiento antes de publicar su nombre en la app (LOPDP).",
+      "Proximidad: 70 min a pie al mercado y 110 min al centro, impreso así en el original; los mismos valores aparecen en C6.",
+      "Cita de Wilson Cabrera: dice 'ser conscientes de contaminar el río y cuidarlo'; probablemente quiso decir 'de no contaminar'. Se dejó como en el original."
+    ]
+  },
+  "source": {
+    "pages": [
+      "B2"
+    ]
+  }
+}
