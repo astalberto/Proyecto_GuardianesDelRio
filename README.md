@@ -32,8 +32,11 @@ docs/
 
 1. **Leer primero:** [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) y [CONTRIBUTING.md](CONTRIBUTING.md).
 2. **App:** `cd guardianes_del_rio && flutter pub get && flutter run --dart-define=API_BASE_URL=http://localhost:8000 --dart-define=MAPBOX_TOKEN=<tu_token>`
+   - La app ya trae la configuración pública de Firebase **dev** (`lib/core/data/firebase/firebase_options_dev.dart`, `android/app/google-services.json`): al clonar, lee de `guardianes-del-rio-dev` sin pasos extra. La de prod nunca se commitea (la genera CI).
+   - Las reglas exigen usuario autenticado (Auth anónimo sirve). App ID: `ec.edu.guardianesdelrio`.
 3. **Backend:** `cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload` (requiere `.env` según `.env.example`; para desarrollo usa el Firebase Emulator Suite).
-4. **Emuladores:** `firebase emulators:start` (Auth + Firestore) para trabajar sin tocar cuota.
+4. **Emuladores:** `cd firebase && firebase emulators:start --only firestore --project guardianes-del-rio-dev` para trabajar sin tocar cuota. Tests de reglas: `cd firebase && npm install && npm test`.
+5. **Seed de contenido** (zonas, sectores, juegos): `cd backend && python scripts/seed_firestore.py --project guardianes-del-rio-dev --emulator`. Para escribir en dev/prod hace falta una service account propia vía `GOOGLE_APPLICATION_CREDENTIALS` (nunca dentro del repo).
 
 ## Reglas de oro (resumen — la lista completa está en [CLAUDE.md](CLAUDE.md))
 
