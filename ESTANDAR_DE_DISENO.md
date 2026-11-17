@@ -1,0 +1,428 @@
+# Estándar de Diseño — Guardianes del Río
+
+> **Propósito.** Este documento define el estándar visual y de interacción del producto *Guardianes del Río*. Es la referencia normativa para leer, contextualizar y extender cualquier pantalla del proyecto. Todo valor aquí declarado se deriva del archivo de diseño fuente y constituye la única fuente de verdad visual.
+>
+> **Convención normativa.** Los términos **DEBE**, **NO DEBE** y **PUEDE** indican obligatoriedad. Lo que no esté declarado en este documento no forma parte del sistema.
+
+---
+
+## 1. Contexto del producto
+
+| Atributo | Definición |
+|---|---|
+| Producto | Aplicación móvil de ciencia ciudadana y educación ambiental sobre las cuencas de Loja, Ecuador (ríos Zamora y Malacatos). |
+| Audiencia principal | Estudiantes en edad escolar y su entorno (docentes, familias). |
+| Pilares funcionales | **Explorar** (mapa, cuencas, sensores), **Aprender** (trivia, minijuegos, historia), **Participar** (reportes, escaneo de tótems), **Progresar** (XP, niveles, insignias, canjes). |
+| Principio rector | **Seguridad primero.** Ninguna pantalla incentiva acercarse al río, tocar residuos o exponer datos personales. |
+| Tono | Cercano, motivador, en segunda persona ("tú"), con lenguaje claro y apto para menores. |
+| Plataforma de referencia | Móvil, orientación vertical, ancho base **390 pt**. |
+
+---
+
+## 2. Principios de diseño
+
+1. **Claridad antes que decoración.** Cada tarjeta comunica una sola idea principal; la jerarquía se construye con tamaño y peso tipográfico, no con color adicional.
+2. **Gamificación con propósito.** Puntos, rachas e insignias siempre se vinculan a una acción de aprendizaje o cuidado ambiental.
+3. **Dato comprensible.** Toda métrica técnica (caudal, turbidez, pH, conductividad) DEBE acompañarse de su unidad y de una interpretación en lenguaje llano ("Excelente", "Normal", "Moderada").
+4. **Seguridad visible.** Los mensajes de seguridad son componentes de primer nivel, no notas al pie.
+5. **Privacidad por diseño.** Los formularios y rankings explicitan qué datos NO se recopilan (alias, ubicación manual, sin rostros).
+6. **Consistencia estructural.** Todas las pantallas comparten la misma estructura: cabecera de marca → contenido en columna → navegación inferior.
+
+---
+
+## 3. Color
+
+### 3.1 Paleta base
+
+| Token | Valor | Rol |
+|---|---|---|
+| `color.brand.navy` | `#00376F` | Color primario de marca. Títulos, texto de énfasis, superficies destacadas (tarjeta héroe), iconografía principal, texto sobre acento lima. |
+| `color.brand.navy-deep` | `#0D2B52` | Fondos inmersivos (bienvenida, leyendas, paneles de juego). Texto sobre chips lima. |
+| `color.brand.lime` | `#C2F42F` | Acento de acción. Botón primario, botón central de escaneo, chips de recompensa, barras de progreso sobre fondo oscuro, valores destacados en superficies oscuras. |
+| `color.brand.teal` | `#006781` | Color secundario/interactivo. Enlaces de regreso, sobretítulos, unidades, texto de progreso, casillas marcadas, barras de progreso sobre fondo claro, borde de zona de carga. |
+| `color.water.light` | Celeste claro (cian del río Malacatos) | Exclusivo para representación de cuerpos de agua y datos hídricos en mapas y gráficos. |
+
+### 3.2 Neutros y superficies
+
+| Token | Valor | Rol |
+|---|---|---|
+| `color.bg.app` | `#F7FAFD` | Fondo general de pantalla. |
+| `color.surface.default` | `#FFFFFF` | Tarjetas, campos de entrada, cabecera, navegación inferior, botón secundario. |
+| `color.surface.tint` | `#E9F6FC` | Superficie suave: emblema, etiqueta XP, chips informativos, cajas de información, ítem activo de navegación, opción seleccionada, zona de carga. |
+| `color.border.default` | `#DFE8EF` | Borde de tarjetas, campos, botón secundario, separador de navegación, carril vacío de barras de progreso, indicador de inicio. |
+| `color.text.primary` | `#00376F` | Títulos y etiquetas. |
+| `color.text.body` | `#142D43` | Texto de lectura extendida sobre fondo claro (casillas, párrafos de confirmación). |
+| `color.text.muted` | `#64748B` | Descripciones, ayudas de campo, notas al pie, etiquetas inactivas de navegación. |
+| `color.text.on-dark` | `#FFFFFF` | Títulos sobre navy. |
+| `color.text.on-dark-muted` | `#BED8EB` | Texto secundario sobre navy. |
+
+### 3.3 Colores semánticos (estado)
+
+| Estado | Fondo | Texto/Ícono | Uso |
+|---|---|---|---|
+| Éxito / Seguro / Fácil | `#ECFDF5` | `#08795D` | "Nivel seguro", tendencias positivas, "Correcta", dificultad *Fácil*, índice *Seguro/Óptimo*. |
+| Advertencia / Media / Difícil | `#FFFBEB` | `#92400E` (tonos ámbar) | Dificultad *Media* y *Difícil*, índice *Atención*. |
+| Alerta | Naranja (línea discontinua) | Naranja | Umbrales de alerta en gráficos ("Límite de alerta"). |
+| Bloqueado / Inactivo | Gris neutro claro | Gris medio | Insignias no obtenidas, ítems bloqueados. |
+| Vida / Error lúdico | Rojo | Rojo | Exclusivo para indicadores de vidas dentro de minijuegos. |
+
+### 3.4 Reglas de color
+
+- El lima `#C2F42F` **DEBE** reservarse para acciones y recompensas; **NO DEBE** usarse como color de texto sobre fondo claro.
+- El texto sobre lima **DEBE** ser navy (`#00376F` o `#0D2B52`).
+- Solo **una** tarjeta navy (`#00376F`) por pantalla, como elemento héroe o de resumen principal.
+- Los estados semánticos **DEBEN** comunicarse siempre con texto además del color.
+- El escalado de colores semáforo (rojo–ámbar–verde) se usa únicamente para indicadores de calidad ambiental.
+- Los gradientes se limitan a escalas de datos (p. ej., barra térmica frío → cálido) y a ilustraciones de juego.
+
+---
+
+## 4. Tipografía
+
+### 4.1 Familia
+
+- **Familia única:** *Plus Jakarta Sans*.
+- Pesos permitidos: **Medium (500)**, **SemiBold (600)**, **Bold (700)**, **ExtraBold (800)**.
+- **NO DEBEN** introducirse familias adicionales. Cualquier texto fuera de esta familia se considera una desviación del estándar.
+
+### 4.2 Escala tipográfica
+
+| Token | Tamaño | Peso | Interlineado | Tracking | Uso |
+|---|---|---|---|---|---|
+| `type.display` | 38–52 | ExtraBold | Auto | 0 | Métricas protagonistas (caudal, puntaje ambiental, puntos ganados). |
+| `type.hero` | 34 | ExtraBold | 115 % | -0.8 % | Titular de bienvenida/onboarding. |
+| `type.title.page` | 27 | ExtraBold | 115 % | -0.8 % | Título de pantalla. |
+| `type.title.feature` | 23 | ExtraBold | 145 % | 0 | Título en tarjeta héroe. |
+| `type.title.card` | 18–19 | ExtraBold | 145 % | 0 | Título de tarjeta principal y saludo. |
+| `type.title.section` | 17–18 | ExtraBold | 145 % | 0 | Encabezado de sección dentro de la pantalla. |
+| `type.title.tile` | 15–16 | ExtraBold | 145 % | 0 | Título de tarjeta compacta, minijuego, marca. |
+| `type.body.lead` | 14 | Medium | 145 % | 0 | Descripción bajo el título de pantalla. |
+| `type.button` | 14 | ExtraBold | 130 % | 0 | Etiqueta de botón. |
+| `type.unit` | 13 | Bold | Auto | 0 | Unidades de medida junto a métricas. |
+| `type.body` | 12–13 | Medium | 145 % | 0 | Texto de lectura en tarjetas. |
+| `type.label` | 12 | ExtraBold | 145 % | 0 | Etiquetas de campo, enlaces de acción, valores de progreso. |
+| `type.link.back` | 12 | Bold | Auto | 0 | Enlace de regreso (`← Destino`). |
+| `type.chip` | 11 | ExtraBold | Auto | 0 | Chips, etiquetas de estado, XP. |
+| `type.helper` | 11 | Medium | 145 % | 0 | Ayuda de campo, aclaraciones. |
+| `type.overline` | 10 | ExtraBold | Auto | +1.2 % | Sobretítulo de sección en MAYÚSCULAS, color teal. |
+| `type.nav` | 10 | SemiBold (inactivo) / ExtraBold (activo) | Auto | 0 | Etiquetas de navegación inferior. |
+| `type.footnote` | 10 | Medium | 145 % | 0 | Notas al pie y avisos de vista ilustrativa. |
+
+### 4.3 Reglas tipográficas
+
+- El peso **ExtraBold** define jerarquía; **Medium** define lectura. No se usan pesos ligeros (< 500).
+- El sobretítulo (`type.overline`) **DEBE** preceder siempre al título de pantalla en vistas internas.
+- Las métricas numéricas **DEBEN** separar valor (display) y unidad (unit) en dos estilos distintos.
+- Formato numérico local: separador de miles con punto (`1.240 XP`), decimales con punto en datos técnicos (`14.2 m³/s`).
+- Texto alineado a la izquierda por defecto; el centrado se reserva para botones, tarjetas de insignia, accesos rápidos y estados de confirmación.
+
+---
+
+## 5. Espaciado y retícula
+
+### 5.1 Escala de espaciado
+
+`2 · 4 · 6 · 8 · 10 · 12 · 14 · 16 · 18 · 20 · 24`
+
+| Token | Valor | Uso |
+|---|---|---|
+| `space.xxs` | 2–4 | Separación interna mínima (identidad de marca, título/subtítulo). |
+| `space.xs` | 6–8 | Gap entre etiqueta y campo, entre íconos y texto, entre elementos de un chip. |
+| `space.sm` | 10 | Gap entre tarjetas en filas de 2–3 columnas; gap interno de tarjetas compactas. |
+| `space.md` | 12 | Gap vertical estándar dentro de tarjetas y entre grupos de una sección. |
+| `space.lg` | 14 | Padding de tarjetas compactas, campos y cajas de información. |
+| `space.xl` | 18 | Padding estándar de tarjeta. |
+| `space.2xl` | 20 | Margen lateral de pantalla y gap entre bloques de contenido. |
+| `space.3xl` | 24 | Padding inferior del contenido, padding de zonas de carga. |
+
+### 5.2 Retícula de pantalla
+
+| Elemento | Especificación |
+|---|---|
+| Ancho de pantalla | 390 |
+| Margen lateral | 20 a cada lado → ancho útil **350** |
+| Contenido | Columna vertical única; gap entre bloques **20**; padding superior **16**, inferior **24** |
+| Filas de 2 columnas | 2 × 169–170 con gap 10–12 |
+| Filas de 3 columnas | 3 columnas iguales con gap 10 |
+| Ancho interno de tarjeta | 350 − (18 × 2) = **314** |
+
+---
+
+## 6. Forma y elevación
+
+### 6.1 Radios
+
+| Token | Valor | Uso |
+|---|---|---|
+| `radius.xs` | 5 | Casillas de verificación. |
+| `radius.md` | 12 | Campos de entrada, cajas de información, ítem de navegación, métricas internas. |
+| `radius.lg` | 16 | Zonas de carga, sub-tarjetas de métricas, paneles internos. |
+| `radius.xl` | 20 | Tarjetas. |
+| `radius.screen` | 28 | Contenedor de pantalla. |
+| `radius.pill` | 999 | Botones, chips, etiquetas, barras de progreso, emblema, avatares. |
+
+### 6.2 Bordes
+
+- Grosor único de **1**, color `color.border.default`.
+- Tarjetas navy llevan borde del mismo color que su fondo.
+- Estado seleccionado: borde **teal/navy** sobre fondo `color.surface.tint`.
+- Zona de carga: borde **discontinuo** teal.
+
+### 6.3 Elevación
+
+- Un único nivel de sombra: **suave, difusa y de baja opacidad**, aplicada a tarjetas principales.
+- Tarjetas en retícula (minijuegos, insignias) y campos **NO** llevan sombra; se delimitan solo con borde.
+- No existen niveles de elevación adicionales.
+
+---
+
+## 7. Iconografía e ilustración
+
+### 7.1 Íconos
+
+- Estilo **lineal (outline)**, trazo uniforme y redondeado, tamaño base **22** (rango 16–24).
+- Color por defecto: navy `#00376F`; sobre fondos oscuros: blanco o lima.
+- Contenedor circular opcional (`radius.pill`) con fondo `color.surface.tint` (estado neutro) o lima (estado logrado/activo).
+- Los íconos de acción en botones se colocan a la izquierda del texto; la flecha de avance (`→`) a la derecha.
+
+### 7.2 Ilustración
+
+- **Ilustración narrativa** a sangre en pantallas de bienvenida: paisaje andino, río, vegetación nativa, personajes explorando desde zonas seguras.
+- **Mascota** (personaje "Lewy Explorador"): aparece en burbujas de consejo dentro de paneles oscuros para guiar o explicar datos.
+- **Ilustración de juego**: plana, con olas estilizadas y objetos en círculos blancos.
+- Las ilustraciones **NUNCA** muestran a personas dentro del río o manipulando residuos.
+
+### 7.3 Visualización de datos
+
+- Gráficos de línea con relleno degradado suave hacia abajo, punto final marcado y línea de umbral discontinua.
+- Ejes mínimos: solo etiquetas de inicio, umbral y fin.
+- Mapas esquemáticos: retícula clara, ríos como trazos gruesos (navy para Zamora, celeste para Malacatos), hitos como círculos con borde navy y etiqueta en píldora blanca; hito activo resaltado en lima con halo.
+- Toda visualización incluye leyenda textual.
+
+---
+
+## 8. Componentes
+
+### 8.1 Cabecera de marca (App Bar)
+
+- Alto **68**, fondo blanco, padding horizontal **20**, gap **9**.
+- Izquierda: emblema circular 34 × 34 (gota navy sobre `surface.tint`).
+- Centro: nombre del producto (`type.title.tile`, 16) + localidad (10, Bold, teal).
+- Derecha: etiqueta XP en píldora `surface.tint`, texto navy 11 ExtraBold.
+- Presente en **todas** las pantallas internas.
+
+### 8.2 Navegación inferior (Tab Bar)
+
+- Alto **80**, fondo blanco, borde superior 1, padding 10/12/8/12.
+- Cinco destinos distribuidos uniformemente: **Inicio · Mapa · [Escanear] · Jugar · Perfil**.
+- Destino: 66 × 49, ícono + etiqueta, gap 5.
+  - Activo: fondo `surface.tint`, `radius.md`, etiqueta navy ExtraBold.
+  - Inactivo: sin fondo, etiqueta `text.muted` SemiBold.
+- Destino central **Escanear**: botón circular lima, elevado sobre la barra, ícono QR navy. Siempre visible, nunca adopta estado "activo" de pestaña.
+- Indicador de inicio: barra 124 × 2.4, `border.default`, `radius.pill`.
+- Existe una variante maestra por destino activo (Inicio, Mapa, Jugar, Perfil). Cada pantalla **DEBE** usar la variante de la sección a la que pertenece.
+
+### 8.3 Encabezado de pantalla interna
+
+Orden vertical fijo:
+1. Enlace de regreso `← {Pantalla anterior}` (teal, 12 Bold).
+2. Sobretítulo en mayúsculas (`type.overline`, teal).
+3. Título de pantalla (`type.title.page`, navy).
+4. Descripción (`type.body.lead`, muted).
+
+Gap interno 7; el bloque se separa del contenido por 20.
+
+### 8.4 Tarjetas
+
+| Variante | Fondo | Borde | Sombra | Padding | Gap | Radio |
+|---|---|---|---|---|---|---|
+| **Estándar** | Blanco | `border.default` | Sí | 18 | 12 | 20 |
+| **Héroe** | Navy `#00376F` | Navy | Sí | 18 | 12 | 20 |
+| **Compacta / retícula** | Blanco | `border.default` | No | 14 | 10 | 20 |
+| **Métrica interna** | `surface.tint` (claro) o navy translúcido (oscuro) | No | No | 12–14 | 4–6 | 12–16 |
+| **Información** | `surface.tint` | No | No | 14 | 5 | 12 |
+
+Estructura canónica de tarjeta estándar: fila superior (chip izquierda / meta derecha, `space-between`) → título → contenido/métrica → descripción → acciones.
+
+### 8.5 Botones
+
+| Variante | Fondo | Borde | Texto | Uso |
+|---|---|---|---|---|
+| **Primario** | Lima `#C2F42F` | Lima | Navy, 14 ExtraBold | Acción principal; uno por bloque. |
+| **Secundario** | Blanco | `border.default` | Navy, 14 ExtraBold | Acción alternativa. |
+| **Texto / Enlace** | — | — | Navy o teal, 12–14 ExtraBold | Acciones terciarias ("Ya tengo cuenta escolar", "Jugar →"). |
+| **Flotante de escaneo** | Lima | — | Ícono navy | Exclusivo de la navegación inferior. |
+| **Icónico circular** | Navy translúcido | — | Ícono blanco | Controles sobre cámara o medios. |
+
+- Alto **50**, padding 14 / 16, gap 8, `radius.pill`, ancho completo del contenedor.
+- La flecha `→` indica avance a otra pantalla.
+- Cuando dos botones se apilan, el primario va **arriba** y el gap es 12.
+- El botón primario puede incluir la recompensa en su etiqueta ("Reportar residuo · +25 XP").
+
+### 8.6 Chips y etiquetas
+
+- Alto **24**, padding 5 / 10 (5 / 13 / 5 / 11 con ícono), `radius.pill`, texto 11 ExtraBold.
+
+| Variante | Fondo | Texto | Uso |
+|---|---|---|---|
+| Informativo | `surface.tint` | Navy | Conteos, borradores, contexto ("6 disponibles", "3 de 6"). |
+| Recompensa | Lima | Navy deep | Retos, bonos, niveles ("Reto diario · +50 XP"). |
+| Éxito | `#ECFDF5` | `#08795D` | Estados seguros/correctos, dificultad fácil. |
+| Advertencia | `#FFFBEB` | Ámbar `#92400E` | Dificultad media/difícil, atención. |
+| En vivo | Lima con punto | Navy deep | Datos en tiempo real. |
+| Sobre oscuro | Navy translúcido | Blanco | Rachas, metadatos en tarjeta héroe. |
+
+### 8.7 Filtros segmentados (pestañas en píldora)
+
+- Fila horizontal desplazable de píldoras.
+- Activa: fondo lima, punto indicador, texto navy ExtraBold.
+- Inactiva: fondo blanco, texto navy.
+
+### 8.8 Barras de progreso
+
+- Alto **7**, `radius.pill`, carril `border.default` (sobre claro) o navy translúcido (sobre oscuro).
+- Relleno: teal sobre fondo claro; lima sobre fondo oscuro.
+- **DEBEN** acompañarse de etiqueta textual (`1 / 3 zonas limpias`, `83 %`, `1.240 / 1.500`).
+- Variante segmentada (pasos discretos, p. ej. tótems escaneados): segmentos iguales, completados en teal, pendientes en `border.default`.
+
+### 8.9 Campos de formulario
+
+- Etiqueta: 12 ExtraBold navy; obligatorio marcado con `*`; opcional explícito (`· Opcional`).
+- Campo: fondo blanco, borde `border.default`, `radius.md`, padding 14, alto mínimo 47 (multilínea ≥ 85).
+- Texto de ayuda: 11 Medium muted, debajo del campo, gap 8.
+- **Zona de carga:** fondo `surface.tint`, borde discontinuo teal, `radius.lg`, padding 24, contenido centrado (ícono, título, ayuda).
+- **Casilla:** 20 × 20, `radius.xs`, marcada en teal con check blanco; texto 12 Medium `text.body`.
+
+### 8.10 Opciones de respuesta (selección única)
+
+- Tarjeta blanca con borde, `radius.md`–`radius.lg`, padding 14–16.
+- Indicador de letra (A, B, C) en círculo `surface.tint` a la izquierda.
+- **Seleccionada:** fondo `surface.tint`, borde navy/teal 1.5–2, indicador navy con letra blanca, texto ExtraBold.
+- Bajo el grupo, línea de estado en teal ("Opción B seleccionada · Aún no confirmada").
+
+### 8.11 Listas de clasificación
+
+- Filas en tarjeta blanca con borde, `radius.md`, padding 12–14.
+- Posición en círculo (lima para podio, `surface.tint` para el resto), nombre, valor alineado a la derecha en teal ExtraBold.
+- Fila del usuario: fondo `surface.tint` y borde teal.
+- Nota de privacidad obligatoria al pie.
+
+### 8.12 Insignias
+
+- Retícula 2 columnas de tarjetas compactas centradas.
+- Medallón circular: lima (lograda), `surface.tint` (en progreso), gris (bloqueada) con ícono de candado.
+- Nombre 14–15 ExtraBold navy; estado 10–11 Medium muted ("¡Lograda!", "4 / 8 · En progreso", "Bloqueada").
+
+### 8.13 Accesos rápidos
+
+- Fila de 3 tarjetas compactas centradas, ícono en círculo + etiqueta 12 ExtraBold.
+- El acceso destacado usa círculo lima; el resto `surface.tint`.
+
+### 8.14 Paneles inmersivos (cámara, juego)
+
+- Fondo navy deep o escena ilustrada, `radius.xl`.
+- Elementos superpuestos: chip de estado superior, controles icónicos circulares a la derecha, burbuja de mascota inferior en navy translúcido.
+- Marco de escaneo con esquinas redondeadas en lima.
+- HUD de juego: barra navy con métricas en columnas (etiqueta 10 en mayúsculas + valor 20–24 ExtraBold; puntaje en lima).
+
+---
+
+## 9. Patrones de pantalla
+
+| Tipo | Estructura |
+|---|---|
+| **Onboarding** | Ilustración a sangre (≈45 % superior) con chip de territorio y emblema → panel navy deep con titular `hero`, descripción, 3 pilares en tarjetas, CTA primario, CTA de texto, nota de propósito. |
+| **Dashboard** | Cabecera → tarjeta héroe de perfil (avatar, saludo, nivel, racha, progreso XP) → tarjeta de dato en vivo → mapa → reto diario → accesos rápidos → CTA de reporte → navegación. |
+| **Listado / Hub** | Encabezado interno → métricas resumen (2 columnas) → tarjeta héroe de destacado → sección con chip de conteo → retícula de tarjetas compactas → tarjeta de logro → nota al pie. |
+| **Detalle de datos** | Encabezado interno → filtros segmentados → tarjeta héroe con índice principal → tarjetas de índice (título + chip de estado, fuente, 2 métricas, visualización, interpretación) → CTA → aviso de seguridad. |
+| **Formulario** | Encabezado interno → chip de estado del borrador → caja de seguridad → campos secuenciales → zona de carga → casilla de confirmación → CTA primario → nota. |
+| **Pregunta / Juego** | Encabezado interno → chips de progreso y recompensa → barra de progreso → tarjeta héroe con la pregunta → opciones → estado de selección → CTA → caja informativa de apoyo. |
+| **Resultado / Confirmación** | Encabezado interno → tarjeta héroe centrada (medallón lima, valor `display` en lima, resumen) → tarjeta de retroalimentación → comparación antes/ahora → progreso de logro → CTA primario + secundario. |
+| **Colección / Perfil** | Encabezado interno → tarjeta héroe de identidad → clasificación → retícula de insignias → canjes con progreso y botón secundario de estado. |
+
+---
+
+## 10. Contenido y microcopy
+
+- Voz en **segunda persona singular**, tono amable y motivador; exclamaciones solo en titulares celebratorios.
+- Títulos en **sentence case**; sobretítulos en **MAYÚSCULAS**.
+- Separador de metadatos: punto medio con espacios (`Nivel 4 · Explorador de Cobre`).
+- Recompensas siempre con signo y unidad (`+30 pts`, `+50 XP`, `Gotas XP`).
+- Tiempos en formato `04h 22m`.
+- Unidades técnicas con notación correcta (`m³/s`, `mg/L`, `NTU`, `µS/cm`, `°`).
+- Toda acción que involucre el entorno físico incluye recordatorio de seguridad ("desde un lugar seguro", "con una persona adulta").
+- Toda captura de datos aclara su tratamiento de privacidad.
+- Las vistas ilustrativas o de ejemplo se identifican explícitamente con nota al pie.
+
+---
+
+## 11. Estados e interacción
+
+| Estado | Tratamiento |
+|---|---|
+| Por defecto | Según componente. |
+| Activo / Seleccionado | Fondo `surface.tint` + borde teal/navy, o fondo lima para filtros y pestañas destacadas. |
+| Logrado / Completado | Lima (medallones, chips de recompensa) o verde semántico (respuesta correcta). |
+| En progreso | Barra de progreso + etiqueta de fracción. |
+| Bloqueado | Gris neutro, ícono de candado, etiqueta "Bloqueada". |
+| En vivo | Chip lima con punto indicador. |
+| Pendiente de confirmación | Línea de estado teal bajo el grupo de selección. |
+
+- Toda tarjeta interactiva comunica su acción con texto (`Jugar →`, `Toca un hito`).
+- Las acciones destructivas o de envío requieren confirmación explícita (casilla de seguridad, botón "Confirmar").
+
+---
+
+## 12. Accesibilidad
+
+- Contraste mínimo **4.5:1** para texto de cuerpo; el texto sobre lima es siempre navy.
+- Ningún estado se comunica solo con color: siempre se acompaña de texto o ícono.
+- Área táctil mínima **44 × 44**; botones a 50 de alto.
+- Tamaño mínimo de texto **10**, reservado para metadatos y notas; el texto de lectura no baja de **12**.
+- Los valores numéricos se presentan con su interpretación textual.
+- La mascota y las ilustraciones son de apoyo; la información crítica nunca depende de ellas.
+
+---
+
+## 13. Arquitectura de navegación
+
+```
+Bienvenida
+└── Inicio (Dashboard)
+    ├── Sensores y calidad del agua ── Reportar residuo
+    ├── Mapa de cuencas ── Detalle de cuenca ── Nuevo reporte ── Confirmación ── Detalle de reporte
+    ├── Explora (Historia y Eco-Datos)
+    ├── Escáner QR ── Misión QR completada
+    ├── Zona de juegos ── Trivia en progreso ── Resultado de trivia
+    │                 └── Minijuego (Limpiador de Ríos)
+    ├── Misiones ambientales ── Mapa del recorrido
+    └── Perfil y progreso ── Premios e insignias
+```
+
+- Cada pantalla pertenece a exactamente una sección de la navegación inferior.
+- El regreso jerárquico se expresa con el enlace `← {Padre}` y nombra siempre la pantalla de origen.
+
+---
+
+## 14. Nomenclatura
+
+- Nombres de pantalla en español, descriptivos y en sentence case: `{Sección} - {Propósito}`.
+- Capas nombradas por función, no por apariencia (`Cabecera de explorador`, `Alerta hidrológica`, `Reto diario`, `Campo de reporte`, `Confirmación de seguridad`).
+- Componentes maestros con sufijo de variante: `Barra inferior (maestra) - {Destino}`.
+
+---
+
+## 15. Criterios de conformidad
+
+Una pantalla cumple el estándar cuando:
+
+- [ ] Usa exclusivamente los colores, radios y espaciados declarados.
+- [ ] Usa exclusivamente *Plus Jakarta Sans* con los pesos permitidos.
+- [ ] Respeta el ancho útil de 350 y márgenes de 20.
+- [ ] Incluye cabecera de marca y navegación inferior con el destino correcto activo.
+- [ ] Contiene como máximo una tarjeta héroe navy y un botón primario por bloque.
+- [ ] Acompaña cada métrica con unidad e interpretación.
+- [ ] Comunica estados con texto además de color.
+- [ ] Incluye mensaje de seguridad cuando la acción involucra el entorno físico.
+- [ ] Explicita el tratamiento de datos en formularios y rankings.
+- [ ] Sigue el orden canónico del encabezado interno.
