@@ -12,6 +12,12 @@ __pycache__/
 node_modules/
 
 # Firebase CLI / Emulator Suite
+# firebase/.firebaserc SÍ se versiona: solo contiene los alias dev/prod.
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+.runtimeconfig.json
+.firebase/
+
+# IDE
+.idea/
