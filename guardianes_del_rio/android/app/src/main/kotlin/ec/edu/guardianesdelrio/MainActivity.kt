@@ -1,4 +1,4 @@
-package com.example.guardianes_del_rio
+package ec.edu.guardianesdelrio
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -8,7 +8,7 @@
 PRODUCT_NAME = guardianes_del_rio
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.guardianesDelRio
+PRODUCT_BUNDLE_IDENTIFIER = ec.edu.guardianesdelrio
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.
