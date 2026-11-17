@@ -1,0 +1,67 @@
+{
+  "id": "home",
+  "publication": {
+    "name": "Periódico General — Taller de proyectos urbano arquitectónicos II",
+    "edition": "Primera edición",
+    "date": "2026-01",
+    "place": "Loja, Ecuador",
+    "tagline": "Todo lo que necesita conocer",
+    "masthead": "Alojario"
+  },
+  "title": "Todo lo que necesita conocer sobre los afluyentes que recorren nuestra ciudad",
+  "paragraphs": [
+    "En los últimos años, los ríos de Loja, \"Malacatos\" y \"Zamora\", han sido objeto de un sinnúmero de alarmantes noticias: calles inundadas, flujos de agua con un color y olores desagradables, y cantidades abismales de basura arrastrada por la corriente. Este escenario hubiera sido inimaginable años atrás, cuando los ríos eran realmente ocupados por los lojanos, quienes con su cotidianidad vivieron un escenario totalmente distinto al actual.",
+    "¿Qué es lo que ocurrió realmente? Se podría deducir que el crecimiento poblacional, la urbanización de la ciudad, la canalización del río, los vehículos, la contaminación acelerada y el cambio climático son algunos de los factores que influyeron directamente en que los ríos estén como están ahora mismo.",
+    "Dados estos precedentes, el presente periódico busca informar a jóvenes, adultos y ciudadanía en general sobre la realidad que viven los ríos, no solo desde lo que se ve en las noticias, sino directamente desde el origen y las causas que provocan tales desastres. Asimismo, se hará énfasis en lo positivo, demostrando que todavía el agua convive con la gente, y que las prácticas del habitar de los lojanos siguen fluyendo junto a ella."
+  ],
+  "causes": [
+    "Crecimiento poblacional",
+    "Urbanización de la ciudad",
+    "Canalización del río",
+    "Vehículos",
+    "Contaminación acelerada",
+    "Cambio climático"
+  ],
+  "callsToAction": [
+    "Aprendamos juntos y reflexionemos",
+    "Siga la dirección de los ríos y descubra la realidad del problema con las inundaciones",
+    "Disfrute mientras aprende en la sección \"Entretenimiento\" (pág. 18, 31 y 55)"
+  ],
+  "subtitle": "Un profundo análisis dentro de la ciudad, en sus sectores sur - centro - norte",
+  "index": [
+    {
+      "section": "01",
+      "zone": "Zona Sur",
+      "entries": [
+        "A1. Sector Capulí II",
+        "A2. Sector Capulí I",
+        "A3. La Tebaida",
+        "A4. Sector Supermaxi",
+        "A5. Entretenimiento"
+      ]
+    },
+    {
+      "section": "02",
+      "zone": "Zona Centro",
+      "entries": [
+        "B1. El León",
+        "B2. Parque Simón Bolívar - Puerta de la Ciudad",
+        "B3. El Mayorista",
+        "B4. Entretenimiento"
+      ]
+    },
+    {
+      "section": "03",
+      "zone": "Zona Norte",
+      "entries": [
+        "C1. Parque Jipiro",
+        "C2. La Paz",
+        "C3. Amable María",
+        "C4. Sector Comil",
+        "C5. Sauces Norte I",
+        "C6. Sauces Norte II",
+        "C7. Entretenimiento"
+      ]
+    }
+  ]
+}

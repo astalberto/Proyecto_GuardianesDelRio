@@ -1,0 +1,189 @@
+"""Carga el contenido editorial del periódico (firebase/seeds/) en Cloud Firestore.
+
+Uso:
+    # 1) Emulador local (no necesita credenciales)
+    python scripts/seed_firestore.py --project guardianes-del-rio-dev --emulator
+
+    # 2) Proyecto real (dev o prod) con la service account
+    set GOOGLE_APPLICATION_CREDENTIALS=C:\\ruta\\service-account-dev.json   (Windows)
+    export GOOGLE_APPLICATION_CREDENTIALS=/ruta/service-account-dev.json     (macOS/Linux)
+    python scripts/seed_firestore.py --project guardianes-del-rio-dev
+
+    # Ver qué se subiría sin escribir nada
+    python scripts/seed_firestore.py --project guardianes-del-rio-dev --dry-run
+
+Es idempotente: cada documento tiene un ID fijo (A1, sur, home…) y se escribe con set(),
+así que correrlo varias veces sobrescribe en lugar de duplicar.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+DEFAULT_SEED_DIR = Path(__file__).resolve().parents[2] / "firebase" / "seeds"
+DEFAULT_EMULATOR_HOST = "127.0.0.1:8080"
+MAX_DOC_BYTES = 1_000_000  # Firestore admite hasta ~1 MiB por documento
+BATCH_LIMIT = 500
+
+
+def load_json(path: Path) -> Any:
+    with path.open(encoding="utf-8") as f:
+        return json.load(f)
+
+
+def build_documents(seed_dir: Path, include_review: bool) -> list[tuple[str, str, dict]]:
+    """Devuelve una lista de (colección, id, datos) a partir de los archivos del seed."""
+    docs: list[tuple[str, str, dict]] = []
+
+    for zone in load_json(seed_dir / "zones.json"):
+        docs.append(("zones", zone["id"], zone))
+
+    for path in sorted((seed_dir / "sectors").glob("*.json")):
+        sector = load_json(path)
+        if not include_review:
+            sector.pop("dataQuality", None)  # notas internas: no deben llegar a la app
+        docs.append(("sectors", sector["id"], sector))
+
+    for game in load_json(seed_dir / "games.json"):
+        docs.append(("games", game["id"], game))
+
+    docs.append(("content", "home", load_json(seed_dir / "home.json")))
+    docs.append(("content", "about", load_json(seed_dir / "about.json")))
+    return docs
+
+
+def find_nested_arrays(value: Any, path: str = "") -> list[str]:
+    """Firestore no admite arrays directamente dentro de arrays."""
+    problems: list[str] = []
+    if isinstance(value, dict):
+        for key, child in value.items():
+            problems += find_nested_arrays(child, f"{path}.{key}" if path else key)
+    elif isinstance(value, list):
+        for i, child in enumerate(value):
+            if isinstance(child, list):
+                problems.append(f"{path}[{i}]")
+            problems += find_nested_arrays(child, f"{path}[{i}]")
+    return problems
+
+
+def validate(docs: list[tuple[str, str, dict]]) -> list[str]:
+    errors: list[str] = []
+    seen: set[tuple[str, str]] = set()
+    zone_ids = {doc_id for col, doc_id, _ in docs if col == "zones"}
+    sector_ids = {doc_id for col, doc_id, _ in docs if col == "sectors"}
+
+    for col, doc_id, data in docs:
+        key = (col, doc_id)
+        if key in seen:
+            errors.append(f"ID duplicado: {col}/{doc_id}")
+        seen.add(key)
+        if "/" in doc_id or not doc_id.strip():
+            errors.append(f"ID inválido: {col}/{doc_id!r}")
+        size = len(json.dumps(data, ensure_ascii=False).encode("utf-8"))
+        if size > MAX_DOC_BYTES:
+            errors.append(f"{col}/{doc_id} pesa {size} bytes (límite ~1 MiB)")
+        for p in find_nested_arrays(data):
+            errors.append(f"{col}/{doc_id}: array dentro de array en {p}")
+        if col == "sectors" and data.get("zoneId") not in zone_ids:
+            errors.append(f"sectors/{doc_id}: zoneId '{data.get('zoneId')}' no existe")
+        if col == "zones":
+            for sid in data.get("sectorIds", []):
+                if sid not in sector_ids:
+                    errors.append(f"zones/{doc_id}: sector '{sid}' no existe")
+    return errors
+
+
+def get_client(project: str, emulator: bool):
+    if emulator:
+        os.environ.setdefault("FIRESTORE_EMULATOR_HOST", DEFAULT_EMULATOR_HOST)
+        from google.auth.credentials import AnonymousCredentials
+        from google.cloud import firestore
+
+        return firestore.Client(project=project, credentials=AnonymousCredentials())
+
+    if os.environ.get("FIRESTORE_EMULATOR_HOST"):
+        sys.exit(
+            "FIRESTORE_EMULATOR_HOST está definido pero no usaste --emulator. "
+            "Quítalo (o usa --emulator) para no confundir destino."
+        )
+    if not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"):
+        sys.exit("Define GOOGLE_APPLICATION_CREDENTIALS con la ruta del JSON de la service account.")
+
+    import firebase_admin
+    from firebase_admin import credentials, firestore as admin_firestore
+
+    app = firebase_admin.initialize_app(credentials.ApplicationDefault(), {"projectId": project})
+    return admin_firestore.client(app)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Sube el seed editorial a Firestore.")
+    parser.add_argument("--project", required=True, help="ID del proyecto Firebase (ej. guardianes-del-rio-dev)")
+    parser.add_argument("--emulator", action="store_true", help=f"Escribir en el emulador ({DEFAULT_EMULATOR_HOST})")
+    parser.add_argument("--seed-dir", type=Path, default=DEFAULT_SEED_DIR, help="Carpeta con los JSON")
+    parser.add_argument("--dry-run", action="store_true", help="Validar y listar sin escribir")
+    parser.add_argument(
+        "--include-review",
+        action="store_true",
+        help="Subir también dataQuality.needsReview (solo para revisión interna, nunca en prod)",
+    )
+    parser.add_argument("--yes", action="store_true", help="No pedir confirmación al escribir en un proyecto real")
+    args = parser.parse_args()
+
+    docs = build_documents(args.seed_dir, args.include_review)
+    errors = validate(docs)
+    if errors:
+        print("❌ El seed tiene errores, no se subió nada:")
+        for e in errors:
+            print("  -", e)
+        sys.exit(1)
+
+    target = f"emulador {os.environ.get('FIRESTORE_EMULATOR_HOST', DEFAULT_EMULATOR_HOST)}" if args.emulator else "Firestore REAL"
+    print(f"Proyecto: {args.project} · Destino: {target}")
+    counts: dict[str, int] = {}
+    for col, _, _ in docs:
+        counts[col] = counts.get(col, 0) + 1
+    print("Documentos:", ", ".join(f"{c}={n}" for c, n in counts.items()), f"(total {len(docs)})")
+
+    if args.dry_run:
+        for col, doc_id, _ in docs:
+            print(f"  {col}/{doc_id}")
+        print("Dry run: no se escribió nada.")
+        return
+
+    if not args.emulator and not args.yes:
+        answer = input(f"¿Escribir {len(docs)} documentos en '{args.project}'? Escribe el ID del proyecto para confirmar: ")
+        if answer.strip() != args.project:
+            sys.exit("Cancelado.")
+
+    from google.cloud.firestore import SERVER_TIMESTAMP
+
+    db = get_client(args.project, args.emulator)
+    batch = db.batch()
+    pending = 0
+    for col, doc_id, data in docs:
+        batch.set(db.collection(col).document(doc_id), {**data, "updatedAt": SERVER_TIMESTAMP})
+        pending += 1
+        if pending == BATCH_LIMIT:
+            batch.commit()
+            batch, pending = db.batch(), 0
+    if pending:
+        batch.commit()
+
+    # Verificación: leer de vuelta cuántos documentos hay por colección
+    for col, expected in counts.items():
+        ids = {doc_id for c, doc_id, _ in docs if c == col}
+        found = {d.id for d in db.collection(col).stream()}
+        missing = ids - found
+        status = "✅" if not missing else f"❌ faltan {sorted(missing)}"
+        print(f"  {col}: {len(ids & found)}/{expected} {status}")
+    print("Listo.")
+
+
+if __name__ == "__main__":
+    main()
