@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Contenido editorial del periódico: lo lee la app, solo lo escribe el backend
+    // (el Admin SDK ignora estas reglas, así que el script de seed sigue funcionando).
+    match /zones/{zoneId}       { allow read: if request.auth != null; allow write: if false; }
+    match /sectors/{sectorId}   { allow read: if request.auth != null; allow write: if false; }
+    match /games/{gameId}       { allow read: if request.auth != null; allow write: if false; }
+    match /content/{docId}      { allow read: if request.auth != null; allow write: if false; }
+
+    // Todo lo demás: denegado por defecto
+    match /{document=**} { allow read, write: if false; }
+  }
+}
