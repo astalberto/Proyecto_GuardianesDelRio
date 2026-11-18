@@ -7,51 +7,78 @@ import 'package:guardianes_del_rio/core/domain/events/progress_event.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/river_repository.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
 
-River _river(String id, String name, int order, double lng) => River(
-  id: id,
-  order: order,
-  name: name,
-  shortName: name.replaceFirst('Río ', ''),
-  summary: 'Resumen de $name.',
-  funFact: 'Dato de $name.',
-  careTip: 'Cuida $name.',
-  moreInfo: 'Más sobre $name.',
-  course: [
-    [GeoPoint(lat: -4.03, lng: lng), GeoPoint(lat: -3.97, lng: lng)],
-  ],
-);
-
-Sector _sector(String id, String name, Zone zone, String riverId, double lat) =>
-    Sector(
+/// Río de prueba; [order] y [lng] solo importan si el test los compara.
+River testRiver(String id, String name, {int order = 1, double lng = -79.2}) =>
+    River(
       id: id,
-      zone: zone,
-      order: 1,
+      order: order,
       name: name,
-      shortName: name,
-      headline: 'Titular de $name',
-      riverIds: [riverId],
-      location: GeoPoint(lat: lat, lng: -79.2),
-      topics: {SectorTopic.flood},
+      shortName: name.replaceFirst('Río ', ''),
       summary: 'Resumen de $name.',
       funFact: 'Dato de $name.',
       careTip: 'Cuida $name.',
-      coverage: {for (final service in BasicService.values) service: true},
-      species: const [
-        SectorSpecies(commonName: 'Sauce', kind: SpeciesKind.flora),
+      moreInfo: 'Más sobre $name.',
+      course: [
+        [GeoPoint(lat: -4.03, lng: lng), GeoPoint(lat: -3.97, lng: lng)],
       ],
-      testimonies: const [SectorTestimony(quote: 'Me gusta el río.')],
     );
+
+/// Sector de prueba: cada test fija solo lo que le importa.
+Sector testSector(
+  String id,
+  String name, {
+  Zone zone = Zone.south,
+  List<String> riverIds = const ['malacatos'],
+  double lat = -4.0,
+  Set<SectorTopic> topics = const {SectorTopic.flood},
+  List<SectorSpecies> species = const [
+    SectorSpecies(commonName: 'Sauce', kind: SpeciesKind.flora),
+  ],
+  List<SectorTestimony> testimonies = const [
+    SectorTestimony(quote: 'Me gusta el río.'),
+  ],
+}) => Sector(
+  id: id,
+  zone: zone,
+  order: 1,
+  name: name,
+  shortName: name,
+  headline: 'Titular de $name',
+  riverIds: riverIds,
+  location: GeoPoint(lat: lat, lng: -79.2),
+  topics: topics,
+  summary: 'Resumen de $name.',
+  funFact: 'Dato de $name.',
+  careTip: 'Cuida $name.',
+  coverage: {for (final service in BasicService.values) service: true},
+  species: species,
+  testimonies: testimonies,
+);
 
 /// Catálogo pequeño para pruebas, sin leer assets.
 final class FakeRiverRepository implements RiverRepository {
-  final _rivers = [
-    _river('malacatos', 'Río Malacatos', 1, -79.2),
-    _river('zamora', 'Río Zamora', 2, -79.19),
-  ];
-  final _sectors = [
-    _sector('A3', 'La Tebaida', Zone.south, 'malacatos', -4.02),
-    _sector('C1', 'Parque Jipiro', Zone.north, 'zamora', -3.98),
-  ];
+  FakeRiverRepository({List<River>? rivers, List<Sector>? sectors})
+    : _rivers =
+          rivers ??
+          [
+            testRiver('malacatos', 'Río Malacatos'),
+            testRiver('zamora', 'Río Zamora', order: 2, lng: -79.19),
+          ],
+      _sectors =
+          sectors ??
+          [
+            testSector('A3', 'La Tebaida', lat: -4.02),
+            testSector(
+              'C1',
+              'Parque Jipiro',
+              zone: Zone.north,
+              riverIds: const ['zamora'],
+              lat: -3.98,
+            ),
+          ];
+
+  final List<River> _rivers;
+  final List<Sector> _sectors;
 
   @override
   Future<List<River>> getRivers() async => _rivers;

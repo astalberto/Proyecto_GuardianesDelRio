@@ -46,7 +46,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [ ] **Debe:** `.github/workflows/ci.yml` con app, contenido y reglas; `CODEOWNERS`
 - [x] **Debe:** confirmar Mapbox en un teléfono y corregir lo que falle. *Probado en un Pixel 8 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.1).*
 - [x] **Debe:** apagar la telemetría de Mapbox en Android. *Comprobado en el Pixel 8: el SDK queda en `TurnstileEventsOnly`.*
-- [ ] **Debe:** tests de `map`, `rivers` y `RiverRepositoryImpl`
+- [x] **Debe:** tests de `map`, `rivers` y `RiverRepositoryImpl`
 - [ ] **Debería:** FastAPI con `/healthz`, `Dockerfile` y `pytest`
 - [ ] **Debería:** tests del validador del seed
 
