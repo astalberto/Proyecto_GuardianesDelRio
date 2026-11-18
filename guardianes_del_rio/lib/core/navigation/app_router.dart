@@ -3,16 +3,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/screens/welcome_screen.dart';
+import '../../features/gamification/presentation/screens/badges_screen.dart';
+import '../../features/gamification/presentation/screens/ranking_screen.dart';
 import '../../features/games/presentation/screens/games_hub_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/learning/presentation/screens/explore_screen.dart';
+import '../../features/learning/presentation/screens/lesson_screen.dart';
+import '../../features/learning/presentation/screens/trivia_result_screen.dart';
+import '../../features/learning/presentation/screens/trivia_screen.dart';
 import '../../features/map/presentation/screens/map_screen.dart';
 import '../../features/missions/presentation/screens/missions_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/reports/presentation/screens/new_report_screen.dart';
+import '../../features/reports/presentation/screens/report_screens.dart';
 import '../../features/rivers/presentation/screens/river_detail_screen.dart';
 import '../../features/rivers/presentation/screens/sector_detail_screen.dart';
+import '../../features/water_quality/presentation/screens/eco_data_screen.dart';
 import '../core_providers.dart';
 import '../widgets/coming_soon_screen.dart';
+import '../widgets/design_system_screen.dart';
 import '../widgets/gdr_common.dart';
 import '../widgets/state_views.dart';
 import 'app_routes.dart';
@@ -31,6 +40,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.welcome,
         builder: (context, state) => const WelcomeScreen(),
+      ),
+      // Herramienta del equipo (F0.2): fuera de la barra inferior.
+      GoRoute(
+        path: AppRoutes.designSystem,
+        builder: (context, state) => const DesignSystemScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -63,9 +77,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 });
 
 const _home = (label: 'Inicio', location: AppRoutes.home);
-const _mapRoot = (label: 'Mapa de cuencas', location: AppRoutes.map);
 const _playRoot = (label: 'Zona de juegos', location: AppRoutes.play);
-const _profileRoot = (label: 'Perfil y progreso', location: AppRoutes.profile);
 
 GoRoute _soon(
   String path, {
@@ -90,25 +102,18 @@ GoRoute _homeRoutes() => GoRoute(
   path: AppRoutes.home,
   builder: (context, state) => const HomeScreen(),
   routes: [
-    _soon(
-      'calidad-agua',
-      overline: 'Eco-Datos',
-      title: 'Sensores y calidad del agua',
-      message:
-          'Aún no hay sensores conectados. Mientras tanto, cada sector del '
-          'mapa muestra los datos del periódico.',
-      parent: _home,
+    GoRoute(
+      path: 'calidad-agua',
+      builder: (context, state) => const EcoDataScreen(),
     ),
     GoRoute(
       path: 'explora',
       builder: (context, state) => const ExploreScreen(),
       routes: [
-        _soon(
-          'lecciones/:lessonId',
-          overline: 'Explora',
-          title: 'Lección',
-          message: 'Muy pronto podrás recorrer esta lección paso a paso.',
-          parent: (label: 'Explora', location: AppRoutes.explore),
+        GoRoute(
+          path: 'lecciones/:lessonId',
+          builder: (context, state) =>
+              LessonScreen(lessonId: state.pathParameters['lessonId']!),
         ),
       ],
     ),
@@ -157,36 +162,26 @@ GoRoute _mapRoutes() => GoRoute(
       builder: (context, state) =>
           SectorDetailScreen(sectorId: state.pathParameters['sectorId']!),
     ),
-    _soon(
-      'reportes',
-      overline: 'Reportes',
-      title: 'Seguimiento de reportes',
-      message: 'Muy pronto podrás seguir aquí tus reportes.',
-      parent: _mapRoot,
-    ),
     // `nuevo` y `confirmacion` van antes de `:reportId` para que no los capture.
-    _soon(
-      'reportes/nuevo',
-      overline: 'Reportes',
-      title: 'Nuevo reporte',
-      message:
-          'Muy pronto podrás avisar de un problema en el río, siempre desde '
-          'un lugar seguro y con una persona adulta.',
-      parent: _mapRoot,
+    GoRoute(
+      path: 'reportes',
+      builder: (context, state) => const ReportsScreen(),
     ),
-    _soon(
-      'reportes/confirmacion',
-      overline: 'Reportes',
-      title: 'Confirmación',
-      message: 'Aquí verás la confirmación de tu reporte.',
-      parent: _mapRoot,
+    GoRoute(
+      path: 'reportes/nuevo',
+      builder: (context, state) =>
+          NewReportScreen(initialSectorId: state.uri.queryParameters['sector']),
     ),
-    _soon(
-      'reportes/:reportId',
-      overline: 'Reportes',
-      title: 'Detalle de reporte',
-      message: 'Aquí verás el estado de tu reporte.',
-      parent: _mapRoot,
+    GoRoute(
+      path: 'reportes/confirmacion',
+      builder: (context, state) => ReportConfirmationScreen(
+        reportId: state.uri.queryParameters['reporte'],
+      ),
+    ),
+    GoRoute(
+      path: 'reportes/:reportId',
+      builder: (context, state) =>
+          ReportDetailScreen(reportId: state.pathParameters['reportId']!),
     ),
   ],
 );
@@ -195,19 +190,15 @@ GoRoute _playRoutes() => GoRoute(
   path: AppRoutes.play,
   builder: (context, state) => const GamesHubScreen(),
   routes: [
-    _soon(
-      'trivia/:quizId',
-      overline: 'Jugar',
-      title: 'Trivia en progreso',
-      message: 'Esta trivia todavía no está disponible. ¡Ya casi llega!',
-      parent: _playRoot,
+    GoRoute(
+      path: 'trivia/:quizId',
+      builder: (context, state) =>
+          TriviaScreen(lessonId: state.pathParameters['quizId']!),
     ),
-    _soon(
-      'resultado/:quizId',
-      overline: 'Jugar',
-      title: 'Resultado de trivia',
-      message: 'Aquí verás tu resultado cuando las trivias estén listas.',
-      parent: _playRoot,
+    GoRoute(
+      path: 'resultado/:quizId',
+      builder: (context, state) =>
+          TriviaResultScreen(lessonId: state.pathParameters['quizId']!),
     ),
     _soon(
       'minijuego/:gameId',
@@ -223,19 +214,13 @@ GoRoute _profileRoutes() => GoRoute(
   path: AppRoutes.profile,
   builder: (context, state) => const ProfileScreen(),
   routes: [
-    _soon(
-      'insignias',
-      overline: 'Tu colección',
-      title: 'Premios e insignias',
-      message: 'Tu álbum ya está en tu perfil. Pronto tendrá su propia vista.',
-      parent: _profileRoot,
+    GoRoute(
+      path: 'insignias',
+      builder: (context, state) => const BadgesScreen(),
     ),
-    _soon(
-      'ranking',
-      overline: 'Tu colección',
-      title: 'Ranking',
-      message: 'El ranking llegará con las cuentas escolares.',
-      parent: _profileRoot,
+    GoRoute(
+      path: 'ranking',
+      builder: (context, state) => const RankingScreen(),
     ),
   ],
 );

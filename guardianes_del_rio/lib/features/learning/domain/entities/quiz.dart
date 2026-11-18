@@ -1,3 +1,20 @@
+import 'question.dart';
+
+/// Trivia: las preguntas de una lección, jugadas una tras otra. Su ID es el de
+/// la lección, que es también el `refId` de `quiz_completed`.
+final class Quiz {
+  Quiz({
+    required this.lessonId,
+    required this.title,
+    required List<Question> questions,
+  }) : questions = List.unmodifiable(questions),
+       assert(questions.isNotEmpty, 'Una trivia tiene al menos 1 pregunta');
+
+  final String lessonId;
+  final String title;
+  final List<Question> questions;
+}
+
 /// Respuesta cruda a una pregunta: el cliente nunca dice si acertó.
 final class QuizAnswer {
   const QuizAnswer({required this.questionId, required this.selectedIndex});
@@ -32,12 +49,19 @@ final class QuizResult {
   QuizResult({
     required this.status,
     required this.pointsAwarded,
+    required this.totalPoints,
     List<String> newBadgeIds = const [],
-  }) : newBadgeIds = List.unmodifiable(newBadgeIds);
+    List<String> completedMissionIds = const [],
+  }) : newBadgeIds = List.unmodifiable(newBadgeIds),
+       completedMissionIds = List.unmodifiable(completedMissionIds);
 
   final QuizSubmissionStatus status;
 
   /// Gotas XP otorgadas por el servidor; 0 si es `duplicate` o `pending`.
   final int pointsAwarded;
+
+  /// Saldo del jugador después de este envío.
+  final int totalPoints;
   final List<String> newBadgeIds;
+  final List<String> completedMissionIds;
 }

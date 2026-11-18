@@ -1,119 +1,118 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/domain/entities/player_progress.dart';
 import '../../../../core/domain/events/progress_event.dart';
 import '../../../../core/navigation/app_routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../domain/entities/mission.dart';
+import '../../../../core/widgets/gdr_card.dart';
+import '../../../../core/widgets/gdr_chip.dart';
+import '../../../../core/widgets/gdr_progress_bar.dart';
 
-/// Tarjeta de una misión. Si la misión lleva a un contenido de la app, toda
-/// la tarjeta navega hacia él ([onTap]).
-///
-/// PROVISIONAL: `Card` y `Chip` de Material hasta que existan la tarjeta y el
-/// chip de recompensa del sistema de diseño (F0.2).
+/// Tarjeta de una misión con su avance. Si la misión lleva a un contenido de
+/// la app y no está cumplida, toda la tarjeta navega hacia él ([onTap]).
 class MissionCard extends StatelessWidget {
-  const MissionCard({super.key, required this.mission, this.onTap});
+  const MissionCard({
+    super.key,
+    required this.mission,
+    required this.now,
+    this.onTap,
+  });
 
-  final Mission mission;
+  final MissionStatus mission;
+
+  /// Para el tiempo restante del reto diario.
+  final DateTime now;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final onTap = this.onTap;
-    return MergeSemantics(
-      child: Semantics(
-        button: onTap != null,
-        child: Card.outlined(
-          margin: EdgeInsets.zero,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Chip(
-                    label: Text(
-                      '${missionKindLabel(mission.kind)} · '
-                      '${formatReward(mission.rewardPoints)}',
-                    ),
-                    visualDensity: VisualDensity.compact,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    mission.title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    mission.description,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  // Toda acción en el entorno físico lleva su aviso de
-                  // seguridad (estándar §10, plan §2.1).
-                  if (mission.kind == MissionKind.cleanup) ...[
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.health_and_safety_outlined,
-                          size: 20,
-                          color: theme.colorScheme.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Ve siempre con una persona adulta y quédate en '
-                            'un lugar seguro, lejos del agua.',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                  if (onTap != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      'Empezar →',
-                      semanticsLabel: 'Empezar',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: theme.colorScheme.secondary,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ],
+    final progressLabel = missionProgressLabel(mission);
+    final remaining = formatRemaining(mission.endsAt.difference(now));
+    return GdrCard(
+      variant: mission.completed
+          ? GdrCardVariant.highlighted
+          : GdrCardVariant.standard,
+      onTap: mission.completed ? null : onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AppSpace.xs,
+            runSpacing: AppSpace.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              GdrChip(
+                '${missionCadenceLabel(mission.cadence)} · '
+                '${formatReward(mission.rewardPoints)}',
+                variant: GdrChipVariant.reward,
               ),
-            ),
+              if (mission.cadence == MissionCadence.daily && !mission.completed)
+                GdrChip('Termina en $remaining', icon: AppIcons.clock),
+            ],
           ),
-        ),
+          const SizedBox(height: AppSpace.md),
+          Text(mission.title, style: AppText.titleCard),
+          const SizedBox(height: AppSpace.xxs),
+          Text(mission.description, style: AppText.body),
+          const SizedBox(height: AppSpace.md),
+          if (mission.completed)
+            const GdrChip(
+              '¡Misión cumplida!',
+              variant: GdrChipVariant.success,
+              icon: AppIcons.checkCircle,
+            )
+          else ...[
+            Text(
+              progressLabel,
+              style: AppText.label.copyWith(color: AppColors.teal),
+            ),
+            const SizedBox(height: 6),
+            GdrProgressBar(
+              value: mission.current / mission.target,
+              semanticLabel: progressLabel,
+            ),
+            if (onTap != null) ...[
+              const SizedBox(height: AppSpace.md),
+              Text(
+                'Empezar →',
+                semanticsLabel: 'Empezar',
+                style: AppText.label.copyWith(color: AppColors.teal),
+              ),
+            ],
+          ],
+        ],
       ),
     );
   }
 }
 
-String missionKindLabel(MissionKind kind) => switch (kind) {
-  MissionKind.daily => 'Reto diario',
-  MissionKind.weekly => 'Semanal',
-  MissionKind.special => 'Especial',
-  MissionKind.cleanup => 'Jornada de limpieza',
+String missionCadenceLabel(MissionCadence cadence) => switch (cadence) {
+  MissionCadence.daily => 'Reto diario',
+  MissionCadence.weekly => 'Semanal',
+  MissionCadence.special => 'Especial',
 };
+
+/// "1 / 3 preguntas": la barra siempre lleva su etiqueta (§8.8).
+String missionProgressLabel(MissionStatus mission) {
+  final noun = switch (mission.eventType) {
+    ProgressEventType.questionAnswered => 'preguntas',
+    ProgressEventType.lessonCompleted => 'lecciones',
+    ProgressEventType.quizCompleted => 'trivias',
+    ProgressEventType.gameCompleted => 'juegos',
+    _ => 'completadas',
+  };
+  return '${mission.current} / ${mission.target} $noun';
+}
 
 /// Pantalla donde se cumple la meta de la misión, o `null` si no hay una
 /// pantalla concreta a la cual llevar.
-String? missionDestination(Mission mission) {
-  final refId = mission.goal.refId;
-  return switch (mission.goal.eventType) {
+String? missionDestination(MissionStatus mission) {
+  final refId = mission.refId;
+  return switch (mission.eventType) {
     ProgressEventType.lessonCompleted =>
       refId == null ? AppRoutes.explore : AppRoutes.lesson(refId),
     ProgressEventType.quizCompleted =>

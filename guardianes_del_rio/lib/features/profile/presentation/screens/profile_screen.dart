@@ -6,12 +6,10 @@ import '../../../../core/core_providers.dart';
 import '../../../../core/domain/entities/app_user.dart';
 import '../../../../core/domain/entities/player_progress.dart';
 import '../../../../core/navigation/app_routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/badge_tile.dart';
 import '../../../../core/widgets/gdr_button.dart';
-import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_common.dart';
 import '../../../../core/widgets/player_hero_card.dart';
 import '../../../../core/widgets/screen_header.dart';
@@ -81,20 +79,21 @@ class _ProfileBody extends StatelessWidget {
           'Álbum de insignias',
           count: '${progress.unlockedBadges} de ${badges.length}',
         ),
-        for (var i = 0; i < badges.length; i += 2)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpace.sm),
-            child: GdrRow(
-              children: [
-                _BadgeTile(badges[i]),
-                if (i + 1 < badges.length)
-                  _BadgeTile(badges[i + 1])
-                else
-                  const SizedBox.shrink(),
-              ],
-            ),
-          ),
+        BadgeGrid(badges),
         const SizedBox(height: AppSpace.sm),
+        GdrButton.secondary(
+          label: 'Ver todas las insignias',
+          arrow: true,
+          onPressed: () => context.go(AppRoutes.badges),
+        ),
+        const SizedBox(height: AppSpace.md),
+        GdrButton.secondary(
+          label: 'Ver el ranking',
+          icon: AppIcons.ranking,
+          arrow: true,
+          onPressed: () => context.go(AppRoutes.ranking),
+        ),
+        const SizedBox(height: AppSpace.md),
         GdrButton.secondary(
           label: 'Ver misiones',
           arrow: true,
@@ -109,58 +108,6 @@ class _ProfileBody extends StatelessWidget {
               'nombre, tu foto ni tu ubicación.',
         ),
       ],
-    );
-  }
-}
-
-class _BadgeTile extends StatelessWidget {
-  const _BadgeTile(this.badge);
-
-  final BadgeStatus badge;
-
-  @override
-  Widget build(BuildContext context) {
-    final (background, foreground, status) = switch (badge.state) {
-      BadgeState.unlocked => (AppColors.lime, AppColors.navy, '¡Lograda!'),
-      BadgeState.inProgress => (
-        AppColors.tint,
-        AppColors.navy,
-        '${badge.current} / ${badge.target} · En progreso',
-      ),
-      BadgeState.locked => (
-        AppColors.lockedBackground,
-        AppColors.locked,
-        'Bloqueada',
-      ),
-      BadgeState.comingSoon => (
-        AppColors.lockedBackground,
-        AppColors.locked,
-        'Próximamente',
-      ),
-    };
-    return MergeSemantics(
-      child: GdrCard.compact(
-        child: Column(
-          children: [
-            GdrIconBadge(
-              icon: badge.isUnlocked || badge.state == BadgeState.inProgress
-                  ? AppIcons.byName(badge.iconName)
-                  : AppIcons.lock,
-              size: 48,
-              background: background,
-              foreground: foreground,
-            ),
-            const SizedBox(height: AppSpace.xs),
-            Text(
-              badge.name,
-              textAlign: TextAlign.center,
-              style: AppText.label.copyWith(fontSize: 13),
-            ),
-            const SizedBox(height: 2),
-            Text(status, textAlign: TextAlign.center, style: AppText.helper),
-          ],
-        ),
-      ),
     );
   }
 }

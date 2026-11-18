@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guardianes_del_rio/app.dart';
 import 'package:guardianes_del_rio/core/core_providers.dart';
+import 'package:guardianes_del_rio/core/data/progress/progress_rules.dart';
 import 'package:guardianes_del_rio/core/data/progress/simulated_progress_repository.dart';
 import 'package:guardianes_del_rio/core/navigation/app_router.dart';
 import 'package:guardianes_del_rio/core/widgets/map/schematic_river_map.dart';
@@ -11,12 +12,8 @@ import 'package:guardianes_del_rio/features/games/data/repositories/fake_game_re
 import 'package:guardianes_del_rio/features/games/domain/repositories/game_repository.dart';
 import 'package:guardianes_del_rio/features/games/games_providers.dart';
 import 'package:guardianes_del_rio/features/learning/data/repositories/fake_lesson_repository.dart';
-import 'package:guardianes_del_rio/features/learning/data/repositories/fake_quiz_repository.dart';
 import 'package:guardianes_del_rio/features/learning/domain/repositories/lesson_repository.dart';
 import 'package:guardianes_del_rio/features/learning/learning_providers.dart';
-import 'package:guardianes_del_rio/features/missions/data/repositories/fake_mission_repository.dart';
-import 'package:guardianes_del_rio/features/missions/domain/repositories/mission_repository.dart';
-import 'package:guardianes_del_rio/features/missions/missions_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures.dart';
@@ -33,7 +30,7 @@ Future<ProviderContainer> pumpGuardianesApp(
   String? location,
   LessonRepository? lessons,
   GameRepository? games,
-  MissionRepository? missions,
+  ProgressRules? rules,
 }) async {
   tester.view.physicalSize = const Size(360 * 3, 760 * 3);
   tester.view.devicePixelRatio = 3;
@@ -53,23 +50,20 @@ Future<ProviderContainer> pumpGuardianesApp(
       riverMapBuilderProvider.overrideWithValue(
         (props) => SchematicRiverMap(props: props),
       ),
+      progressRulesProvider.overrideWith(
+        (ref) async => rules ?? testProgressRules(),
+      ),
       progressEventRepositoryProvider.overrideWithValue(
         SimulatedProgressRepository(
-          loadRules: () async => testProgressRules(),
+          loadRules: () async => rules ?? testProgressRules(),
           store: InMemoryProgressStore(),
         ),
       ),
       lessonRepositoryProvider.overrideWithValue(
         lessons ?? FakeLessonRepository(latency: instant),
       ),
-      quizRepositoryProvider.overrideWithValue(
-        FakeQuizRepository(latency: instant),
-      ),
       gameRepositoryProvider.overrideWithValue(
         games ?? FakeGameRepository(latency: instant),
-      ),
-      missionRepositoryProvider.overrideWithValue(
-        missions ?? FakeMissionRepository(latency: instant),
       ),
     ],
   );
@@ -89,6 +83,24 @@ extension AppRouterTester on ProviderContainer {
   GoRouter get router => read(appRouterProvider);
 
   String get location => router.state.matchedLocation;
+}
+
+/// Desplaza la lista vertical de la pantalla hasta que [finder] se construya
+/// y se vea: `GdrScreen` es un `ListView`, que no construye lo que queda muy
+/// abajo del borde.
+Future<void> scrollTo(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    150,
+    scrollable: find
+        .byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        )
+        .first,
+  );
+  await tester.pumpAndSettle();
 }
 
 /// Lleva [finder] a la vista y lo toca (las listas pueden quedar más abajo

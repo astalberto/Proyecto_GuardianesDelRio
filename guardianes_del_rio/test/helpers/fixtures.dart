@@ -1,4 +1,5 @@
 import 'package:guardianes_del_rio/core/data/progress/progress_rules.dart';
+import 'package:guardianes_del_rio/core/domain/entities/player_progress.dart';
 import 'package:guardianes_del_rio/core/domain/entities/river.dart';
 import 'package:guardianes_del_rio/core/domain/entities/sector.dart';
 import 'package:guardianes_del_rio/core/domain/entities/zone.dart';
@@ -75,6 +76,64 @@ final class FakeRiverRepository implements RiverRepository {
     orElse: () => throw NotFoundFailure(sectorId),
   );
 }
+
+/// Reglas como las de `gamification.json`, en pequeño: puntos por respuesta,
+/// trivia y lección, el reto diario de 3 preguntas, una misión de lección,
+/// insignias y guardianes de muestra para el ranking.
+ProgressRules mvpProgressRules() => ProgressRules(
+  pointsByEvent: const {
+    ProgressEventType.questionAnswered: 2,
+    ProgressEventType.quizCompleted: 20,
+    ProgressEventType.lessonCompleted: 30,
+  },
+  levels: const [
+    LevelRule(level: 1, name: 'Explorador de Arcilla', minPoints: 0),
+    LevelRule(level: 2, name: 'Explorador de Piedra', minPoints: 100),
+  ],
+  badges: const [
+    BadgeRule(
+      id: 'primera-trivia',
+      name: 'Primera trivia',
+      description: 'Completa tu primera trivia.',
+      iconName: 'trophy',
+      eventType: ProgressEventType.quizCompleted,
+      count: 1,
+    ),
+    BadgeRule(
+      id: 'lector-del-rio',
+      name: 'Lector del río',
+      description: 'Termina una lección.',
+      iconName: 'book',
+      eventType: ProgressEventType.lessonCompleted,
+      count: 1,
+    ),
+  ],
+  missions: const [
+    MissionRule(
+      id: 'reto-preguntas',
+      cadence: MissionCadence.daily,
+      title: 'Responde 3 preguntas',
+      description: 'Pon a prueba lo que sabes.',
+      eventType: ProgressEventType.questionAnswered,
+      count: 3,
+      rewardPoints: 50,
+    ),
+    MissionRule(
+      id: 'mision-conoce-malacatos',
+      cadence: MissionCadence.special,
+      title: 'Conoce el río Malacatos',
+      description: 'Completa la lección del parque La Tebaida.',
+      eventType: ProgressEventType.lessonCompleted,
+      refId: 'leccion-malacatos-1',
+      count: 1,
+      rewardPoints: 100,
+    ),
+  ],
+  sampleRanking: const [
+    RankingSample(alias: 'Cóndor Andino', points: 2180),
+    RankingSample(alias: 'Colibrí Azul', points: 40),
+  ],
+);
 
 ProgressRules testProgressRules() => ProgressRules(
   pointsByEvent: const {ProgressEventType.quizCompleted: 20},

@@ -4,13 +4,13 @@
 
 | Capa | Piezas |
 |---|---|
-| `domain/` | `Mission`, `MissionGoal`, `MissionKind`, `MissionProgress` · contrato `MissionRepository` · `GetActiveMissionsUseCase` (primero el reto diario, luego semanales, especiales y jornadas; dentro de cada tipo, la que vence antes) |
-| `data/` | `FakeMissionRepository`: reto diario, misión semanal, misión especial y una vencida; apuntan a contenido de los fakes de `learning` y `games` |
-| `presentation/` | `MissionsScreen` + `MissionsViewModel` + `MissionCard` (`missionDestination` lleva a la lección o al juego de la meta; las jornadas de limpieza llevan aviso de seguridad fijo) |
+| `domain/` | `WatchMissionsUseCase`: emite en vivo `PlayerProgress.missions` (`MissionStatus` de `core/`) ordenadas: diario, semanal, especial y jornadas; dentro de cada tipo, la que vence antes |
+| `data/` | Ninguna: el avance lo calcula el backend (hoy `SimulatedProgressRepository`) y llega con el progreso del jugador (ADR-0016) |
+| `presentation/` | `MissionsScreen` + `MissionsViewModel` (`StreamNotifier`) + `MissionCard` (avance, "Termina en", "¡Misión cumplida!") · `missionDestination` lleva a la lección o a Jugar |
 | Composición | `missions_providers.dart` (ADR-0012) |
 
-**Rutas:** `/inicio/misiones` (real) · `/inicio/misiones/:missionId/recorrido` (provisional, F3.4).
+**Rutas:** `/inicio/misiones` · `/inicio/misiones/:missionId/recorrido` ("Próximamente", F3.4).
 
-**Siguiente:** mostrar el avance de cada misión cuando exista la sesión (F0.3); reto diario en Inicio y jornadas de limpieza con "Unirme" (Sprint 7).
+**Siguiente:** el mapa del recorrido y las jornadas de limpieza con "Unirme" y el aviso "con una persona adulta" (Sprint 7).
 
 Estado y pruebas: [docs/TRAZABILIDAD.md](../../../../docs/TRAZABILIDAD.md) §3.

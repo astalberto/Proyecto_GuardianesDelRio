@@ -36,16 +36,23 @@ lib/
 ├── core/                            # ÚNICA fuente de verdad de lo compartido (regla 7)
 │   ├── config/                      # AppConfig (FLAVOR, API_BASE_URL por --dart-define) · Env: claves de .env con envied; env.g.dart es generado y no se commitea (ADR-0013)
 │   ├── error/                       # Failure (sealed): Network/Auth/Validation/NotFound/ServerFailure · appRetryPolicy (ADR-0011)
-│   ├── theme/                       # Design system F0.2: colores, tipografía, espaciados, componentes base
-│   ├── navigation/                  # go_router: app_routes, app_router (raíz de composición, ADR-0012), app_shell, pantallas provisionales
-│   ├── widgets/                     # ScreenHeader, SectionTitle, Mascot, estados de carga/vacío/error (F0.5); GdrButton, GdrCard... (F0.2)
+│   ├── theme/                       # Sistema de diseño F0.2: AppColors, AppText, AppSpace/AppRadius/AppMotion, AppIcons, appTheme
+│   ├── navigation/                  # go_router: app_routes, app_router (raíz de composición, ADR-0012), app_shell
+│   ├── widgets/                     # Componentes del estándar (Gdr…, BrandHeader, ScreenHeader), formulario (gdr_form), BadgeTile,
+│   │                                #   map/ (RiverMap, SchematicRiverMap), Mascot, estados, ComingSoonScreen y DesignSystemScreen
 │   ├── domain/                      # Entidades y contratos TRANSVERSALES
-│   │   ├── entities/                #   Zone; User y UserRole (F0.3)
-│   │   └── events/                  #   ProgressEvent + ProgressEventType: el "idioma" entre módulos, con ID determinista
+│   │   ├── entities/                #   AppUser, River, Sector, Zone, PlayerProgress (MissionStatus, BadgeStatus)
+│   │   ├── events/                  #   ProgressEvent + ProgressEventType (ID determinista) y EventResult
+│   │   └── repositories/            #   RiverRepository, SessionRepository, ProgressEventRepository
 │   ├── data/
-│   │   ├── firebase/                # Providers de FirebaseAuth/Firestore (lo único que los conoce)
-│   │   ├── api/                     # ApiClient: HTTP hacia la FastAPI, adjunta ID token, mapea errores
-│   │   └── local/                   # EventQueue offline (cola persistente de eventos pendientes)
+│   │   ├── content/                 # Ríos y sectores desde assets/content/ (MVP local, ADR-0015)
+│   │   ├── progress/                # ProgressRules y SimulatedProgressRepository (backend simulado, ADR-0015)
+│   │   ├── session/                 # LocalSessionRepository (invitado local hasta F0.3)
+│   │   ├── map/                     # MapboxRiverMap: lo único que importa Mapbox
+│   │   ├── firebase/                # Config de Firebase y providers de FirebaseAuth/Firestore (lo único que los conoce)
+│   │   ├── api/                     # (F0.3) ApiClient: HTTP hacia la FastAPI, adjunta ID token, mapea errores
+│   │   └── local/                   # (F2.1) EventQueue offline (cola persistente de eventos pendientes)
+│   ├── core_providers.dart          # Raíz de composición de core/ (ADR-0012)
 │   └── utils/                       # Helpers puros (formatos como formatReward, validadores)
 │
 └── features/                        # Un subárbol por funcionalidad; dueño indicado
@@ -63,17 +70,18 @@ lib/
     │   │   └── widgets/
     │   └── auth_providers.dart      #   Composición: providers de repositorios y use cases (ADR-0012)
     │
+    ├── home/                        # Inicio (Dashboard): avance, río destacado, reto diario y accesos
     ├── rivers/                      # (Cody) catálogo, fichas, sectores, fauna/flora
     ├── map/                         # (Cody) mapa Mapbox, marcadores, capas, geolocalización
-    ├── water_quality/               # (Cody) indicador de calidad, semáforo, histórico
+    ├── water_quality/               # (Cody) Eco-Datos: hoy editorial (ADR-0016); luego indicador de calidad e histórico
     │
     ├── learning/                    # (Josué) lecciones, motor de contenido, quizzes
     ├── games/                       # (Josué) minijuegos (trivia, sopa de letras, detective...)
-    ├── missions/                    # (Josué + Cody) misiones diarias/ambientales
+    ├── missions/                    # (Josué + Cody) misiones diarias/ambientales, desde PlayerProgress (ADR-0016)
     │
     ├── profile/                     # (Alberto) perfil, avatar, estadísticas
-    ├── gamification/                # (Alberto) puntos, insignias, niveles, ranking
-    ├── reports/                     # (Cody/equipo) reportes ciudadanos de contaminación
+    ├── gamification/                # (Alberto) insignias y ranking (los puntos los calcula el backend)
+    ├── reports/                     # (Cody/equipo) reportes ciudadanos (hoy guardados en el teléfono, ADR-0016)
     └── notifications/               # (Alberto) FCM, recordatorios, preferencias
 ```
 
@@ -95,7 +103,10 @@ En la raíz de cada feature, `<feature>_providers.dart` compone repositorios y u
 
 ```
 test/
-├── helpers/pump_app.dart            # Monta la app a 360 de ancho, texto al 130 % y fakes sin retardo
+├── helpers/
+│   ├── pump_app.dart                # Monta la app a 360 de ancho, texto al 130 % y fakes sin retardo; scrollAndTap y scrollTo
+│   ├── fixtures.dart                # Datos de prueba: testProgressRules() y mvpProgressRules() (reglas de Gotas XP de prueba)
+│   └── fake_session.dart            # FakeSession: jugador fijo para los use cases que emiten eventos
 ├── core/…                           # Espejo de lib/core
 └── features/<feature>/              # Espejo de lib/features/<feature>
     ├── data/                        #   Fakes y RepositoryImpl

@@ -82,7 +82,7 @@ Para todos: no se envían notificaciones entre las 20:00 y las 07:00.
 
 - Publicidad, compras dentro de la app, chat ni mensajes entre usuarios.
 - SDKs de rastreo o publicidad, ni recolección del ID de publicidad (requisito del programa Familias de Google Play). La analítica de uso que piden los requerimientos administrativos se calcula en el backend a partir de `progress_events`, sin herramientas de terceros.
-- Telemetría de Mapbox activa: se desactiva al iniciar el mapa (verificar la opción exacta del SDK en el Sprint 4).
+- Telemetría de Mapbox activa: se desactiva al iniciar el mapa (verificar la opción exacta del SDK en el Sprint 4). *(2026-11-18: el plugin `mapbox_maps_flutter` 3.35.0 no la expone en Dart; en Android existe `MapTelemetry.setUserTelemetryRequestState(false)` en código nativo. Pendiente en TODOS.md.)*
 - Enlaces a sitios externos sin una "puerta para adultos" (por ejemplo, una suma sencilla).
 - Datos reales del niño: nombre, fecha de nacimiento, foto de su rostro o ubicación continua.
 
@@ -157,6 +157,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 **Criterio de salida:** la app compila en los tres equipos y el CI pasa (F0.1) · `DesignSystemScreen` cumple el estándar (§15) y el checklist §2.1, incluido el texto al 130 % · contratos de los tres módulos mergeados.
 **Dependencias nuevas:** `flutter_riverpod`, `go_router`, `firebase_core`; para desarrollo, `mocktail`.
 **Avance (2026-11-17):** la parte de Josué está hecha, con pruebas, y espera la aprobación de los tres (rama `feature/navigation-contratos-sprint1`). F0.2 todavía no tiene código en el repositorio. De F0.1 existen la conexión a Firebase `dev`, los alias `dev`/`prod` y las reglas con sus tests. Detalle en [TRAZABILIDAD.md](TRAZABILIDAD.md) §3.
+**Avance (2026-11-18):** F0.2 hecha: tokens, componentes y `DesignSystemScreen` en `/sistema-de-diseno` (ramas `feature/mvp-ui` y `feature/mvp-cierre`). De F0.1 se quitaron las carpetas de escritorio y se bloqueó la orientación vertical; faltan CI, `CODEOWNERS`, flavors y FastAPI, así que el criterio de salida sigue abierto.
 
 ### Sprint 2 — Cimientos: sesión y navegación (F0.3 · F0.5)
 
@@ -166,11 +167,12 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 |---|---|---|
 | Cody | F0.3 (técnica) | `FirebaseAuthDataSource` + `AuthRepositoryImpl`: email, Google, anónimo y vinculación de la cuenta anónima · persistencia de sesión · backend: verificación del ID token como dependencia de FastAPI y `POST /admin/users/{uid}/role` · `core/data/api/ApiClient` que adjunta el token |
 | Alberto | F0.3 (experiencia) | Onboarding según el estándar (§9): "Empezar aventura" y "Ya tengo cuenta escolar" · avatar y alias (generador para `child`) · rango de edad y flujo de consentimiento según D3 · el modo invitado como camino más corto |
-| Josué | F0.5 | 🟡 Estructura con la barra inferior decidida (D2): Inicio · Mapa · [Escanear] · Jugar · Perfil, una variante por destino, y el botón central lima abriendo el escáner provisional *(hecha con la barra de Material; el botón lima espera el componente de F0.2)* · ✅ Misiones accesible desde Inicio · 🟡 todas las rutas del estándar con fakes *(rutas completas; Explora, Zona de juegos y Misiones ya muestran datos simulados, las demás esperan los fakes de su dueño)* · ✅ estados vacío, error y carga con la mascota en `core/widgets/` *(mascota provisional hasta D8)* |
+| Josué | F0.5 | ✅ Estructura con la barra inferior decidida (D2): Inicio · Mapa · [Escanear] · Jugar · Perfil, una variante por destino, y el botón central lima abriendo el escáner provisional *(con `GdrBottomBar` de F0.2)* · ✅ Misiones accesible desde Inicio · ✅ todas las rutas del estándar con datos *(locales o de muestra; escáner, recorrido y minijuegos como "Próximamente")* · ✅ estados vacío, error y carga con la mascota en `core/widgets/` *(mascota provisional hasta D8)* |
 
 **Criterio de salida:** un niño entra como invitado en 3 toques o menos · la sesión sobrevive al cierre de la app (F0.3) · se recorren todas las pantallas sin errores (F0.5) · prueba de pasillo del onboarding con 2 o 3 niños o jóvenes del entorno del equipo, con permiso de su representante.
 **Dependencias nuevas:** `firebase_auth`, `cloud_firestore`, `google_sign_in`, `http`.
 **Avance (2026-11-17):** F0.5 de Josué está parcial (ver la fila de arriba), con pruebas a 360 de ancho y texto al 130 %. `cloud_firestore` ya está en el pubspec desde la conexión a Firebase `dev`. Detalle en [TRAZABILIDAD.md](TRAZABILIDAD.md) §3.
+**Avance (2026-11-18):** F0.5 hecha: barra con el botón Escanear lima y todas las rutas con pantallas reales o "Próximamente" explícito. F0.3 parcial: Bienvenida y entrada como invitado local (`LocalSessionRepository`), sin Firebase Auth, alias ni consentimiento (D3).
 
 ### Sprint 3 — Contenido I: ríos y motor de lecciones (F1.1 · F1.4 · F2.3)
 
@@ -181,6 +183,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 | Alberto | F2.3 y preparación de F2.2 | Perfil de guardián con puntos simulados (patrón "Colección / Perfil") · cambio de avatar y alias, validados por reglas · backend: `schemas/events.py`, tabla de reglas de Gotas XP con valores provisionales (D6) y `POST /events` idempotente contra el emulador |
 
 **Criterio de salida:** ríos y sectores reales desde Firestore (F1.1) · la lección de prueba se recorre completa (F1.4) · el test de idempotencia del backend pasa.
+**Avance (2026-11-18), adelantado en el MVP local (ADR-0015):** ríos y sectores desde `assets/content/`, todavía no desde Firestore (F1.1) · F1.4 hecha: la lección se recorre completa, con preguntas que se comprueban y un cierre que suma Gotas XP; el botón "Escuchar" no está · Perfil hecho (F2.3) · sin backend: los puntos los calcula `SimulatedProgressRepository`.
 
 ### Sprint 4 — Contenido II: mapa, fichas y puntos (F1.2 · F1.3 · F1.5 · F2.1 · F2.2)
 
@@ -192,6 +195,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 
 **Criterio de salida (Hito "MVP de contenido"):** mapa → ficha → lección → Gotas XP en la cabecera · reenviar el mismo evento no duplica puntos (F2.2) · el equipo crea una lección nueva sin tocar código (F1.5) · **prueba con usuarios n.º 1** (§6).
 **Dependencias nuevas:** `mapbox_maps_flutter` y persistencia local para la cola (`shared_preferences` o `drift`; decide Josué).
+**Avance (2026-11-18):** mapa → ficha → lección → Gotas XP en la cabecera funciona en el MVP local, con eventos idempotentes en el backend simulado. Faltan confirmar Mapbox en un teléfono, apagar su telemetría, la `EventQueue`, `POST /events` y F1.5. Se usa `shared_preferences`.
 
 ### Sprint 5 — Jugar y calidad del agua (F2.4 · RF-05 · inicio de F3.2)
 
@@ -202,6 +206,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 | Alberto | F3.2 (inicio) | Catálogo de insignias en Firestore · evaluación de reglas en el motor · álbum de insignias: lograda, en progreso y bloqueada |
 
 **Criterio de salida:** el resultado del quiz queda registrado y suma puntos (F2.4) · cada métrica muestra unidad, interpretación y fuente.
+**Avance (2026-11-18):** F2.4 hecha: trivia con retroalimentación, resultado "¡Tu conocimiento suma!" y `quiz_completed` con las respuestas crudas; **sin vidas** (desviación 22 de [TRAZABILIDAD.md](TRAZABILIDAD.md)). RF-05 parcial: Eco-Datos editorial con la fuente y la regla del estado visibles, sin backend ni proveedor (D5, ADR-0016). Álbum de insignias hecho.
 
 ### Sprint 6 — Juegos, insignias, ranking y reportes (F3.1 · F3.2 · F3.3 · RF-07)
 
@@ -213,6 +218,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 
 **Criterio de salida:** juego → progreso → puntos (F3.1) · la insignia aparece al cumplir su condición (F3.2) · el ranking no contiene uid ni datos personales, verificado con test de reglas (F3.3) · un reporte aprobado aparece en el mapa.
 **Dependencias nuevas:** `image_picker` en la app; `cloudinary` en el backend.
+**Avance (2026-11-18), parcial (ADR-0016):** insignias completas en pantalla · ranking con alias y guardianes de muestra · reporte con la seguridad primero, categoría, sector y seguimiento, guardado en el teléfono en "Recibido" (sin foto, sin ubicación GPS, sin moderación ni capa en el mapa) · minijuegos sin empezar · D6 sigue con valores provisionales en `gamification.json`.
 
 ### Sprint 7 — Misiones, mascota y tótems (F3.4 · F3.5 · D1)
 
@@ -224,6 +230,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 
 **Criterio de salida:** una misión se inicia y se completa de punta a punta (F3.4) · las animaciones no bajan el rendimiento en gama básica (F3.5) · escanear el mismo tótem dos veces no duplica puntos · **prueba con usuarios n.º 2**, en un aula.
 **Dependencias nuevas:** `mobile_scanner` y la librería de animación elegida en D8.
+**Avance (2026-11-18):** reto diario y misiones con avance real calculado por el backend simulado (ADR-0016), con "Ir a jugar" desde Inicio. Faltan el mapa del recorrido, las jornadas, la mascota animada y los tótems (D1).
 
 ### Sprint 8 — Experiencia completa (F4.1 · F4.2 · F4.3 · F4.4)
 

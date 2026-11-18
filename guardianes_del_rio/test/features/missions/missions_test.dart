@@ -1,0 +1,111 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:guardianes_del_rio/core/core_providers.dart';
+import 'package:guardianes_del_rio/core/domain/entities/player_progress.dart';
+import 'package:guardianes_del_rio/core/domain/events/progress_event.dart';
+import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
+import 'package:guardianes_del_rio/features/missions/domain/usecases/watch_missions_usecase.dart';
+import 'package:guardianes_del_rio/features/missions/presentation/widgets/mission_card.dart';
+
+import '../../helpers/fixtures.dart';
+import '../../helpers/pump_app.dart';
+
+MissionStatus _mission(
+  String id,
+  MissionCadence cadence, {
+  required int endsInDays,
+  ProgressEventType type = ProgressEventType.lessonCompleted,
+  String? refId,
+}) {
+  final start = DateTime(2026, 11, 16);
+  return MissionStatus(
+    id: id,
+    ruleId: id,
+    cadence: cadence,
+    title: id,
+    description: '',
+    eventType: type,
+    refId: refId,
+    rewardPoints: 10,
+    current: 0,
+    target: 1,
+    completed: false,
+    startsAt: start,
+    endsAt: start.add(Duration(days: endsInDays)),
+  );
+}
+
+void main() {
+  test('primero el reto diario; dentro de cada tipo, la que vence antes', () {
+    final sorted = sortMissions([
+      _mission('especial', MissionCadence.special, endsInDays: 30),
+      _mission('semanal-larga', MissionCadence.weekly, endsInDays: 7),
+      _mission('diaria', MissionCadence.daily, endsInDays: 1),
+      _mission('semanal-corta', MissionCadence.weekly, endsInDays: 3),
+    ]);
+
+    expect(sorted.map((mission) => mission.id), [
+      'diaria',
+      'semanal-corta',
+      'semanal-larga',
+      'especial',
+    ]);
+  });
+
+  test('cada misión lleva a la pantalla donde se cumple', () {
+    String? destination(ProgressEventType type, [String? refId]) =>
+        missionDestination(
+          _mission(
+            'm',
+            MissionCadence.weekly,
+            endsInDays: 1,
+            type: type,
+            refId: refId,
+          ),
+        );
+
+    expect(
+      destination(ProgressEventType.lessonCompleted, 'l1'),
+      AppRoutes.lesson('l1'),
+    );
+    expect(
+      destination(ProgressEventType.quizCompleted, 'l1'),
+      AppRoutes.trivia('l1'),
+    );
+    expect(destination(ProgressEventType.questionAnswered), AppRoutes.play);
+    expect(destination(ProgressEventType.missionCompleted), isNull);
+  });
+
+  testWidgets('las misiones muestran el avance real y se actualizan solas', (
+    tester,
+  ) async {
+    final app = await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.missions,
+      rules: mvpProgressRules(),
+    );
+
+    expect(find.text('2 por cumplir'), findsOneWidget);
+    expect(find.text('0 / 3 preguntas'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Responde 3 preguntas')).dy,
+      lessThan(tester.getTopLeft(find.text('Conoce el río Malacatos')).dy),
+      reason: 'El reto diario va primero',
+    );
+
+    await app
+        .read(progressEventRepositoryProvider)
+        .submit(
+          ProgressEvent.create(
+            uid: app.read(currentUserProvider).uid,
+            type: ProgressEventType.questionAnswered,
+            refId: 'q-sauce',
+            clientCreatedAt: DateTime.now(),
+          ),
+        );
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 3 preguntas'), findsOneWidget);
+
+    await scrollAndTap(tester, find.text('Conoce el río Malacatos'));
+    expect(app.location, AppRoutes.lesson('leccion-malacatos-1'));
+  });
+}

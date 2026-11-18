@@ -1,19 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/entities/mission.dart';
+import '../../../../core/domain/entities/player_progress.dart';
 import '../../missions_providers.dart';
 
-/// ViewModel de Misiones ambientales: las misiones vigentes, ya ordenadas.
-///
-/// El avance de cada misión (`watchMissionProgress`) se agrega cuando exista
-/// la sesión del usuario (F0.3), porque necesita su uid.
-class MissionsViewModel extends AsyncNotifier<List<Mission>> {
+/// ViewModel de Misiones ambientales: las misiones vigentes, ordenadas y con
+/// su avance en vivo.
+class MissionsViewModel extends StreamNotifier<List<MissionStatus>> {
   @override
-  Future<List<Mission>> build() =>
-      ref.watch(getActiveMissionsUseCaseProvider)();
+  Stream<List<MissionStatus>> build() =>
+      ref.watch(watchMissionsUseCaseProvider)();
 }
 
 final missionsViewModelProvider =
-    AsyncNotifierProvider.autoDispose<MissionsViewModel, List<Mission>>(
+    StreamNotifierProvider.autoDispose<MissionsViewModel, List<MissionStatus>>(
       MissionsViewModel.new,
     );
