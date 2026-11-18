@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guardianes_del_rio/app.dart';
@@ -7,6 +8,7 @@ import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/data/progress/progress_rules.dart';
 import 'package:guardianes_del_rio/core/data/progress/simulated_progress_repository.dart';
 import 'package:guardianes_del_rio/core/navigation/app_router.dart';
+import 'package:guardianes_del_rio/core/theme/app_theme.dart';
 import 'package:guardianes_del_rio/core/widgets/map/river_map.dart';
 import 'package:guardianes_del_rio/core/widgets/map/schematic_river_map.dart';
 import 'package:guardianes_del_rio/features/games/data/repositories/fake_game_repository.dart';
@@ -34,11 +36,7 @@ Future<ProviderContainer> pumpGuardianesApp(
   ProgressRules? rules,
   RiverMapBuilder? mapBuilder,
 }) async {
-  tester.view.physicalSize = const Size(360 * 3, 760 * 3);
-  tester.view.devicePixelRatio = 3;
-  tester.platformDispatcher.textScaleFactorTestValue = 1.3;
-  addTearDown(tester.view.reset);
-  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  _useSmallPhone(tester);
 
   SharedPreferences.setMockInitialValues({});
   final preferences = await SharedPreferences.getInstance();
@@ -79,6 +77,45 @@ Future<ProviderContainer> pumpGuardianesApp(
   if (location != null) container.read(appRouterProvider).go(location);
   await tester.pumpAndSettle();
   return container;
+}
+
+/// Monta una sola pantalla con [overrides] propios, para los estados que la
+/// app completa no produce, como un error al cargar.
+Future<ProviderContainer> pumpScreen(
+  WidgetTester tester,
+  Widget screen, {
+  List<Override> overrides = const [],
+}) async {
+  _useSmallPhone(tester);
+  SharedPreferences.setMockInitialValues({});
+  final preferences = await SharedPreferences.getInstance();
+  final container = ProviderContainer(
+    retry: (_, _) => null,
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(preferences),
+      ...overrides,
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(body: screen),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+void _useSmallPhone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(360 * 3, 760 * 3);
+  tester.view.devicePixelRatio = 3;
+  tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 }
 
 extension AppRouterTester on ProviderContainer {

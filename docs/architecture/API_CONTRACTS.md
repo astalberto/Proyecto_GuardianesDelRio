@@ -144,7 +144,7 @@ abstract interface class NotificationRepository {
 | LeccionCompletada | `lesson_completed` | learning (J) | `{uid}_{lessonId}_lesson_completed` |
 | PreguntaRespondida | `question_answered` | learning (J) | `{uid}_{questionId}_question_answered_{yyyymmdd}` |
 | QuizCompletado | `quiz_completed` | learning (J) | `{uid}_{lessonId}_quiz_completed_{yyyymmdd}` |
-| MinijuegoCompletado | `game_completed` | games (J) | `{uid}_{gameId}_game_completed_{yyyymmdd}` |
+| MinijuegoCompletado | `game_completed` | games (J) | `{uid}_{gameId}-{activityId}_game_completed_{yyyymmdd}` |
 | MisionCompletada | `mission_completed` | backend (derivado) | `{uid}_{missionId}_mission_completed` |
 | ReporteAprobado | `report_approved` | backend (moderación) | `{uid}_{reportId}_report_approved` |
 | PuntosOtorgados | — | **solo backend** | resultado, no evento de entrada: campo `pointsAwarded` en el evento procesado + update de `user_points` |
@@ -154,7 +154,8 @@ Reglas:
 - Eventos únicos por vida (`lesson_completed`) no llevan fecha → repetir la lección no vuelve a puntuar.
 - Eventos repetibles llevan `_{yyyymmdd}` → máximo 1 puntuación por día (anti-farming).
 - `MisionCompletada`, `PuntosOtorgados` e `InsigniaDesbloqueada` **no los emite el cliente**: el backend los deriva al procesar eventos de entrada.
-- En la app, `ProgressEvent.create` y `ProgressEvent.buildId` (`lib/core/domain/events/progress_event.dart`) arman estos IDs con la fecha local del dispositivo y rechazan los tipos que solo emite el backend. Pruebas: `test/core/domain/events/progress_event_test.dart`.
+- `game_completed` se registra **por actividad** (ADR-0017): su `refId` es `{gameId}-{activityId}`, que coincide con el `id` de la actividad en `games/{gameId}.activities[]` (por ejemplo, `A5-wordsearch`). Dos actividades del mismo juego no chocan, y cada una puntúa como máximo una vez al día.
+- En la app, `ProgressEvent.create` y `ProgressEvent.buildId` (`lib/core/domain/events/progress_event.dart`) arman estos IDs con la fecha local del dispositivo y rechazan los tipos que solo emite el backend. `ProgressEvent.gameActivityCompleted` arma el de `game_completed`. Pruebas: `test/core/domain/events/progress_event_test.dart`.
 
 ### 3.3 Payloads por tipo
 
@@ -169,7 +170,7 @@ Reglas:
 
 En **una transacción** Firestore:
 1. `create` de `progress_events/{id}` → si existe: responder `200 {status:"duplicate", pointsAwarded:0}` y terminar.
-2. Validar: `refId` existe y está publicado; `uid` del token == `uid` del id; payload bien formado → si no: `422`, no se persiste nada.
+2. Validar: `refId` existe y está publicado (en `game_completed`, la actividad dentro de su juego); `uid` del token == `uid` del id; payload bien formado → si no: `422`, no se persiste nada.
 3. Calcular puntos según tabla de reglas del servidor; actualizar `user_points` y `progress`.
 4. Evaluar reglas de `badges` y misiones activas → crear `user_badges`/evento derivado si corresponde.
 5. Responder:

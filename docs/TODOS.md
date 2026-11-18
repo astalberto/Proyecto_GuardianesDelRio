@@ -36,8 +36,8 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [ ] **Debe, día 1:** rotar las claves de Firebase `dev`, restringir las nuevas y eliminar las viejas; compartirlas por un canal privado
 - [ ] **Debe:** decidir cómo proteger `main`; hoy GitHub no lo permite en este repo privado. No hacerlo público mientras las claves viejas sigan activas
 - [ ] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`
-- [ ] **Debe:** tests de `home`, `auth` y `profile`
-- [ ] **Debe:** `refId` por actividad en `game_completed`
+- [x] **Debe:** tests de `home`, `auth` y `profile`
+- [x] **Debe:** `refId` por actividad en `game_completed`. *Hecho y probado ([ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md)); falta la aprobación de los tres.*
 - [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`
 - [ ] **Debe:** decidir D3 y D10, con Cody
 
@@ -304,6 +304,8 @@ el plan manda.
 **Why ahora:** El cliente ya tiene entities de juegos y un repositorio fake con ids inventados. Cada día que pasa, más código asume la granularidad equivocada.
 
 **Context:** Dueño del esquema de eventos: Alberto; los emisores viven en el módulo de Josué, así que la regla 5 del `CLAUDE.md` exige PR aprobado por los tres. Las actividades del seed ya traen `id`, así que no hay que inventar nada: alcanza con `{uid}_{gameId}-{activityId}_..._{yyyymmdd}`. Pendiente dentro de esto: decidir si es un tipo nuevo (`activity_completed`) o `game_completed` cambia de granularidad. Inclinación registrada: cambiar la granularidad y documentarlo, para no multiplicar tipos de evento antes de tener uno funcionando.
+
+**Estado (2026-11-18):** implementado así en [ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md). Los `id` de actividad del seed ya traen el prefijo del juego (`A5-wordsearch`), de modo que ese `id` es el `refId`. Falta la aprobación de los tres.
 
 **Effort:** S (el cambio) / M (ponerse de acuerdo)
 **Priority:** P0
