@@ -12,7 +12,8 @@ Además de copiar, protege a los lectores:
 - nunca incluye `dataQuality` (notas internas);
 - quita nombre y edad exacta de las personas menores de edad (CLAUDE.md, regla 7);
 - deja solo el nombre de pila de las personas adultas;
-- marca los testimonios sensibles, que la app muestra únicamente en "Saber más" (plan §2.2).
+- marca los testimonios y las actividades sensibles, que no se muestran en el nivel 1 (plan §2.2);
+- de los juegos exporta solo lo que la app usa: nunca las respuestas de los quizzes del periódico.
 """
 
 from __future__ import annotations
@@ -32,12 +33,24 @@ OUTPUT = ROOT / "guardianes_del_rio" / "assets" / "content"
 
 LOJA_BBOX = {"lat": (-4.10, -3.88), "lng": (-79.28, -79.15)}
 FULL_NAME_TO_FIRST_NAME = {"Katherine Ruiz": "Katherine", "Wilson Cabrera": "Wilson"}
-SENSITIVE_TESTIMONY = re.compile(
+SENSITIVE_TEXT = re.compile(
     r"insegur|delincu|\brobos?\b|roban|asalt|droga|miedo|peligr|\bnoche\b|otro lado que haya más gente",
     re.IGNORECASE,
 )
 TOXIC_SPECIES = re.compile(r"cicuta|ricino|higuerilla", re.IGNORECASE)
 SECTION_FIELDS = ("id", "title", "kicker", "subtitle", "paragraphs", "items")
+GAME_TYPES = {
+    "quiz",
+    "true_false",
+    "word_search",
+    "crossword",
+    "open_questions",
+    "maze",
+    "spot_the_errors",
+    "match_lines",
+    "visual_challenge",
+}
+READING_TYPES = {"comic", "story", "joke", "fun_fact"}
 Json = dict[str, Any]
 
 
@@ -54,7 +67,7 @@ def _clean_testimony(raw: Json) -> Json:
         testimony["speaker"] = FULL_NAME_TO_FIRST_NAME.get(author, author)
     if raw.get("role") and not (isinstance(age, int) and age < 18):
         testimony["role"] = raw["role"]
-    if SENSITIVE_TESTIMONY.search(raw["quote"]):
+    if SENSITIVE_TEXT.search(raw["quote"]):
         testimony["sensitive"] = True
     return testimony
 
@@ -140,6 +153,40 @@ def build_sector(raw: Json, overlay: Json, geometry: Json) -> Json:
     return sector
 
 
+def build_activity(raw: Json, overlay: Json) -> Json:
+    text = overlay.get(raw["id"], {})
+    activity: Json = {"id": raw["id"], "type": raw["type"], "title": text.get("title", raw["title"])}
+    for field in ("subtitle", "instructions"):
+        if raw.get(field):
+            activity[field] = raw[field]
+    for field in ("description", "lessonId"):
+        if text.get(field):
+            activity[field] = text[field]
+    if raw.get("requiresImage"):
+        activity["requiresImage"] = True
+    if raw["type"] == "word_search":
+        activity["words"] = raw["words"]
+        activity["grid"] = raw["grid"]
+    elif raw["type"] == "crossword":
+        activity["clues"] = raw["clues"]
+    written = [raw["title"], raw.get("subtitle") or "", raw.get("instructions") or "", *raw.get("lines", [])]
+    if SENSITIVE_TEXT.search(" ".join(written)):
+        activity["sensitive"] = True
+    return activity
+
+
+def build_game(raw: Json, overlay: Json) -> Json:
+    game: Json = {
+        "id": raw["id"],
+        "zoneId": raw["zoneId"],
+        "title": raw["title"],
+        "activities": [build_activity(activity, overlay) for activity in raw["activities"]],
+    }
+    if raw.get("closingPhrase"):
+        game["closingPhrase"] = raw["closingPhrase"]
+    return game
+
+
 def build_all() -> dict[str, Any]:
     geometry = load_json(APP_SEEDS / "river_geometry.json")
     overlays = load_json(APP_SEEDS / "sector_overlay.json")
@@ -153,15 +200,46 @@ def build_all() -> dict[str, Any]:
         for river in load_json(APP_SEEDS / "rivers.json")
     ]
     gamification = {k: v for k, v in load_json(APP_SEEDS / "gamification.json").items() if not k.startswith("_")}
+    game_overlay = {k: v for k, v in load_json(APP_SEEDS / "game_overlay.json").items() if not k.startswith("_")}
     return {
+        "games.json": [build_game(game, game_overlay) for game in load_json(SEEDS / "games.json")],
         "sectors.json": sectors,
         "rivers.json": {"attribution": geometry["attribution"], "rivers": rivers},
         "gamification.json": gamification,
     }
 
 
-def validate(content: dict[str, Any]) -> list[str]:
+def validate_games(games: list[Json]) -> list[str]:
     errors: list[str] = []
+    zones = {zone["id"] for zone in load_json(SEEDS / "zones.json")}
+    overlay = {k for k in load_json(APP_SEEDS / "game_overlay.json") if not k.startswith("_")}
+    seen: set[str] = set()
+    for game in games:
+        game_id = game["id"]
+        if "-" in game_id:
+            errors.append(f"{game_id}: el ID de un juego no puede llevar «-» (ADR-0017)")
+        if game["zoneId"] not in zones:
+            errors.append(f"{game_id}: la zona {game['zoneId']} no existe")
+        for activity in game["activities"]:
+            activity_id, kind = activity["id"], activity["type"]
+            if activity_id in seen:
+                errors.append(f"{activity_id}: ID de actividad repetido")
+            seen.add(activity_id)
+            if not activity_id.startswith(f"{game_id}-"):
+                errors.append(f"{activity_id}: debe empezar por «{game_id}-» (ADR-0017)")
+            if kind not in GAME_TYPES | READING_TYPES:
+                errors.append(f"{activity_id}: tipo desconocido «{kind}»")
+            if kind in GAME_TYPES and not activity.get("description"):
+                errors.append(f"{activity_id}: falta su texto en app/game_overlay.json")
+            if kind == "word_search" and len({len(row) for row in activity["grid"]}) != 1:
+                errors.append(f"{activity_id}: las filas de la grilla miden distinto")
+    for activity_id in sorted(overlay - seen):
+        errors.append(f"app/game_overlay.json: la actividad {activity_id} no existe")
+    return errors
+
+
+def validate(content: dict[str, Any]) -> list[str]:
+    errors: list[str] = validate_games(content["games.json"])
     text = json.dumps(content, ensure_ascii=False)
     for forbidden in ("dataQuality", "Brithany", "José Miguel"):
         if forbidden in text:
@@ -199,6 +277,8 @@ def main() -> None:
         if args.check:
             if not path.exists() or path.read_text(encoding="utf-8") != serialize(value):
                 stale.append(name)
+            continue
+        if path.exists() and path.read_text(encoding="utf-8") == serialize(value):
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(serialize(value), encoding="utf-8", newline="\n")

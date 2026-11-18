@@ -20,7 +20,7 @@ Los IDs son fijos para que el seed sea idempotente (`set()` sobrescribe en lugar
 
 ## Capa de la app (`app/`)
 
-`app/` guarda lo que el periódico no trae: ubicación y textos de nivel 1 de cada sector, ríos, trazado (OpenStreetMap) y reglas provisionales de Gotas XP. **No se sube a Firestore**: `backend/scripts/export_app_content.py` la combina con este seed y genera `guardianes_del_rio/assets/content/` (ADR-0015).
+`app/` guarda lo que el periódico no trae: ubicación y textos de nivel 1 de cada sector, ríos, trazado (OpenStreetMap), reglas provisionales de Gotas XP y, en `game_overlay.json`, los textos de la Zona de juegos y la lección de cada trivia. **No se sube a Firestore**: `backend/scripts/export_app_content.py` la combina con este seed y genera `guardianes_del_rio/assets/content/` (ADR-0015).
 
 ## Esquema de `sectors/{id}`
 

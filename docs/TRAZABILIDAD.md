@@ -19,7 +19,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 | RF-03 Contenido educativo por río y sector | F1.1, F1.3 (Cody) · F1.4 (Josué) | [DATA_MODEL](architecture/DATA_MODEL.md) · plan §2.2 (dos niveles) · ADR-0015 | 🟡 Fichas de río y de sector con pestañas; motor de lecciones completo. Las 3 lecciones son de prueba y esperan revisión docente; nada se lee aún de Firestore |
 | RF-04 Mapa interactivo | F1.2 (Cody) | ADR-0005 · Estándar §7.3 | 🟡 Mapbox con trazado real, hitos y filtros, y respaldo esquemático. Falta confirmarlo en un teléfono, la geolocalización y apagar la telemetría |
 | RF-05 Calidad y estado del agua | RF-05 (Cody) | [API_CONTRACTS](architecture/API_CONTRACTS.md) §5 · D5 · ADR-0016 | 🟡 Eco-Datos con indicadores editoriales del periódico, su fuente y la regla del estado; sin sensores ni proveedor (D5) |
-| RF-06 Trivias y juegos | F2.4, F3.1 (Josué) | DATA_MODEL Game y Question · API_CONTRACTS §3 | 🟡 Trivia jugable con retroalimentación y resultado, que suma Gotas XP. Los minijuegos del periódico son fase 2 (RF-06 `F2`) y siguen como "Próximamente" |
+| RF-06 Trivias y juegos | F2.4, F3.1 (Josué) | DATA_MODEL Game y Question · API_CONTRACTS §3 | 🟡 Trivia jugable con retroalimentación y resultado, que suma Gotas XP. Los juegos del periódico ya llegan como datos, con sus actividades (ADR-0018); los minijuegos son fase 2 (RF-06 `F2`) y siguen como "Próximamente" |
 | RF-07 Misiones y acción ciudadana | F3.4 (Cody + Josué) · reportes (Cody) | DATA_MODEL Mission y Report · Estándar §10 · ADR-0016 | 🟡 Misiones con avance real; reporte con seguridad primero y seguimiento, guardado en el teléfono. Faltan la foto, la moderación, la capa del mapa y las jornadas |
 | RF-08 Gamificación y perfil | F2.2, F2.3, F3.2, F3.3 (Alberto) | ADR-0006 · ADR-0015 · API_CONTRACTS §3 | 🟡 Puntos, niveles, racha, insignias y ranking de muestra calculados por el backend simulado; falta el backend real |
 | RF-09 Navegación | F0.5 (Josué) · F0.2 (Alberto) | **D2 reemplaza la barra de RF-09** · Estándar §8.2 y §13 | ✅ Cuatro pestañas y Escanear en lima; todas las rutas del §13 |
@@ -68,7 +68,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 | F2.3 Perfil (Alberto) | ✅ | `lib/features/profile/` | `profile_screen_test.dart` |
 | RF-02 Inicio (equipo) | ✅ | `lib/features/home/` | `home_test.dart` |
 | F2.4 Trivia (Josué) | ✅ | `TriviaViewModel`, `TriviaScreen`, `TriviaResultScreen`, `QuizRepositoryImpl`, `RewardSummary` | `trivia_flow_test.dart` (juega, se equivoca, ve el resultado, repite sin sumar) |
-| F3.1 Minijuegos (Josué) | ⏳ | Tarjetas "Próximamente" en `GamesHubScreen` | `games_hub_screen_test.dart` · fase 2 en RF-06 |
+| F3.1 Minijuegos (Josué) | ⏳ | `Game` con actividades, `GameRepositoryImpl` y tarjetas "Próximamente" en `GamesHubScreen` | `game_test.dart` · `game_repository_impl_test.dart` · `games_hub_*_test.dart` · fase 2 en RF-06 |
 | F3.2 Insignias (Alberto) | 🟡 | `BadgesScreen`, `BadgeTile` (en `core/widgets/`) | `trivia_flow_test.dart` y `lesson_flow_test.dart` (insignias nuevas) |
 | F3.3 Ranking (Alberto) | 🟡 | `lib/features/gamification/`: `Ranking`, `SampleRankingRepository`, `RankingScreen` | `ranking_test.dart` · los demás guardianes son de muestra |
 | F3.4 Misiones (Cody + Josué) | 🟡 | `lib/features/missions/`: `WatchMissionsUseCase` sobre `PlayerProgress.missions` (ADR-0016) | `missions_test.dart` (orden, avance en vivo, destino) · faltan las jornadas y el recorrido |
@@ -102,7 +102,7 @@ Implementación: `lib/core/navigation/app_routes.dart` y `app_router.dart`. "Pr�
 | Zona de juegos | `/jugar` | Jugar | games (Josué) | ✅ |
 | Trivia en progreso | `/jugar/trivia/:quizId` | Jugar | learning (Josué) | ✅ |
 | Resultado de trivia | `/jugar/resultado/:quizId` | Jugar | learning (Josué) | ✅ |
-| Minijuego | `/jugar/minijuego/:gameId` | Jugar | games (Josué) | Próximamente (RF-06 `F2`) |
+| Minijuego | `/jugar/minijuego/:activityId` | Jugar | games (Josué) | Próximamente (RF-06 `F2`) |
 | Perfil y progreso | `/perfil` | Perfil | profile (Alberto) | ✅ |
 | Premios e insignias | `/perfil/insignias` | Perfil | gamification (Alberto) | ✅ |
 | Ranking ³ | `/perfil/ranking` | Perfil | gamification (Alberto) | ✅ De muestra |
@@ -135,6 +135,7 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 | ADR-0015 MVP local | [adr/0015](adr/0015-mvp-local-con-contenido-empaquetado.md) | `assets/content/` · `SimulatedProgressRepository` · mapa esquemático | Propuesta; en uso |
 | ADR-0016 Cierre del MVP local | [adr/0016](adr/0016-cierre-del-mvp-local.md) | Trivia y lección con eventos; misiones desde el progreso; reportes locales; ranking de muestra; Eco-Datos editorial | Propuesta; en uso |
 | ADR-0017 `refId` por actividad | [adr/0017](adr/0017-refid-por-actividad-en-game-completed.md) | `ProgressEvent.gameActivityCompleted` · `progress_event_test.dart` | Propuesta |
+| ADR-0018 Juegos con actividades | [adr/0018](adr/0018-juegos-como-paginas-con-actividades.md) | `features/games/` · `assets/content/games.json` · `app/game_overlay.json` | Propuesta; en uso |
 
 ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3); ADR-0014, para la cirugía de los documentos de contenido (TODOS.md).
 

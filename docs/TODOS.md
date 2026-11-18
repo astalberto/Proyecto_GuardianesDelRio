@@ -52,8 +52,8 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 
 ### Josué
 
-- [ ] **Debe:** rediseñar `Game` para varias actividades
-- [ ] **Debe:** exportar los juegos a `assets/content/` y sacar su contenido de `fake_game_repository.dart`
+- [x] **Debe:** rediseñar `Game` para varias actividades. *Hecho y probado ([ADR-0018](adr/0018-juegos-como-paginas-con-actividades.md)); falta la aprobación de los tres.*
+- [x] **Debe:** exportar los juegos a `assets/content/` y sacar su contenido de `fake_game_repository.dart`
 - [ ] **Debería:** decidir el modelo de lecciones, con ADR
 - [ ] **Debería:** repetir el recorrido en un Android de gama básica y a 360 de ancho
 
@@ -199,21 +199,11 @@ el plan manda.
 
 **Context:** `guardianes_del_rio/lib/features/games/domain/entities/game.dart` modela `Game{id, title, description, config, zone}` con `config` como clase sellada (`TriviaConfig`, `WordSearchConfig`, `CrosswordConfig`). `FakeGameRepository` resuelve el desajuste inventando un `Game` por actividad, con ids que **no existen en el seed** (`sopa-letras-sur`, `trivia-malacatos`) en lugar de `A5` más el `id` de la actividad. Cuando el repositorio real reemplace al fake, esos ids cambian — y con ellos el `refId` de `game_completed`, que es contrato de los tres. Las actividades del seed **ya traen `id`**, así que el arreglo es de forma, no de datos. Empezar por `firebase/seeds/games.json` y contar: 3 documentos, 14 actividades, 13 tipos.
 
+**Estado (2026-11-18):** implementado en [ADR-0018](adr/0018-juegos-como-paginas-con-actividades.md). Falta la aprobación de los tres.
+
 **Effort:** M
 **Priority:** P0
 **Depends on:** None (pero fijar esto antes de escribir el repositorio real de Firestore)
-
-### El contenido del periódico está duplicado dentro del código Dart
-
-**What:** Sacar el contenido literal de `FakeGameRepository` y dejar que los fakes lean del seed o de un fixture generado desde él.
-
-**Why:** `fake_game_repository.dart` copia las 12 palabras y las 13 filas completas de la grilla de la sopa de letras desde `firebase/seeds/games.json`. Es una tercera copia de la misma verdad, además del seed y de Firestore. Si la grilla se corrige en el periódico, la copia en Dart no se entera y nadie lo nota.
-
-**Context:** El fake está bien como andamiaje y lo dice en su propio comentario ("datos simulados"), pero es exactamente el patrón de divergencia que el trabajo de estandarización vino a cerrar. Opción más barata: un fixture JSON en `test/` o `assets/` generado desde `firebase/seeds/` y leído por el fake, de modo que exista un solo origen. Ver el ADR-0014 cuando se escriba.
-
-**Effort:** S
-**Priority:** P0
-**Depends on:** El rediseño de `Game` de arriba
 
 ### Decidir si las lecciones son una colección propia o una vista sobre los sectores
 
@@ -462,3 +452,17 @@ _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregan
 **Depends on:** None
 
 **Cerrado:** 2026-11-18, rama `feature/mvp-cierre`.
+
+### El contenido del periódico está duplicado dentro del código Dart
+
+**What:** Sacar el contenido literal de `FakeGameRepository` y dejar que los fakes lean del seed o de un fixture generado desde él.
+
+**Why:** `fake_game_repository.dart` copia las 12 palabras y las 13 filas completas de la grilla de la sopa de letras desde `firebase/seeds/games.json`. Es una tercera copia de la misma verdad, además del seed y de Firestore. Si la grilla se corrige en el periódico, la copia en Dart no se entera y nadie lo nota.
+
+**Context:** El fake está bien como andamiaje y lo dice en su propio comentario ("datos simulados"), pero es exactamente el patrón de divergencia que el trabajo de estandarización vino a cerrar. Opción más barata: un fixture JSON en `test/` o `assets/` generado desde `firebase/seeds/` y leído por el fake, de modo que exista un solo origen. Ver el ADR-0014 cuando se escriba.
+
+**Effort:** S
+**Priority:** P0
+**Depends on:** El rediseño de `Game` de arriba
+
+**Cerrado:** 2026-11-18, rama `feature/games-modelo-actividades`: `FakeGameRepository` salió de `lib/` y los juegos se leen de `assets/content/games.json`.

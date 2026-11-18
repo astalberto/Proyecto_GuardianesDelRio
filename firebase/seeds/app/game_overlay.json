@@ -1,0 +1,45 @@
+{
+  "_nota": "Textos de nivel 1 de la Zona de juegos (plan §2.2) y lección de cada trivia. Lo que no está aquí no se ofrece como juego. Esperan revisión docente.",
+  "A5-quiz": {
+    "title": "Trivia del río Malacatos",
+    "description": "Responde 3 preguntas sobre el parque La Tebaida.",
+    "lessonId": "leccion-malacatos-1"
+  },
+  "A5-wordsearch": {
+    "title": "Sopa de letras",
+    "description": "12 palabras de la Zona Sur."
+  },
+  "A5-detective": {
+    "title": "Detective del río",
+    "description": "Descubre por qué se inundó."
+  },
+  "A5-maze": {
+    "title": "Laberinto del agua",
+    "description": "Sigue el agua en la lluvia."
+  },
+  "A5-spot": {
+    "title": "Encuentra los errores",
+    "description": "Busca lo que daña al río."
+  },
+  "C7-true-false": {
+    "title": "Trivia del río Zamora",
+    "description": "Responde 4 preguntas sobre el Parque Jipiro.",
+    "lessonId": "leccion-zamora-1"
+  },
+  "C7-crossword": {
+    "title": "Crucigrama ecológico",
+    "description": "6 pistas sobre el río."
+  },
+  "C7-wordsearch": {
+    "title": "Sopa de letras",
+    "description": "12 palabras del río Zamora."
+  },
+  "C7-match": {
+    "title": "Une con líneas",
+    "description": "¿Conoces el río Zamora?"
+  },
+  "C7-visual": {
+    "title": "Reto visual",
+    "description": "Sé detective del río."
+  }
+}

@@ -1,7 +1,8 @@
 import '../../../../core/domain/entities/zone.dart';
 import '../entities/game.dart';
 
-/// Contrato de minijuegos (API_CONTRACTS.md §2). Lectura directa de Firestore.
+/// Contrato de juegos (API_CONTRACTS.md §2): cada [Game] es la página de una
+/// zona, con sus actividades.
 ///
 /// Lanza un `Failure` si algo falla; [getGame] lanza `NotFoundFailure` si el
 /// juego no existe o no está publicado.
