@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- color.brand.navy-deep del estándar de diseño -->
+    <color name="splash_background">#0D2B52</color>
+</resources>

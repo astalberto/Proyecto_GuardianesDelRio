@@ -18,6 +18,10 @@ Contenido del *Periódico General "Alojario" — Taller de proyectos urbano arqu
 
 Los IDs son fijos para que el seed sea idempotente (`set()` sobrescribe en lugar de duplicar).
 
+## Capa de la app (`app/`)
+
+`app/` guarda lo que el periódico no trae: ubicación y textos de nivel 1 de cada sector, ríos, trazado (OpenStreetMap) y reglas provisionales de Gotas XP. **No se sube a Firestore**: `backend/scripts/export_app_content.py` la combina con este seed y genera `guardianes_del_rio/assets/content/` (ADR-0015).
+
 ## Esquema de `sectors/{id}`
 
 Campos comunes:

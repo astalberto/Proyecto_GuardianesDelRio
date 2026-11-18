@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
+import 'package:guardianes_del_rio/core/widgets/gdr_button.dart';
 import 'package:guardianes_del_rio/core/widgets/state_views.dart';
 
 void main() {
@@ -37,7 +38,7 @@ void main() {
     );
 
     expect(find.text('Parece que no hay conexión'), findsOneWidget);
-    expect(find.byType(FilledButton), findsOneWidget);
+    expect(find.byType(GdrButton), findsOneWidget);
     await tester.tap(find.text('Intentar otra vez'));
     expect(retries, 1);
   });
