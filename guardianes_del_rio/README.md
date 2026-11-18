@@ -2,15 +2,30 @@
 
 App móvil de Guardianes del Río (Android prioritario e iOS; web solo para desarrollo). Visión general del proyecto en el [README del repositorio](../README.md).
 
-## Correr
+## Configurar (una vez)
+
+Las claves no están en el repositorio ([ADR-0013](../docs/adr/0013-configuracion-del-cliente-en-env.md)):
+
+1. `cp .env.example .env` y completa los valores (Firebase Console → `guardianes-del-rio-dev` → Configuración del proyecto → Tus apps, o pídelos al equipo por un canal privado).
+2. Descarga `google-services.json` de la app Android en esa misma pantalla y ponlo en `android/app/` (el plugin de Gradle lo necesita).
+3. Genera la clase `Env` desde `.env`:
 
 ```bash
 flutter pub get
+dart run build_runner build --delete-conflicting-outputs   # repetir cada vez que cambie .env
+```
+
+`.env`, `lib/core/config/env.g.dart` y `android/app/google-services.json` están en `.gitignore`: nunca se commitean. Si `flutter analyze` dice que falta `env.g.dart`, falta el paso 3.
+
+## Correr
+
+```bash
 flutter run                     # Android físico por USB (validar rendimiento, permisos y gestos)
 flutter run -d chrome           # Iterar UI rápido; sin config web de Firebase usa los fakes
 ```
 
-Variables con `--dart-define`: `FLAVOR` (`dev` por defecto), `API_BASE_URL` y `MAPBOX_TOKEN`; ver `lib/core/config/app_config.dart`. Nunca se commitean secretos.
+- Claves y tokens (Firebase, `MAPBOX_TOKEN`): en `.env`, leídos con `envied` (`lib/core/config/env.dart`).
+- Parámetros de compilación (`FLAVOR`, `API_BASE_URL`): `--dart-define`, con valores por defecto (`lib/core/config/app_config.dart`).
 
 ## Probar
 

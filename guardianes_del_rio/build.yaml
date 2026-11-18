@@ -1,0 +1,8 @@
+# build_runner solo vigila lib/ por defecto: sin esto, editar .env no
+# regeneraría lib/core/config/env.g.dart (envied, ADR-0013).
+targets:
+  $default:
+    sources:
+      - $package$
+      - lib/**
+      - .env*
