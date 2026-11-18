@@ -1,0 +1,94 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:guardianes_del_rio/core/error/failure.dart';
+import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
+import 'package:guardianes_del_rio/features/reports/data/repositories/local_report_repository.dart';
+import 'package:guardianes_del_rio/features/reports/domain/entities/report.dart';
+import 'package:guardianes_del_rio/features/reports/domain/usecases/report_usecases.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/fake_session.dart';
+import '../../helpers/pump_app.dart';
+
+void main() {
+  late LocalReportRepository repository;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    repository = LocalReportRepository(
+      await SharedPreferences.getInstance(),
+      const FakeSession(),
+      clock: () => DateTime(2026, 11, 18, 9),
+    );
+  });
+
+  tearDown(() => repository.dispose());
+
+  NewReport draft({String? description}) => NewReport(
+    category: ReportCategory.trash,
+    sectorId: 'A3',
+    sectorName: 'La Tebaida',
+    description: description,
+  );
+
+  test('el reporte queda Recibido y aparece en mis reportes', () async {
+    final report = await CreateReportUseCase(repository)(
+      draft(description: '  Bolsas junto al puente.  '),
+    );
+
+    expect(report.status, ReportStatus.received);
+    expect(report.description, 'Bolsas junto al puente.');
+    final mine = await repository.watchMyReports('u1').first;
+    expect(mine.map((item) => item.id), [report.id]);
+  });
+
+  test('una descripción vacía cuenta como sin descripción', () async {
+    final report = await CreateReportUseCase(repository)(
+      draft(description: '   '),
+    );
+
+    expect(report.description, isNull);
+  });
+
+  test('más de 500 caracteres lanza ValidationFailure', () async {
+    await expectLater(
+      CreateReportUseCase(repository)(draft(description: 'a' * 501)),
+      throwsA(isA<ValidationFailure>()),
+    );
+  });
+
+  testWidgets(
+    'se reporta desde un sector, con la seguridad confirmada, y se sigue',
+    (tester) async {
+      final app = await pumpGuardianesApp(
+        tester,
+        location: AppRoutes.newReportAt('A3'),
+      );
+      expect(find.text('Primero, tu seguridad'), findsOneWidget);
+
+      await scrollAndTap(tester, find.text('Basura'));
+      await scrollTo(tester, find.text('Enviar reporte'));
+      expect(
+        find.textContaining('confirma que estás seguro'),
+        findsOneWidget,
+        reason: 'Sin la casilla no se puede enviar',
+      );
+
+      await scrollAndTap(
+        tester,
+        find.text('Estoy en un lugar seguro y con una persona adulta.'),
+      );
+      await scrollAndTap(tester, find.text('Enviar reporte'));
+
+      expect(app.location, AppRoutes.reportConfirmation);
+      expect(find.text('¡Gracias por cuidar el río!'), findsOneWidget);
+      expect(find.text('Basura en La Tebaida'), findsOneWidget);
+
+      await scrollAndTap(tester, find.text('Ver mis reportes →'));
+      expect(find.text('1 reporte'), findsOneWidget);
+
+      await scrollAndTap(tester, find.text('Basura'));
+      expect(find.text('Detalle de reporte'), findsOneWidget);
+      expect(find.text('Recibido · Ahora'), findsOneWidget);
+    },
+  );
+}

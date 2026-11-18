@@ -6,59 +6,59 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-17, primera versión del MVP en la rama `feature/mvp-ui` (ver "Avance del MVP").
+> **Última actualización:** 2026-11-18, cierre del MVP local en la rama `feature/mvp-cierre`, sobre la primera versión de `feature/mvp-ui` (ver "Avance del MVP").
 
 ---
 
 ## Avance del MVP
 
-Rama `feature/mvp-ui`, creada desde `origin/main`. **Estados:** ✅ hecho · 🟡 parcial · ⏳ pendiente.
+Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (cierre, 2026-11-18). **Estados:** ✅ hecho · 🟡 parcial · ⏳ pendiente.
 
-**Verificado:** `flutter analyze` sin observaciones, tests en verde y `flutter build apk --debug` correcto. En el Pixel 8 se vieron Inicio, Mapa y Perfil. **No verificado:** el mapa real de Mapbox. En esa prueba apareció el mapa esquemático de respaldo; después se corrigió un espacio sobrante en el token y el orden de arranque de los ornamentos, pero el teléfono se desconectó antes de confirmarlo.
+**Verificado al 2026-11-18:** `flutter analyze` sin observaciones, 67 tests en verde, `flutter build web` correcto y capturas de las pantallas nuevas a 360 de ancho con el texto al 130 %. El 2026-11-17 se vieron en el Pixel 8 Inicio, Mapa y Perfil. **No verificado en el teléfono:** el mapa real de Mapbox (en esa prueba salió el respaldo esquemático; después se corrigieron un espacio sobrante en el token y el orden de arranque, sin confirmarlo), Bienvenida, las fichas de río y de sector, y todo lo del cierre. Las rutas de esas pantallas sí pasan en los tests.
 
 ### Por sprint
 
-| Sprint | Hecho en esta rama | Falta |
+| Sprint | Hecho | Falta |
 |---|---|---|
-| **1** | 🟡 F0.2: tokens en `core/theme/`, Plus Jakarta Sans, íconos, botones, tarjetas, chips, progreso, filtros, cabecera y barra con Escanear · F0.1: fuera `windows/`, `linux/`, `macos/`; orientación vertical | `DesignSystemScreen` · CI, `CODEOWNERS`, flavors, FastAPI |
+| **1** | 🟡 F0.2 completa: tokens en `core/theme/`, Plus Jakarta Sans, íconos, componentes, formulario e insignias, y `DesignSystemScreen` en `/sistema-de-diseno` · F0.1: fuera `windows/`, `linux/`, `macos/`; orientación vertical | CI, `CODEOWNERS`, flavors, FastAPI |
 | **2** | 🟡 F0.5: navegación completa, sin pantallas en blanco · Bienvenida y entrada como invitado local | F0.3: Firebase Auth, `ApiClient`, alias y consentimiento |
-| **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F2.3: Perfil de solo lectura | Leer de Firestore · F1.4 motor de lecciones |
-| **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector con pestañas · F2.1 y F2.2 simulados en el teléfono | Confirmar Mapbox en dispositivo · apagar telemetría · `POST /events` real |
-| **5** | ⏳ | Trivia jugable con resultado · Eco-Datos / calidad del agua |
-| **6** | 🟡 Zona de juegos con todos los juegos como "Próximamente" · álbum de insignias en Perfil | Minijuegos · ranking · reportes |
+| **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F1.4: motor de lecciones con pasos, preguntas y cierre que suma Gotas XP · F2.3: Perfil | Leer de Firestore · revisión docente de las lecciones de prueba |
+| **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector · F2.1 y F2.2 simulados: trivia y lección emiten eventos reales | Confirmar Mapbox en dispositivo · apagar telemetría · `POST /events` real |
+| **5** | 🟡 F2.4: trivia jugable con retroalimentación y resultado · Eco-Datos editorial (sin proveedor, D5) | Proveedor de calidad del agua · mediciones reales |
+| **6** | 🟡 Zona de juegos con la trivia jugable · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes guardados en el teléfono | Minijuegos (RF-06 `F2`) · backend real de puntos y ranking · foto y moderación de reportes · valores de D6 |
 | **7–9** | ⏳ | Según el plan |
 
 ### Definición de hecho del MVP
 
 - [x] Inicio, Mapa y Perfil con interfaz completa
-- [ ] Jugar con interfaz completa: la selección funciona, pero su encabezado y sus secciones aún no usan todo el sistema de diseño
+- [x] Jugar con interfaz completa, en el sistema de diseño
 - [x] Lenguaje visual del estándar y de las capturas de Figma (sin acceso directo al archivo de Figma)
-- [x] Sistema de diseño reutilizable en Flutter
+- [x] Sistema de diseño reutilizable en Flutter, con su pantalla de muestra
 - [x] Skills de diseño consultadas y adaptadas a Flutter
 - [x] Navegación entre secciones
 - [ ] Mapa interactivo confirmado con Mapbox en dispositivo (el respaldo esquemático sí es interactivo)
 - [x] Detalle de río y de sector
-- [ ] Un juego jugable: se dejó fuera por el pedido de mostrar los juegos como no disponibles
-- [ ] Pantalla de resultados
-- [x] Progreso básico visible (hoy en 0: ninguna pantalla emite eventos todavía)
-- [x] Perfil básico
+- [x] Un juego jugable: la trivia. Los minijuegos del periódico siguen como "Próximamente" (fase 2 de RF-06)
+- [x] Pantalla de resultados: aciertos, revisión de respuestas, Gotas XP antes y ahora, insignias y misiones logradas
+- [x] Progreso básico visible y en movimiento: trivia, lección y misiones lo cambian
+- [x] Perfil básico, con insignias y ranking
 - [x] Estados de carga, vacío y error
 - [x] Funcionalidad previa conservada
-- [ ] Recorridos principales probados de punta a punta en el teléfono
+- [ ] Recorridos principales probados de punta a punta en el teléfono (probados en tests de flujo)
 
 ### Siguiente, en orden
 
-1. Conectar el teléfono y confirmar el mapa de Mapbox: tocar hitos y ríos, zoom y filtros.
-2. Trivia con preguntas, retroalimentación y resultado, emitiendo `question_answered` y `quiz_completed`. Con esto se mueven los puntos, el reto diario y las insignias, y vuelve a tener sentido un botón "Ir a jugar" en Inicio.
-3. Pasar Jugar, Explora y Misiones por completo al sistema de diseño, y conectar Misiones al progreso real.
-4. Reemplazar las pantallas "Próximamente": lección, Eco-Datos, reportes, escáner, insignias y ranking.
-5. Apagar la telemetría de Mapbox y definir la puerta para adultos de la atribución (plan §2.4).
-6. Tests de use cases y ViewModels nuevos, `DesignSystemScreen`, `TRAZABILIDAD.md` y "Estado actual" del `CLAUDE.md`.
+1. **En el teléfono:** confirmar el mapa de Mapbox (hitos, ríos, zoom y filtros) y recorrer Bienvenida, fichas, lección → trivia → resultado, misiones y reporte.
+2. **Telemetría de Mapbox (plan §2.4).** El plugin `mapbox_maps_flutter` 3.35.0 no la expone en Dart. En Android la API nativa es `MapTelemetry.setUserTelemetryRequestState(false)` ([referencia](https://docs.mapbox.com/android/maps/api/11.29.3/mapbox-maps-android/com.mapbox.maps.module/-map-telemetry/)); hace falta llamarla desde `MainActivity` y verificarla en el dispositivo. En iOS falta encontrar su equivalente. La atribución hoy no abre enlaces, así que la puerta para adultos espera a que eso cambie.
+3. Aprobación de los tres de ADR-0015, ADR-0016 y API_CONTRACTS §2.1 (se retira `MissionRepository`, se agregan reportes y ranking).
+4. D1 (tótems QR) para el escáner y la misión de recorrido, que siguen como "Próximamente".
+5. Fuera del MVP local: F0.3 (Firebase Auth), `POST /events` y `POST /reports` en FastAPI, la firma de Cloudinary para la foto del reporte, y los minijuegos.
 
 ### Decisiones y configuración nuevas
 
 - **Dependencias:** `mapbox_maps_flutter`, `shared_preferences`, `lucide_icons_flutter`.
-- **Decisión:** [ADR-0015](adr/0015-mvp-local-con-contenido-empaquetado.md). `core/` y los módulos de Cody y Josué cambiaron: el PR necesita la revisión de los tres.
+- **Decisiones:** [ADR-0015](adr/0015-mvp-local-con-contenido-empaquetado.md) y [ADR-0016](adr/0016-cierre-del-mvp-local.md). `core/` y los módulos de los tres cambiaron: cada PR necesita la revisión de los tres.
+- **Features nuevas del cierre:** `gamification` (ranking), `water_quality` (Eco-Datos) y `reports`. Se retiró `MissionRepository`: las misiones salen de `PlayerProgress.missions`.
 - **Para compilar:** `guardianes_del_rio/.env` (no el de la raíz), `dart run build_runner build --delete-conflicting-outputs` y `android/app/google-services.json`, que el plugin de Gradle sigue exigiendo aunque Dart lea las claves de `.env`.
 - **Contenido:** después de tocar `firebase/seeds/`, correr `python backend/scripts/export_app_content.py`. Los textos de nivel 1 de `firebase/seeds/app/` esperan revisión docente (plan §2.2).
 - **Pendiente de un asset:** `img_welcome_rio.webp` sale de una captura a 1x; conviene exportarla de Figma a 3x.
@@ -79,7 +79,7 @@ parados contra ese plan** y qué quedó fuera de él.
 | F0.4 contratos y fakes | Josué | ✅ hecho | — |
 | F0.5 navegación | Josué | ✅ hecho | — |
 | **F0.1 repositorio, CI y backend** | **Cody** | 🟡 parcial | no existe `.github/` ni `ci.yml` · no existe `CODEOWNERS` ni protección de `main` · `backend/` no tiene FastAPI, `/healthz` ni Dockerfile |
-| **F0.2 sistema de diseño** | **Alberto** | 🟡 casi completa | falta `DesignSystemScreen` y pasar todas las pantallas antiguas a los componentes |
+| **F0.2 sistema de diseño** | **Alberto** | ✅ hecho | `DesignSystemScreen` en `/sistema-de-diseno` y todas las pantallas en los componentes (2026-11-18) |
 | **F0.3 sesión** | **Cody + Alberto** | 🟡 parcial | hay bienvenida e invitado local · sin `FirebaseAuthDataSource`, `AuthRepositoryImpl` ni `ApiClient` |
 
 El criterio de salida del Sprint 1 es "la app compila en los tres equipos **y el CI pasa**". Sin
@@ -129,8 +129,7 @@ entonces el `refId` y las lecciones ya tienen respuesta, así que los documentos
 vez en vez de dos.
 
 Sin dependencias y en paralelo a todo: seudonimizar los nombres de menores de B2 y C3 (bloquea
-producción, no desarrollo), los tests de reglas de `zones`/`games`/`content`, y corregir el "Estado
-actual" del `CLAUDE.md`.
+producción, no desarrollo) y los tests de reglas de `zones`/`games`/`content`.
 
 ### Lo que explícitamente no se construye todavía
 
@@ -313,18 +312,6 @@ el plan manda.
 **Priority:** P2
 **Depends on:** El esquema ejecutable
 
-### El "Estado actual" del CLAUDE.md no coincide con el repo
-
-**What:** Reescribir esa sección y dejarla al día.
-
-**Why:** Afirma que `core/` tiene `Failure`, `AppConfig`, `AppUser` y `ProgressEvent` con test, y que las features son "11 carpetas solo con README". En `main` ya hay navegación completa, cuatro widgets compartidos, `retry_policy`, y tres features (games, learning, missions) con domain, data y presentation. Es el primer archivo que lee cualquier agente y cualquier dev nuevo.
-
-**Context:** También quedó desactualizado el apartado de Mapbox: el ADR-0013 movió la configuración del cliente a `.env`, así que `--dart-define=MAPBOX_TOKEN` ya no es la forma. Verificar contra `guardianes_del_rio/lib/core/config/env.dart` y `.env.example`.
-
-**Effort:** S
-**Priority:** P2
-**Depends on:** None
-
 ---
 
 ## Infraestructura y herramientas
@@ -410,3 +397,17 @@ _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregan
 **Why:** El producto es solo móvil, generaban ruido en `git status` y en Windows obligaban a activar el modo desarrollador para compilar con plugins.
 
 **Cerrado:** 2026-11-17, rama `feature/mvp-ui`.
+
+### El "Estado actual" del CLAUDE.md no coincide con el repo
+
+**What:** Reescribir esa sección y dejarla al día.
+
+**Why:** Afirma que `core/` tiene `Failure`, `AppConfig`, `AppUser` y `ProgressEvent` con test, y que las features son "11 carpetas solo con README". En `main` ya hay navegación completa, cuatro widgets compartidos, `retry_policy`, y tres features (games, learning, missions) con domain, data y presentation. Es el primer archivo que lee cualquier agente y cualquier dev nuevo.
+
+**Context:** También quedó desactualizado el apartado de Mapbox: el ADR-0013 movió la configuración del cliente a `.env`, así que `--dart-define=MAPBOX_TOKEN` ya no es la forma. Verificar contra `guardianes_del_rio/lib/core/config/env.dart` y `.env.example`.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+**Cerrado:** 2026-11-18, rama `feature/mvp-cierre`.

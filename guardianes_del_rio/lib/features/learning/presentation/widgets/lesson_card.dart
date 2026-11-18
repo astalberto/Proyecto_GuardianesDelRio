@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/gdr_card.dart';
+import '../../../../core/widgets/gdr_chip.dart';
 import '../../domain/entities/lesson.dart';
 
-/// Tarjeta de una lección en Explora.
-///
-/// PROVISIONAL: `Card` y `Chip` de Material hasta que existan la tarjeta
-/// compacta y los chips del sistema de diseño (F0.2).
+/// Tarjeta de una lección en Explora (tarjeta compacta, estándar §8.4).
 class LessonCard extends StatelessWidget {
   const LessonCard({super.key, required this.lesson, required this.onTap});
 
@@ -14,47 +17,33 @@ class LessonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: Card.outlined(
-          margin: EdgeInsets.zero,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Chip(
-                    label: Text(difficultyLabel(lesson.difficulty)),
-                    visualDensity: VisualDensity.compact,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    lesson.title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Empezar →',
-                    semanticsLabel: 'Empezar',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.secondary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
+    return GdrCard.compact(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AppSpace.xs,
+            runSpacing: AppSpace.xs,
+            children: [
+              GdrChip(
+                difficultyLabel(lesson.difficulty),
+                variant: lesson.difficulty == Difficulty.easy
+                    ? GdrChipVariant.success
+                    : GdrChipVariant.warning,
               ),
-            ),
+              const GdrChip('Lección', icon: AppIcons.book),
+            ],
           ),
-        ),
+          const SizedBox(height: AppSpace.sm),
+          Text(lesson.title, style: AppText.titleTile),
+          const SizedBox(height: AppSpace.sm),
+          Text(
+            'Empezar →',
+            semanticsLabel: 'Empezar',
+            style: AppText.label.copyWith(color: AppColors.teal),
+          ),
+        ],
       ),
     );
   }

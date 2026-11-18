@@ -49,6 +49,8 @@
 ### 1.7 UI / Widget y rendimiento
 - Widget tests de componentes del design system (F0.2) y de pantallas críticas (login, trivia).
 - Las pantallas se prueban con la app completa montada por `test/helpers/pump_app.dart`: 360 de ancho, texto del sistema al 130 % (un desborde hace fallar el test, checklist §2.1 del plan), fakes sin retardo y sin reintentos. Cada feature nueva con repositorio suma ahí su parámetro.
+- El progreso se prueba de punta a punta con el backend simulado real (`SimulatedProgressRepository` sobre `SharedPreferences` en memoria): `pumpGuardianesApp(rules: mvpProgressRules())` fija las reglas de Gotas XP, y el test juega la trivia o la lección y comprueba los puntos, las insignias y las misiones que resultan, y que repetir no suma. Así se prueba la idempotencia del lado de la app sin mocks.
+- `GdrScreen` es una lista perezosa: lo que queda lejos del borde no se construye. Para encontrarlo, `scrollTo(tester, finder)` desplaza hasta que aparece; `scrollAndTap` además lo toca.
 - Smoke test de navegación: `test/core/navigation/app_router_test.dart` recorre todas las rutas del estándar §13 y comprueba la barra inferior (criterio F0.5).
 - Rendimiento (F3.5/RNF-03): prueba manual en dispositivo de gama básica antes de cada release; `flutter run --profile` para animaciones.
 
