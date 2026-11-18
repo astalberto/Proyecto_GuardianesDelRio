@@ -59,9 +59,9 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 
 | Historia | Estado | Código | Pruebas |
 |---|---|---|---|
-| F1.1 Catálogo de ríos (Cody) | 🟡 | `lib/core/data/content/` desde `assets/content/` (ADR-0015) | Recorrido de rutas · falta Firestore |
-| F1.2 Mapa (Cody) | 🟡 | `lib/features/map/` · `lib/core/data/map/mapbox_river_map.dart` · `core/widgets/map/` | `map_screen_test.dart` (cámara y panel) · recorrido de rutas · Pixel 8 y emulador (§8.1) · falta gama básica |
-| F1.3 Fichas (Cody) | ✅ | `lib/features/rivers/presentation/screens/` | Recorrido de rutas |
+| F1.1 Catálogo de ríos (Cody) | 🟡 | `lib/core/data/content/` desde `assets/content/` (ADR-0015) | `river_repository_impl_test.dart` (contenido real: 3 ríos y 13 sectores) · `content_mappers_test.dart` · falta Firestore |
+| F1.2 Mapa (Cody) | 🟡 | `lib/features/map/` · `lib/core/data/map/mapbox_river_map.dart` · `core/widgets/map/` | `map_content_test.dart` · `map_viewmodel_test.dart` · `map_screen_test.dart` (cámara y panel) · Pixel 8 y emulador (§8.1) · falta gama básica |
+| F1.3 Fichas (Cody) | ✅ | `lib/features/rivers/presentation/screens/` | `river_details_test.dart` · recorrido de rutas |
 | F1.4 Motor de lecciones (Josué) | ✅ | `lib/features/learning/`: `GetLessonUseCase`, `LessonViewModel`, `LessonScreen`, `AnswerOptions` | `lesson_flow_test.dart` · `progress_usecases_test.dart` |
 | F2.1 Registro de progreso (Josué) | 🟡 | Learning emite `question_answered`, `quiz_completed` y `lesson_completed` por `ProgressEventRepository` | `progress_usecases_test.dart` · `quiz_repository_impl_test.dart` · falta `POST /events` |
 | F2.2 Motor de puntos (Alberto) | 🟡 | `SimulatedProgressRepository` y `gamification.json` (ADR-0015) | `simulated_progress_repository_test.dart` · falta el backend |
