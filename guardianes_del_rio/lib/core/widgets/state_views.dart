@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../error/failure.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_typography.dart';
+import 'gdr_button.dart';
 import 'mascot.dart';
 
 // Estados de carga, vacío y error de toda la app. Cumplen el "error amable" del
@@ -59,7 +63,11 @@ class LoadingView extends StatelessWidget {
           ? null
           : const SizedBox.square(
               dimension: 28,
-              child: CircularProgressIndicator(strokeWidth: 3),
+              child: CircularProgressIndicator(
+                strokeWidth: 3,
+                color: AppColors.teal,
+                backgroundColor: AppColors.border,
+              ),
             ),
     );
   }
@@ -87,11 +95,7 @@ class EmptyView extends StatelessWidget {
       message: message,
       actions: [
         if (label != null && location != null)
-          FilledButton(
-            style: _buttonStyle,
-            onPressed: () => context.go(location),
-            child: Text(label),
-          ),
+          GdrButton(label: label, onPressed: () => context.go(location)),
       ],
     );
   }
@@ -128,23 +132,11 @@ class ErrorView extends StatelessWidget {
       actions: [
         // Un solo botón primario (plan §2.1): reintentar; salir es secundario.
         if (onRetry != null)
-          FilledButton(
-            style: _buttonStyle,
-            onPressed: onRetry,
-            child: const Text('Intentar otra vez'),
-          ),
+          GdrButton(label: 'Intentar otra vez', onPressed: onRetry),
         if (exitLabel != null)
           onRetry == null
-              ? FilledButton(
-                  style: _buttonStyle,
-                  onPressed: exit,
-                  child: Text(exitLabel),
-                )
-              : OutlinedButton(
-                  style: _outlinedStyle,
-                  onPressed: exit,
-                  child: Text(exitLabel),
-                ),
+              ? GdrButton(label: exitLabel, onPressed: exit)
+              : GdrButton.secondary(label: exitLabel, onPressed: exit),
       ],
     );
   }
@@ -170,15 +162,6 @@ class ErrorView extends StatelessWidget {
   ),
 };
 
-// Botones de 50 de alto y ancho completo (estándar §8.5); los colores llegan
-// con el tema.
-final _buttonStyle = FilledButton.styleFrom(
-  minimumSize: const Size.fromHeight(50),
-);
-final _outlinedStyle = OutlinedButton.styleFrom(
-  minimumSize: const Size.fromHeight(50),
-);
-
 class _StateLayout extends StatelessWidget {
   const _StateLayout({
     required this.title,
@@ -194,10 +177,9 @@ class _StateLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final (message, indicator) = (this.message, this.indicator);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.xxxl),
       child: Column(
         children: [
           const Mascot(),
@@ -209,25 +191,15 @@ class _StateLayout extends StatelessWidget {
             child: Text(
               title,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w800,
-              ),
+              style: AppText.titleCard,
             ),
           ),
           if (message != null) ...[
             const SizedBox(height: 6),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
+            Text(message, textAlign: TextAlign.center, style: AppText.body),
           ],
           for (final (index, action) in actions.indexed) ...[
-            SizedBox(height: index == 0 ? 20 : 12),
+            SizedBox(height: index == 0 ? AppSpace.xxl : AppSpace.md),
             SizedBox(width: double.infinity, child: action),
           ],
         ],

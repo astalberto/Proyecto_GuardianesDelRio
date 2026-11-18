@@ -24,7 +24,7 @@ abstract final class AppConfig {
 
   /// Token público de Mapbox (restringido por aplicación en el dashboard);
   /// vacío mientras no haya mapa.
-  static String get mapboxToken => Env.mapboxToken ?? '';
+  static String get mapboxToken => (Env.mapboxToken ?? '').trim();
 
   static bool get isProd => flavor == 'prod';
 }
