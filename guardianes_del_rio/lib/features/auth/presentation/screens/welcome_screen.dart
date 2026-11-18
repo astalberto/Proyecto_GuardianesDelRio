@@ -26,8 +26,10 @@ class WelcomeScreen extends ConsumerWidget {
   void _explainSchoolAccount(BuildContext context, WidgetRef ref) {
     showModalBottomSheet<void>(
       context: context,
+      // Con texto grande la hoja crece y se desplaza: el botón siempre se alcanza.
+      isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             AppSpace.xxxl,
             0,
