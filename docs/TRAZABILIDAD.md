@@ -134,6 +134,7 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 | ADR-0013 Config del cliente en `.env` | [adr/0013](adr/0013-configuracion-del-cliente-en-env.md) | `core/config/env.dart` (`envied`) | Propuesta; en uso |
 | ADR-0015 MVP local | [adr/0015](adr/0015-mvp-local-con-contenido-empaquetado.md) | `assets/content/` · `SimulatedProgressRepository` · mapa esquemático | Propuesta; en uso |
 | ADR-0016 Cierre del MVP local | [adr/0016](adr/0016-cierre-del-mvp-local.md) | Trivia y lección con eventos; misiones desde el progreso; reportes locales; ranking de muestra; Eco-Datos editorial | Propuesta; en uso |
+| ADR-0017 `refId` por actividad | [adr/0017](adr/0017-refid-por-actividad-en-game-completed.md) | `ProgressEvent.gameActivityCompleted` · `progress_event_test.dart` | Propuesta |
 
 ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3); ADR-0014, para la cirugía de los documentos de contenido (TODOS.md).
 
