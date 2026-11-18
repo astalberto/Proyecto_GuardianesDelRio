@@ -33,18 +33,18 @@ lib/
 │
 ├── core/                            # ÚNICA fuente de verdad de lo compartido (regla 7)
 │   ├── config/                      # AppConfig: flavor, API_BASE_URL, MAPBOX_TOKEN (--dart-define)
-│   ├── error/                       # Failure (sealed): Network/Auth/Validation/ServerFailure
+│   ├── error/                       # Failure (sealed): Network/Auth/Validation/NotFound/ServerFailure · appRetryPolicy (ADR-0011)
 │   ├── theme/                       # Design system F0.2: colores, tipografía, espaciados, componentes base
-│   ├── navigation/                  # Router (go_router): rutas de las 5 pestañas + detalle
-│   ├── widgets/                     # Componentes reutilizables: GdrButton, GdrCard, GdrBadgeChip...
+│   ├── navigation/                  # go_router: app_routes, app_router (raíz de composición, ADR-0012), app_shell, pantallas provisionales
+│   ├── widgets/                     # ScreenHeader, SectionTitle, Mascot, estados de carga/vacío/error (F0.5); GdrButton, GdrCard... (F0.2)
 │   ├── domain/                      # Entidades y contratos TRANSVERSALES
-│   │   ├── entities/                #   User, UserRole, ProgressEvent, EventType
-│   │   └── events/                  #   Definición de eventos de progreso (el "idioma" entre módulos)
+│   │   ├── entities/                #   Zone; User y UserRole (F0.3)
+│   │   └── events/                  #   ProgressEvent + ProgressEventType: el "idioma" entre módulos, con ID determinista
 │   ├── data/
 │   │   ├── firebase/                # Providers de FirebaseAuth/Firestore (lo único que los conoce)
 │   │   ├── api/                     # ApiClient: HTTP hacia la FastAPI, adjunta ID token, mapea errores
 │   │   └── local/                   # EventQueue offline (cola persistente de eventos pendientes)
-│   └── utils/                       # Helpers puros (formatos, validadores)
+│   └── utils/                       # Helpers puros (formatos como formatReward, validadores)
 │
 └── features/                        # Un subárbol por funcionalidad; dueño indicado
     │
@@ -55,10 +55,11 @@ lib/
     │   ├── data/
     │   │   ├── datasources/         #   FirebaseAuthDataSource
     │   │   └── repositories/        #   AuthRepositoryImpl
-    │   └── presentation/
-    │       ├── screens/             #   WelcomeScreen, LoginScreen, RegisterScreen
-    │       ├── viewmodels/          #   AuthViewModel (Notifier)
-    │       └── widgets/
+    │   ├── presentation/
+    │   │   ├── screens/             #   WelcomeScreen, LoginScreen, RegisterScreen
+    │   │   ├── viewmodels/          #   AuthViewModel (Notifier)
+    │   │   └── widgets/
+    │   └── auth_providers.dart      #   Composición: providers de repositorios y use cases (ADR-0012)
     │
     ├── rivers/                      # (Cody) catálogo, fichas, sectores, fauna/flora
     ├── map/                         # (Cody) mapa Mapbox, marcadores, capas, geolocalización
@@ -77,6 +78,7 @@ lib/
 Cada feature replica internamente la misma estructura mostrada en `auth/`:
 `domain/{entities,repositories,usecases}`, `data/{datasources,models,repositories}`, `presentation/{screens,viewmodels,widgets}`.
 `data/models/` contiene los DTOs de Firestore/API y sus mappers hacia las entidades de `domain/entities/`.
+En la raíz de cada feature, `<feature>_providers.dart` compone repositorios y use cases (ADR-0012). Los fakes de desarrollo (`Fake…Repository`, con contenido del periódico) viven en `data/repositories/` mientras no exista el DataSource real.
 
 ### Reglas de dependencia (verificables por imports)
 
@@ -85,6 +87,21 @@ Cada feature replica internamente la misma estructura mostrada en `auth/`:
 - `features/X/**` **nunca** importa `features/Y/**` (regla 6). Lo compartido se promueve a `core/`.
 - `core/domain` no importa nada de Firebase ni HTTP (regla 14).
 - Solo `core/data/firebase` y `features/*/data/datasources` conocen los SDKs.
+- Excepciones explícitas ([ADR-0012](../adr/0012-raices-de-composicion.md)): `features/X/X_providers.dart` importa `features/X/data`, y los ViewModels lo importan para usar los providers de use case (nunca los de repositorio). `core/navigation/app_router.dart` es el único archivo de `core/` que importa features, y solo sus `presentation/screens/`.
+
+### Pruebas — `guardianes_del_rio/test/`
+
+```
+test/
+├── helpers/pump_app.dart            # Monta la app a 360 de ancho, texto al 130 % y fakes sin retardo
+├── core/…                           # Espejo de lib/core
+└── features/<feature>/              # Espejo de lib/features/<feature>
+    ├── data/                        #   Fakes y RepositoryImpl
+    ├── domain/                      #   Use cases y entidades
+    └── presentation/                #   ViewModels y pantallas
+```
+
+Cada `_test.dart` vive en la misma ruta relativa que el código que prueba.
 
 ## 3. Ubicación de las piezas de ejemplo (pedidas en el prompt)
 

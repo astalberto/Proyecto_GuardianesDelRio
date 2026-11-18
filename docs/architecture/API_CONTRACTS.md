@@ -93,6 +93,22 @@ abstract interface class NotificationRepository {
 }
 ```
 
+### 2.1 Tipos de los contratos de learning, games y missions
+
+> Definidos en código en el Sprint 1; pendientes de aprobación de los tres (criterio de F0.4). Las firmas de §2 no cambian. Todos los métodos lanzan un `Failure` (`core/error/failure.dart`), y `NotFoundFailure` cuando el ID pedido no existe o no está publicado. Hoy los implementan fakes (`data/repositories/fake_*.dart`); las implementaciones reales llegan desde el Sprint 3.
+
+| Tipo | Campos | Archivo (en `lib/`) |
+|---|---|---|
+| `LessonSummary` | `id`, `title`, `difficulty` (easy · medium · hard), `order`, `riverId?`, `sectorId?`, `coverImageUrl?` | `features/learning/domain/entities/lesson.dart` |
+| `Lesson` | Los de `LessonSummary` + `steps`: `TextStep(text, moreInfo?)`, `ImageStep(imageUrl, altText)`, `QuestionBlockStep(questionIds)` | `features/learning/domain/entities/lesson.dart` |
+| `Question` | Como en DATA_MODEL; `isCorrect(selectedIndex)` solo da la retroalimentación inmediata | `features/learning/domain/entities/question.dart` |
+| `QuizSubmission` | `lessonId`, `answers[{questionId, selectedIndex}]`; sin puntaje | `features/learning/domain/entities/quiz.dart` |
+| `QuizResult` | `status` (`processed` · `duplicate` · `pending` si quedó en la cola offline), `pointsAwarded`, `newBadgeIds` (respuesta de §3.4) | `features/learning/domain/entities/quiz.dart` |
+| `Zone` | `south` (`sur`) · `center` (`centro`) · `north` (`norte`) | `core/domain/entities/zone.dart` |
+| `Game` | `id`, `title`, `description`, `zone?`, `config`: `TriviaConfig(lessonId)` · `WordSearchConfig(words, grid)` · `CrosswordConfig(clues)` | `features/games/domain/entities/game.dart` |
+| `Mission` | `id`, `title`, `description`, `kind` (daily · weekly · special · cleanup), `goal` (`MissionGoal`: `eventType`, `count`, `refId?`), `rewardPoints` (solo informativo), `startsAt`, `endsAt` | `features/missions/domain/entities/mission.dart` |
+| `MissionProgress` | Conteo por misión y misiones cumplidas según el backend: `currentFor(mission)`, `isCompleted(mission)` | `features/missions/domain/entities/mission_progress.dart` |
+
 ## 3. Eventos de progreso (el contrato más importante)
 
 ### 3.1 Esquema del evento
@@ -125,6 +141,7 @@ Reglas:
 - Eventos únicos por vida (`lesson_completed`) no llevan fecha → repetir la lección no vuelve a puntuar.
 - Eventos repetibles llevan `_{yyyymmdd}` → máximo 1 puntuación por día (anti-farming).
 - `MisionCompletada`, `PuntosOtorgados` e `InsigniaDesbloqueada` **no los emite el cliente**: el backend los deriva al procesar eventos de entrada.
+- En la app, `ProgressEvent.create` y `ProgressEvent.buildId` (`lib/core/domain/events/progress_event.dart`) arman estos IDs con la fecha local del dispositivo y rechazan los tipos que solo emite el backend. Pruebas: `test/core/domain/events/progress_event_test.dart`.
 
 ### 3.3 Payloads por tipo
 
