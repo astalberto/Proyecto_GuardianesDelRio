@@ -12,3 +12,30 @@ String formatThousands(int value) {
 /// Recompensa con signo y unidad (estándar §10; la unidad es "Gotas XP",
 /// decisión D9): `+1.240 Gotas XP`.
 String formatReward(int points) => '+${formatThousands(points)} Gotas XP';
+
+/// Tiempo restante en el formato del estándar (§10): `04h 22m`.
+String formatRemaining(Duration remaining) {
+  final safe = remaining.isNegative ? Duration.zero : remaining;
+  final hours = safe.inHours.toString().padLeft(2, '0');
+  final minutes = (safe.inMinutes % 60).toString().padLeft(2, '0');
+  return '${hours}h ${minutes}m';
+}
+
+/// Fecha corta en español: `10 de marzo de 2025`.
+String formatLongDate(DateTime date) {
+  const months = [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+  ];
+  return '${date.day} de ${months[date.month - 1]} de ${date.year}';
+}

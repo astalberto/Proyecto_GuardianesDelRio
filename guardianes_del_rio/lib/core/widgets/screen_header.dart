@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../theme/app_spacing.dart';
+import '../theme/app_typography.dart';
+import 'gdr_pressable.dart';
+
 /// Encabezado de pantalla interna (estándar §8.3), en su orden fijo: enlace de
 /// regreso, sobretítulo, título y descripción.
 ///
 /// Las raíces de pestaña (Inicio, Mapa, Jugar, Perfil) no llevan enlace de
-/// regreso. Colores y tipografía salen del tema, así que adoptan los tokens del
-/// estándar cuando exista `core/theme/` (F0.2).
+/// regreso.
 class ScreenHeader extends StatelessWidget {
   const ScreenHeader({
     super.key,
@@ -31,9 +34,6 @@ class ScreenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final textTheme = theme.textTheme;
     final (backLabel, backLocation, description) = (
       this.backLabel,
       this.backLocation,
@@ -43,46 +43,38 @@ class ScreenHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (backLabel != null && backLocation != null)
-          TextButton(
-            style: TextButton.styleFrom(
-              minimumSize: const Size(44, 44),
-              padding: EdgeInsets.zero,
-              foregroundColor: colors.secondary,
-              textStyle: textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: GdrPressable(
+              onTap: () => context.go(backLocation),
+              borderRadius: AppRadius.brMd,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 36, minWidth: 44),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: AppSpace.xs),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: 1,
+                    child: Text(
+                      '← $backLabel',
+                      semanticsLabel: 'Volver a $backLabel',
+                      style: AppText.linkBack,
+                    ),
+                  ),
+                ),
               ),
             ),
-            onPressed: () => context.go(backLocation),
-            child: Text('← $backLabel', semanticsLabel: 'Volver a $backLabel'),
           ),
         Text(
           overline.toUpperCase(),
           semanticsLabel: overline,
-          style: textTheme.labelSmall?.copyWith(
-            color: colors.secondary,
-            fontWeight: FontWeight.w800,
-          ),
+          style: AppText.overline,
         ),
         const SizedBox(height: 7),
-        Semantics(
-          header: true,
-          child: Text(
-            title,
-            style: textTheme.headlineSmall?.copyWith(
-              color: colors.primary,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
+        Semantics(header: true, child: Text(title, style: AppText.titlePage)),
         if (description != null) ...[
           const SizedBox(height: 7),
-          Text(
-            description,
-            style: textTheme.bodyMedium?.copyWith(
-              color: colors.onSurfaceVariant,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+          Text(description, style: AppText.bodyLead),
         ],
       ],
     );

@@ -1,29 +1,36 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/games/presentation/screens/games_hub_screen.dart';
+import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/learning/presentation/screens/explore_screen.dart';
+import '../../features/map/presentation/screens/map_screen.dart';
 import '../../features/missions/presentation/screens/missions_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/rivers/presentation/screens/river_detail_screen.dart';
+import '../../features/rivers/presentation/screens/sector_detail_screen.dart';
+import '../core_providers.dart';
+import '../widgets/coming_soon_screen.dart';
+import '../widgets/gdr_common.dart';
+import '../widgets/state_views.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
-import 'placeholder_screen.dart';
 
 /// Router de la app (go_router). Árbol del estándar §13 con una rama por
-/// sección de la barra inferior.
-///
-/// Las pantallas que aún no existen son [PlaceholderScreen]: cada dueño cambia
-/// el `_page(...)` de su pantalla por un `GoRoute` con su screen real, sin
-/// tocar las rutas. En el Sprint 2 se agrega el `redirect` según la sesión
-/// (F0.3).
+/// sección de la barra inferior. Lo que aún no existe abre [ComingSoonScreen]:
+/// cada dueño cambia su `_soon(...)` por un `GoRoute` con la pantalla real.
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final session = ref.read(sessionRepositoryProvider);
   final router = GoRouter(
-    initialLocation: AppRoutes.welcome,
+    initialLocation: session.hasSeenWelcome
+        ? AppRoutes.home
+        : AppRoutes.welcome,
     routes: [
-      _page(
-        AppRoutes.welcome,
-        section: 'Guardianes del Río',
-        title: 'Bienvenida',
-        links: const [PlaceholderLink('Empezar aventura', AppRoutes.home)],
+      GoRoute(
+        path: AppRoutes.welcome,
+        builder: (context, state) => const WelcomeScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -36,54 +43,72 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
     ],
-    errorBuilder: (context, state) => const PlaceholderScreen(
-      section: 'Guardianes del Río',
-      title: 'No encontramos esta pantalla',
-      description: 'Volvamos a un lugar que conoces.',
-      links: [PlaceholderLink('Ir a Inicio', AppRoutes.home)],
+    errorBuilder: (context, state) => const Scaffold(
+      body: SafeArea(
+        child: GdrScreen(
+          children: [
+            EmptyView(
+              title: 'No encontramos esta pantalla',
+              message: 'Volvamos a un lugar que conoces.',
+              actionLabel: 'Ir a Inicio',
+              actionLocation: AppRoutes.home,
+            ),
+          ],
+        ),
+      ),
     ),
   );
   ref.onDispose(router.dispose);
   return router;
 });
 
-// IDs de ejemplo para recorrer las rutas de detalle; coinciden con los fakes.
-const _sampleLesson = 'leccion-malacatos-1';
+const _home = (label: 'Inicio', location: AppRoutes.home);
+const _mapRoot = (label: 'Mapa de cuencas', location: AppRoutes.map);
+const _playRoot = (label: 'Zona de juegos', location: AppRoutes.play);
+const _profileRoot = (label: 'Perfil y progreso', location: AppRoutes.profile);
 
-const _toHome = PlaceholderLink('Inicio', AppRoutes.home);
-const _toMap = PlaceholderLink('Mapa de cuencas', AppRoutes.map);
-const _toPlay = PlaceholderLink('Zona de juegos', AppRoutes.play);
-const _toProfile = PlaceholderLink('Perfil y progreso', AppRoutes.profile);
+GoRoute _soon(
+  String path, {
+  required String overline,
+  required String title,
+  required String message,
+  required ({String label, String location}) parent,
+}) => GoRoute(
+  path: path,
+  builder: (context, state) => ComingSoonScreen(
+    overline: overline,
+    title: title,
+    message: message,
+    backLabel: parent.label,
+    backLocation: parent.location,
+    actionLabel: 'Volver a ${parent.label}',
+    actionLocation: parent.location,
+  ),
+);
 
-GoRoute _homeRoutes() => _page(
-  AppRoutes.home,
-  section: 'Inicio',
-  title: 'Inicio',
-  links: const [
-    PlaceholderLink('Sensores y calidad del agua', AppRoutes.waterQuality),
-    PlaceholderLink('Explora · Historia y Eco-Datos', AppRoutes.explore),
-    PlaceholderLink('Misiones ambientales', AppRoutes.missions),
-  ],
+GoRoute _homeRoutes() => GoRoute(
+  path: AppRoutes.home,
+  builder: (context, state) => const HomeScreen(),
   routes: [
-    _page(
+    _soon(
       'calidad-agua',
-      section: 'Inicio',
+      overline: 'Eco-Datos',
       title: 'Sensores y calidad del agua',
-      parent: _toHome,
-      links: const [PlaceholderLink('Reportar residuo', AppRoutes.newReport)],
+      message:
+          'Aún no hay sensores conectados. Mientras tanto, cada sector del '
+          'mapa muestra los datos del periódico.',
+      parent: _home,
     ),
     GoRoute(
       path: 'explora',
       builder: (context, state) => const ExploreScreen(),
       routes: [
-        _page(
+        _soon(
           'lecciones/:lessonId',
-          section: 'Inicio',
+          overline: 'Explora',
           title: 'Lección',
-          parent: const PlaceholderLink('Explora', AppRoutes.explore),
-          links: [
-            PlaceholderLink('Hacer la trivia', AppRoutes.trivia(_sampleLesson)),
-          ],
+          message: 'Muy pronto podrás recorrer esta lección paso a paso.',
+          parent: (label: 'Explora', location: AppRoutes.explore),
         ),
       ],
     ),
@@ -91,87 +116,77 @@ GoRoute _homeRoutes() => _page(
       path: 'misiones',
       builder: (context, state) => const MissionsScreen(),
       routes: [
-        _page(
+        _soon(
           ':missionId/recorrido',
-          section: 'Inicio',
+          overline: 'Misiones',
           title: 'Mapa del recorrido',
-          parent: const PlaceholderLink(
-            'Misiones ambientales',
-            AppRoutes.missions,
-          ),
+          message: 'Muy pronto verás aquí el recorrido de tu misión.',
+          parent: (label: 'Misiones ambientales', location: AppRoutes.missions),
         ),
       ],
     ),
-    // Mientras no existan los tótems (decisión D1), el escáner solo anuncia
-    // que llega pronto (decisión D2).
-    _page(
+    _soon(
       'escanear',
-      section: 'Inicio',
+      overline: 'Tótems del río',
       title: 'Escáner QR',
-      description: 'Muy pronto podrás escanear los tótems del río.',
-      parent: _toHome,
-      links: const [
-        PlaceholderLink('Simular tótem encontrado', AppRoutes.scanCompleted),
-      ],
+      message: 'Muy pronto podrás escanear los tótems del río.',
+      parent: _home,
     ),
-    _page(
+    _soon(
       'qr-completado',
-      section: 'Inicio',
+      overline: 'Tótems del río',
       title: 'Misión QR completada',
-      parent: _toHome,
+      message: 'Esta misión llegará junto con los tótems del río.',
+      parent: _home,
     ),
   ],
 );
 
-GoRoute _mapRoutes() => _page(
-  AppRoutes.map,
-  section: 'Mapa',
-  title: 'Mapa de cuencas',
-  links: [
-    PlaceholderLink('Río Malacatos', AppRoutes.river('malacatos')),
-    PlaceholderLink('Río Zamora', AppRoutes.river('zamora')),
-    PlaceholderLink('Sector La Tebaida', AppRoutes.sector('A3')),
-    const PlaceholderLink('Nuevo reporte', AppRoutes.newReport),
-  ],
+GoRoute _mapRoutes() => GoRoute(
+  path: AppRoutes.map,
+  builder: (context, state) =>
+      MapScreen(initialSectorId: state.uri.queryParameters['sector']),
   routes: [
-    _page(
-      'cuenca/:riverId',
-      section: 'Mapa',
-      title: 'Detalle de cuenca',
-      parent: _toMap,
-      links: [
-        PlaceholderLink('Lección del río', AppRoutes.lesson(_sampleLesson)),
-        const PlaceholderLink('Nuevo reporte', AppRoutes.newReport),
-      ],
+    GoRoute(
+      path: 'cuenca/:riverId',
+      builder: (context, state) =>
+          RiverDetailScreen(riverId: state.pathParameters['riverId']!),
     ),
-    _page(
-      'sector/:sectorId',
-      section: 'Mapa',
-      title: 'Ficha de sector',
-      parent: _toMap,
+    GoRoute(
+      path: 'sector/:sectorId',
+      builder: (context, state) =>
+          SectorDetailScreen(sectorId: state.pathParameters['sectorId']!),
+    ),
+    _soon(
+      'reportes',
+      overline: 'Reportes',
+      title: 'Seguimiento de reportes',
+      message: 'Muy pronto podrás seguir aquí tus reportes.',
+      parent: _mapRoot,
     ),
     // `nuevo` y `confirmacion` van antes de `:reportId` para que no los capture.
-    _page(
+    _soon(
       'reportes/nuevo',
-      section: 'Mapa',
+      overline: 'Reportes',
       title: 'Nuevo reporte',
-      parent: _toMap,
-      links: const [
-        PlaceholderLink('Enviar reporte', AppRoutes.reportConfirmation),
-      ],
+      message:
+          'Muy pronto podrás avisar de un problema en el río, siempre desde '
+          'un lugar seguro y con una persona adulta.',
+      parent: _mapRoot,
     ),
-    _page(
+    _soon(
       'reportes/confirmacion',
-      section: 'Mapa',
+      overline: 'Reportes',
       title: 'Confirmación',
-      parent: _toMap,
-      links: [PlaceholderLink('Ver mi reporte', AppRoutes.report('demo'))],
+      message: 'Aquí verás la confirmación de tu reporte.',
+      parent: _mapRoot,
     ),
-    _page(
+    _soon(
       'reportes/:reportId',
-      section: 'Mapa',
+      overline: 'Reportes',
       title: 'Detalle de reporte',
-      parent: _toMap,
+      message: 'Aquí verás el estado de tu reporte.',
+      parent: _mapRoot,
     ),
   ],
 );
@@ -180,78 +195,47 @@ GoRoute _playRoutes() => GoRoute(
   path: AppRoutes.play,
   builder: (context, state) => const GamesHubScreen(),
   routes: [
-    _page(
+    _soon(
       'trivia/:quizId',
-      section: 'Jugar',
+      overline: 'Jugar',
       title: 'Trivia en progreso',
-      parent: _toPlay,
-      links: [
-        PlaceholderLink(
-          'Terminar trivia',
-          AppRoutes.triviaResult(_sampleLesson),
-        ),
-      ],
+      message: 'Esta trivia todavía no está disponible. ¡Ya casi llega!',
+      parent: _playRoot,
     ),
-    _page(
+    _soon(
       'resultado/:quizId',
-      section: 'Jugar',
+      overline: 'Jugar',
       title: 'Resultado de trivia',
-      parent: _toPlay,
+      message: 'Aquí verás tu resultado cuando las trivias estén listas.',
+      parent: _playRoot,
     ),
-    _page(
+    _soon(
       'minijuego/:gameId',
-      section: 'Jugar',
+      overline: 'Jugar',
       title: 'Minijuego',
-      parent: _toPlay,
+      message: 'Este juego todavía no está disponible. ¡Ya casi llega!',
+      parent: _playRoot,
     ),
   ],
 );
 
-GoRoute _profileRoutes() => _page(
-  AppRoutes.profile,
-  section: 'Perfil',
-  title: 'Perfil y progreso',
-  links: const [
-    PlaceholderLink('Premios e insignias', AppRoutes.badges),
-    PlaceholderLink('Ranking', AppRoutes.ranking),
-  ],
+GoRoute _profileRoutes() => GoRoute(
+  path: AppRoutes.profile,
+  builder: (context, state) => const ProfileScreen(),
   routes: [
-    _page(
+    _soon(
       'insignias',
-      section: 'Perfil',
+      overline: 'Tu colección',
       title: 'Premios e insignias',
-      parent: _toProfile,
+      message: 'Tu álbum ya está en tu perfil. Pronto tendrá su propia vista.',
+      parent: _profileRoot,
     ),
-    _page('ranking', section: 'Perfil', title: 'Ranking', parent: _toProfile),
+    _soon(
+      'ranking',
+      overline: 'Tu colección',
+      title: 'Ranking',
+      message: 'El ranking llegará con las cuentas escolares.',
+      parent: _profileRoot,
+    ),
   ],
 );
-
-/// Ruta con pantalla provisional. Si la ruta tiene parámetros, la
-/// descripción los muestra para comprobar que llegan bien.
-GoRoute _page(
-  String path, {
-  required String section,
-  required String title,
-  String? description,
-  PlaceholderLink? parent,
-  List<PlaceholderLink> links = const [],
-  List<RouteBase> routes = const [],
-}) {
-  return GoRoute(
-    path: path,
-    routes: routes,
-    builder: (context, state) {
-      final params = state.pathParameters.values;
-      return PlaceholderScreen(
-        section: section,
-        title: title,
-        description: [
-          description ?? 'Pantalla en construcción.',
-          ...params,
-        ].join(' · '),
-        parent: parent,
-        links: links,
-      );
-    },
-  );
-}

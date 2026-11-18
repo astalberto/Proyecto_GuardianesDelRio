@@ -1,0 +1,35 @@
+[
+  {
+    "id": "malacatos",
+    "order": 1,
+    "name": "Río Malacatos",
+    "shortName": "Malacatos",
+    "summary": "El Malacatos entra a Loja por el sur. Pasa por parques, barrios y el centro de la ciudad. Cerca de la Puerta de la Ciudad se une al río Zamora.",
+    "funFact": "Antes, sus vecinos usaban el agua para regar huertos y cultivos.",
+    "careTip": "No botes basura en la calle: la lluvia la lleva hasta el río.",
+    "moreInfo": "El periódico del taller lo sigue desde El Capulí hasta la Puerta de la Ciudad. Allí documenta descargas de aguas servidas, tramos canalizados y crecidas como la del 10 de marzo de 2025, cuando cayeron 76,6 litros por metro cuadrado en 24 horas.",
+    "lessonId": "leccion-malacatos-1"
+  },
+  {
+    "id": "zamora",
+    "order": 2,
+    "name": "Río Zamora",
+    "shortName": "Zamora",
+    "summary": "El Zamora es el río más caudaloso del valle de Loja. Recibe al Malacatos y sigue hacia el norte. En su camino pasa entre barrios, campos y quebradas.",
+    "funFact": "Sauces, alisos y faiques sujetan sus orillas con sus raíces.",
+    "careTip": "Cuida los árboles de la orilla: protegen al río cuando llueve.",
+    "moreInfo": "En el norte, el río recibe al Jipiro y atraviesa La Paz, Comil y Sauces Norte. En Sauces Norte, según el periódico, solo el 40 % de las aguas residuales pasa por tratamiento antes de volver al río.",
+    "lessonId": "leccion-zamora-1"
+  },
+  {
+    "id": "jipiro",
+    "order": 3,
+    "name": "Río Jipiro",
+    "shortName": "Jipiro",
+    "summary": "El Jipiro baja desde el oriente y llega al río Zamora. En su camino cruza el Parque Jipiro, uno de los lugares más conocidos de Loja.",
+    "funFact": "La laguna del parque es un refugio para las aves.",
+    "careTip": "Mira a las aves sin molestarlas y deja limpio el lugar.",
+    "moreInfo": "El río y la laguna son la mayor belleza del parque y también su mayor riesgo: con lluvias fuertes se acumulan residuos y agua contaminada, según el análisis del periódico.",
+    "lessonId": "leccion-zamora-1"
+  }
+]

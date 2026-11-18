@@ -21,6 +21,12 @@ enum ProgressEventType {
   final String wireName;
   final bool isDaily;
   final bool clientEmittable;
+
+  /// Lanza [ArgumentError] si el tipo no existe.
+  static ProgressEventType fromWireName(String wireName) => values.firstWhere(
+    (type) => type.wireName == wireName,
+    orElse: () => throw ArgumentError.value(wireName, 'wireName'),
+  );
 }
 
 /// Hecho inmutable "el usuario completó X": el idioma entre módulos

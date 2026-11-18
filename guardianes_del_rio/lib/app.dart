@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/navigation/app_router.dart';
+import 'core/theme/app_theme.dart';
 
 class GuardianesApp extends ConsumerWidget {
   const GuardianesApp({super.key});
@@ -11,11 +12,7 @@ class GuardianesApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Guardianes del Río',
       debugShowCheckedModeBanner: false,
-      // PROVISIONAL: semilla navy del estándar (§3.1) hasta que exista
-      // core/theme/ (F0.2, Alberto).
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00376F)),
-      ),
+      theme: AppTheme.light,
       routerConfig: ref.watch(appRouterProvider),
     );
   }
