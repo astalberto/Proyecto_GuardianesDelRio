@@ -18,17 +18,23 @@ void main() {
   });
 
   test('devuelve los juegos de la zona pedida', () async {
-    const trivia = Game(
-      id: 'trivia-zamora',
-      title: 'Trivia del río Zamora',
-      description: 'Responde 4 preguntas.',
+    final page = Game(
+      id: 'C7',
       zone: Zone.north,
-      config: TriviaConfig(lessonId: 'leccion-zamora-1'),
+      title: 'El río Zamora',
+      activities: const [
+        GameActivity(
+          id: 'C7-true-false',
+          type: GameActivityType.trueFalse,
+          title: 'Trivia del río Zamora',
+          config: TriviaConfig(lessonId: 'leccion-zamora-1'),
+        ),
+      ],
     );
     when(() => repository.getGames(zone: Zone.north))
-        .thenAnswer((_) async => [trivia]);
+        .thenAnswer((_) async => [page]);
 
-    expect(await getGames(zone: Zone.north), [trivia]);
+    expect(await getGames(zone: Zone.north), [page]);
   });
 
   test('propaga el Failure del repositorio', () async {

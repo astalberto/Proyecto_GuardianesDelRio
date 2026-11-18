@@ -8,9 +8,7 @@ import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/data/progress/progress_rules.dart';
 import 'package:guardianes_del_rio/core/data/progress/simulated_progress_repository.dart';
 import 'package:guardianes_del_rio/core/navigation/app_router.dart';
-import 'package:guardianes_del_rio/core/theme/app_theme.dart';
 import 'package:guardianes_del_rio/core/widgets/map/schematic_river_map.dart';
-import 'package:guardianes_del_rio/features/games/data/repositories/fake_game_repository.dart';
 import 'package:guardianes_del_rio/features/games/domain/repositories/game_repository.dart';
 import 'package:guardianes_del_rio/features/games/games_providers.dart';
 import 'package:guardianes_del_rio/features/learning/data/repositories/fake_lesson_repository.dart';
@@ -18,6 +16,7 @@ import 'package:guardianes_del_rio/features/learning/domain/repositories/lesson_
 import 'package:guardianes_del_rio/features/learning/learning_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_game_repository.dart';
 import 'fixtures.dart';
 
 /// Monta la app completa en un Android económico (360 de ancho) con el texto
@@ -60,9 +59,7 @@ Future<ProviderContainer> pumpGuardianesApp(
       lessonRepositoryProvider.overrideWithValue(
         lessons ?? FakeLessonRepository(latency: instant),
       ),
-      gameRepositoryProvider.overrideWithValue(
-        games ?? FakeGameRepository(latency: instant),
-      ),
+      gameRepositoryProvider.overrideWithValue(games ?? FakeGameRepository()),
     ],
   );
   addTearDown(container.dispose);
@@ -98,10 +95,7 @@ Future<ProviderContainer> pumpScreen(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(body: screen),
-      ),
+      child: MaterialApp(home: Scaffold(body: screen)),
     ),
   );
   await tester.pumpAndSettle();

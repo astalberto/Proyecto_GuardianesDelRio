@@ -59,8 +59,8 @@ class GamesHubScreen extends ConsumerWidget {
         const InfoBox(
           title: 'Juegos del periódico',
           message:
-              'La sopa de letras y el crucigrama del periódico del taller '
-              'llegarán pronto. Mientras tanto, las trivias ya suman Gotas XP.',
+              'Los juegos marcados con "Próximamente" llegarán pronto. '
+              'Mientras tanto, las trivias ya suman Gotas XP.',
         ),
       ],
     );
@@ -75,22 +75,45 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final count = section.games.length;
+    final count = section.activities.length;
+    final playable = section.playable;
+    final comingSoon = section.comingSoon;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionTitle(
-          section.zone?.label ?? 'Más juegos',
+          section.zone.label,
           count: count == 1 ? '1 juego' : '$count juegos',
         ),
-        for (final (index, game) in section.games.indexed) ...[
+        for (final (index, activity) in playable.indexed) ...[
           if (index > 0) const SizedBox(height: AppSpace.md),
-          GameCard(
-            game: game,
-            rewardPoints: game.config is TriviaConfig ? quizReward : null,
-            onTap: () => context.go(gameLocation(game)),
+          PlayableGameCard(
+            activity: activity,
+            rewardPoints: quizReward,
+            onTap: () => context.go(gameActivityLocation(activity)),
+          ),
+        ],
+        // Retícula de tarjetas compactas (estándar §9).
+        for (var index = 0; index < comingSoon.length; index += 2) ...[
+          if (index > 0 || playable.isNotEmpty)
+            const SizedBox(height: AppSpace.sm),
+          GdrRow(
+            children: [
+              _comingSoonCard(context, comingSoon[index]),
+              if (index + 1 < comingSoon.length)
+                _comingSoonCard(context, comingSoon[index + 1])
+              else
+                const SizedBox.shrink(),
+            ],
           ),
         ],
       ],
     );
   }
+
+  Widget _comingSoonCard(BuildContext context, GameActivity activity) =>
+      ComingSoonGameCard(
+        activity: activity,
+        onTap: () => context.go(gameActivityLocation(activity)),
+      );
 }

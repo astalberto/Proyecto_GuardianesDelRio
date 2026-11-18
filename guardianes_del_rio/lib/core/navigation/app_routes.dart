@@ -50,7 +50,10 @@ abstract final class AppRoutes {
   static String trivia(String quizId) => '$play/trivia/${_segment(quizId)}';
   static String triviaResult(String quizId) =>
       '$play/resultado/${_segment(quizId)}';
-  static String game(String gameId) => '$play/minijuego/${_segment(gameId)}';
+
+  /// Minijuego: una actividad de la página de juegos de su zona.
+  static String game(String activityId) =>
+      '$play/minijuego/${_segment(activityId)}';
 
   // Perfil
   static const profile = '/perfil';
