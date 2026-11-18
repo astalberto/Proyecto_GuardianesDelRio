@@ -6,7 +6,60 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-18, cierre del MVP local en la rama `feature/mvp-cierre`, sobre la primera versión de `feature/mvp-ui` (ver "Avance del MVP").
+> **Última actualización:** 2026-11-18, al abrir el sprint de estabilización.
+
+---
+
+## Sprint de estabilización (19 nov – 2 dic 2026)
+
+**Objetivo:** dejar `main` como base segura y verificada antes de seguir con funciones nuevas. Detalle y criterios de salida en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §5. **Debe** cierra el sprint; **Debería** entra si hay tiempo.
+
+### Día 0: sincronizar con el nuevo `main`
+
+`main` se reescribió con force push, así que `git pull` no sirve. Cada integrante, con su trabajo ya guardado:
+
+```bash
+git restore -- guardianes_del_rio/windows guardianes_del_rio/linux guardianes_del_rio/macos
+git fetch origin --prune --force
+git switch main
+git reset --hard origin/main
+```
+
+Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran. Después: `flutter pub get`, `dart run build_runner build --delete-conflicting-outputs`, `flutter analyze` y `flutter test`. No se hace merge ni rebase de ramas anteriores a la reescritura: lo pendiente se pasa con `cherry-pick` a una rama nueva.
+
+- [x] Alberto
+- [ ] Cody
+- [ ] Josué
+
+### Alberto
+
+- [ ] **Debe, día 1:** rotar las claves de Firebase `dev`, restringir las nuevas y eliminar las viejas; compartirlas por un canal privado
+- [ ] **Debe:** decidir cómo proteger `main`; hoy GitHub no lo permite en este repo privado. No hacerlo público mientras las claves viejas sigan activas
+- [ ] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`
+- [ ] **Debe:** tests de `home`, `auth` y `profile`
+- [ ] **Debe:** `refId` por actividad en `game_completed`
+- [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`
+- [ ] **Debe:** decidir D3 y D10, con Cody
+
+### Cody
+
+- [ ] **Debe:** `.github/workflows/ci.yml` con app, contenido y reglas; `CODEOWNERS`
+- [ ] **Debe:** confirmar Mapbox en un teléfono y corregir lo que falle
+- [ ] **Debe:** apagar la telemetría de Mapbox en Android
+- [ ] **Debe:** tests de `map`, `rivers` y `RiverRepositoryImpl`
+- [ ] **Debería:** FastAPI con `/healthz`, `Dockerfile` y `pytest`
+- [ ] **Debería:** tests del validador del seed
+
+### Josué
+
+- [ ] **Debe:** rediseñar `Game` para varias actividades
+- [ ] **Debe:** exportar los juegos a `assets/content/` y sacar su contenido de `fake_game_repository.dart`
+- [ ] **Debería:** decidir el modelo de lecciones, con ADR
+- [ ] **Debería:** repetir el recorrido en un Android de gama básica y a 360 de ancho
+
+### Los tres
+
+- [ ] **Debe:** aprobar ADR-0011, 0012, 0013, 0015, 0016, `API_CONTRACTS.md` §2.1 y la enmienda E-01
 
 ---
 
@@ -48,11 +101,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 
 ### Siguiente, en orden
 
-1. **En el teléfono:** confirmar el mapa de Mapbox (hitos, ríos, zoom y filtros) y recorrer Bienvenida, fichas, lección → trivia → resultado, misiones y reporte.
-2. **Telemetría de Mapbox (plan §2.4).** El plugin `mapbox_maps_flutter` 3.35.0 no la expone en Dart. En Android la API nativa es `MapTelemetry.setUserTelemetryRequestState(false)` ([referencia](https://docs.mapbox.com/android/maps/api/11.29.3/mapbox-maps-android/com.mapbox.maps.module/-map-telemetry/)); hace falta llamarla desde `MainActivity` y verificarla en el dispositivo. En iOS falta encontrar su equivalente. La atribución hoy no abre enlaces, así que la puerta para adultos espera a que eso cambie.
-3. Aprobación de los tres de ADR-0015, ADR-0016 y API_CONTRACTS §2.1 (se retira `MissionRepository`, se agregan reportes y ranking).
-4. D1 (tótems QR) para el escáner y la misión de recorrido, que siguen como "Próximamente".
-5. Fuera del MVP local: F0.3 (Firebase Auth), `POST /events` y `POST /reports` en FastAPI, la firma de Cloudinary para la foto del reporte, y los minijuegos.
+Lo inmediato está en el sprint de estabilización, arriba. Después siguen F0.3 (Firebase Auth), `POST /events` y `POST /reports` en FastAPI, la firma de Cloudinary para la foto del reporte, D1 para el escáner y la misión de recorrido, y los minijuegos.
 
 ### Decisiones y configuración nuevas
 
@@ -316,16 +365,16 @@ el plan manda.
 
 ## Infraestructura y herramientas
 
-### `google-services.json` sigue en el historial de git
+### Las claves de Firebase `dev` siguen en el historial de git
 
-**What:** Decidir si hace falta reescribir el historial o restringir la clave.
+**What:** Rotar las claves, restringir las nuevas y eliminar las viejas. No se hará otra reescritura del historial.
 
-**Why:** El commit `.env` lo quitó del árbol, pero el archivo sigue recuperable en el historial (`d282938`). No es un secreto en el sentido estricto — un `google-services.json` se distribuye dentro del APK y la seguridad real la dan las reglas de Firestore —, pero la regla 9 del `CLAUDE.md` dice que un secreto commiteado se rota, así que conviene dejar por escrito que este caso no lo es, o actuar.
+**Why:** El force push del 2026-11-18 buscaba borrarlas, pero siguen en `firebase_options_dev.dart` y `google-services.json` del commit `a11550e`, presente en `main` y en las ramas de trabajo. Son las mismas que usa hoy el `.env`, y los commits anteriores también siguen accesibles por SHA.
 
-**Context:** La salida menos invasiva es restringir la API key del proyecto dev en la consola de Google Cloud por huella de app Android y dejar una nota en `SECURITY.md`. Reescribir el historial de una rama compartida es más caro que el riesgo.
+**Context:** Rotarlas deja sin valor lo que quedó en el historial. Después, cada integrante actualiza `.env` y `google-services.json` y vuelve a correr `build_runner` (ADR-0013). La nota de seguridad va en `SECURITY.md`.
 
 **Effort:** S
-**Priority:** P3
+**Priority:** P0
 **Depends on:** None
 
 ### Falta `bun`: seis ayudantes de gstack no corren en esta máquina

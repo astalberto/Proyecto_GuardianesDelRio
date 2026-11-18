@@ -73,5 +73,25 @@ firebase deploy --only firestore:rules        # solo desde main
 - `guardianes_del_rio/`: Firebase `dev` con la config en `.env` (`envied`), Riverpod, go_router, `mapbox_maps_flutter`, `shared_preferences` y `lucide_icons_flutter`; solo `android/`, `ios/` y `web/` (desarrollo), en vertical. `core/` tiene `config/`, `error/` (`Failure`, `appRetryPolicy`), `domain/` (`AppUser`, `River`, `Sector`, `Zone`, `PlayerProgress`, `ProgressEvent` con su ID, y los contratos de ríos, sesión y eventos), `data/` (contenido, mapa Mapbox, progreso simulado y sesión local), `theme/` (tokens del estándar), `widgets/` (componentes del sistema de diseño, formulario, insignias, estados y `DesignSystemScreen` en `/sistema-de-diseno`) y `navigation/` (árbol del §13 completo). Features: `auth` (Bienvenida), `home`, `map`, `rivers` (fichas), `learning` (Explora, lección, trivia y resultado), `games` (Zona de juegos: la trivia se juega, los minijuegos son "Próximamente"), `missions` (avance real desde `PlayerProgress`), `profile`, `gamification` (insignias y ranking de muestra), `water_quality` (Eco-Datos editorial) y `reports` (reportes guardados en el teléfono, sin foto). Siguen como "Próximamente": escáner y QR completado (D1), recorrido de misión y minijuegos. Los tests de widgets montan la app con `test/helpers/pump_app.dart` (360 de ancho, texto al 130 %).
 - `firebase/` tiene reglas, tests de reglas y seeds del periódico (propuesta de DATA_MODEL §4, pendiente de aprobar); `backend/` solo `requirements.txt` y los scripts de seed y de exportación. Sin FastAPI, sin `POST /events` y sin `.github/workflows/`. La telemetría de Mapbox sigue sin apagar (TODOS.md).
 - Brechas abiertas entre el estándar de diseño y la arquitectura: tótems QR y canjes no están todavía en DATA_MODEL ni en API_CONTRACTS (decisiones D1 y D6 del plan).
-- Las claves de Firebase `dev` estuvieron commiteadas (desde `d282938`) y siguen en el historial: falta restringirlas o rotarlas en Google Cloud Console (ADR-0013).
+- Las claves de Firebase `dev` estuvieron commiteadas y siguen en el historial, también después del force push del 2026-11-18: hay que rotarlas (sprint de estabilización en `docs/TODOS.md`, ADR-0013).
 - Pendientes de aprobación de los tres: contratos de F0.4 y del MVP (API_CONTRACTS §2.1), ADR-0011, ADR-0012, ADR-0013, ADR-0015 y ADR-0016, y la enmienda E-01 del estándar. Avance por historia y desviaciones: `docs/TRAZABILIDAD.md`; pendientes del MVP: `docs/TODOS.md`.
+
+## Skill routing
+
+When the user's request matches an available skill, invoke it via the Skill tool. Route only to skills in the session's available-skills list; answer directly for quick questions or small scoped edits.
+
+Key routing rules:
+- Product ideas/brainstorming → invoke /office-hours
+- Strategy/scope → invoke /plan-ceo-review
+- Architecture → invoke /plan-eng-review
+- Design system/plan review → invoke /design-consultation or /plan-design-review
+- Full review pipeline → invoke /autoplan
+- Bugs/errors → fix them directly: one read-only check of the cause, or a focused failing test first when the cause is unclear; then fix it and run that test
+- QA/testing site behavior → invoke /qa or /qa-only
+- Code review/diff check → invoke /review
+- Visual polish → invoke /design-review
+- Building UI → once it renders, invoke /design-review --build <preview url> (opt-in)
+- Ship/deploy/PR → invoke /ship (merge + deploy: the user types /land-and-deploy)
+- Save progress → invoke /context-save
+- Resume context → invoke /context-restore
+- Author a backlog-ready spec/issue → invoke /spec

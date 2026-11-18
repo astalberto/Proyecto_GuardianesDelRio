@@ -143,6 +143,23 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 
 ## 5. Detalle por sprint
 
+### Sprint de estabilización — 19 de noviembre al 2 de diciembre de 2026
+
+El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base del proyecto. Este sprint va antes de seguir con funciones nuevas. El seguimiento de tareas está en [TODOS.md](TODOS.md).
+
+**Objetivo:** que `main` sea una base segura y verificada, lista para empezar sesión y backend real.
+
+| Quién | Tareas |
+|---|---|
+| Todos | Sincronizar con el `main` reescrito · sesión para aprobar ADR-0011, 0012, 0013, 0015, 0016, API_CONTRACTS §2.1 y la enmienda E-01 |
+| Alberto | Rotar las claves de Firebase `dev` · decidir cómo proteger `main` · recorrido completo en el teléfono · tests de `home`, `auth` y `profile` · `refId` por actividad · seudonimizar a los menores en los seeds · D3 y D10 (con Cody) |
+| Cody | CI y `CODEOWNERS` · confirmar Mapbox en el teléfono y apagar su telemetría · tests de `map`, `rivers` y del catálogo · si hay tiempo: FastAPI con `/healthz` y tests del validador del seed |
+| Josué | Rediseñar `Game` con actividades · llevar los juegos a `assets/content/` · si hay tiempo: decidir el modelo de lecciones y repetir el recorrido en un Android de gama básica |
+
+**Criterio de salida:** los tres trabajan desde el nuevo `main` · las claves que quedaron en la historia ya no funcionan · todo PR corre CI y tiene al menos una revisión · Mapbox funciona en un Android físico con la telemetría apagada · el recorrido principal pasa en el teléfono · `map`, `rivers`, `home`, `auth` y `profile` tienen sus tests mínimos · `refId` y `Game` quedan aprobados por los tres · el seed no contiene nombres de menores.
+
+**Fuera de este sprint:** Firebase Auth (F0.3), `POST /events`, lectura desde Firestore, minijuegos, tótems y fotos de reportes. El siguiente sprint arranca con F0.3.
+
 ### Sprint 1 — Cimientos: repositorio, diseño y contratos (F0.1 · F0.2 · F0.4)
 
 **Objetivo:** cualquier integrante clona, compila y ve el sistema de diseño; cada módulo tiene sus contratos con datos falsos.
