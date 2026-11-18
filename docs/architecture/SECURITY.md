@@ -94,12 +94,12 @@ Las reglas se **prueban** con el Emulator Suite (tests de reglas en CI, ver TEST
 | Secreto | Dónde vive | Dónde NUNCA |
 |---|---|---|
 | Service account de Firebase (Admin SDK) | Variable de entorno del hosting (Render) / secret de GitHub Actions | Repo, imagen Docker, app |
-| Token de Mapbox | `--dart-define` en CI/local; restricción por aplicación en el dashboard de Mapbox | Hardcodeado en código commiteado |
+| Token de Mapbox | `.env` local o secret de CI, leído con `envied` ([ADR-0013](../adr/0013-configuracion-del-cliente-en-env.md)); restricción por aplicación en el dashboard de Mapbox | Hardcodeado en código commiteado |
 | API key/secret de Cloudinary | Solo backend (env var); el cliente sube con **firmas de un solo uso** emitidas por la API | App |
 | `X-Cron-Key` (cron de notificaciones) | Secret de GitHub Actions + env var del backend | Repo |
-| `google-services.json` / `firebase_options.dart` | Son identificadores públicos del proyecto, no secretos — la seguridad real son las reglas. Se commitean los de `dev`; los de `prod` solo en CI |
+| Claves de API de Firebase del cliente (`google-services.json`, valores de `firebase_options_dev.dart`) | `.env` local y `google-services.json` descargado de Firebase Console; en CI, desde GitHub Secrets. La app las lee con `envied`, ofuscadas ([ADR-0013](../adr/0013-configuracion-del-cliente-en-env.md)). Cada clave, restringida en Google Cloud a su app y a las APIs de Firebase | Repo. *(Cambio del 2026-11-17: antes se commiteaban las de `dev`. Siguen en el historial de git, así que hay que restringirlas o rotarlas.)* |
 
-`.gitignore` incluye `.env`, `*.serviceaccount.json`. Prohibido commitear secretos: si ocurre, se rota la credencial (no basta borrar el commit).
+`.gitignore` incluye `.env` (con la excepción de la plantilla `.env.example`), `env.g.dart`, `google-services.json`, `GoogleService-Info.plist`, `*.serviceaccount.json`. Prohibido commitear secretos: si ocurre, se rota la credencial (no basta borrar el commit). Ofuscar una clave en la app solo la hace más difícil de leer: la protección real son las restricciones de la clave y las reglas.
 
 ## 7. Validación en servidor de operaciones críticas
 

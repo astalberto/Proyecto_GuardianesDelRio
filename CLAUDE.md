@@ -10,7 +10,8 @@ App móvil educativa sobre los ríos de Loja (Ecuador). Equipo universitario de 
 - **App:** Flutter (Dart ^3.13) en `guardianes_del_rio/` · Riverpod (Notifier = ViewModel, providers = DI) · go_router · Clean Architecture + MVVM, feature-first.
 - **Firebase plan Spark (gratuito)**: Auth (email/Google/anónimo, roles por custom claims), **Firestore** (única BD), FCM. **NO hay Cloud Functions ni Firebase Storage** (requieren Blaze) — no sugerirlos.
 - **Backend:** FastAPI (Python) en `backend/`, Docker en Render free tier, Firebase Admin SDK con service account (solo env vars). Procesa eventos de progreso, puntos/insignias, ranking, moderación de reportes, FCM, proxy de calidad del agua.
-- **Mapas:** Mapbox (`MAPBOX_TOKEN` vía `--dart-define`, nunca commiteado). **Fotos de usuarios:** Cloudinary con firma emitida por la API. **Calidad del agua:** API externa consumida/cacheada por el backend (no se desarrolla ingesta de sensores).
+- **Mapas:** Mapbox (`MAPBOX_TOKEN` en `.env`, nunca commiteado).
+- **Config del cliente:** claves (Firebase, Mapbox) en `guardianes_del_rio/.env`, leídas con `envied` vía la clase `Env` generada (`dart run build_runner build`); `.env`, `env.g.dart` y `google-services.json` no se commitean; plantilla `.env.example` (ADR-0013). `FLAVOR` y `API_BASE_URL` siguen con `--dart-define`. No correr `flutterfire configure`: reescribiría las claves en el código. **Fotos de usuarios:** Cloudinary con firma emitida por la API. **Calidad del agua:** API externa consumida/cacheada por el backend (no se desarrolla ingesta de sensores).
 - Ambientes: flavors `dev`/`prod`, dos proyectos Firebase; desarrollo local con Emulator Suite.
 
 ## Documentos de referencia (leer antes de diseñar o cambiar algo)
@@ -54,9 +55,10 @@ App móvil educativa sobre los ríos de Loja (Ecuador). Equipo universitario de 
 ## Comandos
 
 ```bash
-# App (desde guardianes_del_rio/)
-flutter pub get && flutter analyze && flutter test
-flutter run --dart-define=API_BASE_URL=http://localhost:8000 --dart-define=MAPBOX_TOKEN=<token>
+# App (desde guardianes_del_rio/) — antes: .env desde .env.example y android/app/google-services.json
+flutter pub get && dart run build_runner build --delete-conflicting-outputs   # genera Env desde .env
+flutter analyze && flutter test
+flutter run --dart-define=API_BASE_URL=http://localhost:8000
 flutter run -d chrome                         # iterar UI sin emulador (sin config web de Firebase usa los fakes)
 # Backend (desde backend/)
 pip install -r requirements.txt && uvicorn app.main:app --reload && pytest
@@ -67,7 +69,8 @@ firebase deploy --only firestore:rules        # solo desde main
 
 ## Estado actual
 
-- `guardianes_del_rio/`: conectada al proyecto Firebase `dev` (`firebase_core`, `cloud_firestore`) y con `flutter_riverpod`, `go_router` y `mocktail` (dev). `core/` tiene `AppConfig`, `Failure` y `appRetryPolicy` (`error/`), `Zone` (`domain/entities/`), `ProgressEvent` con su ID determinista (`domain/events/`), `navigation/` (router con el árbol del estándar §13, una rama por pestaña y pantallas provisionales `PlaceholderScreen` que cada dueño reemplaza), `widgets/` (`ScreenHeader`, `SectionTitle`, `Mascot` provisional y los estados de carga/vacío/error con `AsyncValueView`) y `utils/formatters.dart`. `learning`, `games` y `missions` tienen entidades, contratos, `Fake…Repository` con contenido del periódico, use cases, ViewModels y sus hubs reales (Explora, Zona de juegos, Misiones ambientales), con la composición en `*_providers.dart`; las demás features aún no existen. Los tests de widgets montan la app con `test/helpers/pump_app.dart` (360 de ancho, texto al 130 %). En web, `main.dart` arranca sin Firebase mientras no exista su config (F0.1). Todavía no hay `AppUser` ni `core/theme/` (F0.2). Aún conserva `windows/`, `linux/` y `macos/` del scaffold (se quitan en el Sprint 1); `web/` se mantiene para desarrollo.
+- `guardianes_del_rio/`: conectada al proyecto Firebase `dev` (`firebase_core`, `cloud_firestore`) con la config en `.env` (`envied`; dev: `envied_generator`, `build_runner`), y con `flutter_riverpod`, `go_router` y `mocktail` (dev). `core/` tiene `AppConfig` y `Env`, `Failure` y `appRetryPolicy` (`error/`), `Zone` (`domain/entities/`), `ProgressEvent` con su ID determinista (`domain/events/`), `navigation/` (router con el árbol del estándar §13, una rama por pestaña y pantallas provisionales `PlaceholderScreen` que cada dueño reemplaza), `widgets/` (`ScreenHeader`, `SectionTitle`, `Mascot` provisional y los estados de carga/vacío/error con `AsyncValueView`) y `utils/formatters.dart`. `learning`, `games` y `missions` tienen entidades, contratos, `Fake…Repository` con contenido del periódico, use cases, ViewModels y sus hubs reales (Explora, Zona de juegos, Misiones ambientales), con la composición en `*_providers.dart`; las demás features aún no existen. Los tests de widgets montan la app con `test/helpers/pump_app.dart` (360 de ancho, texto al 130 %). En web, `main.dart` arranca sin Firebase mientras no exista su config (F0.1). Todavía no hay `AppUser` ni `core/theme/` (F0.2). Aún conserva `windows/`, `linux/` y `macos/` del scaffold (se quitan en el Sprint 1); `web/` se mantiene para desarrollo.
 - `firebase/` tiene reglas, tests de reglas y seeds del periódico (propuesta de DATA_MODEL §4, pendiente de aprobar); `backend/` solo `requirements.txt` y el script de seed. `.github/workflows/` aún no existe.
 - Brechas abiertas entre el estándar de diseño y la arquitectura: tótems QR y canjes no están todavía en DATA_MODEL ni en API_CONTRACTS (decisiones D1 y D6 del plan).
-- Pendientes de aprobación de los tres: contratos de F0.4 (API_CONTRACTS §2.1), ADR-0011 y ADR-0012, y la enmienda E-01 del estándar. Avance por historia y desviaciones: `docs/TRAZABILIDAD.md`.
+- Las claves de Firebase `dev` estuvieron commiteadas (desde `d282938`) y siguen en el historial: falta restringirlas o rotarlas en Google Cloud Console (ADR-0013).
+- Pendientes de aprobación de los tres: contratos de F0.4 (API_CONTRACTS §2.1), ADR-0011, ADR-0012 y ADR-0013, y la enmienda E-01 del estándar. Avance por historia y desviaciones: `docs/TRAZABILIDAD.md`.

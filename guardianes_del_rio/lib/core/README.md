@@ -4,7 +4,7 @@
 
 | Carpeta | Contenido |
 |---|---|
-| `config/` | `AppConfig`: flavor, `API_BASE_URL`, `MAPBOX_TOKEN` (vía `--dart-define`) |
+| `config/` | `AppConfig`: flavor y `API_BASE_URL` (vía `--dart-define`), `mapboxToken` · `Env`: claves de `.env` leídas con `envied`; `env.g.dart` se genera con `build_runner` y no se commitea (ADR-0013) |
 | `error/` | `Failure` (sealed): Network/Auth/Validation/NotFound/ServerFailure · `appRetryPolicy`: Riverpod solo reintenta fallos pasajeros |
 | `theme/` | Design system F0.2: colores, tipografía, espaciados (lidera Alberto) |
 | `navigation/` | Router go_router, F0.5 (lidera Josué): `app_routes` (rutas), `app_router` (árbol del estándar §13 y raíz de composición de pantallas, ADR-0012), `app_shell` (barra inferior provisional) y `PlaceholderScreen` |
