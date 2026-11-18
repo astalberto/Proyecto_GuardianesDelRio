@@ -3,7 +3,7 @@
 > Une cada requerimiento con su historia, su diseño, su código y sus pruebas: qué está hecho, dónde y cómo se verificó. Complementa a [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) (cuándo), [Reparto.md](Reparto.md) (quién), [requerimientos_app_guardianes_del_rio.md](requerimientos_app_guardianes_del_rio.md) (qué) y [TODOS.md](TODOS.md) (qué quedó pendiente y por qué).
 >
 > **Cuándo se actualiza:** al cerrar cada trabajo (Definición de Hecho, [CONTRIBUTING.md](../CONTRIBUTING.md) §9) y al cerrar cada sprint (plan §9).
-> **Última actualización:** 2026-11-18 · sprint de estabilización (rama `feature/docs-recorrido-telefono`). El MVP funciona sin cuenta ni backend: contenido empaquetado, progreso simulado y reportes en el teléfono ([ADR-0015](adr/0015-mvp-local-con-contenido-empaquetado.md), [ADR-0016](adr/0016-cierre-del-mvp-local.md)).
+> **Última actualización:** 2026-11-18 · sprint de estabilización, ya en `main`. El MVP funciona sin cuenta ni backend: contenido empaquetado, progreso simulado y reportes en el teléfono ([ADR-0015](adr/0015-mvp-local-con-contenido-empaquetado.md), [ADR-0016](adr/0016-cierre-del-mvp-local.md)).
 
 **Estados:** ✅ hecho y probado · 🟡 parcial · ⏳ pendiente · ⛔ bloqueado (se dice por qué).
 Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2026-11-18:** 163 pruebas en verde (`flutter test`), `flutter analyze` sin observaciones, contenido al día (`export_app_content.py --check`), APK `debug` y `release` arm64 compiladas y recorrido completo en un Pixel 8 (§8).
