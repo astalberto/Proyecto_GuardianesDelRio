@@ -17,7 +17,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 | RF-01 Onboarding y cuenta | F0.3 (Cody + Alberto) | Estándar §9 Onboarding · [SECURITY.md](architecture/SECURITY.md) · D3 | 🟡 Bienvenida y entrada como invitado local; faltan Firebase Auth, alias y consentimiento (D3) |
 | RF-02 Pantalla de inicio | F0.5 (Josué) · F1.1 (Cody) · F3.4 (Cody + Josué) | Estándar §9 Dashboard | ✅ Dashboard con avance, río destacado, mapa, reto diario con "Ir a jugar", accesos rápidos y reporte (datos locales) |
 | RF-03 Contenido educativo por río y sector | F1.1, F1.3 (Cody) · F1.4 (Josué) | [DATA_MODEL](architecture/DATA_MODEL.md) · plan §2.2 (dos niveles) · ADR-0015 | 🟡 Fichas de río y de sector con pestañas; motor de lecciones completo. Las 3 lecciones son de prueba y esperan revisión docente; nada se lee aún de Firestore |
-| RF-04 Mapa interactivo | F1.2 (Cody) | ADR-0005 · Estándar §7.3 | 🟡 Mapbox con trazado real, hitos y filtros, y respaldo esquemático. Falta confirmarlo en un teléfono, la geolocalización y apagar la telemetría |
+| RF-04 Mapa interactivo | F1.2 (Cody) | ADR-0005 · Estándar §7.3 | 🟡 Mapbox con trazado real, hitos, filtros y respaldo esquemático, probado en un Pixel 8 y en el emulador (§8.1), con la telemetría apagada en Android. Falta la geolocalización |
 | RF-05 Calidad y estado del agua | RF-05 (Cody) | [API_CONTRACTS](architecture/API_CONTRACTS.md) §5 · D5 · ADR-0016 | 🟡 Eco-Datos con indicadores editoriales del periódico, su fuente y la regla del estado; sin sensores ni proveedor (D5) |
 | RF-06 Trivias y juegos | F2.4, F3.1 (Josué) | DATA_MODEL Game y Question · API_CONTRACTS §3 | 🟡 Trivia jugable con retroalimentación y resultado, que suma Gotas XP. Los minijuegos del periódico son fase 2 (RF-06 `F2`) y siguen como "Próximamente" |
 | RF-07 Misiones y acción ciudadana | F3.4 (Cody + Josué) · reportes (Cody) | DATA_MODEL Mission y Report · Estándar §10 · ADR-0016 | 🟡 Misiones con avance real; reporte con seguridad primero y seguimiento, guardado en el teléfono. Faltan la foto, la moderación, la capa del mapa y las jornadas |
@@ -60,7 +60,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 | Historia | Estado | Código | Pruebas |
 |---|---|---|---|
 | F1.1 Catálogo de ríos (Cody) | 🟡 | `lib/core/data/content/` desde `assets/content/` (ADR-0015) | Recorrido de rutas · falta Firestore |
-| F1.2 Mapa (Cody) | 🟡 | `lib/features/map/` · `lib/core/data/map/mapbox_river_map.dart` · `core/widgets/map/` | Recorrido de rutas (con el mapa esquemático) · falta el dispositivo |
+| F1.2 Mapa (Cody) | 🟡 | `lib/features/map/` · `lib/core/data/map/mapbox_river_map.dart` · `core/widgets/map/` | `map_screen_test.dart` (cámara y panel) · recorrido de rutas · Pixel 8 y emulador (§8.1) · falta gama básica |
 | F1.3 Fichas (Cody) | ✅ | `lib/features/rivers/presentation/screens/` | Recorrido de rutas |
 | F1.4 Motor de lecciones (Josué) | ✅ | `lib/features/learning/`: `GetLessonUseCase`, `LessonViewModel`, `LessonScreen`, `AnswerOptions` | `lesson_flow_test.dart` · `progress_usecases_test.dart` |
 | F2.1 Registro de progreso (Josué) | 🟡 | Learning emite `question_answered`, `quiz_completed` y `lesson_completed` por `ProgressEventRepository` | `progress_usecases_test.dart` · `quiz_repository_impl_test.dart` · falta `POST /events` |
@@ -182,6 +182,33 @@ ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3); ADR-0014, para la
 | 17 | Reportes locales, en "Recibido", sin foto, sin moderación y sin capa en el mapa | No hay API ni firma de Cloudinary | ADR-0016 · DATA_MODEL Report | Temporal hasta RF-07 con API |
 | 18 | Ranking con guardianes de muestra | No hay cuentas escolares | ADR-0016 · DATA_MODEL Ranking | Temporal hasta F0.3 y F3.3 |
 | 19 | Los minijuegos del periódico siguen como "Próximamente" | RF-06 los marca como fase 2 | Este documento · TODOS.md | Decidido para el MVP |
-| 20 | La telemetría de Mapbox sigue activa | El plugin 3.35.0 no expone cómo apagarla; Android tiene `MapTelemetry.setUserTelemetryRequestState(false)` en código nativo, sin verificar en dispositivo | TODOS.md | Pendiente (plan §2.4) |
+| 20 | La telemetría de Mapbox se apaga desde `MainActivity.kt` con `TelemetryUtils.setEventsCollectionState(false)`, no con `MapTelemetry` | El plugin 3.35.0 no la expone en Dart y, en el SDK 11.35.0, `MapTelemetry` solo se obtiene de un `MapView` o de un proveedor interno; por dentro hace esa misma llamada | Plan §2.4 · §8.1 de este documento | Hecho en Android; falta iOS |
 | 21 | Componentes de formulario (§8.9), `BadgeTile` y `DesignSystemScreen` en `core/widgets/` | Los usan varias features; F0.2 pedía la pantalla de muestra | PROJECT_STRUCTURE §2 | Hecho |
 | 22 | La trivia no tiene vidas, aunque RF-06 y el Sprint 5 las piden | Sin rango de edad (D3) se aplica la regla de `child` del plan §2.3 y el criterio "sin presión" del §2.1; equivocarse muestra la respuesta correcta y se sigue | Plan, Sprint 5 | Pendiente: revisar con D3 (vidas que se recargan para `child`) |
+
+---
+
+## 8. Verificación en teléfono y emulador
+
+**Teléfono:** Pixel 8, Android 17 (API 37), texto del sistema al 115 %, APK `debug` arm64. **Emulador:** AVD `Pixel_7`, Android API 37, x86_64, 411 de ancho, y además 360 × 640 con el texto al 130 %. La app se manejó con toques por `adb` y capturas de pantalla. El Pixel 8 no es de gama básica: esa prueba sigue pendiente (plan §2.5).
+
+### 8.1 Mapa con Mapbox (SDK 11.35.0, 2026-11-18)
+
+**Por qué salía el respaldo esquemático:** el `MAPBOX_TOKEN` del `.env` estaba copiado con el prefijo y la firma repetidos, Mapbox respondía 403 y la app mostraba el esquemático, que era lo correcto. Se reprodujo con `main` y se corrigió en el `.env` local, que no va al repositorio: cada integrante debe revisar el suyo. Ahora la app avisa en el log si el token no tiene la forma `pk.<carga>.<firma>`.
+
+| Qué se probó | Pixel 8 | Emulador |
+|---|---|---|
+| Mapa real con los 3 ríos y los 13 hitos | ✅ | ✅ |
+| Tocar un hito: panel y hito centrado sobre el panel | ✅ | ✅ Corregido: quedaba detrás del panel |
+| Tocar un río: panel y encuadre sobre el panel | ✅ | ✅ Corregido por la misma causa |
+| Acercar, alejar y "Ver todos los ríos" | ✅ Acercar y ver todos; alejar se tocó, sin captura propia | ✅ Corregido: los 13 hitos no cabían sobre el panel |
+| Filtros: Inundación (11), Contaminación (13) y Deslaves (4), con los demás hitos atenuados | ✅ | ✅ |
+| Panel: arrastrar, elegir de la lista, abrir la ficha y volver con "atrás" conservando lo elegido | ✅ | ✅ |
+| 360 × 640 con texto al 130 % | No aplica | ✅ Corregido: el panel tapaba el mapa y "Malacatos" se cortaba |
+| Sin red ni caché: mapa esquemático, que se puede mover y tocar | ✅ | ✅ |
+| Sin red, con caché: Mapbox abre con lo guardado | ✅ | ✅ |
+| Se pierde la red con el mapa abierto: sigue respondiendo | ✅ | ✅ |
+| Vuelve la red en la misma sesión | 🟡 Sigue el esquemático hasta reabrir la app | 🟡 Igual |
+| Telemetría apagada al abrir la app: el SDK informa `TurnstileEventsOnly` | ✅ | ✅ |
+
+Mapbox sigue enviando el evento de usuario activo con el que factura: no se puede apagar. La telemetría de iOS sigue pendiente.

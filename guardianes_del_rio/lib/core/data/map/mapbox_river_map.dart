@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -20,6 +21,19 @@ const _spotDot = 'gdr-spot-dot';
 const _spotSelected = 'gdr-spot-selected';
 const _spotLabel = 'gdr-spot-label';
 const _spotLabelSelected = 'gdr-spot-label-selected';
+
+/// Hasta dónde llega la cámara. Mapbox mantiene toda la vista dentro de estos
+/// límites, así que son más amplios que [GeoBounds.loja]: con los de la ciudad,
+/// un teléfono angosto no podría alejarse lo suficiente para ver todos los
+/// hitos por encima del panel.
+const _cameraBounds = GeoBounds(
+  south: -4.30,
+  west: -79.50,
+  north: -3.70,
+  east: -78.92,
+);
+const _minZoom = 9.0;
+const _maxZoom = 17.5;
 
 String _hex(Color color) =>
     '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
@@ -90,16 +104,12 @@ class _MapboxRiverMapState extends State<MapboxRiverMap>
     map.setBounds(
       CameraBoundsOptions(
         bounds: CoordinateBounds(
-          southwest: Point(
-            coordinates: Position(GeoBounds.loja.west, GeoBounds.loja.south),
-          ),
-          northeast: Point(
-            coordinates: Position(GeoBounds.loja.east, GeoBounds.loja.north),
-          ),
+          southwest: _point(_cameraBounds.west, _cameraBounds.south),
+          northeast: _point(_cameraBounds.east, _cameraBounds.north),
           infiniteBounds: false,
         ),
-        minZoom: 11,
-        maxZoom: 17.5,
+        minZoom: _minZoom,
+        maxZoom: _maxZoom,
       ),
     );
     map
@@ -504,29 +514,42 @@ class _MapboxRiverMapState extends State<MapboxRiverMap>
     }
   }
 
-  MbxEdgeInsets get _focusPadding => MbxEdgeInsets(
-    top: 56,
-    left: 48,
-    right: 64,
-    bottom: _props.bottomInset + 40,
-  );
+  /// Parte visible del mapa: lo que queda libre sobre el panel inferior. En una
+  /// pantalla baja con el panel abierto se conserva al menos una franja útil.
+  MbxEdgeInsets get _focusPadding {
+    const top = 56.0;
+    const minVisibleHeight = 48.0;
+    final height = context.size?.height ?? double.infinity;
+    final bottom = math.min(
+      _props.bottomInset + 40,
+      math.max(0.0, height - top - minVisibleHeight),
+    );
+    return MbxEdgeInsets(top: top, left: 48, right: 64, bottom: bottom);
+  }
 
   MapAnimationOptions? get _animation => MediaQuery.disableAnimationsOf(context)
       ? null
       : MapAnimationOptions(duration: 450);
 
+  /// Encuadra [points] en la parte visible del mapa.
   Future<void> _fit(List<Point> points, {double? maxZoom}) async {
     final map = _map;
     if (map == null || points.isEmpty || !mounted) return;
+    // El relleno va en la cámara: si se omite, Mapbox usa el que dejó la última
+    // animación y el encuadre queda corrido.
+    final padding = _focusPadding;
     final camera = await map.cameraForCoordinatesPadding(
       points,
-      CameraOptions(),
-      _focusPadding,
+      CameraOptions(padding: padding),
+      MbxEdgeInsets(top: 16, left: 16, bottom: 16, right: 16),
       maxZoom,
       null,
     );
     if (!mounted) return;
-    await map.easeTo(camera, _animation);
+    await map.easeTo(
+      CameraOptions(center: camera.center, zoom: camera.zoom, padding: padding),
+      _animation,
+    );
   }
 
   static Point _point(double lng, double lat) =>
@@ -539,7 +562,7 @@ class _MapboxRiverMapState extends State<MapboxRiverMap>
     map.getCameraState().then((state) {
       if (!mounted) return;
       map.easeTo(
-        CameraOptions(zoom: (state.zoom + levels).clamp(11, 17.5)),
+        CameraOptions(zoom: (state.zoom + levels).clamp(_minZoom, _maxZoom)),
         MapAnimationOptions(duration: 220),
       );
     });
@@ -603,7 +626,10 @@ class _MapboxRiverMapState extends State<MapboxRiverMap>
         // Solo un estilo que no carga impide usar el mapa; una tesela que
         // falla se reintenta sola.
         if (event.type == MapLoadErrorType.STYLE && !_styleReady && mounted) {
-          debugPrint('El estilo de Mapbox no cargó: se usa el esquemático.');
+          debugPrint(
+            'El estilo de Mapbox no cargó (token rechazado o sin conexión): '
+            'se usa el esquemático.',
+          );
           setState(() => _failed = true);
         }
       },
