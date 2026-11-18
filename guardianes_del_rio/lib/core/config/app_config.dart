@@ -26,5 +26,11 @@ abstract final class AppConfig {
   /// vacío mientras no haya mapa.
   static String get mapboxToken => (Env.mapboxToken ?? '').trim();
 
+  /// Un token público tiene tres partes: `pk.<carga>.<firma>`. Sirve para avisar
+  /// de un `.env` mal copiado, porque Mapbox lo rechaza sin decir por qué y la
+  /// app solo muestra el mapa esquemático.
+  static bool looksLikeMapboxToken(String token) =>
+      RegExp(r'^pk\.[^.\s]+\.[^.\s]+$').hasMatch(token);
+
   static bool get isProd => flavor == 'prod';
 }

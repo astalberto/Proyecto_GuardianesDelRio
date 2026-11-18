@@ -8,6 +8,7 @@ import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/data/progress/progress_rules.dart';
 import 'package:guardianes_del_rio/core/data/progress/simulated_progress_repository.dart';
 import 'package:guardianes_del_rio/core/navigation/app_router.dart';
+import 'package:guardianes_del_rio/core/widgets/map/river_map.dart';
 import 'package:guardianes_del_rio/core/widgets/map/schematic_river_map.dart';
 import 'package:guardianes_del_rio/features/games/domain/repositories/game_repository.dart';
 import 'package:guardianes_del_rio/features/games/games_providers.dart';
@@ -32,6 +33,7 @@ Future<ProviderContainer> pumpGuardianesApp(
   LessonRepository? lessons,
   GameRepository? games,
   ProgressRules? rules,
+  RiverMapBuilder? mapBuilder,
 }) async {
   _useSmallPhone(tester);
 
@@ -45,7 +47,7 @@ Future<ProviderContainer> pumpGuardianesApp(
       sharedPreferencesProvider.overrideWithValue(preferences),
       riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
       riverMapBuilderProvider.overrideWithValue(
-        (props) => SchematicRiverMap(props: props),
+        mapBuilder ?? (props) => SchematicRiverMap(props: props),
       ),
       progressRulesProvider.overrideWith(
         (ref) async => rules ?? testProgressRules(),

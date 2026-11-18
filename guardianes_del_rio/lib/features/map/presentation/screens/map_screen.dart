@@ -34,6 +34,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   static const _collapsedHeight = 150.0;
   static const _openHeight = 372.0;
 
+  /// En pantallas bajas el panel no tapa todo: lo elegido debe verse en el mapa.
+  /// Arrastrándolo se puede abrir más.
+  static const _maxPanelFraction = 0.62;
+
   final _map = RiverMapController();
   final _sheet = DraggableScrollableController();
   double _availableHeight = 0;
@@ -43,7 +47,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   double _sizeFor(double height) => _availableHeight == 0
       ? 0.4
-      : math.min(height / _availableHeight, 0.86).toDouble();
+      : math.min(height / _availableHeight, _maxPanelFraction).toDouble();
 
   @override
   void initState() {
@@ -91,14 +95,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   void _selectSector(String id) {
     _viewModel.selectSector(id);
-    _map.focusSpot(id);
     _moveSheet(_openSize);
+    _afterRebuild(() => _map.focusSpot(id));
   }
 
   void _selectRiver(String id) {
     _viewModel.selectRiver(id);
-    _map.focusRiver(id);
     _moveSheet(_openSize);
+    _afterRebuild(() => _map.focusRiver(id));
+  }
+
+  /// El mapa centra por encima del panel, así que necesita recibir antes el
+  /// alto del panel abierto.
+  void _afterRebuild(VoidCallback focus) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) focus();
+    });
   }
 
   void _clearSelection() {
@@ -168,9 +180,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         selectedRiverId: state.selectedRiverId,
                         emphasizedSpotIds: state.emphasizedIds,
                         controller: _map,
-                        bottomInset: state.hasSelection
-                            ? _openHeight
-                            : _collapsedHeight,
+                        bottomInset:
+                            (state.hasSelection ? open : collapsed) *
+                            constraints.maxHeight,
                         onSpotTap: _selectSector,
                         onRiverTap: _selectRiver,
                         onBackgroundTap: _clearSelection,

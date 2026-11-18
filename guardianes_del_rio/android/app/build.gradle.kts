@@ -50,3 +50,9 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // El plugin de Mapbox trae el SDK como `implementation`, así que MainActivity
+    // no lo ve al compilar. Misma versión que usa mapbox_maps_flutter 3.35.0.
+    compileOnly("com.mapbox.maps:android-ndk27:11.35.0")
+}

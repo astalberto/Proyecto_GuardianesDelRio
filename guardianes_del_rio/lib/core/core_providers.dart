@@ -72,6 +72,11 @@ final riverMapBuilderProvider = Provider<RiverMapBuilder>((ref) {
     debugPrint('Sin MAPBOX_TOKEN: se usa el mapa esquemático.');
     return (props) => SchematicRiverMap(props: props);
   }
+  if (!AppConfig.looksLikeMapboxToken(token)) {
+    debugPrint(
+      'MAPBOX_TOKEN no tiene la forma pk.<carga>.<firma>: revisa .env.',
+    );
+  }
   MapboxOptions.setAccessToken(token);
   return (props) => MapboxRiverMap(props: props);
 });
