@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guardianes_del_rio/app.dart';
+import 'package:guardianes_del_rio/core/core_providers.dart';
+import 'package:guardianes_del_rio/core/data/progress/simulated_progress_repository.dart';
 import 'package:guardianes_del_rio/core/navigation/app_router.dart';
+import 'package:guardianes_del_rio/core/widgets/map/schematic_river_map.dart';
 import 'package:guardianes_del_rio/features/games/data/repositories/fake_game_repository.dart';
 import 'package:guardianes_del_rio/features/games/domain/repositories/game_repository.dart';
 import 'package:guardianes_del_rio/features/games/games_providers.dart';
@@ -14,6 +17,9 @@ import 'package:guardianes_del_rio/features/learning/learning_providers.dart';
 import 'package:guardianes_del_rio/features/missions/data/repositories/fake_mission_repository.dart';
 import 'package:guardianes_del_rio/features/missions/domain/repositories/mission_repository.dart';
 import 'package:guardianes_del_rio/features/missions/missions_providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fixtures.dart';
 
 /// Monta la app completa en un Android económico (360 de ancho) con el texto
 /// del sistema al 130 %, como pide el checklist infantil (plan §2.1): si algo
@@ -35,10 +41,24 @@ Future<ProviderContainer> pumpGuardianesApp(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
+  SharedPreferences.setMockInitialValues({});
+  final preferences = await SharedPreferences.getInstance();
+
   const instant = Duration.zero;
   final container = ProviderContainer(
     retry: (_, _) => null,
     overrides: [
+      sharedPreferencesProvider.overrideWithValue(preferences),
+      riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
+      riverMapBuilderProvider.overrideWithValue(
+        (props) => SchematicRiverMap(props: props),
+      ),
+      progressEventRepositoryProvider.overrideWithValue(
+        SimulatedProgressRepository(
+          loadRules: () async => testProgressRules(),
+          store: InMemoryProgressStore(),
+        ),
+      ),
       lessonRepositoryProvider.overrideWithValue(
         lessons ?? FakeLessonRepository(latency: instant),
       ),

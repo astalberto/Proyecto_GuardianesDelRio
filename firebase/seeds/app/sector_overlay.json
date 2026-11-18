@@ -1,0 +1,119 @@
+{
+  "A1": {
+    "shortName": "Capulí II",
+    "anchor": [-79.19546, -4.05058],
+    "anchorSource": "El Capulí y Colegio San Gerardo (OpenStreetMap)",
+    "topics": ["pollution", "landslide"],
+    "summary": "El Capulí fue por muchos años una zona verde y de cultivos. Hoy sus casas conviven con huertos y animales. El río Malacatos siempre ha estado cerca.",
+    "funFact": "Aquí se han visto colibríes, mirlos y tórtolas orejudas.",
+    "careTip": "Las laderas pueden moverse con la lluvia: míralas de lejos y con una persona adulta."
+  },
+  "A2": {
+    "shortName": "Capulí I",
+    "anchor": [-79.20193, -4.03600],
+    "anchorSource": "Universidad Nacional de Loja (OpenStreetMap)",
+    "topics": ["flood", "pollution", "landslide"],
+    "summary": "Este sector está cerca de la Universidad Nacional y su Jardín Botánico. El sendero del río se llenó de basura y escombros. Entre todos aún se puede recuperar.",
+    "funFact": "En sus orillas crecen el guabo, la chilca y el sauce.",
+    "careTip": "Lleva tu basura hasta un tacho: así no termina en el río."
+  },
+  "A3": {
+    "shortName": "La Tebaida",
+    "anchor": [-79.20297, -4.01829],
+    "anchorSource": "Parque Lineal La Tebaida (OpenStreetMap)",
+    "topics": ["flood", "pollution"],
+    "summary": "Aquí el río Malacatos pasa junto a un parque largo y verde. Las familias caminan, juegan y hacen deporte. Cuando llueve fuerte, las partes bajas se inundan.",
+    "funFact": "El sauce es el árbol que más se ve en el parque.",
+    "careTip": "Si el río está crecido, míralo de lejos y con una persona adulta."
+  },
+  "A4": {
+    "shortName": "Supermaxi",
+    "anchor": [-79.20236, -4.01264],
+    "anchorSource": "Supermaxi y Mercado La Tebaida (OpenStreetMap)",
+    "topics": ["flood", "pollution"],
+    "summary": "Las casas y comercios crecieron siguiendo la forma del río. Hay un mercado, un centro comercial y una ciclovía. En unos tramos el río corre abierto y en otros, entre muros.",
+    "funFact": "Entre los árboles de su orilla están el aliso y el sauce llorón.",
+    "careTip": "Usa los senderos marcados y aléjate del borde cuando llueva."
+  },
+  "B1": {
+    "shortName": "El León",
+    "anchor": [-79.20488, -4.00149],
+    "anchorSource": "Monumento El León (OpenStreetMap)",
+    "topics": ["flood", "pollution"],
+    "summary": "El León es un barrio muy activo del centro de Loja. Cuando llueve mucho, el río arrastra palos y arena hasta los puentes. Entonces el agua puede salirse de su camino.",
+    "funFact": "Antes aquí había campos y huertos.",
+    "careTip": "Un río limpio corre mejor: cada basura que no llega al agua ayuda."
+  },
+  "B2": {
+    "shortName": "Puerta de la Ciudad",
+    "anchor": [-79.20414, -3.98955],
+    "anchorSource": "La Puerta de la Ciudad (OpenStreetMap)",
+    "topics": ["flood", "pollution"],
+    "summary": "Cerca de la Puerta de la Ciudad se unen los ríos Malacatos y Zamora. En marzo de 2025 una lluvia muy fuerte hizo crecer el río. Por eso cuidar sus orillas es tan importante.",
+    "funFact": "La basura atorada bajo un puente funciona como una represa.",
+    "careTip": "Si ves el río crecido, aléjate y avisa a una persona adulta."
+  },
+  "B3": {
+    "shortName": "El Mayorista",
+    "anchor": [-79.20340, -3.98670],
+    "anchorSource": "Mercado Mayorista (OpenStreetMap)",
+    "topics": ["flood", "pollution"],
+    "summary": "Alrededor del Mercado Mayorista hay movimiento todo el día. El río Zamora pasa muy cerca, entre muros antiguos. Necesita más árboles y espacios verdes a su lado.",
+    "funFact": "Desde los años 60 es uno de los barrios más activos de Loja.",
+    "careTip": "En el mercado, usa bolsas reutilizables y bota cada desecho en su lugar."
+  },
+  "C1": {
+    "shortName": "Parque Jipiro",
+    "anchor": [-79.20399, -3.97164],
+    "anchorSource": "Parque Recreacional Jipiro (OpenStreetMap)",
+    "topics": ["flood", "pollution"],
+    "summary": "El Parque Jipiro es uno de los lugares más conocidos de Loja. Lo cruza el río Jipiro, que después llega al Zamora. Su laguna es un refugio para las aves.",
+    "funFact": "En el parque crecen guayacanes, cedros y alisos.",
+    "careTip": "Mira a las aves sin molestarlas y deja limpio el lugar."
+  },
+  "C2": {
+    "shortName": "La Paz",
+    "anchor": [-79.21178, -3.97216],
+    "anchorSource": "Las Pitas (OpenStreetMap)",
+    "topics": ["pollution", "landslide"],
+    "summary": "Donde antes había campos, hoy hay calles y casas. El río Zamora une a La Paz, Las Pitas y La Inmaculada. Sus senderos necesitan luz, limpieza y cuidado.",
+    "funFact": "Cerca del río se ven gorriones, mirlos, colibríes y palomas.",
+    "careTip": "Las raíces de sauces y alisos sujetan la orilla: no dañes esos árboles."
+  },
+  "C3": {
+    "shortName": "Amable María",
+    "anchor": [-79.20974, -3.95857],
+    "anchorSource": "Barrio Amable María (OpenStreetMap)",
+    "topics": ["flood", "pollution"],
+    "summary": "Un corredor verde acompaña aquí al río. Separa dos barrios, pero también da frescura. Con lluvias fuertes, las partes bajas se llenan de agua.",
+    "funFact": "En su corredor verde crecen álamos, alisos y sauces.",
+    "careTip": "No tires nada a las alcantarillas: si se tapan, el agua se queda en la calle."
+  },
+  "C4": {
+    "shortName": "Comil",
+    "anchor": [-79.21738, -3.96039],
+    "anchorSource": "Barrio La Banda (OpenStreetMap)",
+    "topics": ["flood", "pollution", "landslide"],
+    "summary": "El barrio La Banda crece a lo largo del río Zamora. Las quebradas bajan desde las partes altas hasta el río. Todavía hay quien bota basura y escombros en su orilla.",
+    "funFact": "Cuando llueve, las quebradas funcionan como canales naturales.",
+    "careTip": "Algunas plantas de aquí son tóxicas, como la cicuta y el ricino: no las toques."
+  },
+  "C5": {
+    "shortName": "Sauces Norte I",
+    "anchor": [-79.22440, -3.93879],
+    "anchorSource": "Sauces Norte (OpenStreetMap)",
+    "topics": ["flood", "pollution"],
+    "summary": "Sauces Norte nació con los programas de vivienda de los años 80. Sus canchas reúnen a familias y jóvenes por las tardes. Su río necesita que lo libren de basura y llantas.",
+    "funFact": "Las canchas son el punto de encuentro del barrio.",
+    "careTip": "Si juegas cerca, guarda tus desechos hasta encontrar un tacho."
+  },
+  "C6": {
+    "shortName": "Sauces Norte II",
+    "anchor": [-79.22650, -3.92950],
+    "anchorSource": "Tramo al norte de Sauces Norte; ubicación aproximada",
+    "topics": ["flood", "pollution"],
+    "summary": "Aquí hay casas, cultivos y ganado junto al río Zamora. La planta que limpia el agua no alcanza para toda la que llega. Por eso importa tanto lo que botamos.",
+    "funFact": "De cada 10 partes de agua sucia, solo 4 se limpian antes de volver al río.",
+    "careTip": "En casa, no botes aceite ni basura por el desagüe."
+  }
+}

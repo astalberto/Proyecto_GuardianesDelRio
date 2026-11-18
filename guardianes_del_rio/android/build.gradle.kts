@@ -16,6 +16,15 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 subprojects {
+    // Mapbox da por hecho el Kotlin integrado de AGP 9, que este proyecto tiene
+    // apagado (android.builtInKotlin=false en gradle.properties).
+    if (name == "mapbox_maps_flutter_mobile") {
+        pluginManager.withPlugin("com.android.library") {
+            pluginManager.apply("org.jetbrains.kotlin.android")
+        }
+    }
+}
+subprojects {
     project.evaluationDependsOn(":app")
 }
 

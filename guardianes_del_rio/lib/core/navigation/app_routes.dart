@@ -5,13 +5,13 @@
 /// `← {Padre}` (plan §2.5).
 ///
 /// Cada pantalla pertenece a una sola sección de la barra inferior:
-/// - **Inicio:** dashboard, calidad del agua, Explora y lecciones, misiones,
-///   escáner QR.
+/// - **Inicio:** dashboard, Eco-Datos, Explora y lecciones, misiones, escáner.
 /// - **Mapa:** mapa de cuencas, detalle de cuenca, ficha de sector, reportes.
 /// - **Jugar:** zona de juegos, trivia, resultado, minijuegos.
 /// - **Perfil:** perfil y progreso, insignias, ranking.
 abstract final class AppRoutes {
   static const welcome = '/bienvenida';
+  static const designSystem = '/sistema-de-diseno';
 
   // Inicio
   static const home = '/inicio';
@@ -27,10 +27,21 @@ abstract final class AppRoutes {
 
   // Mapa
   static const map = '/mapa';
+
+  /// Abre el mapa con un sector ya elegido.
+  static String mapAtSector(String sectorId) =>
+      '$map?sector=${Uri.encodeQueryComponent(sectorId)}';
   static String river(String riverId) => '$map/cuenca/${_segment(riverId)}';
   static String sector(String sectorId) => '$map/sector/${_segment(sectorId)}';
+  static const reports = '/mapa/reportes';
   static const newReport = '/mapa/reportes/nuevo';
+
+  /// Formulario de reporte con el sector ya elegido.
+  static String newReportAt(String sectorId) =>
+      '$newReport?sector=${Uri.encodeQueryComponent(sectorId)}';
   static const reportConfirmation = '/mapa/reportes/confirmacion';
+  static String reportConfirmationFor(String reportId) =>
+      '$reportConfirmation?reporte=${Uri.encodeQueryComponent(reportId)}';
   static String report(String reportId) =>
       '$map/reportes/${_segment(reportId)}';
 

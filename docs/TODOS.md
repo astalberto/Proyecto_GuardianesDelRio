@@ -1,0 +1,412 @@
+# TODOS
+
+> Trabajo diferido con su contexto. Complementa a los documentos que ya existen, no los repite:
+> [TRAZABILIDAD.md](TRAZABILIDAD.md) dice **qué requerimiento está hecho y dónde**;
+> [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) dice **cuándo**;
+> [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
+>
+> Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
+> **Última actualización:** 2026-11-17, primera versión del MVP en la rama `feature/mvp-ui` (ver "Avance del MVP").
+
+---
+
+## Avance del MVP
+
+Rama `feature/mvp-ui`, creada desde `origin/main`. **Estados:** ✅ hecho · 🟡 parcial · ⏳ pendiente.
+
+**Verificado:** `flutter analyze` sin observaciones, tests en verde y `flutter build apk --debug` correcto. En el Pixel 8 se vieron Inicio, Mapa y Perfil. **No verificado:** el mapa real de Mapbox. En esa prueba apareció el mapa esquemático de respaldo; después se corrigió un espacio sobrante en el token y el orden de arranque de los ornamentos, pero el teléfono se desconectó antes de confirmarlo.
+
+### Por sprint
+
+| Sprint | Hecho en esta rama | Falta |
+|---|---|---|
+| **1** | 🟡 F0.2: tokens en `core/theme/`, Plus Jakarta Sans, íconos, botones, tarjetas, chips, progreso, filtros, cabecera y barra con Escanear · F0.1: fuera `windows/`, `linux/`, `macos/`; orientación vertical | `DesignSystemScreen` · CI, `CODEOWNERS`, flavors, FastAPI |
+| **2** | 🟡 F0.5: navegación completa, sin pantallas en blanco · Bienvenida y entrada como invitado local | F0.3: Firebase Auth, `ApiClient`, alias y consentimiento |
+| **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F2.3: Perfil de solo lectura | Leer de Firestore · F1.4 motor de lecciones |
+| **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector con pestañas · F2.1 y F2.2 simulados en el teléfono | Confirmar Mapbox en dispositivo · apagar telemetría · `POST /events` real |
+| **5** | ⏳ | Trivia jugable con resultado · Eco-Datos / calidad del agua |
+| **6** | 🟡 Zona de juegos con todos los juegos como "Próximamente" · álbum de insignias en Perfil | Minijuegos · ranking · reportes |
+| **7–9** | ⏳ | Según el plan |
+
+### Definición de hecho del MVP
+
+- [x] Inicio, Mapa y Perfil con interfaz completa
+- [ ] Jugar con interfaz completa: la selección funciona, pero su encabezado y sus secciones aún no usan todo el sistema de diseño
+- [x] Lenguaje visual del estándar y de las capturas de Figma (sin acceso directo al archivo de Figma)
+- [x] Sistema de diseño reutilizable en Flutter
+- [x] Skills de diseño consultadas y adaptadas a Flutter
+- [x] Navegación entre secciones
+- [ ] Mapa interactivo confirmado con Mapbox en dispositivo (el respaldo esquemático sí es interactivo)
+- [x] Detalle de río y de sector
+- [ ] Un juego jugable: se dejó fuera por el pedido de mostrar los juegos como no disponibles
+- [ ] Pantalla de resultados
+- [x] Progreso básico visible (hoy en 0: ninguna pantalla emite eventos todavía)
+- [x] Perfil básico
+- [x] Estados de carga, vacío y error
+- [x] Funcionalidad previa conservada
+- [ ] Recorridos principales probados de punta a punta en el teléfono
+
+### Siguiente, en orden
+
+1. Conectar el teléfono y confirmar el mapa de Mapbox: tocar hitos y ríos, zoom y filtros.
+2. Trivia con preguntas, retroalimentación y resultado, emitiendo `question_answered` y `quiz_completed`. Con esto se mueven los puntos, el reto diario y las insignias, y vuelve a tener sentido un botón "Ir a jugar" en Inicio.
+3. Pasar Jugar, Explora y Misiones por completo al sistema de diseño, y conectar Misiones al progreso real.
+4. Reemplazar las pantallas "Próximamente": lección, Eco-Datos, reportes, escáner, insignias y ranking.
+5. Apagar la telemetría de Mapbox y definir la puerta para adultos de la atribución (plan §2.4).
+6. Tests de use cases y ViewModels nuevos, `DesignSystemScreen`, `TRAZABILIDAD.md` y "Estado actual" del `CLAUDE.md`.
+
+### Decisiones y configuración nuevas
+
+- **Dependencias:** `mapbox_maps_flutter`, `shared_preferences`, `lucide_icons_flutter`.
+- **Decisión:** [ADR-0015](adr/0015-mvp-local-con-contenido-empaquetado.md). `core/` y los módulos de Cody y Josué cambiaron: el PR necesita la revisión de los tres.
+- **Para compilar:** `guardianes_del_rio/.env` (no el de la raíz), `dart run build_runner build --delete-conflicting-outputs` y `android/app/google-services.json`, que el plugin de Gradle sigue exigiendo aunque Dart lea las claves de `.env`.
+- **Contenido:** después de tocar `firebase/seeds/`, correr `python backend/scripts/export_app_content.py`. Los textos de nivel 1 de `firebase/seeds/app/` esperan revisión docente (plan §2.2).
+- **Pendiente de un asset:** `img_welcome_rio.webp` sale de una captura a 1x; conviene exportarla de Figma a 3x.
+
+---
+
+## Qué sigue
+
+El calendario **no vive acá**: los nueve sprints están en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md)
+§4 (vista general, con objetivo e hito de cierre) y §5 (detalle por sprint: quién hace qué historia,
+con qué tareas, criterio de salida y dependencias nuevas). Esta sección solo dice **dónde estamos
+parados contra ese plan** y qué quedó fuera de él.
+
+### Dónde estamos realmente (contra el criterio de salida del Sprint 1 y 2)
+
+| Historia | Dueño | Estado | Qué falta |
+|---|---|---|---|
+| F0.4 contratos y fakes | Josué | ✅ hecho | — |
+| F0.5 navegación | Josué | ✅ hecho | — |
+| **F0.1 repositorio, CI y backend** | **Cody** | 🟡 parcial | no existe `.github/` ni `ci.yml` · no existe `CODEOWNERS` ni protección de `main` · `backend/` no tiene FastAPI, `/healthz` ni Dockerfile |
+| **F0.2 sistema de diseño** | **Alberto** | 🟡 casi completa | falta `DesignSystemScreen` y pasar todas las pantallas antiguas a los componentes |
+| **F0.3 sesión** | **Cody + Alberto** | 🟡 parcial | hay bienvenida e invitado local · sin `FirebaseAuthDataSource`, `AuthRepositoryImpl` ni `ApiClient` |
+
+El criterio de salida del Sprint 1 es "la app compila en los tres equipos **y el CI pasa**". Sin
+`.github/` no hay CI, así que el Sprint 1 no está cerrado aunque la app compile.
+
+### La anomalía que explica el desorden
+
+El seed de contenido (`firebase/seeds/` y `seed_firestore.py`) es tarea del **Sprint 3, F1.1 de
+Cody**. Entró en el PR #1, dos sprints antes de su turno. De ahí viene toda la divergencia que
+documenta este archivo: el contenido real llegó mientras `DATA_MODEL.md` seguía escrito para un
+sprint que no había empezado. No es culpa de nadie — es la consecuencia de adelantar trabajo — pero
+sí es la razón por la que conviene cerrar el modelo **ahora** y no en el Sprint 3.
+
+### Lo inmediato, por dueño
+
+**Cody — cerrar F0.1, y meter la puerta de contenido dentro de ella.** El plan ya le pide
+`.github/workflows/ci.yml`; el workflow que valida el seed es una tarea más de ese mismo archivo, no
+una invención aparte. Orden sugerido: quitar las tres carpetas de escritorio (diez minutos), después
+el CI con format/analyze/test **más** la validación del seed, después `CODEOWNERS` y la protección de
+`main`, y al final FastAPI con `/healthz`.
+
+**Alberto — F0.2, y decidir el `refId` a nivel actividad.** Lo segundo es lo único de este archivo
+que ya está haciendo daño: cada día que pasa, más código del cliente asume que un juego es una
+actividad. Es cambio de contrato, así que necesita a los tres (regla 5). La prueba de que quedó bien:
+escribir el `ProgressEvent` de "un niño terminó la sopa de letras de A5" y verificar que su ID
+difiere del del chiste de A5.
+
+**Josué — rediseñar `Game` y decidir las lecciones.** Su franja del Sprint 1 y 2 está cerrada, así
+que es el que tiene margen. Las dos cosas son correcciones sobre código propio y bloquean al Sprint 3:
+`Game` no puede cargar un documento con 6 actividades, y `Lesson` contradice la premisa del diseño de
+contenido.
+
+### El orden entre los ítems de este archivo
+
+Solo tres trabajos no dependen de nada: el `refId` (Alberto, con los tres), el esquema con su puerta
+(Cody, dentro de F0.1) y el rediseño de `Game` más la decisión de lecciones (Josué). Todo lo demás
+cuelga de alguno de esos tres:
+
+- tras el esquema → los tests del validador
+- tras el rediseño de `Game` → sacar el contenido del periódico del código Dart
+- tras el `refId` → `pointsRule` fuera del documento de juego
+- tras los tres, y con la puerta ya en `main` → la cirugía de documentos y el ADR-0014
+
+La cirugía va al final a propósito: si entrara junto con la puerta, una discusión sobre el formato de
+ID de eventos retendría también el esquema y el CI, que es la parte que nadie discute. Y para
+entonces el `refId` y las lecciones ya tienen respuesta, así que los documentos se escriben una sola
+vez en vez de dos.
+
+Sin dependencias y en paralelo a todo: seudonimizar los nombres de menores de B2 y C3 (bloquea
+producción, no desarrollo), los tests de reglas de `zones`/`games`/`content`, y corregir el "Estado
+actual" del `CLAUDE.md`.
+
+### Lo que explícitamente no se construye todavía
+
+El enfoque C (procedencia por párrafo y renderizador golden offline), el documento índice de
+sectores, y `rivers`/`species` como colecciones. Los tres tienen su ítem abajo con el argumento de
+por qué esperan: no están olvidados, están decididos como "después". Para el resto del calendario,
+el plan manda.
+
+---
+
+## Contenido y modelo de datos
+
+### El entity `Game` no puede representar los juegos reales del periódico
+
+**What:** Rediseñar `Game` para que un documento `games/{A5|B4|C7}` con varias actividades quepa en el modelo, o partirlo en `Game` (página de zona) + `Activity` (cada reto).
+
+**Why:** Hoy un `Game` tiene exactamente un `GameConfig`, pero `games/A5` es **un** documento con **6** actividades (`joke`, `word_search`, `open_questions`, `maze`, `spot_the_errors`, `quiz`), `B4` tiene 2 y `C7` tiene 6. El modelo actual no puede cargar el contenido que ya está en Firestore.
+
+**Context:** `guardianes_del_rio/lib/features/games/domain/entities/game.dart` modela `Game{id, title, description, config, zone}` con `config` como clase sellada (`TriviaConfig`, `WordSearchConfig`, `CrosswordConfig`). `FakeGameRepository` resuelve el desajuste inventando un `Game` por actividad, con ids que **no existen en el seed** (`sopa-letras-sur`, `trivia-malacatos`) en lugar de `A5` más el `id` de la actividad. Cuando el repositorio real reemplace al fake, esos ids cambian — y con ellos el `refId` de `game_completed`, que es contrato de los tres. Las actividades del seed **ya traen `id`**, así que el arreglo es de forma, no de datos. Empezar por `firebase/seeds/games.json` y contar: 3 documentos, 14 actividades, 13 tipos.
+
+**Effort:** M
+**Priority:** P0
+**Depends on:** None (pero fijar esto antes de escribir el repositorio real de Firestore)
+
+### El contenido del periódico está duplicado dentro del código Dart
+
+**What:** Sacar el contenido literal de `FakeGameRepository` y dejar que los fakes lean del seed o de un fixture generado desde él.
+
+**Why:** `fake_game_repository.dart` copia las 12 palabras y las 13 filas completas de la grilla de la sopa de letras desde `firebase/seeds/games.json`. Es una tercera copia de la misma verdad, además del seed y de Firestore. Si la grilla se corrige en el periódico, la copia en Dart no se entera y nadie lo nota.
+
+**Context:** El fake está bien como andamiaje y lo dice en su propio comentario ("datos simulados"), pero es exactamente el patrón de divergencia que el trabajo de estandarización vino a cerrar. Opción más barata: un fixture JSON en `test/` o `assets/` generado desde `firebase/seeds/` y leído por el fake, de modo que exista un solo origen. Ver el ADR-0014 cuando se escriba.
+
+**Effort:** S
+**Priority:** P0
+**Depends on:** El rediseño de `Game` de arriba
+
+### Decidir si las lecciones son una colección propia o una vista sobre los sectores
+
+**What:** Resolver la contradicción entre el código y la premisa P3 del diseño de contenido, y dejar la decisión escrita.
+
+**Why:** El diseño aprobado dice que una lección es una **vista sobre las `sections[]` de un sector** y que `lessons/{id}` con `steps[]` escritos a mano no se construye. El código en `main` ya construyó lo contrario: `features/learning/domain/entities/lesson.dart` tiene `Lesson` con pasos embebidos, `riverId`, `sectorId` y `published`, y `TriviaConfig(lessonId:)` depende de `lessons/{lessonId}/questions`. Una de las dos está mal y las dos están en el repo.
+
+**Context:** Dueño: Josué (`features/learning`, `features/games`). El argumento a favor de la vista es que `sections[]` ya existe verificado contra las 56 páginas y es más rico que `LessonStep` (trae `comic[]`, `issues[]`, `testimonies[]`). El argumento a favor de la colección es que ya está modelada y que las trivias necesitan preguntas con `correctIndex`, que los sectores no traen. Posible salida intermedia: lecciones como colección, pero **sembradas** desde `sections[]` en vez de escritas a mano.
+
+**Effort:** M
+**Priority:** P1
+**Depends on:** None
+
+### `rivers` y `species` como colecciones de primer nivel
+
+**What:** Decidir si vuelven al modelo o se quedan fuera de la v1.
+
+**Why:** `DATA_MODEL.md` §1 las define, pero el seed no las escribe: los sectores traen `rivers[]` como arreglo de slugs y `species[]` embebidas sin id. `API_CONTRACTS.md:40-41` declara `getSectors(String riverId)` y `getSpecies(List<String> ids)`, dos firmas que hoy no se pueden implementar.
+
+**Context:** Dueño: Cody (`features/rivers`). Si quiere fichas de río navegables, `rivers` vuelve como colección de 3 documentos editoriales — **no** como padre de `sectors`, porque un sector toca varios ríos. Las especies se pueden extraer más adelante si hace falta reutilizarlas entre sectores.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** La cirugía de `DATA_MODEL.md`
+
+---
+
+## Backend y CI
+
+### Esquema ejecutable del contenido y primera puerta de CI
+
+**What:** `firebase/seeds/schema/content-model.schema.json` + `jsonschema` enganchado en `validate()` + `.github/workflows/content.yml`.
+
+**Why:** Los documentos de arquitectura y los datos cargados divergieron una vez sin que nadie lo notara. Un documento reescrito es una promesa; una build roja es un hecho.
+
+**Context:** Es el PR 1 de la revisión de ingeniería, 6 archivos y una aprobación. Decisiones ya tomadas: **un** archivo de esquema con `$defs` (no cuatro: el `$ref` entre archivos exige un `referencing.Registry` en python-jsonschema); los esquemas validan la salida de `build_documents()`, no los archivos crudos; `additionalProperties: false` para que un typo como `zoneld` rompa el build; `dataQuality` declarado opcional para que `--include-review` no falle. **No** agregar `--check`: `--dry-run` ya valida sin credenciales ni red (`get_client` solo se alcanza después de su `return`); solo hay que volver `--project` opcional fuera de la ruta de escritura. El job instala `jsonschema` y nada más — la validación nunca importa `firebase_admin`, cuyos imports son perezosos. `.github/workflows/` lo lidera Cody según `PROJECT_STRUCTURE.md:146-148`.
+
+**Effort:** M
+**Priority:** P1
+**Depends on:** None
+
+### El validador del seed no tiene ni un test
+
+**What:** `pytest` en `backend/requirements.txt` y `backend/tests/test_seed_validation.py`.
+
+**Why:** `validate()` ya detecta seis clases de error (IDs duplicados, IDs inválidos, documento > 1 MiB, array dentro de array, `zoneId` inexistente, `sectorId` inexistente) y ninguna tiene cobertura. Si un refactor pierde la llamada al esquema, el build sigue verde y la puerta deja de existir sin que nadie se entere.
+
+**Context:** `backend/requirements.txt` solo trae `firebase-admin>=6.5`; no hay pytest ni carpeta de tests, aunque el `CLAUDE.md` lo exige para backend. Cubrir: las tres formas de romper el esquema, las seis clases existentes, y que `--dry-run` sale con código 0 sin credenciales. El plan de pruebas detallado está en el artefacto de la revisión de ingeniería.
+
+**Effort:** M
+**Priority:** P1
+**Depends on:** El esquema ejecutable
+
+### Errores del seed que salen como excepción en vez de mensaje
+
+**What:** Capturar `JSONDecodeError` en `load_json` y la falta de `id` en `build_documents`.
+
+**Why:** Una coma de más en un sector levanta un traceback de Python; un archivo sin `id` levanta `KeyError`. Las dos cosas pasan **antes** de la ruta de errores, así que el script nunca llega a imprimir su "❌ El seed tiene errores, no se subió nada". En CI eso es un stack trace en vez de una línea que dice qué archivo arreglar.
+
+**Context:** `backend/scripts/seed_firestore.py:36-38` (`load_json`), `:44` y `:50` (indexado de `["id"]`). Todo error de forma del seed debería salir por la lista que devuelve `validate()`.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+### Las reglas de Firestore solo tienen tests para `sectors`
+
+**What:** Extender `firebase/tests/firestore.rules.test.mjs` a `zones`, `games` y `content`.
+
+**Why:** La app lee cuatro colecciones y solo una tiene verificación de reglas. Una regla futura que abra escritura o cierre lectura en las otras tres pasaría sin que nada falle, y el síntoma sería una pantalla vacía.
+
+**Context:** El runner ya existe y no consume cuota (`firebase/package.json` → `npm test`, con emulador y `@firebase/rules-unit-testing`). Son las mismas tres aserciones que ya tiene `sectors`: lectura autenticada sí, lectura anónima no, escritura de nadie — ni con `role: admin`.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+---
+
+## Gamificación y contratos de eventos
+
+### `refId` a nivel actividad en el esquema de eventos
+
+**What:** Cambiar el ID determinista de `game_completed` para que distinga actividades dentro de una misma página de zona.
+
+**Why:** `API_CONTRACTS.md:118` define `{uid}_{gameId}_game_completed_{yyyymmdd}`. Con tres documentos de juego y 14 actividades, un niño que termina la sopa de letras de A5 y después el laberinto de A5 genera **el mismo ID**: el segundo se descarta por idempotencia y no puntúa. La unidad real de juego es la actividad, no la página.
+
+**Why ahora:** El cliente ya tiene entities de juegos y un repositorio fake con ids inventados. Cada día que pasa, más código asume la granularidad equivocada.
+
+**Context:** Dueño del esquema de eventos: Alberto; los emisores viven en el módulo de Josué, así que la regla 5 del `CLAUDE.md` exige PR aprobado por los tres. Las actividades del seed ya traen `id`, así que no hay que inventar nada: alcanza con `{uid}_{gameId}-{activityId}_..._{yyyymmdd}`. Pendiente dentro de esto: decidir si es un tipo nuevo (`activity_completed`) o `game_completed` cambia de granularidad. Inclinación registrada: cambiar la granularidad y documentarlo, para no multiplicar tipos de evento antes de tener uno funcionando.
+
+**Effort:** S (el cambio) / M (ponerse de acuerdo)
+**Priority:** P0
+**Depends on:** None
+
+### `pointsRule` alimenta el motor de puntos y no existe en ningún documento
+
+**What:** Sacar `pointsRule` del documento de juego y llevarlo a configuración del backend.
+
+**Why:** `API_CONTRACTS.md:136` dice que el backend aplica la `pointsRule` del juego con topes. Ese campo existe en **cero** documentos del seed. El motor de puntos, tal como está documentado, no tiene entrada.
+
+**Context:** Coherente con la decisión D6 del plan: los valores, topes y niveles de las Gotas XP son datos de configuración y nunca se hardcodean en la app. El entity `Game` del cliente ya documenta correctamente que `pointsRule` no llega al cliente, así que el cambio es solo en el documento y en el backend.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** El `refId` a nivel actividad
+
+### Topes anti-farming con 14 actividades
+
+**What:** Definir cuántas Gotas XP rinde una zona por día una vez que cada actividad puntúa por separado.
+
+**Why:** Si cada actividad puntúa una vez al día, la Zona Sur rinde 6 eventos diarios y la Norte otros 6. Sin topes, el ranking se vuelve una medida de constancia mecánica.
+
+**Context:** Es la decisión D6 del plan (Sprint 6), así que no urge — pero el **namespace** de `refId` hay que fijarlo ahora, porque de él depende poder contar.
+
+**Effort:** M
+**Priority:** P3
+**Depends on:** El `refId` a nivel actividad
+
+---
+
+## Documentos de arquitectura
+
+### Cirugía de los documentos de contenido y ADR-0014
+
+**What:** Reescribir la sección de contenido de `DATA_MODEL.md`, corregir `SECURITY.md` y `API_CONTRACTS.md`, y escribir el ADR que registra la decisión.
+
+**Why:** Hoy tres documentos describen tres realidades distintas y ninguna es la que está en Firestore. El choque más duro: `games/{gameId}` documentado con `name`/`type`/`configJson`/`pointsRule`/`published` contra documentos reales con `id`/`zoneId`/`title`/`activities[]`. Y `SECURITY.md:33-34` documenta reglas que **denegarían** las lecturas reales de la app, porque exigen un campo `published` que no existe y anidan `sectors` bajo `rivers`.
+
+**Context:** Es el PR 2 de la revisión, 5 archivos y las tres aprobaciones. Va **después** de que la puerta de CI esté en `main`, para que una discusión sobre el formato de ID de eventos no retenga también el esquema. El ADR es el **0014**, no el 0009: `PLAN_DE_IMPLEMENTACION.md` §3 reserva el 0009 para D1 (contrato de tótems QR) y el 0010 para D3 (consentimiento de menores), que es la razón por la que faltan en `docs/adr/`. `firebase/firestore.rules` **ya es correcto** — el que miente es `SECURITY.md`, y la regla 6 del `CLAUDE.md` dice que manda el archivo.
+
+**Effort:** M
+**Priority:** P1
+**Depends on:** El esquema ejecutable y la puerta de CI, en `main`
+
+### Que los documentos citen el esquema en vez de repetir la lista de tipos
+
+**What:** `seeds/README.md` y `DATA_MODEL.md` referencian `content-model.schema.json` como lista normativa de los 13 tipos de actividad.
+
+**Why:** Esa lista vive en cuatro lugares sincronizados a mano: la prosa de `firebase/seeds/README.md:47`, la tabla de `DATA_MODEL.md:216`, el `oneOf` del esquema y la clase sellada de Dart. Quien vea una lista edita una lista.
+
+**Context:** La documentación existente queda como la estructura y el esquema como su verificación, no como su competencia. La clase sellada de Dart debería generarse desde el esquema o llevar un test que afirme que sus subtipos coinciden con el enum — así un tipo nuevo es un error de compilación y no una tarjeta en blanco.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** El esquema ejecutable
+
+### El "Estado actual" del CLAUDE.md no coincide con el repo
+
+**What:** Reescribir esa sección y dejarla al día.
+
+**Why:** Afirma que `core/` tiene `Failure`, `AppConfig`, `AppUser` y `ProgressEvent` con test, y que las features son "11 carpetas solo con README". En `main` ya hay navegación completa, cuatro widgets compartidos, `retry_policy`, y tres features (games, learning, missions) con domain, data y presentation. Es el primer archivo que lee cualquier agente y cualquier dev nuevo.
+
+**Context:** También quedó desactualizado el apartado de Mapbox: el ADR-0013 movió la configuración del cliente a `.env`, así que `--dart-define=MAPBOX_TOKEN` ya no es la forma. Verificar contra `guardianes_del_rio/lib/core/config/env.dart` y `.env.example`.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+---
+
+## Infraestructura y herramientas
+
+### `google-services.json` sigue en el historial de git
+
+**What:** Decidir si hace falta reescribir el historial o restringir la clave.
+
+**Why:** El commit `.env` lo quitó del árbol, pero el archivo sigue recuperable en el historial (`d282938`). No es un secreto en el sentido estricto — un `google-services.json` se distribuye dentro del APK y la seguridad real la dan las reglas de Firestore —, pero la regla 9 del `CLAUDE.md` dice que un secreto commiteado se rota, así que conviene dejar por escrito que este caso no lo es, o actuar.
+
+**Context:** La salida menos invasiva es restringir la API key del proyecto dev en la consola de Google Cloud por huella de app Android y dejar una nota en `SECURITY.md`. Reescribir el historial de una rama compartida es más caro que el riesgo.
+
+**Effort:** S
+**Priority:** P3
+**Depends on:** None
+
+### Falta `bun`: seis ayudantes de gstack no corren en esta máquina
+
+**What:** Instalar `bun` en el entorno de desarrollo de Windows.
+
+**Why:** Sin él fallan `gstack-review-log`, `gstack-tasks`, `gstack-plan-reality`, `gstack-redact`, `gstack-office-hours-review` y `gstack-learnings-log`. Consecuencia concreta: las revisiones de plan se completan pero **no se pueden publicar como revisiones guardadas**, así que el tablero de `/ship` nunca las reconoce y el aprendizaje entre sesiones no se acumula.
+
+**Context:** Sí funcionan `gstack-skill-start`, `gstack-skill-end`, `gstack-config`, `gstack-slug`, `gstack-paths` y `gstack-review-read`. La revisión de ingeniería del 2026-11-17 quedó completa en su archivo pero sin registro; su comando de persistencia está al final de ese documento para correrlo cuando `bun` esté disponible.
+
+**Effort:** S
+**Priority:** P3
+**Depends on:** None
+
+---
+
+## Producto
+
+### Enfoque C: procedencia por párrafo y renderizador golden offline
+
+**What:** Bajar `sourcePage` del sector a cada entrada de `sections[]`, y un renderizador web-only que lea `firebase/seeds/` del disco y pinte los 13 sectores y las 14 actividades sin Firestore ni cuota.
+
+**Why:** Es lo único que esta app tiene y ninguna otra app educativa puede tener: 56 páginas de reportaje urbano local verificado, citable párrafo por párrafo. Convierte la restricción en identidad, y convierte el debate de las lecciones en una función — una lección pasa a ser un recorrido guiado por páginas citadas.
+
+**Context:** Aplazado en la sesión de office hours del 2026-11-17 porque es una decisión de producto y merece su propia sesión, no entrar de pasajero en la estandarización. El costo real es volver a pasar las 56 páginas para asignar la página por sección. El renderizador, en cambio, es barato y paga solo: vuelve testeable offline el contenido, el esquema y los 13 widgets de Josué.
+
+**Effort:** L
+**Priority:** P3
+**Depends on:** El esquema ejecutable
+
+### Documento índice de sectores, si la lista llega a sentirse lenta
+
+**What:** Un documento con nombre, titular y zona de los 13 sectores, aparte de los documentos completos.
+
+**Why:** Medido: los 13 sectores pesan 121.2 KiB y el mayor 12.3 KB. Si la pantalla de Mapa lista los sectores para mostrar nombre y titular, trae 121 KiB para pintar 13 títulos, porque Firestore cobra bytes leídos y el documento entero viaja.
+
+**Context:** **No hacerlo todavía.** La regla del `CLAUDE.md` sobre abstracciones sin necesidad real aplica, y 121 KiB una vez, con caché después, no es un problema en un Android de gama básica. El número queda escrito para que la decisión sea informada si alguna vez molesta; la salida entonces es este documento índice, no una proyección de campos.
+
+**Effort:** S
+**Priority:** P4
+**Depends on:** Que exista la pantalla de Mapa (Sprint 4, Cody)
+
+---
+
+## Privacidad y cumplimiento
+
+### Nombres de menores en los sectores B2 y C3
+
+**What:** Conseguir el consentimiento o seudonimizar antes de cualquier carga a producción.
+
+**Why:** Los testimonios de B2 y C3 incluyen nombres y edades de menores (Brithany, 17; José Miguel, 10). La regla 7 del `CLAUDE.md` y la LOPDP de Ecuador exigen minimización de datos de menores, y nada público sin moderación.
+
+**Context:** **Bloquea la carga a producción**, no la de desarrollo. Dos salidas: consentimiento firmado de los representantes, o reemplazar el nombre por un alias conservando la edad en rango ("una joven de 17"). La segunda no necesita trámite y no le quita nada al testimonio. Está listado desde el inicio en `firebase/seeds/README.md` entre los pendientes de revisión.
+
+**Effort:** S (seudonimizar) / M (consentimiento)
+**Priority:** P1
+**Depends on:** None
+
+---
+
+## Completed
+
+_Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregando la fecha y el commit o PR que lo cerró._
+
+### Las carpetas de escritorio siguen en el repo
+
+**What:** Quitar `windows/`, `linux/` y `macos/` del proyecto Flutter.
+
+**Why:** El producto es solo móvil, generaban ruido en `git status` y en Windows obligaban a activar el modo desarrollador para compilar con plugins.
+
+**Cerrado:** 2026-11-17, rama `feature/mvp-ui`.

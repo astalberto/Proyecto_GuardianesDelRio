@@ -1,19 +1,18 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
+import 'package:guardianes_del_rio/core/widgets/gdr_bottom_bar.dart';
 
 import '../../helpers/pump_app.dart';
 
 void main() {
   int selectedTab(WidgetTester tester) =>
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+      tester.widget<GdrBottomBar>(find.byType(GdrBottomBar)).currentIndex;
 
   testWidgets('arranca en Bienvenida y entra a Inicio', (tester) async {
     final app = await pumpGuardianesApp(tester);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(GdrBottomBar), findsNothing);
 
-    await tester.tap(find.text('Empezar aventura →'));
-    await tester.pumpAndSettle();
+    await scrollAndTap(tester, find.text('¡Empezar aventura! →'));
 
     expect(app.location, AppRoutes.home);
     expect(selectedTab(tester), 0);
@@ -27,9 +26,9 @@ void main() {
     await tester.tap(find.text('Jugar'));
     await tester.pumpAndSettle();
     expect(find.text('Zona de juegos'), findsOneWidget);
-    expect(selectedTab(tester), 3);
+    expect(selectedTab(tester), 2);
 
-    await tester.tap(find.text('Escanear'));
+    await tester.tap(find.bySemanticsLabel('Escanear'));
     await tester.pumpAndSettle();
     expect(app.location, AppRoutes.scanner);
     expect(find.text('Escáner QR'), findsOneWidget);
@@ -43,7 +42,7 @@ void main() {
       tester,
       location: AppRoutes.lesson('leccion-malacatos-1'),
     );
-    expect(find.textContaining('leccion-malacatos-1'), findsOneWidget);
+    expect(find.text('Lección'), findsOneWidget);
 
     await tester.tap(find.text('← Explora'));
     await tester.pumpAndSettle();
@@ -55,7 +54,7 @@ void main() {
     tester,
   ) async {
     final routes = <String, String>{
-      AppRoutes.home: 'Inicio',
+      AppRoutes.home: '¡Hola, Inti!',
       AppRoutes.waterQuality: 'Sensores y calidad del agua',
       AppRoutes.explore: 'Explora',
       AppRoutes.lesson('leccion-zamora-1'): 'Lección',
@@ -64,8 +63,8 @@ void main() {
       AppRoutes.scanner: 'Escáner QR',
       AppRoutes.scanCompleted: 'Misión QR completada',
       AppRoutes.map: 'Mapa de cuencas',
-      AppRoutes.river('malacatos'): 'Detalle de cuenca',
-      AppRoutes.sector('A3'): 'Ficha de sector',
+      AppRoutes.river('malacatos'): 'Río Malacatos',
+      AppRoutes.sector('A3'): 'La Tebaida',
       AppRoutes.newReport: 'Nuevo reporte',
       AppRoutes.reportConfirmation: 'Confirmación',
       AppRoutes.report('abc123'): 'Detalle de reporte',
@@ -93,7 +92,7 @@ void main() {
     final app = await pumpGuardianesApp(tester, location: '/no-existe');
 
     expect(find.text('No encontramos esta pantalla'), findsOneWidget);
-    await tester.tap(find.text('Ir a Inicio →'));
+    await tester.tap(find.text('Ir a Inicio'));
     await tester.pumpAndSettle();
     expect(app.location, AppRoutes.home);
   });
