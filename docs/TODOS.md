@@ -38,7 +38,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [ ] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`
 - [x] **Debe:** tests de `home`, `auth` y `profile`
 - [x] **Debe:** `refId` por actividad en `game_completed`. *Hecho y probado ([ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md)); falta la aprobación de los tres.*
-- [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`
+- [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`. *Seeds y contenido de la app listos; **falta recargar `dev`**, que necesita credenciales y sigue con los datos anteriores.*
 - [ ] **Debe:** decidir D3 y D10, con Cody
 
 ### Cody
@@ -413,15 +413,15 @@ el plan manda.
 
 ## Privacidad y cumplimiento
 
-### Nombres de menores en los sectores B2 y C3
+### La transcripción del periódico todavía nombra a una persona menor
 
-**What:** Conseguir el consentimiento o seudonimizar antes de cualquier carga a producción.
+**What:** Decidir si se redacta ese nombre en `docs/PERIÓDICO GENERAL TALLER URBANO ARQUITECTÓNICO (2).md` (línea 1082).
 
-**Why:** Los testimonios de B2 y C3 incluyen nombres y edades de menores (Brithany, 17; José Miguel, 10). La regla 7 del `CLAUDE.md` y la LOPDP de Ecuador exigen minimización de datos de menores, y nada público sin moderación.
+**Why:** Los seeds y la app ya no lo traen, pero el repositorio sigue guardándolo en esa transcripción y en el historial de git, que no se reescribe (regla 7).
 
-**Context:** **Bloquea la carga a producción**, no la de desarrollo. Dos salidas: consentimiento firmado de los representantes, o reemplazar el nombre por un alias conservando la edad en rango ("una joven de 17"). La segunda no necesita trámite y no le quita nada al testimonio. Está listado desde el inicio en `firebase/seeds/README.md` entre los pendientes de revisión.
+**Context:** El archivo es la copia fiel del periódico, por eso no se cambió sin decidirlo. Conviene resolverlo antes de abrir el repositorio o compartirlo fuera del equipo.
 
-**Effort:** S (seudonimizar) / M (consentimiento)
+**Effort:** S
 **Priority:** P1
 **Depends on:** None
 
@@ -466,3 +466,13 @@ _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregan
 **Depends on:** El rediseño de `Game` de arriba
 
 **Cerrado:** 2026-11-18, rama `feature/games-modelo-actividades`: `FakeGameRepository` salió de `lib/` y los juegos se leen de `assets/content/games.json`.
+
+### Nombres de menores en los sectores B2 y C3
+
+**What:** Seudonimizar a las dos personas menores de edad citadas en los testimonios antes de cualquier carga a producción.
+
+**Why:** La regla 7 del `CLAUDE.md` y la LOPDP de Ecuador exigen minimización de datos de menores, y nada público sin moderación.
+
+**Context:** De las dos salidas posibles (consentimiento firmado o alias con rango de edad) se eligió el alias: no necesita trámite y conserva el testimonio.
+
+**Cerrado:** 2026-11-18, rama `feature/content-seudonimizar-menores`. Los seeds traen `author` como alias y `ageRange`, y los validadores rechazan una edad exacta menor de 18. La carga a `dev` sigue pendiente en el sprint de estabilización.

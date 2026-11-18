@@ -10,7 +10,8 @@ Uso:
 
 Además de copiar, protege a los lectores:
 - nunca incluye `dataQuality` (notas internas);
-- quita nombre y edad exacta de las personas menores de edad (CLAUDE.md, regla 7);
+- rechaza el nombre o la edad exacta de personas menores de edad: el seed solo trae alias y
+  rango de edad (CLAUDE.md, regla 7);
 - deja solo el nombre de pila de las personas adultas;
 - marca los testimonios y las actividades sensibles, que no se muestran en el nivel 1 (plan §2.2);
 - de los juegos exporta solo lo que la app usa: nunca las respuestas de los quizzes del periódico.
@@ -51,6 +52,7 @@ GAME_TYPES = {
     "visual_challenge",
 }
 READING_TYPES = {"comic", "story", "joke", "fun_fact"}
+MINOR_AGE_RANGES = {"child", "teen"}
 Json = dict[str, Any]
 
 
@@ -58,14 +60,17 @@ def load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _is_minor(raw: Json) -> bool:
+    age = raw.get("age")
+    return raw.get("ageRange") in MINOR_AGE_RANGES or (isinstance(age, int) and age < 18)
+
+
 def _clean_testimony(raw: Json) -> Json:
-    author, age = raw.get("author"), raw.get("age")
+    author = raw.get("author")
     testimony: Json = {"quote": raw["quote"]}
-    if isinstance(age, int) and age < 18:
-        testimony["speaker"] = "Una persona joven del barrio"
-    elif author:
+    if author:
         testimony["speaker"] = FULL_NAME_TO_FIRST_NAME.get(author, author)
-    if raw.get("role") and not (isinstance(age, int) and age < 18):
+    if raw.get("role") and not _is_minor(raw):
         testimony["role"] = raw["role"]
     if SENSITIVE_TEXT.search(raw["quote"]):
         testimony["sensitive"] = True
@@ -238,12 +243,24 @@ def validate_games(games: list[Json]) -> list[str]:
     return errors
 
 
+def validate_minors(raw_sectors: list[Json]) -> list[str]:
+    """El seed solo admite alias y rango de edad para las personas menores de edad."""
+    errors: list[str] = []
+    for sector in raw_sectors:
+        for testimony in sector.get("testimonies", []):
+            age = testimony.get("age")
+            if isinstance(age, int) and age < 18:
+                errors.append(f"{sector['id']}: un testimonio de menor lleva edad exacta; usa alias y ageRange")
+            elif testimony.get("ageRange") in MINOR_AGE_RANGES and not testimony.get("author"):
+                errors.append(f"{sector['id']}: un testimonio de menor necesita un alias en author")
+    return errors
+
+
 def validate(content: dict[str, Any]) -> list[str]:
-    errors: list[str] = validate_games(content["games.json"])
-    text = json.dumps(content, ensure_ascii=False)
-    for forbidden in ("dataQuality", "Brithany", "José Miguel"):
-        if forbidden in text:
-            errors.append(f"El contenido de la app no puede incluir «{forbidden}»")
+    raw_sectors = [load_json(path) for path in sorted((SEEDS / "sectors").glob("*.json"))]
+    errors: list[str] = [*validate_games(content["games.json"]), *validate_minors(raw_sectors)]
+    if "dataQuality" in json.dumps(content, ensure_ascii=False):
+        errors.append("El contenido de la app no puede incluir «dataQuality»")
     for sector in content["sectors.json"]:
         lat, lng = sector["location"]["lat"], sector["location"]["lng"]
         if not (LOJA_BBOX["lat"][0] <= lat <= LOJA_BBOX["lat"][1] and LOJA_BBOX["lng"][0] <= lng <= LOJA_BBOX["lng"][1]):

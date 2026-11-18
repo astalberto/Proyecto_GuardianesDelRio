@@ -91,6 +91,11 @@ def validate(docs: list[tuple[str, str, dict]]) -> list[str]:
             errors.append(f"{col}/{doc_id}: array dentro de array en {p}")
         if col == "sectors" and data.get("zoneId") not in zone_ids:
             errors.append(f"sectors/{doc_id}: zoneId '{data.get('zoneId')}' no existe")
+        if col == "sectors":
+            for testimony in data.get("testimonies", []):
+                age = testimony.get("age")
+                if isinstance(age, int) and age < 18:
+                    errors.append(f"sectors/{doc_id}: un testimonio de menor lleva edad exacta; usa alias y ageRange")
         if col == "zones":
             for sid in data.get("sectorIds", []):
                 if sid not in sector_ids:
