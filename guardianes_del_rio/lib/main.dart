@@ -10,8 +10,7 @@ import 'core/error/retry_policy.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Solo la config de dev vive en el repo (SECURITY.md §6); la de prod la
-  // genera CI con FlutterFire CLI.
+  // La config de dev sale de .env (ADR-0013); la de prod solo existirá en CI.
   if (AppConfig.isProd) {
     throw UnsupportedError('firebase_options de prod solo se generan en CI');
   }
