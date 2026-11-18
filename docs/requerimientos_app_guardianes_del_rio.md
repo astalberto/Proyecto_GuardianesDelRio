@@ -3,6 +3,7 @@
 **Proyecto:** Taller de Proyectos Urbano Arquitectónicos II, Loja, Ecuador
 **Fuentes:** Periódico general del taller, transcripción de notas completas y wireframe inicial del prototipo
 **Fecha:** 13 de octubre de 2026
+**Trazabilidad:** el estado de cada requerimiento y dónde está implementado se registran en [TRAZABILIDAD.md](TRAZABILIDAD.md). Los cambios posteriores a esta versión se anotan junto al requerimiento afectado.
 
 ---
 
@@ -73,6 +74,8 @@ El detalle de río usa pestañas **Historia / Fauna / Amenazas**; se sugiere una
   - Minijuego "Atrapa la basura"
 - Relatos breves interactivos (ej. el río aprisionado en muros de hormigón, relatos sobre inseguridad nocturna en tramos abandonados).
 
+> **Actualización (plan, D6 y D9):** la recompensa se llama **Gotas XP** y no "pts". Sus valores son provisionales hasta D6 y los calcula siempre el backend (ADR-0006).
+
 ### RF-07. Misiones y acción ciudadana `MVP`
 - Misiones diarias, semanales y especiales con puntos.
 - **Jornadas de limpieza:** listado, detalle, botón "Unirme" y recordatorio.
@@ -87,6 +90,8 @@ El detalle de río usa pestañas **Historia / Fauna / Amenazas**; se sugiere una
 
 ### RF-09. Navegación `MVP`
 Barra inferior con cinco pestañas: **Inicio, Mapa, Jugar, Misiones, Perfil**.
+
+> **Reemplazado por la decisión D2 (plan §3):** la barra es **Inicio · Mapa · [Escanear] · Jugar · Perfil** (estándar §8.2) y Misiones vive dentro de Inicio.
 
 ### RF-10. Notificaciones `F2`
 - Recordatorio de misión del día y de jornadas de limpieza.
@@ -146,7 +151,7 @@ Barra inferior con cinco pestañas: **Inicio, Mapa, Jugar, Misiones, Perfil**.
    - Juegos (sopa de letras, crucigrama, etc.)
    - Estado de reportes
    - Configuración
-   - Estados vacíos y de error
+   - Estados vacíos y de error *(definidos en el Sprint 2: `core/widgets/state_views.dart` y la enmienda E-01 del estándar, propuesta)*
 5. **Equilibrio juego y aprendizaje:** el periódico busca informar y generar reflexión; la app debe mantener visible el mensaje de corresponsabilidad ciudadana.
 
 ---

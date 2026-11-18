@@ -20,10 +20,12 @@
 - Use cases y entidades sin ninguna dependencia de Firebase/HTTP (la arquitectura lo garantiza).
 - Repos sustituidos por fakes/mocks con `mocktail`.
 - Ejemplo mínimo exigido por feature: el use case feliz + 1 caso de error (`Failure`).
+- Los `Fake…Repository` reciben `latency`: 300 ms por defecto, para ver la carga en desarrollo, y `Duration.zero` en tests, que responde sin crear timers (un timer pendiente al terminar un test lo hace fallar).
 
 ### 1.2 ViewModels
 - `ProviderContainer` de Riverpod con `overrides` de los providers de repositorio → se prueba la transición de estados (`loading → data/error`) sin UI.
 - Cada ViewModel con lógica condicional tiene test; los triviales (pasamanos) no (regla 10: sin ceremonia innecesaria).
+- Con Riverpod 3: `ProviderContainer.test(retry: (_, _) => null)` para que un error se vea sin reintentos (ADR-0011). Los providers `autoDispose` se escuchan (`container.listen`) después de preparar los mocks y antes de leer `.future`. Ejemplo: `test/features/games/presentation/games_hub_viewmodel_test.dart`.
 
 ### 1.3 Repositorios y DataSources
 - `RepositoryImpl` con DataSource mockeado: mapeo DTO↔Entity y conversión de excepciones a `Failure`.
@@ -46,7 +48,8 @@
 
 ### 1.7 UI / Widget y rendimiento
 - Widget tests de componentes del design system (F0.2) y de pantallas críticas (login, trivia).
-- Smoke test de navegación: recorrer las 5 pestañas sin excepciones (criterio F0.5).
+- Las pantallas se prueban con la app completa montada por `test/helpers/pump_app.dart`: 360 de ancho, texto del sistema al 130 % (un desborde hace fallar el test, checklist §2.1 del plan), fakes sin retardo y sin reintentos. Cada feature nueva con repositorio suma ahí su parámetro.
+- Smoke test de navegación: `test/core/navigation/app_router_test.dart` recorre todas las rutas del estándar §13 y comprueba la barra inferior (criterio F0.5).
 - Rendimiento (F3.5/RNF-03): prueba manual en dispositivo de gama básica antes de cada release; `flutter run --profile` para animaciones.
 
 ## 2. CI (GitHub Actions)
@@ -63,10 +66,11 @@ Workflow `reminders.yml`: `schedule` (cron) → `curl -H "X-Cron-Key: $KEY" $API
 
 | Ambiente | Proyecto Firebase | API | Uso |
 |---|---|---|---|
-| `dev` | `guardianes-rio-dev` (Spark) | Local (`uvicorn`) o servicio dev en Render | Desarrollo diario; seeds de prueba |
-| `prod` | `guardianes-rio-prod` (Spark) | Servicio prod en Render | Pilotos con usuarios reales y tiendas |
+| `dev` | `guardianes-del-rio-dev` (Spark) | Local (`uvicorn`) o servicio dev en Render | Desarrollo diario; seeds de prueba |
+| `prod` | `guardianes-del-rio-prod` (Spark) | Servicio prod en Render | Pilotos con usuarios reales y tiendas |
 
 - La app selecciona ambiente por **flavor** + `--dart-define=API_BASE_URL=...`; `firebase_options` por flavor (FlutterFire CLI).
+- **Web (solo desarrollo):** `firebase_options_dev.dart` aún no tiene config web (la genera F0.1). Mientras tanto, `flutter run -d chrome` arranca sin Firebase y la app usa sus fakes (`lib/main.dart`). Cuando exista la config web, Firebase se inicializa solo, sin tocar el código; en Android e iOS un error de configuración sigue deteniendo la app.
 - Desarrollo sin red/cuota: Emulator Suite local (Auth+Firestore) — recomendado para trabajar con seeds sin tocar `dev`.
 
 ## 4. Despliegue

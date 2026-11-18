@@ -44,7 +44,7 @@ docs(adr): ADR-0008 cloudinary en lugar de storage
 ## 6. Desarrollo en paralelo sin bloqueos
 
 1. **Contratos primero**: antes de implementar, el contrato (interfaz de repo, endpoint, esquema) se escribe/actualiza en [API_CONTRACTS.md](docs/architecture/API_CONTRACTS.md) y en código (`domain/repositories/`). Aprobado el contrato, cada quien avanza por su lado.
-2. **Fakes para todo**: cada feature incluye un `FakeXxxRepository` con datos realistas (del periódico). Las pantallas de los demás se desarrollan contra fakes — nadie espera al backend ni al módulo ajeno.
+2. **Fakes para todo**: cada feature incluye un `FakeXxxRepository` con datos realistas (del periódico). Las pantallas de los demás se desarrollan contra fakes — nadie espera al backend ni al módulo ajeno. El fake recibe `latency` (300 ms por defecto para ver la carga; `Duration.zero` en tests) y se conecta en el `<feature>_providers.dart` de la feature (ADR-0012).
 3. **Eventos, no llamadas**: la gamificación de Alberto reacciona a eventos; Josué solo necesita emitir el evento según el esquema. La dependencia F2.1→F2.2 es de contrato, no de código.
 4. **Seeds compartidos**: `firebase/seeds/` da a todos los mismos datos de `dev`.
 5. Si dos personas necesitan tocar `core/`: se coordina en el canal del equipo antes, cambios chicos, PR inmediato.
@@ -66,5 +66,5 @@ docs(adr): ADR-0008 cloudinary en lugar de storage
 1. Cumple el criterio de aceptación de su historia (Reparto.md).
 2. Tests según TESTING_DEPLOYMENT.md §1 (mínimo: use case + ViewModel con lógica).
 3. Sin violaciones de las reglas arquitectónicas.
-4. Documentación tocada si cambió un contrato o modelo.
+4. Documentación tocada si cambió un contrato o modelo, y [docs/TRAZABILIDAD.md](docs/TRAZABILIDAD.md) al día: estado de la historia, archivos de código y pruebas, y desviaciones respecto a los documentos.
 5. PR revisado y mergeado a `main` con CI verde.

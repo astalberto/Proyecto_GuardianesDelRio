@@ -1,17 +1,30 @@
-# guardianes_del_rio
+# guardianes_del_rio — App Flutter
 
-A new Flutter project.
+App móvil de Guardianes del Río (Android prioritario e iOS; web solo para desarrollo). Visión general del proyecto en el [README del repositorio](../README.md).
 
-## Getting Started
+## Correr
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run                     # Android físico por USB (validar rendimiento, permisos y gestos)
+flutter run -d chrome           # Iterar UI rápido; sin config web de Firebase usa los fakes
+```
 
-A few resources to get you started if this is your first Flutter project:
+Variables con `--dart-define`: `FLAVOR` (`dev` por defecto), `API_BASE_URL` y `MAPBOX_TOKEN`; ver `lib/core/config/app_config.dart`. Nunca se commitean secretos.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Probar
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+dart format --set-exit-if-changed .
+flutter analyze
+flutter test
+```
+
+- Los tests de pantallas montan la app con `test/helpers/pump_app.dart`: 360 de ancho, texto al 130 %, fakes sin retardo y sin reintentos.
+- `test/` es espejo de `lib/`: cada `_test.dart` vive en la misma ruta relativa que el código que prueba.
+
+## Cómo está organizada
+
+- `lib/core/`: lo compartido (errores, navegación, widgets, eventos de progreso); ver [lib/core/README.md](lib/core/README.md).
+- `lib/features/<feature>/`: un módulo vertical por dueño, con `domain/`, `data/`, `presentation/` y su `<feature>_providers.dart` (ADR-0012).
+- Reglas y estructura: [docs/architecture/PROJECT_STRUCTURE.md](../docs/architecture/PROJECT_STRUCTURE.md). Estado de cada historia: [docs/TRAZABILIDAD.md](../docs/TRAZABILIDAD.md).
