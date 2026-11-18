@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
+
+import '../../helpers/pump_app.dart';
+
+void main() {
+  int selectedTab(WidgetTester tester) =>
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+
+  testWidgets('arranca en Bienvenida y entra a Inicio', (tester) async {
+    final app = await pumpGuardianesApp(tester);
+    expect(find.byType(NavigationBar), findsNothing);
+
+    await tester.tap(find.text('Empezar aventura →'));
+    await tester.pumpAndSettle();
+
+    expect(app.location, AppRoutes.home);
+    expect(selectedTab(tester), 0);
+  });
+
+  testWidgets('la barra cambia de sección y Escanear nunca queda activo', (
+    tester,
+  ) async {
+    final app = await pumpGuardianesApp(tester, location: AppRoutes.home);
+
+    await tester.tap(find.text('Jugar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Zona de juegos'), findsOneWidget);
+    expect(selectedTab(tester), 3);
+
+    await tester.tap(find.text('Escanear'));
+    await tester.pumpAndSettle();
+    expect(app.location, AppRoutes.scanner);
+    expect(find.text('Escáner QR'), findsOneWidget);
+    expect(selectedTab(tester), 0, reason: 'El escáner pertenece a Inicio');
+  });
+
+  testWidgets('el enlace "← Padre" vuelve a la pantalla de origen', (
+    tester,
+  ) async {
+    final app = await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.lesson('leccion-malacatos-1'),
+    );
+    expect(find.textContaining('leccion-malacatos-1'), findsOneWidget);
+
+    await tester.tap(find.text('← Explora'));
+    await tester.pumpAndSettle();
+
+    expect(app.location, AppRoutes.explore);
+  });
+
+  testWidgets('todas las rutas del estándar se abren sin errores', (
+    tester,
+  ) async {
+    final routes = <String, String>{
+      AppRoutes.home: 'Inicio',
+      AppRoutes.waterQuality: 'Sensores y calidad del agua',
+      AppRoutes.explore: 'Explora',
+      AppRoutes.lesson('leccion-zamora-1'): 'Lección',
+      AppRoutes.missions: 'Misiones ambientales',
+      AppRoutes.missionRoute('mision-conoce-malacatos'): 'Mapa del recorrido',
+      AppRoutes.scanner: 'Escáner QR',
+      AppRoutes.scanCompleted: 'Misión QR completada',
+      AppRoutes.map: 'Mapa de cuencas',
+      AppRoutes.river('malacatos'): 'Detalle de cuenca',
+      AppRoutes.sector('A3'): 'Ficha de sector',
+      AppRoutes.newReport: 'Nuevo reporte',
+      AppRoutes.reportConfirmation: 'Confirmación',
+      AppRoutes.report('abc123'): 'Detalle de reporte',
+      AppRoutes.play: 'Zona de juegos',
+      AppRoutes.trivia('leccion-malacatos-1'): 'Trivia en progreso',
+      AppRoutes.triviaResult('leccion-malacatos-1'): 'Resultado de trivia',
+      AppRoutes.game('sopa-letras-sur'): 'Minijuego',
+      AppRoutes.profile: 'Perfil y progreso',
+      AppRoutes.badges: 'Premios e insignias',
+      AppRoutes.ranking: 'Ranking',
+    };
+    final app = await pumpGuardianesApp(tester);
+
+    for (final MapEntry(key: location, value: title) in routes.entries) {
+      app.router.go(location);
+      await tester.pumpAndSettle();
+
+      expect(app.location, location);
+      expect(find.text(title), findsWidgets, reason: location);
+      expect(find.text('No encontramos esta pantalla'), findsNothing);
+    }
+  });
+
+  testWidgets('una ruta desconocida muestra el error amable', (tester) async {
+    final app = await pumpGuardianesApp(tester, location: '/no-existe');
+
+    expect(find.text('No encontramos esta pantalla'), findsOneWidget);
+    await tester.tap(find.text('Ir a Inicio →'));
+    await tester.pumpAndSettle();
+    expect(app.location, AppRoutes.home);
+  });
+
+  test('los IDs se codifican en la ruta', () {
+    expect(AppRoutes.sector('A 3/x'), '/mapa/sector/A%203%2Fx');
+  });
+}

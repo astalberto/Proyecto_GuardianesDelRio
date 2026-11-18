@@ -177,9 +177,10 @@ App pide a la API una firma de subida → sube la foto a Cloudinary → `POST /r
 
 | Aspecto | Decisión |
 |---|---|
-| **Errores** | Jerarquía `Failure` sellada en `core/error/` (`NetworkFailure`, `AuthFailure`, `ValidationFailure`, `ServerFailure`). Los DataSources lanzan excepciones; los RepositoryImpl las convierten a `Failure`; los ViewModels exponen `AsyncValue.error(failure)` |
-| **Estados de UI** | `AsyncValue<T>` de Riverpod (loading/data/error) como forma estándar; estados de pantalla complejos como clases selladas por feature |
-| **Inyección de dependencias** | Providers de Riverpod: cada contrato tiene un provider (`riverRepositoryProvider`) que en tests se sobreescribe con fakes. Sin librería de DI adicional |
+| **Errores** | Jerarquía `Failure` sellada en `core/error/` (`NetworkFailure`, `AuthFailure`, `ValidationFailure`, `NotFoundFailure`, `ServerFailure`). Los DataSources lanzan excepciones; los RepositoryImpl las convierten a `Failure`; los ViewModels exponen `AsyncValue.error(failure)`. Riverpod solo reintenta por su cuenta los fallos pasajeros (`NetworkFailure`, `ServerFailure`), 2 veces: el reintento por defecto dejaría a un niño unos 40 s en "Cargando…" ([ADR-0011](../adr/0011-reintentos-acotados-en-riverpod.md)) |
+| **Estados de UI** | `AsyncValue<T>` de Riverpod (loading/data/error) como forma estándar, pintado con `AsyncValueView` y los estados de carga, vacío y error de `core/widgets/` (mascota, mensaje amable y una salida); estados de pantalla complejos como clases selladas por feature |
+| **Navegación** | go_router con `StatefulShellRoute`: una rama por pestaña (Inicio, Mapa, Jugar, Perfil) y Escanear como acción que abre una pantalla de Inicio. Rutas jerárquicas en español navegadas siempre con `context.go`, para que el "atrás" de Android lleve al mismo padre que el enlace `← Padre` (plan §2.5). `core/navigation/app_router.dart` es la raíz de composición de pantallas ([ADR-0012](../adr/0012-raices-de-composicion.md)). Inventario de rutas: [TRAZABILIDAD.md](../TRAZABILIDAD.md) §4 |
+| **Inyección de dependencias** | Providers de Riverpod: cada contrato tiene un provider (`lessonRepositoryProvider`) que en tests se sobreescribe con fakes. Viven en `features/X/X_providers.dart`, la raíz de composición de cada feature, junto a los providers de use case; los ViewModels solo usan estos últimos ([ADR-0012](../adr/0012-raices-de-composicion.md)). Sin librería de DI adicional |
 | **Validaciones** | De formato en Domain (entidades/use cases); de negocio y permisos **siempre** en servidor (API + reglas Firestore) |
 | **Configuración por ambientes** | Flavors `dev`/`prod` → dos proyectos Firebase; `--dart-define` para `API_BASE_URL`, `MAPBOX_TOKEN`; en backend, variables de entorno por ambiente |
 | **Logging** | App: `logger` con niveles, sin datos personales en logs. API: logging estructurado de FastAPI/uvicorn; errores con request-id |
@@ -210,3 +211,4 @@ App pide a la API una firma de subida → sube la foto a Cloudinary → `POST /r
 - [SECURITY.md](SECURITY.md) — seguridad y privacidad de menores.
 - [TESTING_DEPLOYMENT.md](TESTING_DEPLOYMENT.md) — pruebas y despliegue.
 - [../adr/](../adr/) — registro de decisiones.
+- [../TRAZABILIDAD.md](../TRAZABILIDAD.md) — requerimiento → historia → diseño → código → pruebas, y el estado de cada historia.

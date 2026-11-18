@@ -9,6 +9,8 @@ Cada uno lleva su módulo completo, de la base de datos a la pantalla
 
 # Historias
 
+> El avance de cada historia (qué está hecho, en qué archivos y con qué pruebas) se registra en [TRAZABILIDAD.md](TRAZABILIDAD.md).
+
 Para una primera versión primero se definirá una planificación desde un punto de vista general y reemplazable a través del tiempo siendo solamente una base o una pequeña referencia. En ordenar el desarrollo conviene pensar en capas de dependencia: primero lo que todos usan, después los módulos que se apoyan en eso, y al final lo que se construye encima.
 
 ### Fase 0: Cimientos (trabajo conjunto)

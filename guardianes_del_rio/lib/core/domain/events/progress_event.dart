@@ -1,0 +1,102 @@
+/// Tipos de evento de progreso (API_CONTRACTS.md §3.2).
+///
+/// [isDaily]: el ID lleva sufijo `_{yyyymmdd}`, así que puntúa como máximo
+/// una vez al día (anti-farming). Sin sufijo, puntúa una sola vez en la vida.
+/// [clientEmittable]: `false` para los que solo deriva el backend.
+enum ProgressEventType {
+  lessonCompleted('lesson_completed', isDaily: false),
+  questionAnswered('question_answered', isDaily: true),
+  quizCompleted('quiz_completed', isDaily: true),
+  gameCompleted('game_completed', isDaily: true),
+  missionCompleted('mission_completed', isDaily: false, clientEmittable: false),
+  reportApproved('report_approved', isDaily: false, clientEmittable: false);
+
+  const ProgressEventType(
+    this.wireName, {
+    required this.isDaily,
+    this.clientEmittable = true,
+  });
+
+  /// Valor de `type` en `POST /events` y en `progress_events`.
+  final String wireName;
+  final bool isDaily;
+  final bool clientEmittable;
+}
+
+/// Hecho inmutable "el usuario completó X": el idioma entre módulos
+/// (DATA_MODEL.md, ProgressEvent).
+///
+/// El cliente nunca envía puntos: solo el hecho. El backend recalcula todo y la
+/// idempotencia del sistema descansa en [id], que es determinista.
+final class ProgressEvent {
+  const ProgressEvent._({
+    required this.id,
+    required this.uid,
+    required this.type,
+    required this.refId,
+    required this.payload,
+    required this.clientCreatedAt,
+  });
+
+  /// Crea un evento emitido por la app y calcula su ID determinista.
+  ///
+  /// [clientCreatedAt] es la hora local del dispositivo: de ella sale la
+  /// fecha del sufijo de los eventos diarios.
+  factory ProgressEvent.create({
+    required String uid,
+    required ProgressEventType type,
+    required String refId,
+    Map<String, Object?> payload = const {},
+    required DateTime clientCreatedAt,
+  }) {
+    if (!type.clientEmittable) {
+      throw ArgumentError.value(
+        type,
+        'type',
+        'Solo el backend emite este tipo de evento',
+      );
+    }
+    return ProgressEvent._(
+      id: buildId(uid: uid, type: type, refId: refId, date: clientCreatedAt),
+      uid: uid,
+      type: type,
+      refId: refId,
+      payload: Map.unmodifiable(payload),
+      clientCreatedAt: clientCreatedAt,
+    );
+  }
+
+  final String id;
+  final String uid;
+  final ProgressEventType type;
+  final String refId;
+  final Map<String, Object?> payload;
+  final DateTime clientCreatedAt;
+
+  /// `{uid}_{refId}_{type}` y, si el tipo es diario, `_{yyyymmdd}`.
+  ///
+  /// Lanza [ArgumentError] si [uid] o [refId] están vacíos o contienen `/`
+  /// (no serían un ID de documento válido en Firestore).
+  static String buildId({
+    required String uid,
+    required ProgressEventType type,
+    required String refId,
+    required DateTime date,
+  }) {
+    _checkSegment(uid, 'uid');
+    _checkSegment(refId, 'refId');
+    final base = '${uid}_${refId}_${type.wireName}';
+    return type.isDaily ? '${base}_${_yyyymmdd(date)}' : base;
+  }
+
+  static void _checkSegment(String value, String name) {
+    if (value.isEmpty || value.contains('/')) {
+      throw ArgumentError.value(value, name, 'Vacío o contiene "/"');
+    }
+  }
+
+  static String _yyyymmdd(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}'
+      '${date.month.toString().padLeft(2, '0')}'
+      '${date.day.toString().padLeft(2, '0')}';
+}

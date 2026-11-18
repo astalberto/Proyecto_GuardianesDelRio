@@ -2,6 +2,8 @@
 
 Esta estructura representa la organización de las páginas (pantallas) y componentes principales para una aplicación interactiva basada en el análisis urbano de los ríos Malacatos y Zamora.
 
+> **Nota (2026-11-17):** este árbol organiza el **contenido del periódico** por zonas y sectores; es material fuente. La navegación de la app la define [ESTANDAR_DE_DISENO.md](ESTANDAR_DE_DISENO.md) §13, y sus rutas implementadas están en [TRAZABILIDAD.md](TRAZABILIDAD.md) §4.
+
 ## 🌳 Mapa del Sitio (Sitemap)
 
 *   **🏠 Inicio (Home)**

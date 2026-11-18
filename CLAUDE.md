@@ -27,6 +27,7 @@ App móvil educativa sobre los ríos de Loja (Ecuador). Equipo universitario de 
 - `docs/architecture/TESTING_DEPLOYMENT.md` — qué testear por capa, CI, despliegue.
 - `docs/adr/` — decisiones tomadas; una decisión nueva ⇒ ADR nuevo.
 - `docs/Reparto.md` — fases F0–F5 y dueños; `docs/requerimientos_app_guardianes_del_rio.md` — RF/RNF.
+- `docs/TRAZABILIDAD.md` — matriz requerimiento → historia → diseño → código → pruebas: estado de cada historia, rutas de la app y desviaciones respecto a estos documentos.
 
 ## Reglas arquitectónicas obligatorias (se verifican en revisión de código)
 
@@ -47,6 +48,8 @@ App móvil educativa sobre los ríos de Loja (Ecuador). Equipo universitario de 
 - Código y nombres de clases en inglés; docs y UI en español.
 - Tests mínimos por historia: use case feliz + 1 error, y ViewModel con lógica (mocktail, ProviderContainer overrides). Backend: pytest, con test de idempotencia obligatorio si se tocan reglas de puntos.
 - Al tocar módulo ajeno: solo con revisión del dueño (tabla en CONTRIBUTING.md).
+- Composición (ADR-0012, propuesta): `features/X/X_providers.dart` crea repositorios y use cases, y los ViewModels solo leen sus providers de use case; `core/navigation/app_router.dart` es el único archivo de `core/` que importa features (sus pantallas). Son las únicas excepciones a las reglas de imports.
+- Al terminar un trabajo: actualizar `docs/TRAZABILIDAD.md`, marcar el avance en el plan y el "Estado actual" de este archivo; una decisión nueva ⇒ ADR (0009 y 0010 reservados para D1 y D3).
 
 ## Comandos
 
@@ -54,6 +57,7 @@ App móvil educativa sobre los ríos de Loja (Ecuador). Equipo universitario de 
 # App (desde guardianes_del_rio/)
 flutter pub get && flutter analyze && flutter test
 flutter run --dart-define=API_BASE_URL=http://localhost:8000 --dart-define=MAPBOX_TOKEN=<token>
+flutter run -d chrome                         # iterar UI sin emulador (sin config web de Firebase usa los fakes)
 # Backend (desde backend/)
 pip install -r requirements.txt && uvicorn app.main:app --reload && pytest
 # Firebase
@@ -63,6 +67,7 @@ firebase deploy --only firestore:rules        # solo desde main
 
 ## Estado actual
 
-- `guardianes_del_rio/`: base de `core/` (Failure, AppConfig, AppUser, ProgressEvent + test), 11 carpetas de features solo con README (las subcarpetas `domain/data/presentation` se crean con la primera pieza), `assets/{logos,icons,images}` declarado en el pubspec. Sin dependencias externas todavía. Aún conserva las carpetas `windows/`, `linux/` y `macos/` del scaffold (se quitan en el Sprint 1); `web/` se mantiene para desarrollo.
-- `backend/`, `firebase/` y `.github/workflows/` aún no existen: se crean en el Sprint 1 siguiendo PROJECT_STRUCTURE.md.
+- `guardianes_del_rio/`: conectada al proyecto Firebase `dev` (`firebase_core`, `cloud_firestore`) y con `flutter_riverpod`, `go_router` y `mocktail` (dev). `core/` tiene `AppConfig`, `Failure` y `appRetryPolicy` (`error/`), `Zone` (`domain/entities/`), `ProgressEvent` con su ID determinista (`domain/events/`), `navigation/` (router con el árbol del estándar §13, una rama por pestaña y pantallas provisionales `PlaceholderScreen` que cada dueño reemplaza), `widgets/` (`ScreenHeader`, `SectionTitle`, `Mascot` provisional y los estados de carga/vacío/error con `AsyncValueView`) y `utils/formatters.dart`. `learning`, `games` y `missions` tienen entidades, contratos, `Fake…Repository` con contenido del periódico, use cases, ViewModels y sus hubs reales (Explora, Zona de juegos, Misiones ambientales), con la composición en `*_providers.dart`; las demás features aún no existen. Los tests de widgets montan la app con `test/helpers/pump_app.dart` (360 de ancho, texto al 130 %). En web, `main.dart` arranca sin Firebase mientras no exista su config (F0.1). Todavía no hay `AppUser` ni `core/theme/` (F0.2). Aún conserva `windows/`, `linux/` y `macos/` del scaffold (se quitan en el Sprint 1); `web/` se mantiene para desarrollo.
+- `firebase/` tiene reglas, tests de reglas y seeds del periódico (propuesta de DATA_MODEL §4, pendiente de aprobar); `backend/` solo `requirements.txt` y el script de seed. `.github/workflows/` aún no existe.
 - Brechas abiertas entre el estándar de diseño y la arquitectura: tótems QR y canjes no están todavía en DATA_MODEL ni en API_CONTRACTS (decisiones D1 y D6 del plan).
+- Pendientes de aprobación de los tres: contratos de F0.4 (API_CONTRACTS §2.1), ADR-0011 y ADR-0012, y la enmienda E-01 del estándar. Avance por historia y desviaciones: `docs/TRAZABILIDAD.md`.
