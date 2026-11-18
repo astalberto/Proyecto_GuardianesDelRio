@@ -105,7 +105,7 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **Atributos:** `id`, `name`, `type` (`trivia`|`word_search`|`maze`|`crossword`|`detective`|`catch_trash`), `zone?`, `configJson` (datos del juego: palabras, grilla…), `pointsRule`, `published`.
 - **ID:** slug (`sopa-letras-sur`).
 - **Persistencia:** `games/{gameId}`; el `configJson` permite agregar niveles sin republicar la app (RNF-09).
-- **En el cliente (Sprint 2):** `GameConfig` es sellado y su variante es el tipo de juego: `TriviaConfig(lessonId)` usa las preguntas de esa lección y emite `quiz_completed` con `refId` = `lessonId`; `WordSearchConfig(words, grid)`; `CrosswordConfig(clues)`. `pointsRule` y `published` no llegan al cliente. Cómo se guarda en Firestore sigue abierto (conflicto 2 de §4). Código: `features/games/domain/entities/game.dart`.
+- **En el cliente (ADR-0018):** `Game` es la página de una zona y contiene `GameActivity[]`, cada una con su `type` y, si la app usa sus datos, un `GameConfig`: `TriviaConfig(lessonId)` usa las preguntas de esa lección y emite `quiz_completed` con `refId` = `lessonId`; `WordSearchConfig(words, grid)`; `CrosswordConfig(clues)`. `pointsRule` y `published` no llegan al cliente. Código: `features/games/domain/entities/game.dart`.
 
 ### Progress
 - **Responsabilidad:** estado de avance del usuario.
@@ -227,7 +227,7 @@ Todos los documentos llevan `updatedAt` (timestamp del servidor). `dataQuality` 
 ### Conflictos con este documento a resolver antes de aprobar
 
 1. **Sector:** §1 lo define como subcolección `rivers/{riverId}/sectors/{sectorId}` con ID slug (`capuli-ii`) y `zone` ∈ `south|center|north`. La propuesta lo deja en una colección `sectors` de primer nivel con ID del periódico (`A1`) y `zoneId` ∈ `sur|centro|norte`, porque un sector puede tocar varios ríos (`rivers[]`). Hay que elegir uno y actualizar §0, §1 y §2. El enum `Zone` del cliente (`core/domain/entities/zone.dart`) ya usa los IDs `sur`, `centro` y `norte` del seed; si se elige §1, solo cambia ese mapeo.
-2. **Game (dueño: Josué):** §1 define `games/{gameId}` con `name`, `type`, `configJson`, `pointsRule`, `published`. Los juegos del periódico son "páginas de actividades" (`activities[]`) sin `pointsRule` ni `published`. Opciones: (a) unificar el esquema agregando `activities[]`, `pointsRule` y `published`, o (b) renombrar los editoriales (ej. `zone_activities`). Mientras se decide, el cliente modela los juegos jugables con `GameConfig` (Game en §1), independiente de cómo se guarden.
+2. **Game (dueño: Josué):** §1 define `games/{gameId}` con `name`, `type`, `configJson`, `pointsRule`, `published`. Los juegos del periódico son "páginas de actividades" (`activities[]`) sin `pointsRule` ni `published`. Opciones: (a) unificar el esquema agregando `activities[]`, `pointsRule` y `published`, o (b) renombrar los editoriales (ej. `zone_activities`). El cliente ya sigue la opción (a) en su forma (ADR-0018, en revisión); `pointsRule` y `published` siguen sin definirse.
 3. **Species:** §1 tiene una colección `species` con N–N hacia Sector (`speciesIds[]`); la propuesta embebe las especies en cada sector. Se puede extraer a `species` más adelante si hace falta reutilizarlas.
 4. **Reglas:** `firebase/firestore.rules` de esta rama solo cubre estas 4 colecciones (lectura autenticada, sin escritura). La matriz completa de SECURITY.md §3 sigue pendiente.
 5. **Privacidad (LOPDP / regla 7):** los sectores B2 y C3 incluyen nombres de menores (Brithany, 17; José Miguel, 10). Falta el consentimiento antes de cualquier carga a prod.
