@@ -20,7 +20,7 @@ Los IDs son fijos para que el seed sea idempotente (`set()` sobrescribe en lugar
 
 ## Capa de la app (`app/`)
 
-`app/` guarda lo que el periódico no trae: ubicación y textos de nivel 1 de cada sector, ríos, trazado (OpenStreetMap) y reglas provisionales de Gotas XP. **No se sube a Firestore**: `backend/scripts/export_app_content.py` la combina con este seed y genera `guardianes_del_rio/assets/content/` (ADR-0015).
+`app/` guarda lo que el periódico no trae: ubicación y textos de nivel 1 de cada sector, ríos, trazado (OpenStreetMap), reglas provisionales de Gotas XP y, en `game_overlay.json`, los textos de la Zona de juegos y la lección de cada trivia. **No se sube a Firestore**: `backend/scripts/export_app_content.py` la combina con este seed y genera `guardianes_del_rio/assets/content/` (ADR-0015).
 
 ## Esquema de `sectors/{id}`
 
@@ -36,7 +36,7 @@ Campos comunes:
 | `services.proximity[]` | map[] | `service` (enum), `label`, `walkMin`, `driveMin`. **`0.5` = "menos de 1 minuto"** |
 | `services.landmarks` | string[] | Lugares de referencia que aparecen en los mapas |
 | `species[]` | map[] | `commonName`, `scientificName` (nullable), `kind` ∈ `flora`/`fauna`, `origin` ∈ `nativa`/`introducida`/`cultivada`/null, opcional `heightM` |
-| `testimonies[]` | map[] | `author` (nullable), `age` (nullable), `quote`, opcionales `role`, `topic` |
+| `testimonies[]` | map[] | `author` (nullable), `age` (nullable), `quote`, opcionales `role`, `topic`. **Menores de edad:** `author` es un alias y, en lugar de `age`, va `ageRange` (`child` o `teen`) |
 | `dataQuality.needsReview` | string[] | Pendientes a verificar con el equipo de arquitectura. **No mostrar en la app.** |
 | `source.pages` | string[] | Código de página del periódico |
 
@@ -57,7 +57,7 @@ Enum `service`: `market`, `health_center`, `public_high_school`, `private_high_s
 
 ## Pendientes principales de revisión
 
-1. **Menores de edad con nombre**: Brithany (17 años, B2) y José Miguel (10 años, C3). Confirmar consentimiento antes de mostrar sus nombres (LOPDP).
+1. **Menores de edad**: sus testimonios en B2 y C3 ya van con alias y rango de edad (LOPDP). Los validadores rechazan una edad exacta menor de 18. Falta recargar `dev`, que todavía guarda la versión anterior.
 2. Tablas de proximidad repetidas en el original: **C6 = B2** y **C5 = C2**. Además, C5 y C6 se contradicen en la cobertura de servicios del mismo barrio.
 3. Errores que están en el propio periódico y se dejaron tal cual: B2 dice "río Zamora y río Catamayo"; C4 habla del "río Malacatos" en Motupe y Comil; la población de C1 parece ser la de toda la ciudad.
 4. Quiz A5, pregunta 2: ninguna opción es claramente correcta.

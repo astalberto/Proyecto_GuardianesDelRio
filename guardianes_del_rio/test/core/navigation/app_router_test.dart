@@ -76,7 +76,7 @@ void main() {
       AppRoutes.trivia('leccion-malacatos-1'):
           'El río Malacatos y el parque La Tebaida',
       AppRoutes.triviaResult('leccion-malacatos-1'): 'Resultado de trivia',
-      AppRoutes.game('sopa-letras-sur'): 'Minijuego',
+      AppRoutes.game('A5-wordsearch'): 'Minijuego',
       AppRoutes.profile: 'Perfil y progreso',
       AppRoutes.badges: 'Premios e insignias',
       AppRoutes.ranking: 'Ranking',

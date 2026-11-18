@@ -201,7 +201,7 @@ GoRoute _playRoutes() => GoRoute(
           TriviaResultScreen(lessonId: state.pathParameters['quizId']!),
     ),
     _soon(
-      'minijuego/:gameId',
+      'minijuego/:activityId',
       overline: 'Jugar',
       title: 'Minijuego',
       message: 'Este juego todavía no está disponible. ¡Ya casi llega!',

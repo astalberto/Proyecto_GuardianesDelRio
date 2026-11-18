@@ -257,8 +257,8 @@
   ],
   "testimonies": [
     {
-      "author": "Brithany",
-      "age": 17,
+      "author": "Joven que emprende en el barrio",
+      "ageRange": "teen",
       "topic": "comercio",
       "quote": "Nos vemos afectados los emprendedores cuando se desborda el río, ya que afecta a nuestros productos y se suspenden nuestras actividades."
     },
@@ -284,7 +284,7 @@
   "dataQuality": {
     "needsReview": [
       "Texto original: 'el río Zamora y el río Catamayo'. Los ríos que atraviesan Loja según el resto del periódico son Malacatos y Zamora; se dejó tal cual, confirmar con el equipo.",
-      "Testimonio de Brithany (17 años): es menor de edad; confirmar consentimiento antes de publicar su nombre en la app (LOPDP).",
+      "Testimonio de una persona menor de edad: se publica con alias y rango de edad, sin su nombre (LOPDP).",
       "Proximidad: 70 min a pie al mercado y 110 min al centro, impreso así en el original; los mismos valores aparecen en C6.",
       "Cita de Wilson Cabrera: dice 'ser conscientes de contaminar el río y cuidarlo'; probablemente quiso decir 'de no contaminar'. Se dejó como en el original."
     ]

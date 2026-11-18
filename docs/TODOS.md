@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-18, al abrir el sprint de estabilización.
+> **Última actualización:** 2026-11-18, al cerrar el trabajo de código del sprint de estabilización.
 
 ---
 
@@ -35,10 +35,10 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 
 - [ ] **Debe, día 1:** rotar las claves de Firebase `dev`, restringir las nuevas y eliminar las viejas; compartirlas por un canal privado
 - [ ] **Debe:** decidir cómo proteger `main`; hoy GitHub no lo permite en este repo privado. No hacerlo público mientras las claves viejas sigan activas
-- [ ] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`
+- [x] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`. *Pixel 8, §8.2.*
 - [x] **Debe:** tests de `home`, `auth` y `profile`
 - [x] **Debe:** `refId` por actividad en `game_completed`. *Hecho y probado ([ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md)); falta la aprobación de los tres.*
-- [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`
+- [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`. *Seeds y contenido de la app listos; **falta recargar `dev`**, que necesita credenciales y sigue con los datos anteriores.*
 - [ ] **Debe:** decidir D3 y D10, con Cody
 
 ### Cody
@@ -46,14 +46,14 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [ ] **Debe:** `.github/workflows/ci.yml` con app, contenido y reglas; `CODEOWNERS`
 - [x] **Debe:** confirmar Mapbox en un teléfono y corregir lo que falle. *Probado en un Pixel 8 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.1).*
 - [x] **Debe:** apagar la telemetría de Mapbox en Android. *Comprobado en el Pixel 8: el SDK queda en `TurnstileEventsOnly`.*
-- [ ] **Debe:** tests de `map`, `rivers` y `RiverRepositoryImpl`
+- [x] **Debe:** tests de `map`, `rivers` y `RiverRepositoryImpl`
 - [ ] **Debería:** FastAPI con `/healthz`, `Dockerfile` y `pytest`
 - [ ] **Debería:** tests del validador del seed
 
 ### Josué
 
-- [ ] **Debe:** rediseñar `Game` para varias actividades
-- [ ] **Debe:** exportar los juegos a `assets/content/` y sacar su contenido de `fake_game_repository.dart`
+- [x] **Debe:** rediseñar `Game` para varias actividades. *Hecho y probado ([ADR-0018](adr/0018-juegos-como-paginas-con-actividades.md)); falta la aprobación de los tres.*
+- [x] **Debe:** exportar los juegos a `assets/content/` y sacar su contenido de `fake_game_repository.dart`
 - [ ] **Debería:** decidir el modelo de lecciones, con ADR
 - [ ] **Debería:** repetir el recorrido en un Android de gama básica y a 360 de ancho
 
@@ -67,7 +67,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 
 Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (cierre, 2026-11-18). **Estados:** ✅ hecho · 🟡 parcial · ⏳ pendiente.
 
-**Verificado al 2026-11-18:** `flutter analyze` sin observaciones, 67 tests en verde, `flutter build web` correcto y capturas de las pantallas nuevas a 360 de ancho con el texto al 130 %. El 2026-11-17 se vieron en el Pixel 8 Inicio, Mapa y Perfil. **No verificado en el teléfono:** el mapa real de Mapbox (en esa prueba salió el respaldo esquemático porque el token del `.env` estaba mal copiado y Mapbox respondía 403; ya funciona en el Pixel 8, [TRAZABILIDAD](TRAZABILIDAD.md) §8.1), Bienvenida, las fichas de río y de sector, y todo lo del cierre. Las rutas de esas pantallas sí pasan en los tests.
+**Verificado al 2026-11-18:** `flutter analyze` sin observaciones, 163 tests en verde, contenido al día, APK `debug` y `release` arm64 compiladas y recorrido completo en un Pixel 8 con Mapbox real ([TRAZABILIDAD](TRAZABILIDAD.md) §8). **Sin probar:** Android de gama básica, TalkBack e iOS.
 
 ### Por sprint
 
@@ -97,7 +97,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 - [x] Perfil básico, con insignias y ranking
 - [x] Estados de carga, vacío y error
 - [x] Funcionalidad previa conservada
-- [ ] Recorridos principales probados de punta a punta en el teléfono (probados en tests de flujo)
+- [x] Recorridos principales probados de punta a punta en el teléfono (Pixel 8, TRAZABILIDAD §8.2)
 
 ### Siguiente, en orden
 
@@ -199,21 +199,11 @@ el plan manda.
 
 **Context:** `guardianes_del_rio/lib/features/games/domain/entities/game.dart` modela `Game{id, title, description, config, zone}` con `config` como clase sellada (`TriviaConfig`, `WordSearchConfig`, `CrosswordConfig`). `FakeGameRepository` resuelve el desajuste inventando un `Game` por actividad, con ids que **no existen en el seed** (`sopa-letras-sur`, `trivia-malacatos`) en lugar de `A5` más el `id` de la actividad. Cuando el repositorio real reemplace al fake, esos ids cambian — y con ellos el `refId` de `game_completed`, que es contrato de los tres. Las actividades del seed **ya traen `id`**, así que el arreglo es de forma, no de datos. Empezar por `firebase/seeds/games.json` y contar: 3 documentos, 14 actividades, 13 tipos.
 
+**Estado (2026-11-18):** implementado en [ADR-0018](adr/0018-juegos-como-paginas-con-actividades.md). Falta la aprobación de los tres.
+
 **Effort:** M
 **Priority:** P0
 **Depends on:** None (pero fijar esto antes de escribir el repositorio real de Firestore)
-
-### El contenido del periódico está duplicado dentro del código Dart
-
-**What:** Sacar el contenido literal de `FakeGameRepository` y dejar que los fakes lean del seed o de un fixture generado desde él.
-
-**Why:** `fake_game_repository.dart` copia las 12 palabras y las 13 filas completas de la grilla de la sopa de letras desde `firebase/seeds/games.json`. Es una tercera copia de la misma verdad, además del seed y de Firestore. Si la grilla se corrige en el periódico, la copia en Dart no se entera y nadie lo nota.
-
-**Context:** El fake está bien como andamiaje y lo dice en su propio comentario ("datos simulados"), pero es exactamente el patrón de divergencia que el trabajo de estandarización vino a cerrar. Opción más barata: un fixture JSON en `test/` o `assets/` generado desde `firebase/seeds/` y leído por el fake, de modo que exista un solo origen. Ver el ADR-0014 cuando se escriba.
-
-**Effort:** S
-**Priority:** P0
-**Depends on:** El rediseño de `Game` de arriba
 
 ### Decidir si las lecciones son una colección propia o una vista sobre los sectores
 
@@ -395,6 +385,30 @@ el plan manda.
 
 ## Producto
 
+### Alinear las pantallas con las capturas aprobadas de Figma
+
+**What:** Revisar con el equipo las diferencias entre la app y las capturas de Figma, y decidir cuáles se llevan a la app.
+
+**Why:** La navegación y el flujo coinciden, pero faltan piezas de Inicio, Zona de juegos, Perfil y Reportes. La lista está en [TRAZABILIDAD](TRAZABILIDAD.md) §8.3.
+
+**Context:** La captura de Zona de juegos usa "pts" y la pestaña Misiones, que contradicen D9 y D2, así que hay que corregirla en Figma. Lo demás depende de D1, D5, D6, la firma de fotos y la moderación.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** D1, D5 y D6
+
+### Traducir los textos del sistema para el lector de pantalla
+
+**What:** Cargar las traducciones de Material en español (`flutter_localizations`).
+
+**Why:** En el Pixel 8 el lector de accesibilidad recibe textos en inglés, como "500 characters remaining" en el contador del reporte y "Dismiss" en las hojas inferiores (RNF-05 y RNF-06).
+
+**Context:** Lo descubrió el recorrido en el teléfono. Conviene probarlo junto con TalkBack, que sigue pendiente.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** None
+
 ### Lugares de interés cerca de los ríos en el mapa
 
 **What:** Mostrar en el mapa parques y otros lugares interesantes cercanos a los ríos, con una ficha breve al tocarlos.
@@ -435,15 +449,15 @@ el plan manda.
 
 ## Privacidad y cumplimiento
 
-### Nombres de menores en los sectores B2 y C3
+### La transcripción del periódico todavía nombra a una persona menor
 
-**What:** Conseguir el consentimiento o seudonimizar antes de cualquier carga a producción.
+**What:** Decidir si se redacta ese nombre en `docs/PERIÓDICO GENERAL TALLER URBANO ARQUITECTÓNICO (2).md` (línea 1082).
 
-**Why:** Los testimonios de B2 y C3 incluyen nombres y edades de menores (Brithany, 17; José Miguel, 10). La regla 7 del `CLAUDE.md` y la LOPDP de Ecuador exigen minimización de datos de menores, y nada público sin moderación.
+**Why:** Los seeds y la app ya no lo traen, pero el repositorio sigue guardándolo en esa transcripción y en el historial de git, que no se reescribe (regla 7).
 
-**Context:** **Bloquea la carga a producción**, no la de desarrollo. Dos salidas: consentimiento firmado de los representantes, o reemplazar el nombre por un alias conservando la edad en rango ("una joven de 17"). La segunda no necesita trámite y no le quita nada al testimonio. Está listado desde el inicio en `firebase/seeds/README.md` entre los pendientes de revisión.
+**Context:** El archivo es la copia fiel del periódico, por eso no se cambió sin decidirlo. Conviene resolverlo antes de abrir el repositorio o compartirlo fuera del equipo.
 
-**Effort:** S (seudonimizar) / M (consentimiento)
+**Effort:** S
 **Priority:** P1
 **Depends on:** None
 
@@ -474,3 +488,27 @@ _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregan
 **Depends on:** None
 
 **Cerrado:** 2026-11-18, rama `feature/mvp-cierre`.
+
+### El contenido del periódico está duplicado dentro del código Dart
+
+**What:** Sacar el contenido literal de `FakeGameRepository` y dejar que los fakes lean del seed o de un fixture generado desde él.
+
+**Why:** `fake_game_repository.dart` copia las 12 palabras y las 13 filas completas de la grilla de la sopa de letras desde `firebase/seeds/games.json`. Es una tercera copia de la misma verdad, además del seed y de Firestore. Si la grilla se corrige en el periódico, la copia en Dart no se entera y nadie lo nota.
+
+**Context:** El fake está bien como andamiaje y lo dice en su propio comentario ("datos simulados"), pero es exactamente el patrón de divergencia que el trabajo de estandarización vino a cerrar. Opción más barata: un fixture JSON en `test/` o `assets/` generado desde `firebase/seeds/` y leído por el fake, de modo que exista un solo origen. Ver el ADR-0014 cuando se escriba.
+
+**Effort:** S
+**Priority:** P0
+**Depends on:** El rediseño de `Game` de arriba
+
+**Cerrado:** 2026-11-18, rama `feature/games-modelo-actividades`: `FakeGameRepository` salió de `lib/` y los juegos se leen de `assets/content/games.json`.
+
+### Nombres de menores en los sectores B2 y C3
+
+**What:** Seudonimizar a las dos personas menores de edad citadas en los testimonios antes de cualquier carga a producción.
+
+**Why:** La regla 7 del `CLAUDE.md` y la LOPDP de Ecuador exigen minimización de datos de menores, y nada público sin moderación.
+
+**Context:** De las dos salidas posibles (consentimiento firmado o alias con rango de edad) se eligió el alias: no necesita trámite y conserva el testimonio.
+
+**Cerrado:** 2026-11-18, rama `feature/content-seudonimizar-menores`. Los seeds traen `author` como alias y `ageRange`, y los validadores rechazan una edad exacta menor de 18. La carga a `dev` sigue pendiente en el sprint de estabilización.

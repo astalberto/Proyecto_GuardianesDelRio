@@ -8,15 +8,9 @@ import 'package:guardianes_del_rio/features/games/games_providers.dart';
 import 'package:guardianes_del_rio/features/games/presentation/viewmodels/games_hub_viewmodel.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockGameRepository extends Mock implements GameRepository {}
+import '../../../helpers/fake_game_repository.dart';
 
-Game _game(String id, Zone? zone) => Game(
-  id: id,
-  title: id,
-  description: '',
-  zone: zone,
-  config: TriviaConfig(lessonId: id),
-);
+class _MockGameRepository extends Mock implements GameRepository {}
 
 void main() {
   late _MockGameRepository repository;
@@ -38,19 +32,56 @@ void main() {
   }
 
   test('agrupa por zona en el orden del río, sin secciones vacías', () async {
+    when(() => repository.getGames(zone: any(named: 'zone')))
+        .thenAnswer((_) async => sampleGames().reversed.toList());
+
+    final sections = await load();
+
+    expect(sections.map((s) => s.zone), [Zone.south, Zone.north]);
+    expect(sections.last.activities.map((a) => a.id), [
+      'C7-true-false',
+      'C7-crossword',
+      'C7-match',
+    ]);
+  });
+
+  test('separa lo que se juega de lo que llega pronto', () async {
+    when(() => repository.getGames(zone: any(named: 'zone')))
+        .thenAnswer((_) async => sampleGames());
+
+    final south = (await load()).first;
+
+    expect(south.playable.map((a) => a.id), ['A5-quiz']);
+    expect(south.comingSoon.map((a) => a.id), ['A5-wordsearch']);
+  });
+
+  test('reúne las actividades de dos páginas de la misma zona', () async {
+    GameActivity trivia(String id) => GameActivity(
+      id: id,
+      type: GameActivityType.quiz,
+      title: id,
+      config: TriviaConfig(lessonId: id),
+    );
     when(() => repository.getGames(zone: any(named: 'zone'))).thenAnswer(
       (_) async => [
-        _game('norte-1', Zone.north),
-        _game('libre', null),
-        _game('sur-1', Zone.south),
-        _game('norte-2', Zone.north),
+        Game(
+          id: 'A',
+          zone: Zone.south,
+          title: 'A',
+          activities: [trivia('A-1')],
+        ),
+        Game(
+          id: 'B',
+          zone: Zone.south,
+          title: 'B',
+          activities: [trivia('B-1')],
+        ),
       ],
     );
 
     final sections = await load();
 
-    expect(sections.map((s) => s.zone), [Zone.south, Zone.north, null]);
-    expect(sections[1].games.map((g) => g.id), ['norte-1', 'norte-2']);
+    expect(sections.single.activities.map((a) => a.id), ['A-1', 'B-1']);
   });
 
   test('expone el error del repositorio como AsyncError', () async {

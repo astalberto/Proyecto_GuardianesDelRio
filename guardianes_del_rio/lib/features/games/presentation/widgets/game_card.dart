@@ -10,27 +10,25 @@ import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
 import '../../domain/entities/game.dart';
 
-/// Tarjeta de un juego en la Zona de juegos. Las trivias se juegan; los
-/// minijuegos del periódico (fase 2 en RF-06) dicen en texto que llegan
-/// pronto y abren su pantalla de "próximamente".
-class GameCard extends StatelessWidget {
-  const GameCard({
+/// Tarjeta de una trivia que ya se puede jugar.
+class PlayableGameCard extends StatelessWidget {
+  const PlayableGameCard({
     super.key,
-    required this.game,
+    required this.activity,
     required this.onTap,
     this.rewardPoints,
   });
 
-  final Game game;
+  final GameActivity activity;
   final VoidCallback onTap;
 
-  /// Gotas XP que da terminarlo, según las reglas del backend (D6).
+  /// Gotas XP que da terminarla, según las reglas del backend (D6).
   final int? rewardPoints;
 
   @override
   Widget build(BuildContext context) {
-    final playable = isPlayable(game);
     final reward = rewardPoints;
+    final description = activity.description;
     return GdrCard.compact(
       onTap: onTap,
       child: Column(
@@ -40,28 +38,59 @@ class GameCard extends StatelessWidget {
             spacing: AppSpace.xs,
             runSpacing: AppSpace.xs,
             children: [
-              GdrChip(gameTypeLabel(game.config)),
-              if (!playable)
-                const GdrChip(
-                  'Próximamente',
-                  variant: GdrChipVariant.locked,
-                  icon: AppIcons.lock,
-                )
-              else if (reward != null && reward > 0)
+              const GdrChip('Trivia'),
+              if (reward != null && reward > 0)
                 GdrChip(formatReward(reward), variant: GdrChipVariant.reward),
             ],
           ),
           const SizedBox(height: AppSpace.sm),
-          Text(game.title, style: AppText.titleTile),
-          const SizedBox(height: AppSpace.xxs),
-          Text(game.description, style: AppText.body),
-          if (playable) ...[
-            const SizedBox(height: AppSpace.sm),
-            Text(
-              'Jugar →',
-              semanticsLabel: 'Jugar',
-              style: AppText.label.copyWith(color: AppColors.teal),
-            ),
+          Text(activity.title, style: AppText.titleTile),
+          if (description != null) ...[
+            const SizedBox(height: AppSpace.xxs),
+            Text(description, style: AppText.body),
+          ],
+          const SizedBox(height: AppSpace.sm),
+          Text(
+            'Jugar →',
+            semanticsLabel: 'Jugar',
+            style: AppText.label.copyWith(color: AppColors.teal),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tarjeta compacta de un minijuego que todavía no se puede jugar (fase 2 en
+/// RF-06): lo dice en texto y abre su pantalla de "próximamente".
+class ComingSoonGameCard extends StatelessWidget {
+  const ComingSoonGameCard({
+    super.key,
+    required this.activity,
+    required this.onTap,
+  });
+
+  final GameActivity activity;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final description = activity.description;
+    return GdrCard.compact(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const GdrChip(
+            'Próximamente',
+            variant: GdrChipVariant.locked,
+            icon: AppIcons.lock,
+          ),
+          const SizedBox(height: AppSpace.sm),
+          Text(activity.title, style: AppText.titleTile),
+          if (description != null) ...[
+            const SizedBox(height: AppSpace.xxs),
+            Text(description, style: AppText.body),
           ],
         ],
       ),
@@ -69,17 +98,8 @@ class GameCard extends StatelessWidget {
   }
 }
 
-/// Por ahora solo las trivias se pueden jugar.
-bool isPlayable(Game game) => game.config is TriviaConfig;
-
-String gameTypeLabel(GameConfig config) => switch (config) {
-  TriviaConfig() => 'Trivia',
-  WordSearchConfig() => 'Sopa de letras',
-  CrosswordConfig() => 'Crucigrama',
-};
-
-/// Pantalla del juego: la trivia tiene su propia ruta.
-String gameLocation(Game game) => switch (game.config) {
+/// Pantalla de la actividad: la trivia tiene su propia ruta.
+String gameActivityLocation(GameActivity activity) => switch (activity.config) {
   TriviaConfig(:final lessonId) => AppRoutes.trivia(lessonId),
-  _ => AppRoutes.game(game.id),
+  _ => AppRoutes.game(activity.id),
 };

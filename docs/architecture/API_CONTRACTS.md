@@ -103,7 +103,7 @@ abstract interface class NotificationRepository {
 |---|---|---|
 | `LessonRepository` | `FakeLessonRepository` (lecciones del periódico, sin revisión docente) | `features/learning/data/repositories/` |
 | `QuizRepository` | `QuizRepositoryImpl`: emite `quiz_completed` por `ProgressEventRepository` | `features/learning/data/repositories/quiz_repository_impl.dart` |
-| `GameRepository` | `FakeGameRepository` | `features/games/data/repositories/` |
+| `GameRepository` | `GameRepositoryImpl`: lee `assets/content/games.json` (ADR-0018) | `features/games/data/repositories/` |
 | `ProgressEventRepository` | `SimulatedProgressRepository` (ADR-0015) | `core/data/progress/` |
 | `ReportRepository` | `LocalReportRepository`: guarda en el teléfono, en "Recibido" | `features/reports/data/repositories/` |
 | `RankingRepository` | `SampleRankingRepository`: guardianes de muestra y los puntos reales del jugador | `features/gamification/data/repositories/` |
@@ -117,7 +117,8 @@ abstract interface class NotificationRepository {
 | `QuizSubmission` | `lessonId`, `answers[{questionId, selectedIndex}]`; sin puntaje | `features/learning/domain/entities/quiz.dart` |
 | `QuizResult` | `status` (`processed` · `duplicate` · `pending` si quedó en la cola offline), `pointsAwarded`, `totalPoints`, `newBadgeIds`, `completedMissionIds` (respuesta de §3.4) | `features/learning/domain/entities/quiz.dart` |
 | `Zone` | `south` (`sur`) · `center` (`centro`) · `north` (`norte`) | `core/domain/entities/zone.dart` |
-| `Game` | `id`, `title`, `description`, `zone?`, `config`: `TriviaConfig(lessonId)` · `WordSearchConfig(words, grid)` · `CrosswordConfig(clues)` | `features/games/domain/entities/game.dart` |
+| `Game` | Página de una zona: `id`, `zone`, `title`, `activities`, `closingPhrase?` | `features/games/domain/entities/game.dart` |
+| `GameActivity` | `id` (es el `refId` de `game_completed`), `type` (13 tipos), `title`, `description?`, `subtitle?`, `instructions?`, `requiresImage`, `sensitive`, `config?`: `TriviaConfig(lessonId)` · `WordSearchConfig(words, grid)` · `CrosswordConfig(clues)` | `features/games/domain/entities/game.dart` |
 | `MissionStatus` | Lo publica el backend: `id` (de la vigencia), `cadence` (daily · weekly · special), `title`, `eventType`, `refId?`, `rewardPoints`, `current`, `target`, `completed`, `startsAt`, `endsAt` | `core/domain/entities/player_progress.dart` |
 | `NewReport` / `Report` | `category` (trash · sewage · debris · smell · flood · landslide), `sectorId`, `sectorName`, `description?` (≤ 500); `Report` suma `id`, `createdAt` y `status` (received · in_review · approved · resolved · rejected). Sin GPS ni foto todavía | `features/reports/domain/entities/report.dart` |
 | `Ranking` / `RankingEntry` | `entries[{position, alias, points, isCurrentPlayer}]`, `isSample`; **sin uid** (regla 7). Los empates comparten puesto | `features/gamification/domain/entities/ranking.dart` |
