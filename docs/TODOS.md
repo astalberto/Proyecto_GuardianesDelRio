@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-18, al abrir el sprint de estabilización.
+> **Última actualización:** 2026-11-18, al cerrar el trabajo de código del sprint de estabilización.
 
 ---
 
@@ -35,7 +35,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 
 - [ ] **Debe, día 1:** rotar las claves de Firebase `dev`, restringir las nuevas y eliminar las viejas; compartirlas por un canal privado
 - [ ] **Debe:** decidir cómo proteger `main`; hoy GitHub no lo permite en este repo privado. No hacerlo público mientras las claves viejas sigan activas
-- [ ] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`
+- [x] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`. *Pixel 8, §8.2.*
 - [x] **Debe:** tests de `home`, `auth` y `profile`
 - [x] **Debe:** `refId` por actividad en `game_completed`. *Hecho y probado ([ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md)); falta la aprobación de los tres.*
 - [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`. *Seeds y contenido de la app listos; **falta recargar `dev`**, que necesita credenciales y sigue con los datos anteriores.*
@@ -67,7 +67,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 
 Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (cierre, 2026-11-18). **Estados:** ✅ hecho · 🟡 parcial · ⏳ pendiente.
 
-**Verificado al 2026-11-18:** `flutter analyze` sin observaciones, 67 tests en verde, `flutter build web` correcto y capturas de las pantallas nuevas a 360 de ancho con el texto al 130 %. El 2026-11-17 se vieron en el Pixel 8 Inicio, Mapa y Perfil. **No verificado en el teléfono:** el mapa real de Mapbox (en esa prueba salió el respaldo esquemático porque el token del `.env` estaba mal copiado y Mapbox respondía 403; ya funciona en el Pixel 8, [TRAZABILIDAD](TRAZABILIDAD.md) §8.1), Bienvenida, las fichas de río y de sector, y todo lo del cierre. Las rutas de esas pantallas sí pasan en los tests.
+**Verificado al 2026-11-18:** `flutter analyze` sin observaciones, 163 tests en verde, contenido al día, APK `debug` y `release` arm64 compiladas y recorrido completo en un Pixel 8 con Mapbox real ([TRAZABILIDAD](TRAZABILIDAD.md) §8). **Sin probar:** Android de gama básica, TalkBack e iOS.
 
 ### Por sprint
 
@@ -97,7 +97,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 - [x] Perfil básico, con insignias y ranking
 - [x] Estados de carga, vacío y error
 - [x] Funcionalidad previa conservada
-- [ ] Recorridos principales probados de punta a punta en el teléfono (probados en tests de flujo)
+- [x] Recorridos principales probados de punta a punta en el teléfono (Pixel 8, TRAZABILIDAD §8.2)
 
 ### Siguiente, en orden
 
@@ -384,6 +384,30 @@ el plan manda.
 ---
 
 ## Producto
+
+### Alinear las pantallas con las capturas aprobadas de Figma
+
+**What:** Revisar con el equipo las diferencias entre la app y las capturas de Figma, y decidir cuáles se llevan a la app.
+
+**Why:** La navegación y el flujo coinciden, pero faltan piezas de Inicio, Zona de juegos, Perfil y Reportes. La lista está en [TRAZABILIDAD](TRAZABILIDAD.md) §8.3.
+
+**Context:** La captura de Zona de juegos usa "pts" y la pestaña Misiones, que contradicen D9 y D2, así que hay que corregirla en Figma. Lo demás depende de D1, D5, D6, la firma de fotos y la moderación.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** D1, D5 y D6
+
+### Traducir los textos del sistema para el lector de pantalla
+
+**What:** Cargar las traducciones de Material en español (`flutter_localizations`).
+
+**Why:** En el Pixel 8 el lector de accesibilidad recibe textos en inglés, como "500 characters remaining" en el contador del reporte y "Dismiss" en las hojas inferiores (RNF-05 y RNF-06).
+
+**Context:** Lo descubrió el recorrido en el teléfono. Conviene probarlo junto con TalkBack, que sigue pendiente.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** None
 
 ### Lugares de interés cerca de los ríos en el mapa
 

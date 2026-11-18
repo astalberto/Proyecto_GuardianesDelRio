@@ -3,10 +3,10 @@
 > Une cada requerimiento con su historia, su diseño, su código y sus pruebas: qué está hecho, dónde y cómo se verificó. Complementa a [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) (cuándo), [Reparto.md](Reparto.md) (quién), [requerimientos_app_guardianes_del_rio.md](requerimientos_app_guardianes_del_rio.md) (qué) y [TODOS.md](TODOS.md) (qué quedó pendiente y por qué).
 >
 > **Cuándo se actualiza:** al cerrar cada trabajo (Definición de Hecho, [CONTRIBUTING.md](../CONTRIBUTING.md) §9) y al cerrar cada sprint (plan §9).
-> **Última actualización:** 2026-11-18 · cierre del MVP local (rama `feature/mvp-cierre`, sobre el MVP de `feature/mvp-ui`). El MVP funciona sin cuenta ni backend: contenido empaquetado, progreso simulado y reportes en el teléfono ([ADR-0015](adr/0015-mvp-local-con-contenido-empaquetado.md), [ADR-0016](adr/0016-cierre-del-mvp-local.md)).
+> **Última actualización:** 2026-11-18 · sprint de estabilización (rama `feature/docs-recorrido-telefono`). El MVP funciona sin cuenta ni backend: contenido empaquetado, progreso simulado y reportes en el teléfono ([ADR-0015](adr/0015-mvp-local-con-contenido-empaquetado.md), [ADR-0016](adr/0016-cierre-del-mvp-local.md)).
 
 **Estados:** ✅ hecho y probado · 🟡 parcial · ⏳ pendiente · ⛔ bloqueado (se dice por qué).
-Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2026-11-18:** 67 pruebas en verde (`flutter test`), `flutter analyze` sin observaciones, `flutter build web` correcto y capturas revisadas a 360 de ancho con el texto al 130 %. **No verificado en un teléfono** en este cierre (ver TODOS.md, "Avance del MVP").
+Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2026-11-18:** 163 pruebas en verde (`flutter test`), `flutter analyze` sin observaciones, contenido al día (`export_app_content.py --check`), APK `debug` y `release` arm64 compiladas y recorrido completo en un Pixel 8 (§8).
 
 ---
 
@@ -186,6 +186,9 @@ ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3); ADR-0014, para la
 | 20 | La telemetría de Mapbox se apaga desde `MainActivity.kt` con `TelemetryUtils.setEventsCollectionState(false)`, no con `MapTelemetry` | El plugin 3.35.0 no la expone en Dart y, en el SDK 11.35.0, `MapTelemetry` solo se obtiene de un `MapView` o de un proveedor interno; por dentro hace esa misma llamada | Plan §2.4 · §8.1 de este documento | Hecho en Android; falta iOS |
 | 21 | Componentes de formulario (§8.9), `BadgeTile` y `DesignSystemScreen` en `core/widgets/` | Los usan varias features; F0.2 pedía la pantalla de muestra | PROJECT_STRUCTURE §2 | Hecho |
 | 22 | La trivia no tiene vidas, aunque RF-06 y el Sprint 5 las piden | Sin rango de edad (D3) se aplica la regla de `child` del plan §2.3 y el criterio "sin presión" del §2.1; equivocarse muestra la respuesta correcta y se sigue | Plan, Sprint 5 | Pendiente: revisar con D3 (vidas que se recargan para `child`) |
+| 23 | `game_completed` se registra por actividad | Dos actividades del mismo juego compartían ID y la segunda no puntuaba | ADR-0017 · API_CONTRACTS §3.2 | Propuesta |
+| 24 | `Game` es la página de una zona y contiene actividades; los juegos salen de `assets/content/games.json` | El modelo anterior no podía cargar `A5`, `B4` ni `C7` | ADR-0018 · API_CONTRACTS §2.1 · DATA_MODEL | Propuesta |
+| 25 | Algunos textos del sistema se leen en inglés con el lector de pantalla | La app no carga las traducciones de Material | TODOS.md | Pendiente |
 
 ---
 
@@ -213,3 +216,36 @@ ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3); ADR-0014, para la
 | Telemetría apagada al abrir la app: el SDK informa `TurnstileEventsOnly` | ✅ | ✅ |
 
 Mapbox sigue enviando el evento de usuario activo con el que factura: no se puede apagar. La telemetría de iOS sigue pendiente.
+
+### 8.2 Recorrido completo en el Pixel 8 (2026-11-18)
+
+Se hizo dos veces: una antes de integrar las ramas y otra sobre el código final. La segunda repitió todo salvo la entrada por "Ya tengo cuenta escolar", las pestañas del sector, "Saber más", el álbum de insignias y el texto libre del reporte, que se vieron en la primera. La hoja de cuenta escolar se corrigió después y quedó cubierta por `welcome_test.dart`. Ninguna pasada tuvo cierres inesperados.
+
+| Paso | Qué se comprobó | Resultado |
+|---|---|---|
+| Bienvenida | "¡Empezar aventura!" y "Ya tengo cuenta escolar" entran a Inicio | ✅ |
+| Inicio | Avance, río destacado, mapa, reto diario, accesos y "Generar reporte" | ✅ |
+| Mapa | Lo de §8.1 | ✅ |
+| Río y sector | Detalle del río, ficha del sector, pestañas y vuelta con "atrás" | ✅ |
+| Lección | 4 pasos, "Saber más", preguntas, error amable y +186 Gotas XP con sus logros | ✅ |
+| Trivia y resultado | 3 preguntas, una fallada, +20 Gotas XP y revisión de respuestas | ✅ |
+| Zona de juegos | 2 trivias jugables y 8 minijuegos "Próximamente" | ✅ |
+| Misiones | Desde Inicio y desde Perfil, con el reto diario cumplido | ✅ |
+| Perfil | 206 Gotas XP, nivel 2, cifras, insignias y puesto 5 en el ranking | ✅ |
+| Reporte | Botón bloqueado hasta completar, teclado sin tapar el campo, confirmación y seguimiento | ✅ |
+| Reabrir la app | Conserva el avance y no repite la Bienvenida | ✅ |
+| APK `release` | Bienvenida, Mapbox, Zona de juegos y trivia abren, con la telemetría apagada | ✅ |
+
+**Sin probar:** Android de gama básica, TalkBack con el dispositivo e iOS.
+
+### 8.3 Diferencias con las capturas de Figma aprobadas
+
+Comparación con las pantallas compartidas el 2026-11-18. No se cambiaron en este sprint.
+
+| Pantalla | Figma | App | Motivo |
+|---|---|---|---|
+| Inicio | Caudal "En vivo" | Río destacado editorial | Sin proveedor de datos (D5) |
+| Zona de juegos | Métricas, desafío diario y retícula con dificultad | Trivias y retícula de minijuegos | Aún sin esos datos. La captura usa "pts" y la pestaña Misiones, contra D9 y D2 |
+| Perfil | "Puntos de juego" aparte de XP y "Mis contribuciones" | Gotas XP, cifras, insignias y accesos | Una sola economía (D9) |
+| Reportes | Foto, ajuste en el mapa y caso resuelto | Sector y descripción, en "Recibido" | Sin firma de fotos ni moderación |
+| Escáner y tótem | Pantallas completas | "Próximamente" | D1 sin decidir |

@@ -160,6 +160,8 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 
 **Fuera de este sprint:** Firebase Auth (F0.3), `POST /events`, lectura desde Firestore, minijuegos, tótems y fotos de reportes. El siguiente sprint arranca con F0.3.
 
+**Avance (2026-11-18):** Mapbox y su telemetría en Android, el recorrido en un Pixel 8, los tests de `map`, `rivers`, `home`, `auth` y `profile`, el `refId` por actividad, `Game` con actividades y los seudónimos de los seeds están hechos en ramas, sin aprobar ni fusionar. Faltan rotar las claves, proteger `main`, CI y `CODEOWNERS`, las aprobaciones, recargar `dev`, D3 y D10.
+
 ### Sprint 1 — Cimientos: repositorio, diseño y contratos (F0.1 · F0.2 · F0.4)
 
 **Objetivo:** cualquier integrante clona, compila y ve el sistema de diseño; cada módulo tiene sus contratos con datos falsos.
