@@ -78,9 +78,10 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **Relaciones:** 1–N `Question` (subcolección); opcional N–1 `River`/`Sector`; referenciada por `Mission` y `Progress`.
 - **Persistencia:** `lessons/{lessonId}` con steps **embebidos** (se leen siempre juntos; 1 lectura por lección). Preguntas en subcolección para poder reutilizarlas en trivias sin cargar la lección.
 - **Validaciones:** no publicable sin ≥1 step; solo admin/panel escribe.
+- **En el cliente:** `Lesson` y su proyección para listas `LessonSummary` (`features/learning/domain/entities/lesson.dart`). `published` no llega a la entidad: el DataSource solo trae lecciones publicadas.
 
 ### LessonStep (objeto embebido, no colección)
-- **Atributos:** `order`, `type` (`text`|`image`|`question_block`), `text?`, `imageUrl?`, `questionIds?`.
+- **Atributos:** `order`, `type` (`text`|`image`|`question_block`), `text?` (nivel 1 de lectura), `moreInfo?` (nivel 2, "Saber más"; plan §2.2), `imageUrl?`, `altText?` (descripción para el lector de pantalla; obligatoria si `type` es `image`), `questionIds?`.
 - **Validaciones:** `order` consecutivo; tipo determina campos requeridos.
 
 ### Question
@@ -89,6 +90,7 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **ID:** autogenerado.
 - **Persistencia:** `lessons/{lessonId}/questions/{questionId}`. ⚠️ `correctIndex` es legible por el cliente en v1 (feedback inmediato offline); mitigación: el backend recalcula el puntaje con las respuestas enviadas, no acepta "aciertos" del cliente. Ver SECURITY.md §5.
 - **Validaciones:** 2–4 opciones; `correctIndex` en rango.
+- **En el cliente:** `features/learning/domain/entities/question.dart`; las validaciones (2 a 4 opciones, 2 en verdadero o falso, `correctIndex` en rango) son `assert`, y el DataSource real deberá rechazar los datos inválidos.
 
 ### QuizAttempt
 - **Responsabilidad:** resultado de un intento de quiz/trivia.
@@ -103,6 +105,7 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **Atributos:** `id`, `name`, `type` (`trivia`|`word_search`|`maze`|`crossword`|`detective`|`catch_trash`), `zone?`, `configJson` (datos del juego: palabras, grilla…), `pointsRule`, `published`.
 - **ID:** slug (`sopa-letras-sur`).
 - **Persistencia:** `games/{gameId}`; el `configJson` permite agregar niveles sin republicar la app (RNF-09).
+- **En el cliente (Sprint 2):** `GameConfig` es sellado y su variante es el tipo de juego: `TriviaConfig(lessonId)` usa las preguntas de esa lección y emite `quiz_completed` con `refId` = `lessonId`; `WordSearchConfig(words, grid)`; `CrosswordConfig(clues)`. `pointsRule` y `published` no llegan al cliente. Cómo se guarda en Firestore sigue abierto (conflicto 2 de §4). Código: `features/games/domain/entities/game.dart`.
 
 ### Progress
 - **Responsabilidad:** estado de avance del usuario.
@@ -152,6 +155,7 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **ID:** autogenerado (diarias: `daily_{yyyymmdd}`).
 - **Relaciones:** referencia lecciones/juegos/sectores vía `goal.refId`.
 - **Persistencia:** `missions/{missionId}`; solo admin. El cumplimiento lo evalúa el backend con los eventos (no hay estado de misión escrito por el cliente).
+- **En el cliente:** `Mission` y `MissionGoal` (`features/missions/domain/entities/mission.dart`), todavía sin `location` (jornadas, Sprint 7). `MissionProgress` es de solo lectura: el conteo por misión y las misiones que el backend dio por cumplidas.
 
 ### Report
 - **Responsabilidad:** reporte ciudadano de contaminación (RF-07).
@@ -220,8 +224,8 @@ Todos los documentos llevan `updatedAt` (timestamp del servidor). `dataQuality` 
 
 ### Conflictos con este documento a resolver antes de aprobar
 
-1. **Sector:** §1 lo define como subcolección `rivers/{riverId}/sectors/{sectorId}` con ID slug (`capuli-ii`) y `zone` ∈ `south|center|north`. La propuesta lo deja en una colección `sectors` de primer nivel con ID del periódico (`A1`) y `zoneId` ∈ `sur|centro|norte`, porque un sector puede tocar varios ríos (`rivers[]`). Hay que elegir uno y actualizar §0, §1 y §2.
-2. **Game (dueño: Josué):** §1 define `games/{gameId}` con `name`, `type`, `configJson`, `pointsRule`, `published`. Los juegos del periódico son "páginas de actividades" (`activities[]`) sin `pointsRule` ni `published`. Opciones: (a) unificar el esquema agregando `activities[]`, `pointsRule` y `published`, o (b) renombrar los editoriales (ej. `zone_activities`).
+1. **Sector:** §1 lo define como subcolección `rivers/{riverId}/sectors/{sectorId}` con ID slug (`capuli-ii`) y `zone` ∈ `south|center|north`. La propuesta lo deja en una colección `sectors` de primer nivel con ID del periódico (`A1`) y `zoneId` ∈ `sur|centro|norte`, porque un sector puede tocar varios ríos (`rivers[]`). Hay que elegir uno y actualizar §0, §1 y §2. El enum `Zone` del cliente (`core/domain/entities/zone.dart`) ya usa los IDs `sur`, `centro` y `norte` del seed; si se elige §1, solo cambia ese mapeo.
+2. **Game (dueño: Josué):** §1 define `games/{gameId}` con `name`, `type`, `configJson`, `pointsRule`, `published`. Los juegos del periódico son "páginas de actividades" (`activities[]`) sin `pointsRule` ni `published`. Opciones: (a) unificar el esquema agregando `activities[]`, `pointsRule` y `published`, o (b) renombrar los editoriales (ej. `zone_activities`). Mientras se decide, el cliente modela los juegos jugables con `GameConfig` (Game en §1), independiente de cómo se guarden.
 3. **Species:** §1 tiene una colección `species` con N–N hacia Sector (`speciesIds[]`); la propuesta embebe las especies en cada sector. Se puede extraer a `species` más adelante si hace falta reutilizarlas.
 4. **Reglas:** `firebase/firestore.rules` de esta rama solo cubre estas 4 colecciones (lectura autenticada, sin escritura). La matriz completa de SECURITY.md §3 sigue pendiente.
 5. **Privacidad (LOPDP / regla 7):** los sectores B2 y C3 incluyen nombres de menores (Brithany, 17; José Miguel, 10). Falta el consentimiento antes de cualquier carga a prod.

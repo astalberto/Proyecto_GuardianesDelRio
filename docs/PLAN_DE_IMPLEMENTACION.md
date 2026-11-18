@@ -9,7 +9,8 @@
 **Ya está hecho**
 - Arquitectura documentada en `docs/architecture/`, 8 ADRs, `CLAUDE.md` y `CONTRIBUTING.md`.
 - Estándar de diseño y wireframe aprobado en Figma.
-- En `guardianes_del_rio/`: base de `core/` (`Failure`, `AppConfig`, `AppUser`, `ProgressEvent` con su test), las 11 carpetas de features con su README y `assets/` declarado en el pubspec.
+- En `guardianes_del_rio/`: `AppConfig`, la conexión al proyecto Firebase `dev` y `assets/` declarado en el pubspec.
+  *(Corregido el 2026-11-17: `Failure`, `AppUser`, `ProgressEvent` y los README de las features no estaban en el repositorio. `Failure` y `ProgressEvent` se crearon en el Sprint 1 y `AppUser` llega con F0.3; ver [TRAZABILIDAD.md](TRAZABILIDAD.md) §7.)*
 
 **Supuestos del calendario**
 - Sprints de 2 semanas; 9 sprints son unas 18 semanas. Si el semestre es más corto, se aplica la línea de corte de la §7. El orden de dependencias del Reparto no cambia.
@@ -150,11 +151,12 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 |---|---|---|
 | Cody | F0.1 | Dejar Android, iOS y web solo para desarrollo (quitar `windows/`, `linux/` y `macos/`) · configuración de Firebase también para web · orientación vertical bloqueada y `minSdk` definido · Proyectos Firebase `dev` y `prod` (Spark) · FlutterFire y flavors · `.github/workflows/ci.yml` (format, analyze, test) · `CODEOWNERS` y protección de `main` · `firebase/` con `firestore.rules` que niega todo y `firebase.json` de emuladores · `backend/` con FastAPI, `/healthz`, Dockerfile y despliegue `dev` en Render |
 | Alberto | F0.2 | Tokens del estándar en `core/theme/` (color, Plus Jakarta Sans empaquetada en `assets/fonts/`, espaciado, radios) · componentes en `core/widgets/`: botones, tarjetas estándar/héroe/compacta, chips, barra de progreso, filtros segmentados, cabecera de marca y barra inferior con botón Escanear · `DesignSystemScreen` de muestra · propuesta D4 |
-| Josué | F0.4 y preparación de F0.5 | Agregar `flutter_riverpod` y `go_router` (PR compartido) · `core/navigation/` con las rutas del estándar (§13) · entidades, contratos y `Fake…Repository` de `learning`, `games` y `missions` con contenido del periódico |
+| Josué | F0.4 y preparación de F0.5 | ✅ Agregar `flutter_riverpod` y `go_router` (PR compartido) · ✅ `core/navigation/` con las rutas del estándar (§13) · ✅ entidades, contratos y `Fake…Repository` de `learning`, `games` y `missions` con contenido del periódico |
 | Todos | F0.4 | Cada dueño escribe los contratos (`domain/repositories/`) y los fakes de su módulo; Cody revisa la coherencia con API_CONTRACTS.md · si se aprueba D1: PR de contrato `Totem` + `totem_scanned` y ADR-0009 |
 
 **Criterio de salida:** la app compila en los tres equipos y el CI pasa (F0.1) · `DesignSystemScreen` cumple el estándar (§15) y el checklist §2.1, incluido el texto al 130 % · contratos de los tres módulos mergeados.
 **Dependencias nuevas:** `flutter_riverpod`, `go_router`, `firebase_core`; para desarrollo, `mocktail`.
+**Avance (2026-11-17):** la parte de Josué está hecha, con pruebas, y espera la aprobación de los tres (rama `feature/navigation-contratos-sprint1`). F0.2 todavía no tiene código en el repositorio. De F0.1 existen la conexión a Firebase `dev`, los alias `dev`/`prod` y las reglas con sus tests. Detalle en [TRAZABILIDAD.md](TRAZABILIDAD.md) §3.
 
 ### Sprint 2 — Cimientos: sesión y navegación (F0.3 · F0.5)
 
@@ -164,10 +166,11 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 |---|---|---|
 | Cody | F0.3 (técnica) | `FirebaseAuthDataSource` + `AuthRepositoryImpl`: email, Google, anónimo y vinculación de la cuenta anónima · persistencia de sesión · backend: verificación del ID token como dependencia de FastAPI y `POST /admin/users/{uid}/role` · `core/data/api/ApiClient` que adjunta el token |
 | Alberto | F0.3 (experiencia) | Onboarding según el estándar (§9): "Empezar aventura" y "Ya tengo cuenta escolar" · avatar y alias (generador para `child`) · rango de edad y flujo de consentimiento según D3 · el modo invitado como camino más corto |
-| Josué | F0.5 | Estructura con la barra inferior decidida (D2): Inicio · Mapa · [Escanear] · Jugar · Perfil, una variante por destino, y el botón central lima abriendo el escáner provisional · Misiones accesible desde Inicio · todas las rutas del estándar con fakes · estados vacío, error y carga con la mascota en `core/widgets/` |
+| Josué | F0.5 | 🟡 Estructura con la barra inferior decidida (D2): Inicio · Mapa · [Escanear] · Jugar · Perfil, una variante por destino, y el botón central lima abriendo el escáner provisional *(hecha con la barra de Material; el botón lima espera el componente de F0.2)* · ✅ Misiones accesible desde Inicio · 🟡 todas las rutas del estándar con fakes *(rutas completas; Explora, Zona de juegos y Misiones ya muestran datos simulados, las demás esperan los fakes de su dueño)* · ✅ estados vacío, error y carga con la mascota en `core/widgets/` *(mascota provisional hasta D8)* |
 
 **Criterio de salida:** un niño entra como invitado en 3 toques o menos · la sesión sobrevive al cierre de la app (F0.3) · se recorren todas las pantallas sin errores (F0.5) · prueba de pasillo del onboarding con 2 o 3 niños o jóvenes del entorno del equipo, con permiso de su representante.
 **Dependencias nuevas:** `firebase_auth`, `cloud_firestore`, `google_sign_in`, `http`.
+**Avance (2026-11-17):** F0.5 de Josué está parcial (ver la fila de arriba), con pruebas a 360 de ancho y texto al 130 %. `cloud_firestore` ya está en el pubspec desde la conexión a Firebase `dev`. Detalle en [TRAZABILIDAD.md](TRAZABILIDAD.md) §3.
 
 ### Sprint 3 — Contenido I: ríos y motor de lecciones (F1.1 · F1.4 · F2.3)
 
@@ -291,4 +294,5 @@ Hay tres sesiones planificadas (sprints 4, 7 y 9), más pruebas de pasillo cuand
 ## 9. Mantenimiento de este plan
 
 - Se actualiza al cerrar cada sprint: marcar lo hecho, mover lo pendiente y registrar las decisiones D1–D10 a medida que se cierran.
-- Las decisiones de arquitectura se registran como ADR en `docs/adr/`; las visuales, como enmienda a `ESTANDAR_DE_DISENO.md`.
+- Las decisiones de arquitectura se registran como ADR en `docs/adr/`; las visuales, como enmienda a `ESTANDAR_DE_DISENO.md`. ADR-0009 y ADR-0010 quedan reservadas para D1 y D3.
+- Al cerrar cada trabajo, no solo cada sprint, se actualiza [TRAZABILIDAD.md](TRAZABILIDAD.md): el estado de cada historia, sus archivos de código y pruebas, y las desviaciones respecto a estos documentos.

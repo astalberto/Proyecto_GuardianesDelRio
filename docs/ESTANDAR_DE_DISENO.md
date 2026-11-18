@@ -347,7 +347,7 @@ Estructura canónica de tarjeta estándar: fila superior (chip izquierda / meta 
 - Voz en **segunda persona singular**, tono amable y motivador; exclamaciones solo en titulares celebratorios.
 - Títulos en **sentence case**; sobretítulos en **MAYÚSCULAS**.
 - Separador de metadatos: punto medio con espacios (`Nivel 4 · Explorador de Cobre`).
-- Recompensas siempre con signo y unidad (`+30 pts`, `+50 XP`, `Gotas XP`).
+- Recompensas siempre con signo y unidad. La unidad es **Gotas XP** (decisión D9; el wireframe aún muestra "pts" y "XP"): `+50 Gotas XP`, con miles separados por punto (`+1.240 Gotas XP`).
 - Tiempos en formato `04h 22m`.
 - Unidades técnicas con notación correcta (`m³/s`, `mg/L`, `NTU`, `µS/cm`, `°`).
 - Toda acción que involucre el entorno físico incluye recordatorio de seguridad ("desde un lugar seguro", "con una persona adulta").
@@ -426,3 +426,22 @@ Una pantalla cumple el estándar cuando:
 - [ ] Incluye mensaje de seguridad cuando la acción involucra el entorno físico.
 - [ ] Explicita el tratamiento de datos en formularios y rankings.
 - [ ] Sigue el orden canónico del encabezado interno.
+
+---
+
+## 16. Enmiendas
+
+Las decisiones visuales nuevas entran aquí como enmienda (plan §9). Una enmienda **propuesta** no es todavía parte del sistema: necesita la revisión del responsable del sistema de diseño (F0.2, Alberto) y la aprobación del equipo.
+
+### E-01 · Estados de carga, vacío y error — *propuesta (Sprint 2, 2026-11-17)*
+
+Los requerimientos (§6.4) los marcaban como pantallas faltantes y el checklist infantil del plan (§2.1) exige que lleven a la mascota y una salida. Patrón:
+
+- Se mantiene el encabezado interno de la pantalla (§8.3); el estado ocupa el lugar del contenido, centrado (como los estados de confirmación, §4.3).
+- **Orden:** mascota (círculo de 96 en `color.surface.tint` con la gota en navy, provisional hasta la ilustración de Lewy, D8) → título (`type.title.card`, navy) → mensaje (`type.body`, `color.text.muted`) → acciones.
+- **Carga:** mascota, indicador circular (se omite con "reducir movimiento") y "Cargando…".
+- **Error:** un mensaje por tipo de fallo, en segunda persona y sin detalles técnicos ("Parece que no hay conexión" · "Revisa el wifi o los datos y vuelve a intentarlo."). Botón primario "Intentar otra vez" y debajo, a 12, el secundario "Volver a {Sección}".
+- **Vacío:** título que anuncia lo que viene ("Pronto habrá lecciones") y un solo botón para salir.
+- Sin exclamaciones (§10: solo en titulares celebratorios).
+
+Implementación: `guardianes_del_rio/lib/core/widgets/state_views.dart` y `mascot.dart`. Al aprobarse, los valores pasan a los tokens de `core/theme/`.
