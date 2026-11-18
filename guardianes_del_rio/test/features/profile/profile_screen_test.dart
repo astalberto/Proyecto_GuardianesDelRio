@@ -1,0 +1,162 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:guardianes_del_rio/core/core_providers.dart';
+import 'package:guardianes_del_rio/core/domain/entities/player_progress.dart';
+import 'package:guardianes_del_rio/core/domain/events/progress_event.dart';
+import 'package:guardianes_del_rio/core/error/failure.dart';
+import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
+import 'package:guardianes_del_rio/features/profile/presentation/screens/profile_screen.dart';
+
+import '../../helpers/fixtures.dart';
+import '../../helpers/pump_app.dart';
+
+BadgeStatus _badge(String name, BadgeState state) => BadgeStatus(
+  id: name,
+  name: name,
+  description: 'Descripción de $name.',
+  iconName: 'trophy',
+  state: state,
+  current: state == BadgeState.unlocked ? 1 : 0,
+  target: 1,
+);
+
+PlayerProgress _progress() => PlayerProgress(
+  totalPoints: 120,
+  level: const PlayerLevel(
+    number: 2,
+    name: 'Explorador de Piedra',
+    minPoints: 100,
+    nextMinPoints: 300,
+  ),
+  streakDays: 3,
+  lessonsCompleted: 2,
+  quizzesCompleted: 4,
+  gamesCompleted: 0,
+  missionsCompleted: 1,
+  badges: [
+    _badge('Primera trivia', BadgeState.unlocked),
+    _badge('Lector del río', BadgeState.locked),
+  ],
+  missions: const [],
+);
+
+Future<void> _scrollAndTap(WidgetTester tester, Finder finder) async {
+  await scrollTo(tester, finder);
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('muestra el alias, el nivel, las cifras y las insignias', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const ProfileScreen(),
+      overrides: [
+        playerProgressProvider.overrideWith((ref) => Stream.value(_progress())),
+      ],
+    );
+
+    expect(find.text('Perfil y progreso'), findsOneWidget);
+    expect(find.text('Inti'), findsOneWidget);
+    expect(find.text('Perfil de invitado'), findsOneWidget);
+    expect(find.text('Nivel 2 · Explorador de Piedra'), findsOneWidget);
+    expect(find.text('3 días'), findsOneWidget);
+    expect(find.text('120 / 300'), findsOneWidget);
+    expect(find.bySemanticsLabel('4, trivias hechas'), findsOneWidget);
+    expect(find.bySemanticsLabel('2, lecciones'), findsOneWidget);
+    expect(find.bySemanticsLabel('1, misiones'), findsOneWidget);
+    await scrollTo(tester, find.text('1 de 2'));
+    expect(find.text('Primera trivia'), findsOneWidget);
+  });
+
+  testWidgets('dice qué datos no se piden al niño', (tester) async {
+    await pumpScreen(
+      tester,
+      const ProfileScreen(),
+      overrides: [
+        playerProgressProvider.overrideWith((ref) => Stream.value(_progress())),
+      ],
+    );
+
+    await scrollTo(tester, find.text('Tu privacidad'));
+
+    expect(find.textContaining('No pedimos tu nombre'), findsOneWidget);
+  });
+
+  testWidgets('se actualiza cuando el backend procesa un evento', (
+    tester,
+  ) async {
+    final app = await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.profile,
+      rules: mvpProgressRules(),
+    );
+    expect(find.bySemanticsLabel('0, trivias hechas'), findsOneWidget);
+
+    await app
+        .read(progressEventRepositoryProvider)
+        .submit(
+          ProgressEvent.create(
+            uid: app.read(currentUserProvider).uid,
+            type: ProgressEventType.quizCompleted,
+            refId: 'leccion-malacatos-1',
+            clientCreatedAt: DateTime.now(),
+          ),
+        );
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('1, trivias hechas'), findsOneWidget);
+    expect(find.text('20 / 100'), findsOneWidget);
+    await scrollTo(tester, find.text('1 de 2'));
+  });
+
+  testWidgets('sus botones abren insignias, ranking y misiones', (
+    tester,
+  ) async {
+    final app = await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.profile,
+      rules: mvpProgressRules(),
+    );
+    final destinations = {
+      'Ver todas las insignias →': AppRoutes.badges,
+      'Ver el ranking →': AppRoutes.ranking,
+      'Ver misiones →': AppRoutes.missions,
+    };
+
+    for (final MapEntry(key: label, value: location) in destinations.entries) {
+      await _scrollAndTap(tester, find.text(label));
+      expect(app.location, location);
+      app.router.go(AppRoutes.profile);
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('si falla el progreso, explica y deja reintentar', (
+    tester,
+  ) async {
+    var attempts = 0;
+    await pumpScreen(
+      tester,
+      const ProfileScreen(),
+      overrides: [
+        playerProgressProvider.overrideWith((ref) {
+          attempts++;
+          return attempts == 1
+              ? Stream.error(const NetworkFailure())
+              : Stream.value(_progress());
+        }),
+      ],
+    );
+    expect(find.text('Parece que no hay conexión'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    await tester.tap(find.text('Intentar otra vez'));
+    await tester.pumpAndSettle();
+
+    expect(attempts, 2);
+    expect(find.text('Perfil de invitado'), findsOneWidget);
+  });
+}

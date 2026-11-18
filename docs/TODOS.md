@@ -36,7 +36,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [ ] **Debe, día 1:** rotar las claves de Firebase `dev`, restringir las nuevas y eliminar las viejas; compartirlas por un canal privado
 - [ ] **Debe:** decidir cómo proteger `main`; hoy GitHub no lo permite en este repo privado. No hacerlo público mientras las claves viejas sigan activas
 - [ ] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`
-- [ ] **Debe:** tests de `home`, `auth` y `profile`
+- [x] **Debe:** tests de `home`, `auth` y `profile`
 - [ ] **Debe:** `refId` por actividad en `game_completed`
 - [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`
 - [ ] **Debe:** decidir D3 y D10, con Cody

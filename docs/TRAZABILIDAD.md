@@ -51,7 +51,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 |---|---|---|---|
 | F0.1 Repositorio (Cody) | 🟡 | Firebase `dev` con claves en `.env` (ADR-0013); reglas y seeds en `firebase/`; sin carpetas de escritorio | `firebase/tests/` · falta CI, `CODEOWNERS`, flavors y FastAPI |
 | F0.2 Sistema de diseño (Alberto) | ✅ | `lib/core/theme/` · `lib/core/widgets/` (botones, tarjetas, chips, progreso, filtros, formulario, insignias, estados) · `DesignSystemScreen` | Recorrido de rutas (`app_router_test.dart`) |
-| F0.3 Sesión (Cody + Alberto) | 🟡 | `LocalSessionRepository` (invitado local) · `WelcomeScreen` | `app_router_test.dart` · falta Firebase Auth |
+| F0.3 Sesión (Cody + Alberto) | 🟡 | `LocalSessionRepository` (invitado local) · `WelcomeScreen` | `welcome_test.dart` · `app_router_test.dart` · falta Firebase Auth |
 | F0.4 Contratos (todos) | 🟡 | [API_CONTRACTS.md §2.1](architecture/API_CONTRACTS.md) · `lib/core/domain/` | Tests de cada repositorio · falta la aprobación de los tres |
 | F0.5 Navegación (Josué) | ✅ | `lib/core/navigation/` · `lib/core/widgets/state_views.dart` | `app_router_test.dart` (recorre las 24 rutas) · `state_views_test.dart` |
 
@@ -65,7 +65,8 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 | F1.4 Motor de lecciones (Josué) | ✅ | `lib/features/learning/`: `GetLessonUseCase`, `LessonViewModel`, `LessonScreen`, `AnswerOptions` | `lesson_flow_test.dart` · `progress_usecases_test.dart` |
 | F2.1 Registro de progreso (Josué) | 🟡 | Learning emite `question_answered`, `quiz_completed` y `lesson_completed` por `ProgressEventRepository` | `progress_usecases_test.dart` · `quiz_repository_impl_test.dart` · falta `POST /events` |
 | F2.2 Motor de puntos (Alberto) | 🟡 | `SimulatedProgressRepository` y `gamification.json` (ADR-0015) | `simulated_progress_repository_test.dart` · falta el backend |
-| F2.3 Perfil (Alberto) | ✅ | `lib/features/profile/` | Recorrido de rutas |
+| F2.3 Perfil (Alberto) | ✅ | `lib/features/profile/` | `profile_screen_test.dart` |
+| RF-02 Inicio (equipo) | ✅ | `lib/features/home/` | `home_test.dart` |
 | F2.4 Trivia (Josué) | ✅ | `TriviaViewModel`, `TriviaScreen`, `TriviaResultScreen`, `QuizRepositoryImpl`, `RewardSummary` | `trivia_flow_test.dart` (juega, se equivoca, ve el resultado, repite sin sumar) |
 | F3.1 Minijuegos (Josué) | ⏳ | Tarjetas "Próximamente" en `GamesHubScreen` | `games_hub_screen_test.dart` · fase 2 en RF-06 |
 | F3.2 Insignias (Alberto) | 🟡 | `BadgesScreen`, `BadgeTile` (en `core/widgets/`) | `trivia_flow_test.dart` y `lesson_flow_test.dart` (insignias nuevas) |
