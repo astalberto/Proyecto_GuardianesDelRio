@@ -93,21 +93,34 @@ abstract interface class NotificationRepository {
 }
 ```
 
-### 2.1 Tipos de los contratos de learning, games y missions
+### 2.1 Tipos y estado de los contratos en el MVP
 
-> Definidos en código en el Sprint 1; pendientes de aprobación de los tres (criterio de F0.4). Las firmas de §2 no cambian. Todos los métodos lanzan un `Failure` (`core/error/failure.dart`), y `NotFoundFailure` cuando el ID pedido no existe o no está publicado. Hoy los implementan fakes (`data/repositories/fake_*.dart`); las implementaciones reales llegan desde el Sprint 3.
+> Definidos en código en los sprints 1 y 2 y en el cierre del MVP (ADR-0015, ADR-0016); pendientes de aprobación de los tres (criterio de F0.4). Todos los métodos lanzan un `Failure` (`core/error/failure.dart`), y `NotFoundFailure` cuando el ID pedido no existe o no está publicado.
+>
+> **Cambios respecto a §2 (ADR-0016):** `MissionRepository` se retira, porque las misiones y su avance llegan calculadas por el backend dentro de `PlayerProgress.missions` (`MissionStatus`, en `core/`). De `GamificationRepository` solo queda `getRanking`, como `RankingRepository`: los puntos y las insignias también llegan en `PlayerProgress`. `ReportRepository` no implementa todavía `getApprovedReports`, porque sin moderación no hay reportes aprobados.
+
+| Contrato | Implementación hoy | Archivo (en `lib/`) |
+|---|---|---|
+| `LessonRepository` | `FakeLessonRepository` (lecciones del periódico, sin revisión docente) | `features/learning/data/repositories/` |
+| `QuizRepository` | `QuizRepositoryImpl`: emite `quiz_completed` por `ProgressEventRepository` | `features/learning/data/repositories/quiz_repository_impl.dart` |
+| `GameRepository` | `FakeGameRepository` | `features/games/data/repositories/` |
+| `ProgressEventRepository` | `SimulatedProgressRepository` (ADR-0015) | `core/data/progress/` |
+| `ReportRepository` | `LocalReportRepository`: guarda en el teléfono, en "Recibido" | `features/reports/data/repositories/` |
+| `RankingRepository` | `SampleRankingRepository`: guardianes de muestra y los puntos reales del jugador | `features/gamification/data/repositories/` |
 
 | Tipo | Campos | Archivo (en `lib/`) |
 |---|---|---|
 | `LessonSummary` | `id`, `title`, `difficulty` (easy · medium · hard), `order`, `riverId?`, `sectorId?`, `coverImageUrl?` | `features/learning/domain/entities/lesson.dart` |
 | `Lesson` | Los de `LessonSummary` + `steps`: `TextStep(text, moreInfo?)`, `ImageStep(imageUrl, altText)`, `QuestionBlockStep(questionIds)` | `features/learning/domain/entities/lesson.dart` |
 | `Question` | Como en DATA_MODEL; `isCorrect(selectedIndex)` solo da la retroalimentación inmediata | `features/learning/domain/entities/question.dart` |
+| `Quiz` | `lessonId` (es el `refId` de `quiz_completed`), `title`, `questions` | `features/learning/domain/entities/quiz.dart` |
 | `QuizSubmission` | `lessonId`, `answers[{questionId, selectedIndex}]`; sin puntaje | `features/learning/domain/entities/quiz.dart` |
-| `QuizResult` | `status` (`processed` · `duplicate` · `pending` si quedó en la cola offline), `pointsAwarded`, `newBadgeIds` (respuesta de §3.4) | `features/learning/domain/entities/quiz.dart` |
+| `QuizResult` | `status` (`processed` · `duplicate` · `pending` si quedó en la cola offline), `pointsAwarded`, `totalPoints`, `newBadgeIds`, `completedMissionIds` (respuesta de §3.4) | `features/learning/domain/entities/quiz.dart` |
 | `Zone` | `south` (`sur`) · `center` (`centro`) · `north` (`norte`) | `core/domain/entities/zone.dart` |
 | `Game` | `id`, `title`, `description`, `zone?`, `config`: `TriviaConfig(lessonId)` · `WordSearchConfig(words, grid)` · `CrosswordConfig(clues)` | `features/games/domain/entities/game.dart` |
-| `Mission` | `id`, `title`, `description`, `kind` (daily · weekly · special · cleanup), `goal` (`MissionGoal`: `eventType`, `count`, `refId?`), `rewardPoints` (solo informativo), `startsAt`, `endsAt` | `features/missions/domain/entities/mission.dart` |
-| `MissionProgress` | Conteo por misión y misiones cumplidas según el backend: `currentFor(mission)`, `isCompleted(mission)` | `features/missions/domain/entities/mission_progress.dart` |
+| `MissionStatus` | Lo publica el backend: `id` (de la vigencia), `cadence` (daily · weekly · special), `title`, `eventType`, `refId?`, `rewardPoints`, `current`, `target`, `completed`, `startsAt`, `endsAt` | `core/domain/entities/player_progress.dart` |
+| `NewReport` / `Report` | `category` (trash · sewage · debris · smell · flood · landslide), `sectorId`, `sectorName`, `description?` (≤ 500); `Report` suma `id`, `createdAt` y `status` (received · in_review · approved · resolved · rejected). Sin GPS ni foto todavía | `features/reports/domain/entities/report.dart` |
+| `Ranking` / `RankingEntry` | `entries[{position, alias, points, isCurrentPlayer}]`, `isSample`; **sin uid** (regla 7). Los empates comparten puesto | `features/gamification/domain/entities/ranking.dart` |
 
 ## 3. Eventos de progreso (el contrato más importante)
 

@@ -42,7 +42,10 @@ void main() {
       tester,
       location: AppRoutes.lesson('leccion-malacatos-1'),
     );
-    expect(find.text('Lección'), findsOneWidget);
+    expect(
+      find.text('El río Malacatos y el parque La Tebaida'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('← Explora'));
     await tester.pumpAndSettle();
@@ -57,7 +60,7 @@ void main() {
       AppRoutes.home: '¡Hola, Inti!',
       AppRoutes.waterQuality: 'Sensores y calidad del agua',
       AppRoutes.explore: 'Explora',
-      AppRoutes.lesson('leccion-zamora-1'): 'Lección',
+      AppRoutes.lesson('leccion-zamora-1'): 'El río Zamora y el Parque Jipiro',
       AppRoutes.missions: 'Misiones ambientales',
       AppRoutes.missionRoute('mision-conoce-malacatos'): 'Mapa del recorrido',
       AppRoutes.scanner: 'Escáner QR',
@@ -65,16 +68,19 @@ void main() {
       AppRoutes.map: 'Mapa de cuencas',
       AppRoutes.river('malacatos'): 'Río Malacatos',
       AppRoutes.sector('A3'): 'La Tebaida',
+      AppRoutes.reports: 'Mis reportes',
       AppRoutes.newReport: 'Nuevo reporte',
       AppRoutes.reportConfirmation: 'Confirmación',
       AppRoutes.report('abc123'): 'Detalle de reporte',
       AppRoutes.play: 'Zona de juegos',
-      AppRoutes.trivia('leccion-malacatos-1'): 'Trivia en progreso',
+      AppRoutes.trivia('leccion-malacatos-1'):
+          'El río Malacatos y el parque La Tebaida',
       AppRoutes.triviaResult('leccion-malacatos-1'): 'Resultado de trivia',
       AppRoutes.game('sopa-letras-sur'): 'Minijuego',
       AppRoutes.profile: 'Perfil y progreso',
       AppRoutes.badges: 'Premios e insignias',
       AppRoutes.ranking: 'Ranking',
+      AppRoutes.designSystem: 'Sistema de diseño',
     };
     final app = await pumpGuardianesApp(tester);
 

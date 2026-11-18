@@ -1,0 +1,156 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/navigation/app_routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/gdr_button.dart';
+import '../../../../core/widgets/gdr_card.dart';
+import '../../../../core/widgets/gdr_common.dart';
+import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/state_views.dart';
+import '../viewmodels/trivia_viewmodel.dart';
+import '../widgets/answer_options.dart';
+import '../widgets/reward_widgets.dart';
+
+/// Resultado de trivia (patrón Resultado / Confirmación, estándar §9).
+class TriviaResultScreen extends ConsumerWidget {
+  const TriviaResultScreen({super.key, required this.lessonId});
+
+  final String lessonId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final outcome = ref.watch(lastQuizOutcomeProvider);
+    if (outcome == null || outcome.quiz.lessonId != lessonId) {
+      return GdrScreen(
+        children: [
+          const ScreenHeader(
+            backLabel: 'Zona de juegos',
+            backLocation: AppRoutes.play,
+            overline: 'Resultado',
+            title: 'Resultado de trivia',
+          ),
+          EmptyView(
+            title: 'Todavía no hay resultado',
+            message: 'Juega esta trivia para ver cuánto sabes del río.',
+            actionLabel: 'Ir a la trivia',
+            actionLocation: AppRoutes.trivia(lessonId),
+          ),
+        ],
+      );
+    }
+    final rewards = outcome.rewards;
+    return GdrScreen(
+      children: [
+        ScreenHeader(
+          backLabel: 'Zona de juegos',
+          backLocation: AppRoutes.play,
+          overline: 'Resultado de trivia',
+          title: outcome.quiz.title,
+        ),
+        RewardHeroCard(
+          rewards: rewards,
+          headline: '¡Tu conocimiento suma!',
+          detail: 'Acertaste ${outcome.correct} de ${outcome.total} preguntas.',
+          noPointsMessage:
+              'Hoy ya sumaste Gotas XP con esta trivia. Vuelve mañana para '
+              'sumar más.',
+        ),
+        _AnswersReview(outcome),
+        PointsComparison(rewards),
+        AchievementsCard(rewards),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            GdrButton(
+              label: 'Jugar otra trivia',
+              arrow: true,
+              onPressed: () => context.go(AppRoutes.play),
+            ),
+            const SizedBox(height: AppSpace.md),
+            GdrButton.secondary(
+              label: 'Ver mi perfil',
+              onPressed: () => context.go(AppRoutes.profile),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Repaso: qué acertó y, en lo que no, cuál era la respuesta. Así la trivia
+/// también enseña.
+class _AnswersReview extends StatelessWidget {
+  const _AnswersReview(this.outcome);
+
+  final QuizOutcome outcome;
+
+  @override
+  Widget build(BuildContext context) {
+    return GdrCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text('Tus respuestas', style: AppText.titleTile),
+          ),
+          for (final question in outcome.quiz.questions)
+            Builder(
+              builder: (context) {
+                final selected = outcome.answers[question.id];
+                final right = selected != null && question.isCorrect(selected);
+                final answer = question.options[question.correctIndex];
+                return Padding(
+                  padding: const EdgeInsets.only(top: AppSpace.md),
+                  child: MergeSemantics(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          right ? AppIcons.checkCircle : AppIcons.idea,
+                          size: 20,
+                          color: right ? AppColors.success : AppColors.warning,
+                        ),
+                        const SizedBox(width: AppSpace.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                question.text,
+                                style: AppText.body.copyWith(
+                                  color: AppColors.textBody,
+                                ),
+                              ),
+                              Text(
+                                right
+                                    ? 'Acertaste'
+                                    : 'Era la '
+                                          '${optionLetter(question.correctIndex)}: '
+                                          '$answer',
+                                style: AppText.label.copyWith(
+                                  color: right
+                                      ? AppColors.success
+                                      : AppColors.warning,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}

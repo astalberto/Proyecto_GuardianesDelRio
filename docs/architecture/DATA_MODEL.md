@@ -148,6 +148,7 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **ID:** `scope`.
 - **Persistencia:** `rankings/{scope}` — **un documento agregado** regenerado por el backend (1 lectura por pantalla; amable con cuota Spark).
 - **Validaciones:** máx. 50 entries; nunca incluir `uid`.
+- **En el cliente (MVP local, ADR-0016):** `features/gamification/domain/entities/ranking.dart`. Mientras no haya cuentas escolares, los demás guardianes son de muestra (`gamification.json`) y la pantalla lo dice.
 
 ### Mission
 - **Responsabilidad:** reto que combina contenido (misión del día, jornada de limpieza, misión ambiental F3.4).
@@ -155,7 +156,7 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **ID:** autogenerado (diarias: `daily_{yyyymmdd}`).
 - **Relaciones:** referencia lecciones/juegos/sectores vía `goal.refId`.
 - **Persistencia:** `missions/{missionId}`; solo admin. El cumplimiento lo evalúa el backend con los eventos (no hay estado de misión escrito por el cliente).
-- **En el cliente:** `Mission` y `MissionGoal` (`features/missions/domain/entities/mission.dart`), todavía sin `location` (jornadas, Sprint 7). `MissionProgress` es de solo lectura: el conteo por misión y las misiones que el backend dio por cumplidas.
+- **En el cliente (ADR-0016):** no hay entidad propia. Cada misión vigente llega calculada por el backend como `MissionStatus` dentro de `PlayerProgress` (`core/domain/entities/player_progress.dart`), con su avance (`current`/`target`) y si se cumplió. En el MVP las define `gamification.json` (decisión D6); todavía no hay jornadas con `location` (Sprint 7).
 
 ### Report
 - **Responsabilidad:** reporte ciudadano de contaminación (RF-07).
@@ -163,6 +164,7 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **ID:** autogenerado.
 - **Persistencia:** `reports/{reportId}`; **crea y modera el backend**. Cliente lee: los suyos (`uid == token.uid`) y los `approved` (capa del mapa).
 - **Validaciones:** foto obligatoria salvo categoría `smell`; descripción ≤ 500 chars; moderación solo rol admin/teacher.
+- **En el cliente (MVP local, ADR-0016):** `features/reports/domain/entities/report.dart`. La ubicación es el sector elegido (`sectorId`), no coordenadas: no se guarda dónde está el niño. Todavía sin foto (falta la firma de Cloudinary, ADR-0008), así que la regla de foto obligatoria se aplicará con la API. Se guarda en el teléfono en `received`.
 
 ### Notification
 - **Responsabilidad:** notificación persistida en la bandeja del usuario (además del push FCM).

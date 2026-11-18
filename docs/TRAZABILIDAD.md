@@ -1,12 +1,12 @@
 # TRAZABILIDAD.md — Matriz de trazabilidad
 
-> Une cada requerimiento con su historia, su diseño, su código y sus pruebas: qué está hecho, dónde y cómo se verificó. Complementa a [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) (cuándo), [Reparto.md](Reparto.md) (quién) y [requerimientos_app_guardianes_del_rio.md](requerimientos_app_guardianes_del_rio.md) (qué).
+> Une cada requerimiento con su historia, su diseño, su código y sus pruebas: qué está hecho, dónde y cómo se verificó. Complementa a [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) (cuándo), [Reparto.md](Reparto.md) (quién), [requerimientos_app_guardianes_del_rio.md](requerimientos_app_guardianes_del_rio.md) (qué) y [TODOS.md](TODOS.md) (qué quedó pendiente y por qué).
 >
 > **Cuándo se actualiza:** al cerrar cada trabajo (Definición de Hecho, [CONTRIBUTING.md](../CONTRIBUTING.md) §9) y al cerrar cada sprint (plan §9).
-> **Última actualización:** 2026-11-17 · Sprint 1 (F0.4) y Sprint 2 (F0.5), parte de Josué (commit "Avance 1", rama `feature/navigation-contratos-sprint1`) · claves del cliente fuera del repo, en `.env` (ADR-0013).
+> **Última actualización:** 2026-11-18 · cierre del MVP local (rama `feature/mvp-cierre`, sobre el MVP de `feature/mvp-ui`). El MVP funciona sin cuenta ni backend: contenido empaquetado, progreso simulado y reportes en el teléfono ([ADR-0015](adr/0015-mvp-local-con-contenido-empaquetado.md), [ADR-0016](adr/0016-cierre-del-mvp-local.md)).
 
 **Estados:** ✅ hecho y probado · 🟡 parcial · ⏳ pendiente · ⛔ bloqueado (se dice por qué).
-Las rutas de código son relativas a `guardianes_del_rio/`.
+Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2026-11-18:** 67 pruebas en verde (`flutter test`), `flutter analyze` sin observaciones, `flutter build web` correcto y capturas revisadas a 360 de ancho con el texto al 130 %. **No verificado en un teléfono** en este cierre (ver TODOS.md, "Avance del MVP").
 
 ---
 
@@ -14,15 +14,15 @@ Las rutas de código son relativas a `guardianes_del_rio/`.
 
 | Requerimiento | Historias (dueño) | Diseño | Estado |
 |---|---|---|---|
-| RF-01 Onboarding y cuenta | F0.3 (Cody + Alberto) | Estándar §9 Onboarding · [SECURITY.md](architecture/SECURITY.md) · D3 | ⏳ Sprint 2; ruta provisional `/bienvenida` |
-| RF-02 Pantalla de inicio | F0.5 (Josué) · F1.1 (Cody) · F3.4 (Cody + Josué) | Estándar §9 Dashboard | 🟡 Inicio provisional con accesos a Explora, Misiones y Calidad del agua; falta el dashboard |
-| RF-03 Contenido educativo por río y sector | F1.1, F1.3 (Cody) · F1.4 (Josué) | [DATA_MODEL](architecture/DATA_MODEL.md) Lesson y §4 · plan §2.2 (dos niveles) | 🟡 Explora lista 3 lecciones de prueba del periódico; el motor de lecciones (F1.4) es del Sprint 3 y las fichas de sector del 4 |
-| RF-04 Mapa interactivo | F1.2 (Cody) | ADR-0005 · Estándar §7.3 | ⏳ Sprint 4; rutas provisionales |
-| RF-05 Calidad y estado del agua | RF-05 (Cody) | [API_CONTRACTS](architecture/API_CONTRACTS.md) §5 · D5 | ⏳ Sprint 5; ruta provisional |
-| RF-06 Trivias y juegos | F2.4, F3.1 (Josué) | DATA_MODEL Game y Question · API_CONTRACTS §3 (`quiz_completed`, `game_completed`) | 🟡 Zona de juegos con 2 trivias y 3 juegos del periódico (datos simulados); trivia en el Sprint 5, minijuegos en el 6 |
-| RF-07 Misiones y acción ciudadana | F3.4 (Cody + Josué) · reportes (Cody) | DATA_MODEL Mission y Report · Estándar §10 (seguridad) | 🟡 Misiones ambientales con las misiones vigentes (datos simulados); faltan el avance, las jornadas y los reportes |
-| RF-08 Gamificación y perfil | F2.2, F2.3, F3.2, F3.3 (Alberto) | ADR-0006 · API_CONTRACTS §3 | 🟡 En el cliente solo existe `ProgressEvent` con su ID determinista |
-| RF-09 Navegación | F0.5 (Josué) | **D2 reemplaza la barra de RF-09** · Estándar §8.2 y §13 | 🟡 Cuatro pestañas + Escanear y todas las rutas; el botón lima depende de F0.2 |
+| RF-01 Onboarding y cuenta | F0.3 (Cody + Alberto) | Estándar §9 Onboarding · [SECURITY.md](architecture/SECURITY.md) · D3 | 🟡 Bienvenida y entrada como invitado local; faltan Firebase Auth, alias y consentimiento (D3) |
+| RF-02 Pantalla de inicio | F0.5 (Josué) · F1.1 (Cody) · F3.4 (Cody + Josué) | Estándar §9 Dashboard | ✅ Dashboard con avance, río destacado, mapa, reto diario con "Ir a jugar", accesos rápidos y reporte (datos locales) |
+| RF-03 Contenido educativo por río y sector | F1.1, F1.3 (Cody) · F1.4 (Josué) | [DATA_MODEL](architecture/DATA_MODEL.md) · plan §2.2 (dos niveles) · ADR-0015 | 🟡 Fichas de río y de sector con pestañas; motor de lecciones completo. Las 3 lecciones son de prueba y esperan revisión docente; nada se lee aún de Firestore |
+| RF-04 Mapa interactivo | F1.2 (Cody) | ADR-0005 · Estándar §7.3 | 🟡 Mapbox con trazado real, hitos y filtros, y respaldo esquemático. Falta confirmarlo en un teléfono, la geolocalización y apagar la telemetría |
+| RF-05 Calidad y estado del agua | RF-05 (Cody) | [API_CONTRACTS](architecture/API_CONTRACTS.md) §5 · D5 · ADR-0016 | 🟡 Eco-Datos con indicadores editoriales del periódico, su fuente y la regla del estado; sin sensores ni proveedor (D5) |
+| RF-06 Trivias y juegos | F2.4, F3.1 (Josué) | DATA_MODEL Game y Question · API_CONTRACTS §3 | 🟡 Trivia jugable con retroalimentación y resultado, que suma Gotas XP. Los minijuegos del periódico son fase 2 (RF-06 `F2`) y siguen como "Próximamente" |
+| RF-07 Misiones y acción ciudadana | F3.4 (Cody + Josué) · reportes (Cody) | DATA_MODEL Mission y Report · Estándar §10 · ADR-0016 | 🟡 Misiones con avance real; reporte con seguridad primero y seguimiento, guardado en el teléfono. Faltan la foto, la moderación, la capa del mapa y las jornadas |
+| RF-08 Gamificación y perfil | F2.2, F2.3, F3.2, F3.3 (Alberto) | ADR-0006 · ADR-0015 · API_CONTRACTS §3 | 🟡 Puntos, niveles, racha, insignias y ranking de muestra calculados por el backend simulado; falta el backend real |
+| RF-09 Navegación | F0.5 (Josué) · F0.2 (Alberto) | **D2 reemplaza la barra de RF-09** · Estándar §8.2 y §13 | ✅ Cuatro pestañas y Escanear en lima; todas las rutas del §13 |
 | RF-10 Notificaciones `F2` | F4.1 (Alberto) | ARCHITECTURE §1.5 | ⏳ Sprint 8 |
 | RF-11 Compartir y comunidad `F2` | — | — | ⏳ Fuera de la v1 |
 
@@ -30,93 +30,84 @@ Las rutas de código son relativas a `guardianes_del_rio/`.
 
 | Requerimiento | Cómo se atiende | Evidencia | Estado |
 |---|---|---|---|
-| RNF-01 Plataforma | Flutter con Android prioritario e iOS; web solo para desarrollo (plan §2.5) | ADR-0001 · `android/`, `ios/` | 🟡 Faltan quitar `windows/`, `linux/`, `macos/` y bloquear la orientación (F0.1) |
-| RNF-02 Conectividad | Persistencia offline de Firestore + `EventQueue` con ID determinista | ADR-0006 · `ProgressEvent.buildId` | ⏳ `EventQueue` en el Sprint 4, offline en el 8 |
-| RNF-03 Rendimiento | Reintentos acotados: un error se muestra en unos 3 s, no en 40 s | [ADR-0011](adr/0011-reintentos-acotados-en-riverpod.md) · `test/core/error/retry_policy_test.dart` | 🟡 Falta medir en gama básica (desde el Sprint 4) |
-| RNF-04 Usabilidad (≤ 3 toques) | Rutas jerárquicas: Explora y Misiones a 2 toques desde Inicio, cada juego a 2 toques desde Jugar | `app_router_test.dart` y tests de pantallas | 🟡 Verificado en lo implementado |
-| RNF-05 Accesibilidad | `Semantics` en títulos y tarjetas, `liveRegion` en los estados, texto al 130 %, "reducir movimiento" | `test/helpers/pump_app.dart` · `state_views_test.dart` | 🟡 Falta la prueba con TalkBack en un dispositivo |
-| RNF-06 Idioma | UI en español, código en inglés (CLAUDE.md) | — | 🟡 Sin infraestructura de traducción todavía |
-| RNF-07 Privacidad | Minimización de datos (SECURITY.md); el contenido de prueba no usa nombres de menores | fakes de `learning` | ⏳ F0.3 y F2.3 |
-| RNF-08 Seguridad | Reglas deny-by-default con tests de reglas; claves del cliente fuera del repo, en `.env` con `envied` | `firebase/firestore.rules` · `firebase/tests/` · [ADR-0013](adr/0013-configuracion-del-cliente-en-env.md) | 🟡 Las reglas cubren `zones`, `sectors`, `games` y `content` (falta la matriz de SECURITY.md §3); las claves de `dev` siguen en el historial de git y falta restringirlas o rotarlas |
-| RNF-09 Escalabilidad | Contenido como datos en Firestore; juegos configurables por datos (`GameConfig`) | DATA_MODEL Game | ⏳ DataSources reales desde el Sprint 3 |
-| RNF-10 Identidad visual | Estándar de diseño | [ESTANDAR_DE_DISENO.md](ESTANDAR_DE_DISENO.md) | ⏳ Tema y componentes en F0.2; hoy la UI usa estilos provisionales de Material |
+| RNF-01 Plataforma | Android e iOS; web solo para desarrollo. Sin carpetas de escritorio; orientación vertical | `main.dart` (`setPreferredOrientations`) · ADR-0001 | 🟡 Falta probar en un Android de gama básica |
+| RNF-02 Conectividad | El MVP funciona sin red: contenido empaquetado y progreso guardado en el teléfono | ADR-0015 · `core/data/progress/` | 🟡 Falta la `EventQueue` hacia la API real y la persistencia offline de Firestore |
+| RNF-03 Rendimiento | Reintentos acotados (ADR-0011); mapa esquemático si Mapbox no carga | `test/core/error/retry_policy_test.dart` | 🟡 Falta medir en gama básica |
+| RNF-04 Usabilidad (≤ 3 toques) | Trivia a 2 toques desde Jugar; lección a 2 desde Inicio; reporte a 1 desde Inicio | Tests de flujo (`trivia_flow_test.dart`, `lesson_flow_test.dart`, `reports_test.dart`) | ✅ En lo implementado |
+| RNF-05 Accesibilidad | `Semantics` en títulos, opciones y tarjetas; estado en texto; `liveRegion` en retroalimentación; texto al 130 %; "reducir movimiento" | `test/helpers/pump_app.dart` · `state_views_test.dart` | 🟡 Falta la prueba con TalkBack en un dispositivo |
+| RNF-06 Idioma | UI en español, código en inglés | — | 🟡 Sin infraestructura de traducción |
+| RNF-07 Privacidad | Solo alias; el ranking muestra alias y nada más; el reporte usa el sector y no el GPS ni fotos; el contenido no trae nombres de menores (ADR-0015) | `reports_test.dart` · `ranking_test.dart` | 🟡 Falta el consentimiento de representantes (D3) |
+| RNF-08 Seguridad | Reglas deny-by-default con tests; claves del cliente en `.env` (ADR-0013) | `firebase/tests/` · ADR-0013 | 🟡 Las claves de `dev` siguen en el historial de git: restringirlas o rotarlas |
+| RNF-09 Escalabilidad | Contenido como datos (`assets/content/` generado desde `firebase/seeds/`); reglas de Gotas XP en `gamification.json` | ADR-0015 | 🟡 Hoy cambiar contenido exige volver a publicar la app; falta leer de Firestore |
+| RNF-10 Identidad visual | Sistema de diseño en `core/theme/` y `core/widgets/`, con su pantalla de muestra | `core/widgets/design_system_screen.dart` (ruta `/sistema-de-diseno`) | ✅ Sin acceso directo al archivo de Figma: se siguió el estándar y sus capturas |
 
 ---
 
-## 3. Historias de los sprints 1 y 2: código y pruebas
+## 3. Historias: código y pruebas
 
-### F0.1 Repositorio y convenciones — Cody · 🟡
-- **En el repositorio:** conexión al proyecto Firebase `dev` (`lib/core/data/firebase/firebase_options_dev.dart`, que desde ADR-0013 lee sus valores de `.env` con `lib/core/config/env.dart`; `google-services.json` ya es local); alias `dev`/`prod` (`firebase/.firebaserc`); reglas deny-by-default con tests (`firebase/`); seeds del periódico y su script de carga (`backend/scripts/seed_firestore.py`).
-- **Pendiente:** quitar `windows/`, `linux/` y `macos/` · config web de Firebase (mientras tanto `main.dart` arranca sin Firebase en web) · orientación vertical (Android no la bloquea e iOS permite horizontal) · fijar `minSdk` (hoy usa el de Flutter) · flavors · CI en `.github/workflows/` · `CODEOWNERS` · backend FastAPI con `/healthz` y Dockerfile.
+### F0 Cimientos
 
-### F0.2 Sistema de diseño — Alberto · ⏳
-- Todavía no hay `core/theme/` ni componentes en el repositorio.
-- Mientras tanto: tema con la semilla navy (`lib/app.dart`); `Card`, `Chip` y `NavigationBar` de Material, marcados como PROVISIONAL en el código. Los widgets de `core/widgets/` toman colores y tipografía del tema, así adoptan los tokens del estándar en cuanto existan.
+| Historia | Estado | Código | Pruebas |
+|---|---|---|---|
+| F0.1 Repositorio (Cody) | 🟡 | Firebase `dev` con claves en `.env` (ADR-0013); reglas y seeds en `firebase/`; sin carpetas de escritorio | `firebase/tests/` · falta CI, `CODEOWNERS`, flavors y FastAPI |
+| F0.2 Sistema de diseño (Alberto) | ✅ | `lib/core/theme/` · `lib/core/widgets/` (botones, tarjetas, chips, progreso, filtros, formulario, insignias, estados) · `DesignSystemScreen` | Recorrido de rutas (`app_router_test.dart`) |
+| F0.3 Sesión (Cody + Alberto) | 🟡 | `LocalSessionRepository` (invitado local) · `WelcomeScreen` | `app_router_test.dart` · falta Firebase Auth |
+| F0.4 Contratos (todos) | 🟡 | [API_CONTRACTS.md §2.1](architecture/API_CONTRACTS.md) · `lib/core/domain/` | Tests de cada repositorio · falta la aprobación de los tres |
+| F0.5 Navegación (Josué) | ✅ | `lib/core/navigation/` · `lib/core/widgets/state_views.dart` | `app_router_test.dart` (recorre las 24 rutas) · `state_views_test.dart` |
 
-### F0.3 Autenticación y sesión — Cody + Alberto · ⏳ Sprint 2
+### F1–F3 Contenido, progreso y juego
 
-### F0.4 Modelo de datos y contratos — todos · 🟡 parte de Josué hecha, falta la aprobación
-
-| Pieza | Código | Pruebas |
-|---|---|---|
-| Errores del dominio (`Failure`) | `lib/core/error/failure.dart` | Casos de error de todos los tests |
-| Zonas (`Zone`: sur, centro, norte) | `lib/core/domain/entities/zone.dart` | `test/features/games/data/fake_game_repository_test.dart` |
-| Evento de progreso con ID determinista | `lib/core/domain/events/progress_event.dart` | `test/core/domain/events/progress_event_test.dart` |
-| learning: lecciones, preguntas y quiz | `lib/features/learning/domain/` · `lib/features/learning/data/repositories/` | `test/features/learning/data/` |
-| games: juegos y su configuración | `lib/features/games/domain/` · `lib/features/games/data/repositories/` | `test/features/games/data/` |
-| missions: misiones y avance | `lib/features/missions/domain/` · `lib/features/missions/data/repositories/` | `test/features/missions/domain/mission_test.dart` |
-
-Tipos de los contratos: [API_CONTRACTS.md §2.1](architecture/API_CONTRACTS.md). **Pendiente:** la aprobación de los tres (criterio de F0.4), los contratos y fakes de Cody y Alberto y la decisión D1 (tótems).
-
-### F0.5 Esqueleto de navegación — Josué · 🟡
-
-| Pieza | Código | Pruebas |
-|---|---|---|
-| Router, rutas y barra inferior (provisional) | `lib/core/navigation/` | `test/core/navigation/app_router_test.dart` (recorre todas las rutas) |
-| Estados de carga, vacío y error con la mascota | `lib/core/widgets/state_views.dart` · `mascot.dart` | `test/core/widgets/state_views_test.dart` |
-| Encabezado interno (§8.3) y título de sección | `lib/core/widgets/screen_header.dart` · `section_title.dart` | Tests de pantallas |
-| Reintentos acotados (ADR-0011) | `lib/core/error/retry_policy.dart` · `lib/main.dart` | `test/core/error/retry_policy_test.dart` |
-| Formato de recompensas (D9) | `lib/core/utils/formatters.dart` | `test/core/utils/formatters_test.dart` |
-| Explora | `lib/features/learning/`: `GetLessonsUseCase`, `ExploreViewModel`, `ExploreScreen` | `get_lessons_usecase_test.dart` · `explore_screen_test.dart` |
-| Zona de juegos | `lib/features/games/`: `GetGamesUseCase`, `GamesHubViewModel`, `GamesHubScreen` | `get_games_usecase_test.dart` · `games_hub_viewmodel_test.dart` · `games_hub_screen_test.dart` |
-| Misiones ambientales | `lib/features/missions/`: `GetActiveMissionsUseCase`, `MissionsViewModel`, `MissionsScreen` | `get_active_missions_usecase_test.dart` · `missions_screen_test.dart` |
-
-**Pendiente:** el botón Escanear lima y las variantes de la barra (componente de F0.2) · el dashboard de Inicio · datos simulados en las pantallas de Cody y Alberto (esperan sus fakes).
-
-**Verificación al 2026-11-17:** 48 pruebas en verde (`flutter test`), `flutter analyze` sin observaciones y `flutter build web` correcto.
+| Historia | Estado | Código | Pruebas |
+|---|---|---|---|
+| F1.1 Catálogo de ríos (Cody) | 🟡 | `lib/core/data/content/` desde `assets/content/` (ADR-0015) | Recorrido de rutas · falta Firestore |
+| F1.2 Mapa (Cody) | 🟡 | `lib/features/map/` · `lib/core/data/map/mapbox_river_map.dart` · `core/widgets/map/` | Recorrido de rutas (con el mapa esquemático) · falta el dispositivo |
+| F1.3 Fichas (Cody) | ✅ | `lib/features/rivers/presentation/screens/` | Recorrido de rutas |
+| F1.4 Motor de lecciones (Josué) | ✅ | `lib/features/learning/`: `GetLessonUseCase`, `LessonViewModel`, `LessonScreen`, `AnswerOptions` | `lesson_flow_test.dart` · `progress_usecases_test.dart` |
+| F2.1 Registro de progreso (Josué) | 🟡 | Learning emite `question_answered`, `quiz_completed` y `lesson_completed` por `ProgressEventRepository` | `progress_usecases_test.dart` · `quiz_repository_impl_test.dart` · falta `POST /events` |
+| F2.2 Motor de puntos (Alberto) | 🟡 | `SimulatedProgressRepository` y `gamification.json` (ADR-0015) | `simulated_progress_repository_test.dart` · falta el backend |
+| F2.3 Perfil (Alberto) | ✅ | `lib/features/profile/` | Recorrido de rutas |
+| F2.4 Trivia (Josué) | ✅ | `TriviaViewModel`, `TriviaScreen`, `TriviaResultScreen`, `QuizRepositoryImpl`, `RewardSummary` | `trivia_flow_test.dart` (juega, se equivoca, ve el resultado, repite sin sumar) |
+| F3.1 Minijuegos (Josué) | ⏳ | Tarjetas "Próximamente" en `GamesHubScreen` | `games_hub_screen_test.dart` · fase 2 en RF-06 |
+| F3.2 Insignias (Alberto) | 🟡 | `BadgesScreen`, `BadgeTile` (en `core/widgets/`) | `trivia_flow_test.dart` y `lesson_flow_test.dart` (insignias nuevas) |
+| F3.3 Ranking (Alberto) | 🟡 | `lib/features/gamification/`: `Ranking`, `SampleRankingRepository`, `RankingScreen` | `ranking_test.dart` · los demás guardianes son de muestra |
+| F3.4 Misiones (Cody + Josué) | 🟡 | `lib/features/missions/`: `WatchMissionsUseCase` sobre `PlayerProgress.missions` (ADR-0016) | `missions_test.dart` (orden, avance en vivo, destino) · faltan las jornadas y el recorrido |
+| RF-05 Eco-Datos (Cody) | 🟡 | `lib/features/water_quality/`: `GetEcoDataUseCase`, `EcoDataScreen` | `eco_data_test.dart` · falta el proveedor (D5) |
+| RF-07 Reportes (Cody) | 🟡 | `lib/features/reports/`: `CreateReportUseCase`, `LocalReportRepository`, 4 pantallas | `reports_test.dart` (validación, guardado y flujo completo) · faltan foto, API y moderación |
 
 ---
 
 ## 4. Pantallas y rutas
 
-Implementación: `lib/core/navigation/app_routes.dart` (rutas) y `app_router.dart` (árbol). "Provisional" = `PlaceholderScreen`, que el dueño reemplaza por su pantalla sin cambiar la ruta.
+Implementación: `lib/core/navigation/app_routes.dart` y `app_router.dart`. "Próximamente" = `ComingSoonScreen`: dice qué llegará y ofrece una salida, sin simular que funciona.
 
 | Pantalla | Ruta | Sección | Feature (dueño) | Estado |
 |---|---|---|---|---|
-| Bienvenida | `/bienvenida` | Fuera de la barra | auth (Alberto) | Provisional |
-| Inicio (Dashboard) | `/inicio` | Inicio | Por definir (combina varios módulos) | Provisional |
-| Sensores y calidad del agua | `/inicio/calidad-agua` | Inicio | water_quality (Cody) | Provisional |
-| Explora (Historia y Eco-Datos) | `/inicio/explora` | Inicio | learning (Josué) | ✅ Real, datos simulados |
-| Lección ¹ | `/inicio/explora/lecciones/:lessonId` | Inicio | learning (Josué) | Provisional (F1.4, Sprint 3) |
-| Misiones ambientales | `/inicio/misiones` | Inicio | missions (Josué) | ✅ Real, datos simulados |
-| Mapa del recorrido | `/inicio/misiones/:missionId/recorrido` | Inicio | missions (Cody + Josué) | Provisional (F3.4) |
-| Escáner QR | `/inicio/escanear` | Inicio ² | Por definir (D1) | Provisional, "próximamente" (D2) |
-| Misión QR completada | `/inicio/qr-completado` | Inicio | Por definir (D1) | Provisional |
-| Mapa de cuencas | `/mapa` | Mapa | map (Cody) | Provisional |
-| Detalle de cuenca | `/mapa/cuenca/:riverId` | Mapa | rivers (Cody) | Provisional |
-| Ficha de sector ³ | `/mapa/sector/:sectorId` | Mapa | rivers (Cody) | Provisional |
-| Nuevo reporte | `/mapa/reportes/nuevo` | Mapa | reports (Cody) | Provisional |
-| Confirmación | `/mapa/reportes/confirmacion` | Mapa | reports (Cody) | Provisional |
-| Detalle de reporte | `/mapa/reportes/:reportId` | Mapa | reports (Cody) | Provisional |
-| Zona de juegos | `/jugar` | Jugar | games (Josué) | ✅ Real, datos simulados |
-| Trivia en progreso | `/jugar/trivia/:quizId` | Jugar | learning (Josué) | Provisional (F2.4, Sprint 5) |
-| Resultado de trivia | `/jugar/resultado/:quizId` | Jugar | learning (Josué) | Provisional (F2.4) |
-| Minijuego | `/jugar/minijuego/:gameId` | Jugar | games (Josué) | Provisional (F3.1, Sprint 6) |
-| Perfil y progreso | `/perfil` | Perfil | profile (Alberto) | Provisional |
-| Premios e insignias | `/perfil/insignias` | Perfil | gamification (Alberto) | Provisional |
-| Ranking ³ | `/perfil/ranking` | Perfil | gamification (Alberto) | Provisional |
+| Bienvenida | `/bienvenida` | Fuera de la barra | auth (Alberto) | ✅ |
+| Inicio (Dashboard) | `/inicio` | Inicio | home | ✅ |
+| Sensores y calidad del agua (Eco-Datos) | `/inicio/calidad-agua` | Inicio | water_quality (Cody) | ✅ Editorial |
+| Explora (Historia y Eco-Datos) | `/inicio/explora` | Inicio | learning (Josué) | ✅ |
+| Lección ¹ | `/inicio/explora/lecciones/:lessonId` | Inicio | learning (Josué) | ✅ |
+| Misiones ambientales | `/inicio/misiones` | Inicio | missions (Josué) | ✅ |
+| Mapa del recorrido | `/inicio/misiones/:missionId/recorrido` | Inicio | missions (Cody + Josué) | Próximamente (F3.4) |
+| Escáner QR | `/inicio/escanear` | Inicio ² | Por definir (D1) | Próximamente (D1 sin aprobar) |
+| Misión QR completada | `/inicio/qr-completado` | Inicio | Por definir (D1) | Próximamente (D1) |
+| Mapa de cuencas | `/mapa` | Mapa | map (Cody) | ✅ Mapbox o esquemático |
+| Detalle de cuenca | `/mapa/cuenca/:riverId` | Mapa | rivers (Cody) | ✅ |
+| Ficha de sector ³ | `/mapa/sector/:sectorId` | Mapa | rivers (Cody) | ✅ |
+| Mis reportes | `/mapa/reportes` | Mapa | reports (Cody) | ✅ Local |
+| Nuevo reporte | `/mapa/reportes/nuevo?sector=` | Mapa | reports (Cody) | ✅ Local, sin foto |
+| Confirmación | `/mapa/reportes/confirmacion?reporte=` | Mapa | reports (Cody) | ✅ |
+| Detalle de reporte | `/mapa/reportes/:reportId` | Mapa | reports (Cody) | ✅ |
+| Zona de juegos | `/jugar` | Jugar | games (Josué) | ✅ |
+| Trivia en progreso | `/jugar/trivia/:quizId` | Jugar | learning (Josué) | ✅ |
+| Resultado de trivia | `/jugar/resultado/:quizId` | Jugar | learning (Josué) | ✅ |
+| Minijuego | `/jugar/minijuego/:gameId` | Jugar | games (Josué) | Próximamente (RF-06 `F2`) |
+| Perfil y progreso | `/perfil` | Perfil | profile (Alberto) | ✅ |
+| Premios e insignias | `/perfil/insignias` | Perfil | gamification (Alberto) | ✅ |
+| Ranking ³ | `/perfil/ranking` | Perfil | gamification (Alberto) | ✅ De muestra |
+| Sistema de diseño | `/sistema-de-diseno` | Fuera de la barra | core (Alberto) | ✅ Herramienta del equipo |
 
-¹ El §13 no ubica las lecciones (F0.5 sí las pide): viven en Explora, el hub de aprendizaje. Desde la ficha de un río se llega con `context.go`, que cambia a la pestaña Inicio.
+¹ El §13 no ubica las lecciones (F0.5 sí las pide): viven en Explora, el hub de aprendizaje.
 ² El botón Escanear abre esta pantalla y nunca queda activo (estándar §8.2): la pestaña marcada es Inicio.
 ³ No aparecen en el §13: la ficha de sector viene del plan (Sprint 4) y el ranking de F0.5 y RF-08.
 Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario: el "atrás" vuelve a la sección y no reabre la trivia ni el reporte.
@@ -127,20 +118,23 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 
 | Decisión | Documento | En el código | Estado |
 |---|---|---|---|
-| D1 Tótems QR | Plan §3 | Rutas `/inicio/escanear` (mensaje "próximamente") y `/inicio/qr-completado` | ⏳ Sin aprobar |
-| D2 Barra inferior | Plan §3 · Estándar §8.2 | `lib/core/navigation/app_shell.dart` | 🟡 Falta el botón lima (F0.2) |
-| D6 Recompensas | Plan §3 | `FakeQuizRepository.provisionalPoints = 20`, solo en el fake | ⏳ Sprint 6 |
-| D8 Mascota | Plan §3 | `Mascot`, una gota provisional | ⏳ Sprint 7 |
+| D1 Tótems QR | Plan §3 | Escáner y QR completado como "Próximamente" | ⏳ Sin aprobar |
+| D2 Barra inferior | Plan §3 · Estándar §8.2 | `core/widgets/gdr_bottom_bar.dart` · `app_shell.dart` | ✅ |
+| D4 Texto de lectura 16 | Plan §3 | `AppText.reading`, usado en las lecciones | Propuesta en uso |
+| D5 Proveedor de calidad del agua | Plan §3 | Sin proveedor: Eco-Datos editorial (ADR-0016) | ⏳ |
+| D6 Recompensas | Plan §3 | Valores provisionales en `assets/content/gamification.json`; la app no los escribe en código | ⏳ Sprint 6 |
+| D8 Mascota | Plan §3 | `Mascot`: gota dibujada en código, estática | ⏳ Sprint 7 |
 | D9 Gotas XP | Plan §3 · Estándar §10 | `formatReward()` → `+50 Gotas XP` | ✅ |
-| D3, D4, D5, D7, D10 | Plan §3 | Sin impacto en el código todavía | ⏳ |
-| ADR-0002 Riverpod | [adr/](adr/) | `flutter_riverpod` 3.5; ViewModels como `AsyncNotifier` | ✅ |
-| ADR-0006 Eventos idempotentes | adr/ | `ProgressEvent.buildId` | 🟡 Envío y cola en el Sprint 4 |
-| ADR-0007 Infraestructura dentro de data | adr/ | Fakes en `features/*/data/repositories/` | ✅ |
-| ADR-0011 Reintentos acotados | [adr/0011](adr/0011-reintentos-acotados-en-riverpod.md) | `appRetryPolicy` en el `ProviderScope` de `main.dart` | Propuesta |
-| ADR-0012 Raíces de composición | [adr/0012](adr/0012-raices-de-composicion.md) | `features/*/*_providers.dart` · `core/navigation/app_router.dart` | Propuesta |
-| ADR-0013 Config del cliente en `.env` | [adr/0013](adr/0013-configuracion-del-cliente-en-env.md) | `core/config/env.dart` (`envied`) · `firebase_options_dev.dart` · `.env.example` · `build.yaml` | Propuesta; en uso |
+| D3, D7, D10 | Plan §3 | Sin impacto en el código todavía | ⏳ |
+| ADR-0002 Riverpod | [adr/](adr/) | `flutter_riverpod` 3.5; ViewModels como `AsyncNotifier`/`StreamNotifier` | ✅ |
+| ADR-0006 Eventos idempotentes | adr/ | `ProgressEvent.buildId`; el backend simulado descarta duplicados | 🟡 Falta `POST /events` |
+| ADR-0011 Reintentos acotados | [adr/0011](adr/0011-reintentos-acotados-en-riverpod.md) | `appRetryPolicy` | Propuesta |
+| ADR-0012 Raíces de composición | [adr/0012](adr/0012-raices-de-composicion.md) | `features/*/*_providers.dart` · `core/core_providers.dart` · `app_router.dart` | Propuesta |
+| ADR-0013 Config del cliente en `.env` | [adr/0013](adr/0013-configuracion-del-cliente-en-env.md) | `core/config/env.dart` (`envied`) | Propuesta; en uso |
+| ADR-0015 MVP local | [adr/0015](adr/0015-mvp-local-con-contenido-empaquetado.md) | `assets/content/` · `SimulatedProgressRepository` · mapa esquemático | Propuesta; en uso |
+| ADR-0016 Cierre del MVP local | [adr/0016](adr/0016-cierre-del-mvp-local.md) | Trivia y lección con eventos; misiones desde el progreso; reportes locales; ranking de muestra; Eco-Datos editorial | Propuesta; en uso |
 
-ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3).
+ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3); ADR-0014, para la cirugía de los documentos de contenido (TODOS.md).
 
 ---
 
@@ -148,17 +142,17 @@ ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3).
 
 | Criterio | Cómo se cumple | Verificación |
 |---|---|---|
-| Una idea, una acción | Los estados tienen un solo botón primario; cada tarjeta es una sola acción | `state_views_test.dart` |
-| Máximo 3 toques | Ver RNF-04 | Tests de pantallas |
-| Toque cómodo | Enlace de regreso de 44 × 44 como mínimo, botones de 50 de alto, tarjetas tocables completas | Revisión de código; opciones de 48 desde el Sprint 5 |
+| Una idea, una acción | Un solo botón primario por bloque; "Confirmar respuesta" → "Siguiente pregunta" → "Ver mi resultado" | Tests de flujo |
+| Máximo 3 toques | Ver RNF-04 | Tests de flujo |
+| Toque cómodo | Opciones de respuesta de 52 de alto (mínimo de juegos: 48); botones de 50; píldoras y casillas de 44 | Revisión de código y capturas |
 | Texto al 130 % | Todos los tests de pantallas corren a 360 de ancho con el texto al 130 %; un desborde los hace fallar | `test/helpers/pump_app.dart` |
-| Lector de pantalla | Títulos con `Semantics(header)`, tarjetas leídas como un solo botón, flechas no leídas, mascota excluida | Revisión de código; ⏳ TalkBack en dispositivo |
-| Ningún estado solo con color | Dificultad y tipo de misión escritos en palabras | `explore_screen_test.dart` · `missions_screen_test.dart` |
-| Error amable | Mensaje según el tipo de `Failure`, sin detalles técnicos, con "Intentar otra vez" y una salida | `state_views_test.dart` · `explore_screen_test.dart` |
-| Sin presión | — | Aplica desde la trivia (Sprint 5) |
-| Seguridad física visible | Las lecciones dicen "míralo de lejos y con una persona adulta"; las jornadas de limpieza llevan un aviso fijo | `missions_screen_test.dart` |
-| Privacidad explícita | — | Aplica a formularios y ranking |
-| Movimiento con moderación | Sin indicador animado con "reducir movimiento" | `state_views_test.dart` |
+| Lector de pantalla | Opciones con "Opción B: …, correcta"; retroalimentación en `liveRegion`; tarjetas leídas como un botón; mascota excluida | Revisión de código; ⏳ TalkBack en dispositivo |
+| Ningún estado solo con color | "Correcta" y "Tu respuesta" con ícono y texto; estado de reportes y de insignias en palabras | `trivia_flow_test.dart` · `reports_test.dart` |
+| Error amable | "Era la B: Falso" con una bombilla, nunca en rojo; repetir la trivia explica por qué no suma | `trivia_flow_test.dart` |
+| Sin presión | Trivia sin tiempo límite ni vidas; perder la racha no quita lo ganado | `trivia_flow_test.dart` · `SimulatedProgressRepository` |
+| Seguridad física visible | Formulario de reporte con la seguridad primero y casilla obligatoria; avisos en Eco-Datos y Misiones; lecciones "míralo de lejos y con una persona adulta" | `reports_test.dart` |
+| Privacidad explícita | Nota en el formulario, el ranking, Perfil e Insignias: qué no se guarda | `ranking_test.dart` · capturas |
+| Movimiento con moderación | Animaciones de 120 a 260 ms que se apagan con "reducir movimiento" | `state_views_test.dart` |
 | Android de gama básica | — | ⏳ Pendiente en dispositivo |
 
 ---
@@ -167,17 +161,25 @@ ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3).
 
 | # | Qué cambió | Por qué | Dónde quedó documentado | Estado |
 |---|---|---|---|---|
-| 1 | El plan §1 y CLAUDE.md daban por hechos `Failure`, `AppUser`, `ProgressEvent` y los README de las features, que no estaban en el repositorio | `Failure` y `ProgressEvent` se crearon en el Sprint 1; `AppUser` llega con F0.3; se crearon los README de `learning`, `games` y `missions` | Plan §1 · CLAUDE.md | Corregido |
-| 2 | Nuevo `NotFoundFailure` | `getLesson` y `getGame` con un ID inexistente | ARCHITECTURE §2.3 · PROJECT_STRUCTURE · `core/README.md` | Pendiente de aprobación |
-| 3 | `LessonStep` suma `moreInfo` (nivel 2) y `altText` | Dos niveles de lectura (plan §2.2) y lector de pantalla | DATA_MODEL | Pendiente de aprobación |
-| 4 | La trivia es un tipo de juego: `TriviaConfig(lessonId)` | Listarla en Zona de juegos sin que `games` importe `learning` (regla 4) | DATA_MODEL Game · API_CONTRACTS §2.1 | Pendiente de aprobación |
+| 1 | El plan §1 y CLAUDE.md daban por hechos `Failure`, `AppUser`, `ProgressEvent` y los README de las features | No estaban en el repositorio | Plan §1 · CLAUDE.md | Corregido |
+| 2 | Nuevo `NotFoundFailure` | IDs inexistentes | ARCHITECTURE §2.3 · `core/README.md` | Pendiente de aprobación |
+| 3 | `LessonStep` suma `moreInfo` (nivel 2) y `altText` | Dos niveles de lectura y lector de pantalla | DATA_MODEL | Pendiente de aprobación |
+| 4 | La trivia es un tipo de juego: `TriviaConfig(lessonId)` | Listarla en Zona de juegos sin que `games` importe `learning` | DATA_MODEL Game · API_CONTRACTS §2.1 | Pendiente de aprobación |
 | 5 | Las lecciones viven en Inicio → Explora | El §13 no las ubica | §4 de este documento | Pendiente de revisión |
 | 6 | RF-09 queda reemplazado por D2 | Decisión D2 | Requerimientos, RF-09 | Decidido |
-| 7 | Reintentos acotados en Riverpod | Riverpod 3 reintenta 10 veces (unos 40 s) | ADR-0011 · ARCHITECTURE §2.3 | Propuesta |
-| 8 | Raíces de composición | Dónde se crean los providers y quién importa las pantallas | ADR-0012 · PROJECT_STRUCTURE §2 | Propuesta |
-| 9 | En web la app arranca sin Firebase | `firebase_options_dev.dart` no tiene config web | `lib/main.dart` · TESTING_DEPLOYMENT §3 | Temporal: lo resuelve F0.1 |
-| 10 | Misiones sin barra de avance | `watchMissionProgress` necesita el uid de la sesión (F0.3) | `missions_viewmodel.dart` | Pendiente |
-| 11 | Lecciones y preguntas de prueba en los fakes | Desarrollar con datos del periódico | `fake_lesson_repository.dart` | Falta la revisión docente antes de pasarlas a un seed (plan §2.2) |
-| 12 | Estados de carga, vacío y error | Los requerimientos (§6.4) los marcaban como faltantes | Estándar, enmienda E-01 | Propuesta |
-| 13 | TESTING_DEPLOYMENT nombraba los proyectos `guardianes-rio-dev/prod` | Los reales son `guardianes-del-rio-dev/prod` (`firebase/.firebaserc`) | TESTING_DEPLOYMENT §3 | Corregido |
-| 14 | Las claves de Firebase `dev` salen del repo: `.env` + `envied`, y `google-services.json` local. SECURITY.md §6 decía que se commiteaban | Estaban publicadas en GitHub desde `d282938` | ADR-0013 · SECURITY.md §6 · README · TESTING_DEPLOYMENT §2–4 | Hecho en el código; **pendiente restringir o rotar las claves** en Google Cloud Console (siguen en el historial) |
+| 7 | Reintentos acotados en Riverpod | Riverpod 3 reintenta 10 veces (unos 40 s) | ADR-0011 | Propuesta |
+| 8 | Raíces de composición | Dónde se crean los providers | ADR-0012 | Propuesta |
+| 9 | En web la app arranca sin Firebase | No hay config web | `lib/main.dart` · TESTING_DEPLOYMENT §3 | Temporal: lo resuelve F0.1 |
+| 10 | Misiones sin barra de avance | Faltaba la sesión | — | **Resuelto** por ADR-0016: el avance llega en `PlayerProgress` |
+| 11 | Lecciones y preguntas de prueba en el fake | Desarrollar con datos del periódico | `fake_lesson_repository.dart` | Falta la revisión docente (plan §2.2) |
+| 12 | Estados de carga, vacío y error | Faltaban en el wireframe | Estándar, enmienda E-01 | Propuesta |
+| 13 | TESTING_DEPLOYMENT nombraba los proyectos `guardianes-rio-dev/prod` | Los reales son `guardianes-del-rio-dev/prod` | TESTING_DEPLOYMENT §3 | Corregido |
+| 14 | Las claves de Firebase `dev` salen del repo | Estaban publicadas en GitHub | ADR-0013 · SECURITY.md §6 | **Pendiente restringir o rotar las claves** (siguen en el historial) |
+| 15 | Se retira `MissionRepository`: las misiones llegan en `PlayerProgress.missions` | Había dos fuentes de misiones con datos distintos | ADR-0016 · API_CONTRACTS §2.1 · DATA_MODEL Mission | Propuesta |
+| 16 | Eco-Datos muestra indicadores editoriales y un estado derivado con su regla, no mediciones | No hay sensores ni proveedor (D5) y el periódico solo trae datos cualitativos | ADR-0016 · requerimientos §6.3 | Propuesta |
+| 17 | Reportes locales, en "Recibido", sin foto, sin moderación y sin capa en el mapa | No hay API ni firma de Cloudinary | ADR-0016 · DATA_MODEL Report | Temporal hasta RF-07 con API |
+| 18 | Ranking con guardianes de muestra | No hay cuentas escolares | ADR-0016 · DATA_MODEL Ranking | Temporal hasta F0.3 y F3.3 |
+| 19 | Los minijuegos del periódico siguen como "Próximamente" | RF-06 los marca como fase 2 | Este documento · TODOS.md | Decidido para el MVP |
+| 20 | La telemetría de Mapbox sigue activa | El plugin 3.35.0 no expone cómo apagarla; Android tiene `MapTelemetry.setUserTelemetryRequestState(false)` en código nativo, sin verificar en dispositivo | TODOS.md | Pendiente (plan §2.4) |
+| 21 | Componentes de formulario (§8.9), `BadgeTile` y `DesignSystemScreen` en `core/widgets/` | Los usan varias features; F0.2 pedía la pantalla de muestra | PROJECT_STRUCTURE §2 | Hecho |
+| 22 | La trivia no tiene vidas, aunque RF-06 y el Sprint 5 las piden | Sin rango de edad (D3) se aplica la regla de `child` del plan §2.3 y el criterio "sin presión" del §2.1; equivocarse muestra la respuesta correcta y se sigue | Plan, Sprint 5 | Pendiente: revisar con D3 (vidas que se recargan para `child`) |
