@@ -44,8 +44,8 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 ### Cody
 
 - [ ] **Debe:** `.github/workflows/ci.yml` con app, contenido y reglas; `CODEOWNERS`
-- [ ] **Debe:** confirmar Mapbox en un teléfono y corregir lo que falle
-- [ ] **Debe:** apagar la telemetría de Mapbox en Android
+- [x] **Debe:** confirmar Mapbox en un teléfono y corregir lo que falle. *Probado en un Pixel 8 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.1).*
+- [x] **Debe:** apagar la telemetría de Mapbox en Android. *Comprobado en el Pixel 8: el SDK queda en `TurnstileEventsOnly`.*
 - [ ] **Debe:** tests de `map`, `rivers` y `RiverRepositoryImpl`
 - [ ] **Debería:** FastAPI con `/healthz`, `Dockerfile` y `pytest`
 - [ ] **Debería:** tests del validador del seed
@@ -67,7 +67,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 
 Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (cierre, 2026-11-18). **Estados:** ✅ hecho · 🟡 parcial · ⏳ pendiente.
 
-**Verificado al 2026-11-18:** `flutter analyze` sin observaciones, 67 tests en verde, `flutter build web` correcto y capturas de las pantallas nuevas a 360 de ancho con el texto al 130 %. El 2026-11-17 se vieron en el Pixel 8 Inicio, Mapa y Perfil. **No verificado en el teléfono:** el mapa real de Mapbox (en esa prueba salió el respaldo esquemático; después se corrigieron un espacio sobrante en el token y el orden de arranque, sin confirmarlo), Bienvenida, las fichas de río y de sector, y todo lo del cierre. Las rutas de esas pantallas sí pasan en los tests.
+**Verificado al 2026-11-18:** `flutter analyze` sin observaciones, 67 tests en verde, `flutter build web` correcto y capturas de las pantallas nuevas a 360 de ancho con el texto al 130 %. El 2026-11-17 se vieron en el Pixel 8 Inicio, Mapa y Perfil. **No verificado en el teléfono:** el mapa real de Mapbox (en esa prueba salió el respaldo esquemático porque el token del `.env` estaba mal copiado y Mapbox respondía 403; ya funciona en el Pixel 8, [TRAZABILIDAD](TRAZABILIDAD.md) §8.1), Bienvenida, las fichas de río y de sector, y todo lo del cierre. Las rutas de esas pantallas sí pasan en los tests.
 
 ### Por sprint
 
@@ -76,7 +76,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 | **1** | 🟡 F0.2 completa: tokens en `core/theme/`, Plus Jakarta Sans, íconos, componentes, formulario e insignias, y `DesignSystemScreen` en `/sistema-de-diseno` · F0.1: fuera `windows/`, `linux/`, `macos/`; orientación vertical | CI, `CODEOWNERS`, flavors, FastAPI |
 | **2** | 🟡 F0.5: navegación completa, sin pantallas en blanco · Bienvenida y entrada como invitado local | F0.3: Firebase Auth, `ApiClient`, alias y consentimiento |
 | **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F1.4: motor de lecciones con pasos, preguntas y cierre que suma Gotas XP · F2.3: Perfil | Leer de Firestore · revisión docente de las lecciones de prueba |
-| **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector · F2.1 y F2.2 simulados: trivia y lección emiten eventos reales | Confirmar Mapbox en dispositivo · apagar telemetría · `POST /events` real |
+| **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector · F2.1 y F2.2 simulados: trivia y lección emiten eventos reales | Confirmar Mapbox en un Android de gama básica · `POST /events` real |
 | **5** | 🟡 F2.4: trivia jugable con retroalimentación y resultado · Eco-Datos editorial (sin proveedor, D5) | Proveedor de calidad del agua · mediciones reales |
 | **6** | 🟡 Zona de juegos con la trivia jugable · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes guardados en el teléfono | Minijuegos (RF-06 `F2`) · backend real de puntos y ranking · foto y moderación de reportes · valores de D6 |
 | **7–9** | ⏳ | Según el plan |
@@ -89,7 +89,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 - [x] Sistema de diseño reutilizable en Flutter, con su pantalla de muestra
 - [x] Skills de diseño consultadas y adaptadas a Flutter
 - [x] Navegación entre secciones
-- [ ] Mapa interactivo confirmado con Mapbox en dispositivo (el respaldo esquemático sí es interactivo)
+- [x] Mapa interactivo confirmado con Mapbox en un teléfono (Pixel 8, TRAZABILIDAD §8.1)
 - [x] Detalle de río y de sector
 - [x] Un juego jugable: la trivia. Los minijuegos del periódico siguen como "Próximamente" (fase 2 de RF-06)
 - [x] Pantalla de resultados: aciertos, revisión de respuestas, Gotas XP antes y ahora, insignias y misiones logradas
@@ -108,7 +108,7 @@ Lo inmediato está en el sprint de estabilización, arriba. Después siguen F0.3
 - **Dependencias:** `mapbox_maps_flutter`, `shared_preferences`, `lucide_icons_flutter`.
 - **Decisiones:** [ADR-0015](adr/0015-mvp-local-con-contenido-empaquetado.md) y [ADR-0016](adr/0016-cierre-del-mvp-local.md). `core/` y los módulos de los tres cambiaron: cada PR necesita la revisión de los tres.
 - **Features nuevas del cierre:** `gamification` (ranking), `water_quality` (Eco-Datos) y `reports`. Se retiró `MissionRepository`: las misiones salen de `PlayerProgress.missions`.
-- **Para compilar:** `guardianes_del_rio/.env` (no el de la raíz), `dart run build_runner build --delete-conflicting-outputs` y `android/app/google-services.json`, que el plugin de Gradle sigue exigiendo aunque Dart lea las claves de `.env`.
+- **Para compilar:** `guardianes_del_rio/.env` (no el de la raíz), `dart run build_runner build --delete-conflicting-outputs` y `android/app/google-services.json`, que el plugin de Gradle sigue exigiendo aunque Dart lea las claves de `.env`. `MAPBOX_TOKEN` es el token público tal cual, `pk.<carga>.<firma>`: mal copiado, Mapbox responde 403 y la app cae al mapa esquemático, así que conviene que cada integrante revise el suyo.
 - **Contenido:** después de tocar `firebase/seeds/`, correr `python backend/scripts/export_app_content.py`. Los textos de nivel 1 de `firebase/seeds/app/` esperan revisión docente (plan §2.2).
 - **Pendiente de un asset:** `img_welcome_rio.webp` sale de una captura a 1x; conviene exportarla de Figma a 3x.
 
@@ -392,6 +392,18 @@ el plan manda.
 ---
 
 ## Producto
+
+### Lugares de interés cerca de los ríos en el mapa
+
+**What:** Mostrar en el mapa parques y otros lugares interesantes cercanos a los ríos, con una ficha breve al tocarlos.
+
+**Why:** El equipo lo pidió para el mapa, pero RF-04 solo incluye el recorrido, los sectores, las capas y la geolocalización. Da más razones para explorar el territorio.
+
+**Context:** No entra en el sprint de estabilización, que no agrega funciones. Los 13 sectores traen 70 `landmarks`, pero son solo nombres sin coordenadas, B1 y B2 no tienen ninguno, y la lista mezcla parques con lugares que no convienen a una app para niños (morgue, cementerio, cantera). Hace falta una lista curada en `firebase/seeds/app/` con nombre, tipo, coordenadas y una frase de nivel 1, revisada por un docente (plan §2.2), más una capa o filtro en el mapa y su panel. No conviene encender los `poi*` del estilo base, que `mapbox_river_map.dart` oculta a propósito: no se controla qué muestran. Nada debe sugerir ir al río solo, de noche o durante una crecida. Al aprobarlo, ampliar RF-04.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** Que el equipo elija los lugares y un docente los revise
 
 ### Enfoque C: procedencia por párrafo y renderizador golden offline
 

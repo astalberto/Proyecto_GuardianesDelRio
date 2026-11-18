@@ -211,12 +211,15 @@ class _RiverButton extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
+                // Con texto grande se reduce para no cortar el nombre (plan §2.1).
                 Flexible(
-                  child: Text(
-                    river.shortName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.label,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      river.shortName,
+                      maxLines: 1,
+                      style: AppText.label,
+                    ),
                   ),
                 ),
               ],

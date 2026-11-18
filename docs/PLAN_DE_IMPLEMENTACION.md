@@ -82,7 +82,7 @@ Para todos: no se envían notificaciones entre las 20:00 y las 07:00.
 
 - Publicidad, compras dentro de la app, chat ni mensajes entre usuarios.
 - SDKs de rastreo o publicidad, ni recolección del ID de publicidad (requisito del programa Familias de Google Play). La analítica de uso que piden los requerimientos administrativos se calcula en el backend a partir de `progress_events`, sin herramientas de terceros.
-- Telemetría de Mapbox activa: se desactiva al iniciar el mapa (verificar la opción exacta del SDK en el Sprint 4). *(2026-11-18: el plugin `mapbox_maps_flutter` 3.35.0 no la expone en Dart; en Android existe `MapTelemetry.setUserTelemetryRequestState(false)` en código nativo. Pendiente en TODOS.md.)*
+- Telemetría de Mapbox activa: se desactiva al iniciar el mapa (verificar la opción exacta del SDK en el Sprint 4). *(2026-11-18: en Android se apaga al abrir la app desde `MainActivity.kt`, con `TelemetryUtils.setEventsCollectionState(false)`. Mapbox conserva el evento de usuario activo con el que factura. Falta iOS.)*
 - Enlaces a sitios externos sin una "puerta para adultos" (por ejemplo, una suma sencilla).
 - Datos reales del niño: nombre, fecha de nacimiento, foto de su rostro o ubicación continua.
 
@@ -212,7 +212,7 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 
 **Criterio de salida (Hito "MVP de contenido"):** mapa → ficha → lección → Gotas XP en la cabecera · reenviar el mismo evento no duplica puntos (F2.2) · el equipo crea una lección nueva sin tocar código (F1.5) · **prueba con usuarios n.º 1** (§6).
 **Dependencias nuevas:** `mapbox_maps_flutter` y persistencia local para la cola (`shared_preferences` o `drift`; decide Josué).
-**Avance (2026-11-18):** mapa → ficha → lección → Gotas XP en la cabecera funciona en el MVP local, con eventos idempotentes en el backend simulado. Faltan confirmar Mapbox en un teléfono, apagar su telemetría, la `EventQueue`, `POST /events` y F1.5. Se usa `shared_preferences`.
+**Avance (2026-11-18):** mapa → ficha → lección → Gotas XP en la cabecera funciona en el MVP local, con eventos idempotentes en el backend simulado. Faltan la `EventQueue`, `POST /events` y F1.5. Se usa `shared_preferences`.
 
 ### Sprint 5 — Jugar y calidad del agua (F2.4 · RF-05 · inicio de F3.2)
 
