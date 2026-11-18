@@ -62,6 +62,13 @@ final class ProgressEvent {
         'Solo el backend emite este tipo de evento',
       );
     }
+    if (type == ProgressEventType.gameCompleted && !refId.contains('-')) {
+      throw ArgumentError.value(
+        refId,
+        'refId',
+        'game_completed se registra por actividad: {gameId}-{activityId}',
+      );
+    }
     return ProgressEvent._(
       id: buildId(uid: uid, type: type, refId: refId, date: clientCreatedAt),
       uid: uid,
@@ -72,12 +79,43 @@ final class ProgressEvent {
     );
   }
 
+  /// `game_completed` de una actividad. Cada actividad de un juego puntúa por
+  /// separado, como máximo una vez al día (API_CONTRACTS.md §3.2).
+  factory ProgressEvent.gameActivityCompleted({
+    required String uid,
+    required String gameId,
+    required String activityId,
+    Map<String, Object?> payload = const {},
+    required DateTime clientCreatedAt,
+  }) => ProgressEvent.create(
+    uid: uid,
+    type: ProgressEventType.gameCompleted,
+    refId: gameActivityRefId(gameId: gameId, activityId: activityId),
+    payload: payload,
+    clientCreatedAt: clientCreatedAt,
+  );
+
   final String id;
   final String uid;
   final ProgressEventType type;
   final String refId;
   final Map<String, Object?> payload;
   final DateTime clientCreatedAt;
+
+  /// `{gameId}-{activityId}`. Las actividades del contenido ya traen el prefijo
+  /// de su juego (`A5-wordsearch`), que no se repite.
+  ///
+  /// Lanza [ArgumentError] si [gameId] o [activityId] están vacíos o contienen
+  /// `/`.
+  static String gameActivityRefId({
+    required String gameId,
+    required String activityId,
+  }) {
+    _checkSegment(gameId, 'gameId');
+    _checkSegment(activityId, 'activityId');
+    final prefix = '$gameId-';
+    return activityId.startsWith(prefix) ? activityId : '$prefix$activityId';
+  }
 
   /// `{uid}_{refId}_{type}` y, si el tipo es diario, `_{yyyymmdd}`.
   ///
