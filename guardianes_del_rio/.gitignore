@@ -1,3 +1,11 @@
+# Config local y claves del cliente (ADR-0013): nunca se commitean.
+.env
+.env.*
+!.env.example
+lib/core/config/env.g.dart
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+
 # Miscellaneous
 *.class
 *.log

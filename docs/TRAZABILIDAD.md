@@ -3,7 +3,7 @@
 > Une cada requerimiento con su historia, su diseño, su código y sus pruebas: qué está hecho, dónde y cómo se verificó. Complementa a [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) (cuándo), [Reparto.md](Reparto.md) (quién) y [requerimientos_app_guardianes_del_rio.md](requerimientos_app_guardianes_del_rio.md) (qué).
 >
 > **Cuándo se actualiza:** al cerrar cada trabajo (Definición de Hecho, [CONTRIBUTING.md](../CONTRIBUTING.md) §9) y al cerrar cada sprint (plan §9).
-> **Última actualización:** 2026-11-17 · Sprint 1 (F0.4) y Sprint 2 (F0.5), parte de Josué · rama `feature/navigation-contratos-sprint1`, todavía sin PR.
+> **Última actualización:** 2026-11-17 · Sprint 1 (F0.4) y Sprint 2 (F0.5), parte de Josué (commit "Avance 1", rama `feature/navigation-contratos-sprint1`) · claves del cliente fuera del repo, en `.env` (ADR-0013).
 
 **Estados:** ✅ hecho y probado · 🟡 parcial · ⏳ pendiente · ⛔ bloqueado (se dice por qué).
 Las rutas de código son relativas a `guardianes_del_rio/`.
@@ -37,7 +37,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`.
 | RNF-05 Accesibilidad | `Semantics` en títulos y tarjetas, `liveRegion` en los estados, texto al 130 %, "reducir movimiento" | `test/helpers/pump_app.dart` · `state_views_test.dart` | 🟡 Falta la prueba con TalkBack en un dispositivo |
 | RNF-06 Idioma | UI en español, código en inglés (CLAUDE.md) | — | 🟡 Sin infraestructura de traducción todavía |
 | RNF-07 Privacidad | Minimización de datos (SECURITY.md); el contenido de prueba no usa nombres de menores | fakes de `learning` | ⏳ F0.3 y F2.3 |
-| RNF-08 Seguridad | Reglas deny-by-default con tests de reglas | `firebase/firestore.rules` · `firebase/tests/` | 🟡 Cubren `zones`, `sectors`, `games` y `content`; falta la matriz de SECURITY.md §3 |
+| RNF-08 Seguridad | Reglas deny-by-default con tests de reglas; claves del cliente fuera del repo, en `.env` con `envied` | `firebase/firestore.rules` · `firebase/tests/` · [ADR-0013](adr/0013-configuracion-del-cliente-en-env.md) | 🟡 Las reglas cubren `zones`, `sectors`, `games` y `content` (falta la matriz de SECURITY.md §3); las claves de `dev` siguen en el historial de git y falta restringirlas o rotarlas |
 | RNF-09 Escalabilidad | Contenido como datos en Firestore; juegos configurables por datos (`GameConfig`) | DATA_MODEL Game | ⏳ DataSources reales desde el Sprint 3 |
 | RNF-10 Identidad visual | Estándar de diseño | [ESTANDAR_DE_DISENO.md](ESTANDAR_DE_DISENO.md) | ⏳ Tema y componentes en F0.2; hoy la UI usa estilos provisionales de Material |
 
@@ -46,7 +46,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`.
 ## 3. Historias de los sprints 1 y 2: código y pruebas
 
 ### F0.1 Repositorio y convenciones — Cody · 🟡
-- **En el repositorio:** conexión al proyecto Firebase `dev` (`lib/core/data/firebase/firebase_options_dev.dart`, `android/app/google-services.json`); alias `dev`/`prod` (`firebase/.firebaserc`); reglas deny-by-default con tests (`firebase/`); seeds del periódico y su script de carga (`backend/scripts/seed_firestore.py`).
+- **En el repositorio:** conexión al proyecto Firebase `dev` (`lib/core/data/firebase/firebase_options_dev.dart`, que desde ADR-0013 lee sus valores de `.env` con `lib/core/config/env.dart`; `google-services.json` ya es local); alias `dev`/`prod` (`firebase/.firebaserc`); reglas deny-by-default con tests (`firebase/`); seeds del periódico y su script de carga (`backend/scripts/seed_firestore.py`).
 - **Pendiente:** quitar `windows/`, `linux/` y `macos/` · config web de Firebase (mientras tanto `main.dart` arranca sin Firebase en web) · orientación vertical (Android no la bloquea e iOS permite horizontal) · fijar `minSdk` (hoy usa el de Flutter) · flavors · CI en `.github/workflows/` · `CODEOWNERS` · backend FastAPI con `/healthz` y Dockerfile.
 
 ### F0.2 Sistema de diseño — Alberto · ⏳
@@ -138,6 +138,7 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 | ADR-0007 Infraestructura dentro de data | adr/ | Fakes en `features/*/data/repositories/` | ✅ |
 | ADR-0011 Reintentos acotados | [adr/0011](adr/0011-reintentos-acotados-en-riverpod.md) | `appRetryPolicy` en el `ProviderScope` de `main.dart` | Propuesta |
 | ADR-0012 Raíces de composición | [adr/0012](adr/0012-raices-de-composicion.md) | `features/*/*_providers.dart` · `core/navigation/app_router.dart` | Propuesta |
+| ADR-0013 Config del cliente en `.env` | [adr/0013](adr/0013-configuracion-del-cliente-en-env.md) | `core/config/env.dart` (`envied`) · `firebase_options_dev.dart` · `.env.example` · `build.yaml` | Propuesta; en uso |
 
 ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3).
 
@@ -179,3 +180,4 @@ ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3).
 | 11 | Lecciones y preguntas de prueba en los fakes | Desarrollar con datos del periódico | `fake_lesson_repository.dart` | Falta la revisión docente antes de pasarlas a un seed (plan §2.2) |
 | 12 | Estados de carga, vacío y error | Los requerimientos (§6.4) los marcaban como faltantes | Estándar, enmienda E-01 | Propuesta |
 | 13 | TESTING_DEPLOYMENT nombraba los proyectos `guardianes-rio-dev/prod` | Los reales son `guardianes-del-rio-dev/prod` (`firebase/.firebaserc`) | TESTING_DEPLOYMENT §3 | Corregido |
+| 14 | Las claves de Firebase `dev` salen del repo: `.env` + `envied`, y `google-services.json` local. SECURITY.md §6 decía que se commiteaban | Estaban publicadas en GitHub desde `d282938` | ADR-0013 · SECURITY.md §6 · README · TESTING_DEPLOYMENT §2–4 | Hecho en el código; **pendiente restringir o rotar las claves** en Google Cloud Console (siguen en el historial) |

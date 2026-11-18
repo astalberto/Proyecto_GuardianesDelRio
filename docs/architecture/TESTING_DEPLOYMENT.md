@@ -55,7 +55,7 @@
 ## 2. CI (GitHub Actions)
 
 Workflow `ci.yml` en cada PR:
-1. **App**: `flutter pub get` → `dart format --set-exit-if-changed` → `flutter analyze` → `flutter test`.
+1. **App**: `flutter pub get` → crear `.env` (para analizar y probar basta `cp .env.example .env`; para compilar, desde GitHub Secrets) → `dart run build_runner build --delete-conflicting-outputs` (genera `env.g.dart`; sin él `flutter analyze` falla) → `dart format --set-exit-if-changed` → `flutter analyze` → `flutter test`. Ver [ADR-0013](../adr/0013-configuracion-del-cliente-en-env.md).
 2. **Backend**: `pip install -r requirements.txt` → `ruff check` → `pytest`.
 3. **Reglas**: tests de reglas contra el emulador (job con `firebase-tools`).
 Merge a `main` bloqueado si falla cualquiera (criterio F0.1: "el pipeline básico corre").
@@ -69,7 +69,7 @@ Workflow `reminders.yml`: `schedule` (cron) → `curl -H "X-Cron-Key: $KEY" $API
 | `dev` | `guardianes-del-rio-dev` (Spark) | Local (`uvicorn`) o servicio dev en Render | Desarrollo diario; seeds de prueba |
 | `prod` | `guardianes-del-rio-prod` (Spark) | Servicio prod en Render | Pilotos con usuarios reales y tiendas |
 
-- La app selecciona ambiente por **flavor** + `--dart-define=API_BASE_URL=...`; `firebase_options` por flavor (FlutterFire CLI).
+- La app selecciona ambiente por **flavor** + `--dart-define=API_BASE_URL=...`. Las claves del cliente de cada proyecto Firebase van en `.env` y `google-services.json`, fuera del repo (ADR-0013); `firebase_options_dev.dart` las lee de `Env` y ya no se regenera con FlutterFire CLI.
 - **Web (solo desarrollo):** `firebase_options_dev.dart` aún no tiene config web (la genera F0.1). Mientras tanto, `flutter run -d chrome` arranca sin Firebase y la app usa sus fakes (`lib/main.dart`). Cuando exista la config web, Firebase se inicializa solo, sin tocar el código; en Android e iOS un error de configuración sigue deteniendo la app.
 - Desarrollo sin red/cuota: Emulator Suite local (Auth+Firestore) — recomendado para trabajar con seeds sin tocar `dev`.
 
@@ -77,6 +77,7 @@ Workflow `reminders.yml`: `schedule` (cron) → `curl -H "X-Cron-Key: $KEY" $API
 
 ### App Flutter
 - **v1 / pilotos**: APK por GitHub Releases o Firebase App Distribution (compatible Spark) para docentes y pruebas F5.1.
+- Antes de compilar, el job escribe `.env` y `android/app/google-services.json` desde GitHub Secrets y corre `build_runner` (ADR-0013).
 - **Tiendas (F5.3)**: `flutter build appbundle` → Google Play (prioritario, RNF-01); iOS después. Checklist de tienda: política de privacidad publicada, declaración de datos, apto para familias.
 
 ### Backend (Render free tier)

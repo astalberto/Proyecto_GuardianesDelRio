@@ -1,3 +1,4 @@
 {
-    "cmake.sourceDirectory": "C:/Users/Josue/Documents/Josue/7MO/Moviles/Proyecto_GuardianesDelRio/guardianes_del_rio/windows"
+    "cmake.sourceDirectory": "C:/Users/Josue/Documents/Josue/7MO/Moviles/Proyecto_GuardianesDelRio/guardianes_del_rio/windows",
+    "python.terminal.useEnvFile": true
 }

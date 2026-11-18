@@ -26,13 +26,15 @@ Proyecto_GuardianesDelRio/
 
 ## 2. App Flutter — `guardianes_del_rio/lib/`
 
+En la raíz de `guardianes_del_rio/` además de `pubspec.yaml`: `.env.example` (plantilla commiteada de la config local), `.env` (valores reales, no se commitea) y `build.yaml` (hace que `build_runner` regenere `Env` cuando cambia `.env`). `android/app/google-services.json` también es local (ADR-0013).
+
 ```
 lib/
 ├── main.dart                        # Entry point: inicializa Firebase, ProviderScope, router
 ├── app.dart                         # MaterialApp.router, theme, localización
 │
 ├── core/                            # ÚNICA fuente de verdad de lo compartido (regla 7)
-│   ├── config/                      # AppConfig: flavor, API_BASE_URL, MAPBOX_TOKEN (--dart-define)
+│   ├── config/                      # AppConfig (FLAVOR, API_BASE_URL por --dart-define) · Env: claves de .env con envied; env.g.dart es generado y no se commitea (ADR-0013)
 │   ├── error/                       # Failure (sealed): Network/Auth/Validation/NotFound/ServerFailure · appRetryPolicy (ADR-0011)
 │   ├── theme/                       # Design system F0.2: colores, tipografía, espaciados, componentes base
 │   ├── navigation/                  # go_router: app_routes, app_router (raíz de composición, ADR-0012), app_shell, pantallas provisionales
