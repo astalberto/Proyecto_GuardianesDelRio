@@ -194,8 +194,8 @@
   ],
   "testimonies": [
     {
-      "author": "José Miguel",
-      "age": 10,
+      "author": "Niña o niño del barrio",
+      "ageRange": "child",
       "quote": "Relata que se suele encontrar con sus amigos del barrio en el parque cuando hay reuniones en la casa comunal; mientras sus padres están ahí, ellos aprovechan para jugar en los columpios o la cancha de básquet."
     },
     {
@@ -223,7 +223,7 @@
   ],
   "dataQuality": {
     "needsReview": [
-      "Testimonio de José Miguel (10 años): es menor de edad; confirmar consentimiento antes de mostrar su nombre en la app (LOPDP).",
+      "Testimonio de una persona menor de edad: se publica con alias y rango de edad, sin su nombre (LOPDP).",
       "Proximidad: el centro de salud aparece como 30' a pie y '35' en vehículo (sin símbolo de minutos); se dejó tal cual.",
       "La segunda noticia repite casi literalmente el texto de C6 (Sauces Norte II).",
       "Los números de página de esta sección en el original (01, 02, 03, 04) no siguen la numeración de la Zona Norte (03).",
