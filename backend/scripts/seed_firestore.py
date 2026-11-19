@@ -23,12 +23,24 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 DEFAULT_SEED_DIR = Path(__file__).resolve().parents[2] / "firebase" / "seeds"
 DEFAULT_EMULATOR_HOST = "127.0.0.1:8080"
 MAX_DOC_BYTES = 1_000_000  # Firestore admite hasta ~1 MiB por documento
 BATCH_LIMIT = 500
+
+
+class SeedError(Exception):
+    """Errores de forma del seed (archivo ausente, JSON mal formado, falta de `id`…).
+
+    Se informan como la lista de errores de siempre, nunca como un traceback,
+    para que quien edita el seed vea qué archivo arreglar.
+    """
+
+    def __init__(self, errors: list[str]) -> None:
+        super().__init__("; ".join(errors))
+        self.errors = errors
 
 
 def load_json(path: Path) -> Any:
@@ -37,23 +49,67 @@ def load_json(path: Path) -> Any:
 
 
 def build_documents(seed_dir: Path, include_review: bool) -> list[tuple[str, str, dict]]:
-    """Devuelve una lista de (colección, id, datos) a partir de los archivos del seed."""
-    docs: list[tuple[str, str, dict]] = []
+    """Devuelve una lista de (colección, id, datos) a partir de los archivos del seed.
 
-    for zone in load_json(seed_dir / "zones.json"):
-        docs.append(("zones", zone["id"], zone))
+    Lanza `SeedError` con todos los errores de forma juntos, cada uno con el
+    archivo que hay que arreglar.
+    """
+    docs: list[tuple[str, str, dict]] = []
+    errors: list[str] = []
+
+    def read(relative: str) -> Any:
+        try:
+            return load_json(seed_dir / relative)
+        except FileNotFoundError:
+            errors.append(f"{relative}: no existe")
+        except UnicodeDecodeError:
+            errors.append(f"{relative}: no está en UTF-8")
+        except json.JSONDecodeError as exc:
+            errors.append(f"{relative}: JSON mal formado en la línea {exc.lineno}, columna {exc.colno} ({exc.msg})")
+        return None
+
+    def read_list(relative: str) -> list[Any]:
+        value = read(relative)
+        if value is None:
+            return []
+        if not isinstance(value, list):
+            errors.append(f"{relative}: debe ser una lista de documentos")
+            return []
+        return value
+
+    def add(collection: str, source: str, data: Any, doc_id: str | None = None) -> None:
+        if not isinstance(data, dict):
+            errors.append(f"{source}: cada documento debe ser un objeto JSON")
+            return
+        doc_id = doc_id or data.get("id")
+        if not isinstance(doc_id, str):
+            errors.append(f"{source}: falta el campo «id»")
+            return
+        docs.append((collection, doc_id, data))
+
+    for i, zone in enumerate(read_list("zones.json")):
+        add("zones", f"zones.json[{i}]", zone)
 
     for path in sorted((seed_dir / "sectors").glob("*.json")):
-        sector = load_json(path)
-        if not include_review:
+        relative = f"sectors/{path.name}"
+        sector = read(relative)
+        if sector is None:
+            continue
+        if isinstance(sector, dict) and not include_review:
             sector.pop("dataQuality", None)  # notas internas: no deben llegar a la app
-        docs.append(("sectors", sector["id"], sector))
+        add("sectors", relative, sector)
 
-    for game in load_json(seed_dir / "games.json"):
-        docs.append(("games", game["id"], game))
+    for i, game in enumerate(read_list("games.json")):
+        add("games", f"games.json[{i}]", game)
 
-    docs.append(("content", "home", load_json(seed_dir / "home.json")))
-    docs.append(("content", "about", load_json(seed_dir / "about.json")))
+    for doc_id in ("home", "about"):
+        relative = f"{doc_id}.json"
+        data = read(relative)
+        if data is not None:
+            add("content", relative, data, doc_id=doc_id)
+
+    if errors:
+        raise SeedError(errors)
     return docs
 
 
@@ -94,7 +150,12 @@ def validate(docs: list[tuple[str, str, dict]]) -> list[str]:
         if col == "sectors":
             for testimony in data.get("testimonies", []):
                 age = testimony.get("age")
-                if isinstance(age, int) and age < 18:
+                if age is None:
+                    continue
+                if isinstance(age, bool) or not isinstance(age, int):
+                    # "12" o 12.0 se saltarían la regla de menores (CLAUDE.md, regla 7).
+                    errors.append(f"sectors/{doc_id}: la edad de un testimonio debe ser un número entero, no {age!r}")
+                elif age < 18:
                     errors.append(f"sectors/{doc_id}: un testimonio de menor lleva edad exacta; usa alias y ageRange")
         if col == "zones":
             for sid in data.get("sectorIds", []):
@@ -127,6 +188,13 @@ def get_client(project: str, emulator: bool):
     return admin_firestore.client(app)
 
 
+def _fail(errors: list[str]) -> NoReturn:
+    print("❌ El seed tiene errores, no se subió nada:")
+    for e in errors:
+        print("  -", e)
+    sys.exit(1)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sube el seed editorial a Firestore.")
     parser.add_argument("--project", required=True, help="ID del proyecto Firebase (ej. guardianes-del-rio-dev)")
@@ -141,13 +209,19 @@ def main() -> None:
     parser.add_argument("--yes", action="store_true", help="No pedir confirmación al escribir en un proyecto real")
     args = parser.parse_args()
 
-    docs = build_documents(args.seed_dir, args.include_review)
+    # En una consola de Windows con salida redirigida (cp1252) el "❌" no se puede
+    # escribir: se reemplaza en vez de cortar el mensaje con un traceback.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+
+    try:
+        docs = build_documents(args.seed_dir, args.include_review)
+    except SeedError as exc:
+        _fail(exc.errors)
     errors = validate(docs)
     if errors:
-        print("❌ El seed tiene errores, no se subió nada:")
-        for e in errors:
-            print("  -", e)
-        sys.exit(1)
+        _fail(errors)
 
     target = f"emulador {os.environ.get('FIRESTORE_EMULATOR_HOST', DEFAULT_EMULATOR_HOST)}" if args.emulator else "Firestore REAL"
     print(f"Proyecto: {args.project} · Destino: {target}")

@@ -37,6 +37,7 @@
 
 ### 1.5 Backend Python
 - `pytest` + `fastapi.testclient`.
+- Validadores del contenido: `tests/test_seed_validation.py` prueba `seed_firestore.validate()` y `export_app_content.py` sin Firestore ni credenciales; cada clase de error rompe una sola cosa y espera un solo mensaje.
 - `points_engine` y `badges`: tests de tabla de reglas e **idempotencia** (obligatorios antes de mergear cambios de reglas de puntos).
 - Auth: tokens inválidos/expirados → 401; rol insuficiente → 403.
 - Proveedor de calidad de agua: adaptador contra respuestas grabadas (fixtures), incluido el fallback a caché.

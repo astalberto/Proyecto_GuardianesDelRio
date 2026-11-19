@@ -48,7 +48,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [x] **Debe:** apagar la telemetría de Mapbox en Android. *Comprobado en el Pixel 8: el SDK queda en `TurnstileEventsOnly`.*
 - [x] **Debe:** tests de `map`, `rivers` y `RiverRepositoryImpl`
 - [ ] **Debería:** FastAPI con `/healthz`, `Dockerfile` y `pytest`
-- [ ] **Debería:** tests del validador del seed
+- [x] **Debería:** tests del validador del seed. *Rama `feature/sprint-estabilizacion-cimientos` (`backend/tests/test_seed_validation.py`); las pruebas del esquema llegan con el esquema.*
 
 ### Josué
 
@@ -241,32 +241,10 @@ el plan manda.
 
 **Context:** Es el PR 1 de la revisión de ingeniería, 6 archivos y una aprobación. Decisiones ya tomadas: **un** archivo de esquema con `$defs` (no cuatro: el `$ref` entre archivos exige un `referencing.Registry` en python-jsonschema); los esquemas validan la salida de `build_documents()`, no los archivos crudos; `additionalProperties: false` para que un typo como `zoneld` rompa el build; `dataQuality` declarado opcional para que `--include-review` no falle. **No** agregar `--check`: `--dry-run` ya valida sin credenciales ni red (`get_client` solo se alcanza después de su `return`); solo hay que volver `--project` opcional fuera de la ruta de escritura. El job instala `jsonschema` y nada más — la validación nunca importa `firebase_admin`, cuyos imports son perezosos. `.github/workflows/` lo lidera Cody según `PROJECT_STRUCTURE.md:146-148`.
 
-**Effort:** M
-**Priority:** P1
-**Depends on:** None
-
-### El validador del seed no tiene ni un test
-
-**What:** `pytest` en `backend/requirements.txt` y `backend/tests/test_seed_validation.py`.
-
-**Why:** `validate()` ya detecta seis clases de error (IDs duplicados, IDs inválidos, documento > 1 MiB, array dentro de array, `zoneId` inexistente, `sectorId` inexistente) y ninguna tiene cobertura. Si un refactor pierde la llamada al esquema, el build sigue verde y la puerta deja de existir sin que nadie se entere.
-
-**Context:** `backend/requirements.txt` solo trae `firebase-admin>=6.5`; no hay pytest ni carpeta de tests, aunque el `CLAUDE.md` lo exige para backend. Cubrir: las tres formas de romper el esquema, las seis clases existentes, y que `--dry-run` sale con código 0 sin credenciales. El plan de pruebas detallado está en el artefacto de la revisión de ingeniería.
+**Al hacerlo:** sumar a `backend/tests/test_seed_validation.py` las tres pruebas que rompen el esquema; el archivo ya cubre el resto de `validate()` (2026-11-19).
 
 **Effort:** M
 **Priority:** P1
-**Depends on:** El esquema ejecutable
-
-### Errores del seed que salen como excepción en vez de mensaje
-
-**What:** Capturar `JSONDecodeError` en `load_json` y la falta de `id` en `build_documents`.
-
-**Why:** Una coma de más en un sector levanta un traceback de Python; un archivo sin `id` levanta `KeyError`. Las dos cosas pasan **antes** de la ruta de errores, así que el script nunca llega a imprimir su "❌ El seed tiene errores, no se subió nada". En CI eso es un stack trace en vez de una línea que dice qué archivo arreglar.
-
-**Context:** `backend/scripts/seed_firestore.py:36-38` (`load_json`), `:44` y `:50` (indexado de `["id"]`). Todo error de forma del seed debería salir por la lista que devuelve `validate()`.
-
-**Effort:** S
-**Priority:** P2
 **Depends on:** None
 
 ### Las reglas de Firestore solo tienen tests para `sectors`
@@ -466,6 +444,34 @@ el plan manda.
 ## Completed
 
 _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregando la fecha y el commit o PR que lo cerró._
+
+### El validador del seed no tiene ni un test
+
+**What:** `pytest` en `backend/requirements.txt` y `backend/tests/test_seed_validation.py`.
+
+**Why:** `validate()` ya detecta seis clases de error (IDs duplicados, IDs inválidos, documento > 1 MiB, array dentro de array, `zoneId` inexistente, `sectorId` inexistente) y ninguna tiene cobertura. Si un refactor pierde la llamada al esquema, el build sigue verde y la puerta deja de existir sin que nadie se entere.
+
+**Context:** `backend/requirements.txt` solo trae `firebase-admin>=6.5`; no hay pytest ni carpeta de tests, aunque el `CLAUDE.md` lo exige para backend. Cubrir: las tres formas de romper el esquema, las seis clases existentes, y que `--dry-run` sale con código 0 sin credenciales. El plan de pruebas detallado está en el artefacto de la revisión de ingeniería.
+
+**Effort:** M
+**Priority:** P1
+**Depends on:** El esquema ejecutable
+
+**Cerrado:** 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`. `backend/tests/test_seed_validation.py` cubre las siete clases de error de `validate()` (incluida la edad exacta de un menor, con 18 como límite), los chequeos de juegos y de menores de `export_app_content.py` y que `--dry-run` sale con código 0 sin credenciales. Las tres pruebas que rompen el esquema quedan para cuando exista (ítem "Esquema ejecutable del contenido y primera puerta de CI").
+
+### Errores del seed que salen como excepción en vez de mensaje
+
+**What:** Capturar `JSONDecodeError` en `load_json` y la falta de `id` en `build_documents`.
+
+**Why:** Una coma de más en un sector levanta un traceback de Python; un archivo sin `id` levanta `KeyError`. Las dos cosas pasan **antes** de la ruta de errores, así que el script nunca llega a imprimir su "❌ El seed tiene errores, no se subió nada". En CI eso es un stack trace en vez de una línea que dice qué archivo arreglar.
+
+**Context:** `backend/scripts/seed_firestore.py:36-38` (`load_json`), `:44` y `:50` (indexado de `["id"]`). Todo error de forma del seed debería salir por la lista que devuelve `validate()`.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+**Cerrado:** 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`. `build_documents()` junta los errores de forma (archivo ausente, no UTF-8, JSON mal formado con línea y columna, lista u objeto esperado, falta de `id`) y el script los muestra en su lista con el archivo, sin traceback. También se corrigió que, con la salida redirigida en Windows (cp1252), el propio "❌" tiraba el script. `export_app_content.py` nombra el archivo cuando un JSON está mal formado. Además, los dos validadores rechazan una edad que no sea un número entero (`"12"` o `12.0` se saltaban la regla de menores).
 
 ### Las carpetas de escritorio siguen en el repo
 

@@ -245,3 +245,124 @@ def test_dry_run_exits_zero_without_credentials() -> None:
     assert result.returncode == 0, result.stderr
     assert "Dry run: no se escribió nada." in result.stdout
     assert "Traceback" not in result.stderr
+
+
+def test_broken_seed_prints_the_file_instead_of_a_traceback(tmp_path: Path) -> None:
+    # cp1252 es la salida redirigida de una consola de Windows: el "❌" no cabe en
+    # ella, y antes el script se caía justo al querer mostrar los errores.
+    root = write_minimal_seed(tmp_path)
+    (root / "sectors" / "A1.json").write_text('{"id": "A1",', encoding="utf-8")
+
+    result = run_seed("--project", "demo-guardianes", "--seed-dir", str(root), "--dry-run", encoding="cp1252")
+
+    assert result.returncode == 1
+    assert "El seed tiene errores, no se subió nada" in result.stdout
+    assert "sectors/A1.json: JSON mal formado" in result.stdout
+    assert "Traceback" not in result.stderr
+
+
+# --- Errores de forma: un mensaje con el archivo, nunca un traceback ----------
+
+
+def write_minimal_seed(root: Path) -> Path:
+    write_json(root / "zones.json", [{"id": "sur", "sectorIds": ["A1"]}])
+    write_json(root / "sectors" / "A1.json", {"id": "A1", "zoneId": "sur"})
+    write_json(root / "games.json", [{"id": "A5", "zoneId": "sur", "activities": []}])
+    write_json(root / "home.json", {"title": "Inicio"})
+    write_json(root / "about.json", {"title": "Créditos"})
+    return root
+
+
+def build_errors(seed_dir: Path) -> list[str]:
+    with pytest.raises(seed.SeedError) as raised:
+        seed.build_documents(seed_dir, include_review=False)
+    return raised.value.errors
+
+
+def test_minimal_seed_dir_builds(tmp_path: Path) -> None:
+    docs = seed.build_documents(write_minimal_seed(tmp_path), include_review=False)
+
+    assert [(collection, doc_id) for collection, doc_id, _ in docs] == [
+        ("zones", "sur"),
+        ("sectors", "A1"),
+        ("games", "A5"),
+        ("content", "home"),
+        ("content", "about"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("break_seed", "fragment"),
+    [
+        pytest.param(
+            lambda root: (root / "sectors" / "A1.json").write_text('{"id": "A1",', encoding="utf-8"),
+            "sectors/A1.json: JSON mal formado en la línea 1",
+            id="malformed-json",
+        ),
+        pytest.param(
+            lambda root: write_json(root / "sectors" / "A1.json", {"zoneId": "sur"}),
+            "sectors/A1.json: falta el campo «id»",
+            id="sector-without-id",
+        ),
+        pytest.param(
+            lambda root: write_json(root / "zones.json", [{"sectorIds": []}]),
+            "zones.json[0]: falta el campo «id»",
+            id="zone-without-id",
+        ),
+        pytest.param(lambda root: (root / "home.json").unlink(), "home.json: no existe", id="missing-file"),
+        pytest.param(
+            lambda root: write_json(root / "games.json", {"id": "A5"}),
+            "games.json: debe ser una lista de documentos",
+            id="games-not-a-list",
+        ),
+        pytest.param(
+            lambda root: write_json(root / "sectors" / "A1.json", ["A1"]),
+            "sectors/A1.json: cada documento debe ser un objeto JSON",
+            id="document-not-an-object",
+        ),
+        pytest.param(
+            lambda root: (root / "about.json").write_bytes('{"title": "Créditos"}'.encode("latin-1")),
+            "about.json: no está en UTF-8",
+            id="not-utf8",
+        ),
+    ],
+)
+def test_build_documents_reports_shape_errors(tmp_path: Path, break_seed, fragment: str) -> None:
+    root = write_minimal_seed(tmp_path)
+    break_seed(root)
+
+    assert_single_error(build_errors(root), fragment)
+
+
+def test_build_documents_reports_every_broken_file_at_once(tmp_path: Path) -> None:
+    root = write_minimal_seed(tmp_path)
+    (root / "sectors" / "A1.json").write_text("{", encoding="utf-8")
+    (root / "home.json").unlink()
+
+    errors = build_errors(root)
+
+    assert len(errors) == 2, errors
+    assert any(error.startswith("sectors/A1.json: JSON mal formado") for error in errors)
+    assert "home.json: no existe" in errors
+
+
+@pytest.mark.parametrize("age", ["12", 12.0, True], ids=["text", "decimal", "boolean"])
+def test_validate_rejects_an_age_that_is_not_an_integer(age: Any) -> None:
+    docs = _with_sector(testimonies=[{"author": "Ana", "age": age, "quote": "…"}])
+
+    assert_single_error(seed.validate(docs), "sectors/A1: la edad de un testimonio debe ser un número entero")
+
+
+@pytest.mark.parametrize("age", ["12", 12.0], ids=["text", "decimal"])
+def test_validate_minors_rejects_an_age_that_is_not_an_integer(age: Any) -> None:
+    errors = export.validate_minors([{"id": "B2", "testimonies": [{"author": "Ana", "age": age}]}])
+
+    assert_single_error(errors, "B2: la edad de un testimonio debe ser un número entero")
+
+
+def test_export_names_a_malformed_json_file(tmp_path: Path) -> None:
+    broken = tmp_path / "zones.json"
+    broken.write_text("[{", encoding="utf-8")
+
+    with pytest.raises(export.ContentError, match="zones.json: JSON mal formado"):
+        export.load_json(broken)

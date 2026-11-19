@@ -57,8 +57,25 @@ MINOR_AGE_RANGES = {"child", "teen"}
 Json = dict[str, Any]
 
 
+class ContentError(Exception):
+    """Un archivo del seed no se puede leer. Se informa con su ruta, sin traceback."""
+
+
+def _display(path: Path) -> str:
+    return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
+
+
 def load_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise ContentError(f"{_display(path)}: no existe") from None
+    except UnicodeDecodeError:
+        raise ContentError(f"{_display(path)}: no está en UTF-8") from None
+    except json.JSONDecodeError as exc:
+        raise ContentError(
+            f"{_display(path)}: JSON mal formado en la línea {exc.lineno}, columna {exc.colno} ({exc.msg})"
+        ) from None
 
 
 def _is_minor(raw: Json) -> bool:
@@ -250,7 +267,10 @@ def validate_minors(raw_sectors: list[Json]) -> list[str]:
     for sector in raw_sectors:
         for testimony in sector.get("testimonies", []):
             age = testimony.get("age")
-            if isinstance(age, int) and age < 18:
+            if age is not None and (isinstance(age, bool) or not isinstance(age, int)):
+                # "12" o 12.0 se saltarían la regla de menores (CLAUDE.md, regla 7).
+                errors.append(f"{sector['id']}: la edad de un testimonio debe ser un número entero, no {age!r}")
+            elif isinstance(age, int) and age < 18:
                 errors.append(f"{sector['id']}: un testimonio de menor lleva edad exacta; usa alias y ageRange")
             elif testimony.get("ageRange") in MINOR_AGE_RANGES and not testimony.get("author"):
                 errors.append(f"{sector['id']}: un testimonio de menor necesita un alias en author")
@@ -281,8 +301,15 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="No escribe: falla si los archivos difieren")
     args = parser.parse_args()
 
-    content = build_all()
-    errors = validate(content)
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+
+    try:
+        content = build_all()
+        errors = validate(content)
+    except ContentError as exc:
+        content, errors = {}, [str(exc)]
     if errors:
         print("El contenido tiene errores, no se generó nada:")
         for error in errors:
