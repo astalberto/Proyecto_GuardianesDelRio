@@ -47,9 +47,9 @@ lib/
 │   ├── data/
 │   │   ├── content/                 # Ríos y sectores desde assets/content/ (MVP local, ADR-0015)
 │   │   ├── progress/                # ProgressRules y SimulatedProgressRepository (backend simulado, ADR-0015)
-│   │   ├── session/                 # LocalSessionRepository (invitado local hasta F0.3)
+│   │   ├── session/                 # LocalSessionRepository (modo local, web y pruebas) y session_stream (ADR-0020)
 │   │   ├── map/                     # MapboxRiverMap: lo único que importa Mapbox
-│   │   ├── firebase/                # Config de Firebase y providers de FirebaseAuth/Firestore (lo único que los conoce)
+│   │   ├── firebase/                # Config de Firebase, providers de FirebaseAuth/Firestore, emuladores y FirebaseSessionRepository (lo único que los conoce)
 │   │   ├── api/                     # (F0.3) ApiClient: HTTP hacia la FastAPI, adjunta ID token, mapea errores
 │   │   └── local/                   # (F2.1) EventQueue offline (cola persistente de eventos pendientes)
 │   ├── core_providers.dart          # Raíz de composición de core/ (ADR-0012)
@@ -57,18 +57,14 @@ lib/
 │
 └── features/                        # Un subárbol por funcionalidad; dueño indicado
     │
-    ├── auth/                        # (Alberto, coordina F0.3) registro, login, invitado, sesión
+    ├── auth/                        # (Alberto, coordina F0.3) Bienvenida e ingreso con cuenta escolar
     │   ├── domain/
-    │   │   ├── repositories/        #   AuthRepository (contrato)
-    │   │   └── usecases/            #   SignInUseCase, SignOutUseCase, GetSessionUseCase
-    │   ├── data/
-    │   │   ├── datasources/         #   FirebaseAuthDataSource
-    │   │   └── repositories/        #   AuthRepositoryImpl
+    │   │   └── usecases/            #   CompleteWelcomeUseCase. La sesión (SessionRepository y sus use cases)
+    │   │                            #   vive en core/ porque también la usa Perfil (ADR-0020); auth no tiene data/
     │   ├── presentation/
-    │   │   ├── screens/             #   WelcomeScreen, LoginScreen, RegisterScreen
-    │   │   ├── viewmodels/          #   AuthViewModel (Notifier)
-    │   │   └── widgets/
-    │   └── auth_providers.dart      #   Composición: providers de repositorios y use cases (ADR-0012)
+    │   │   ├── screens/             #   WelcomeScreen, LoginScreen
+    │   │   └── viewmodels/          #   WelcomeViewModel, LoginViewModel (Notifier)
+    │   └── auth_providers.dart      #   Composición: providers de use cases (ADR-0012)
     │
     ├── home/                        # Inicio (Dashboard): avance, río destacado, reto diario y accesos
     ├── rivers/                      # (Cody) catálogo, fichas, sectores, fauna/flora
@@ -85,7 +81,7 @@ lib/
     └── notifications/               # (Alberto) FCM, recordatorios, preferencias
 ```
 
-Cada feature replica internamente la misma estructura mostrada en `auth/`:
+Cada feature con datos propios replica esta estructura (`auth/` es la excepción: su sesión vive en `core/`):
 `domain/{entities,repositories,usecases}`, `data/{datasources,models,repositories}`, `presentation/{screens,viewmodels,widgets}`.
 `data/models/` contiene los DTOs de Firestore/API y sus mappers hacia las entidades de `domain/entities/`.
 En la raíz de cada feature, `<feature>_providers.dart` compone repositorios y use cases (ADR-0012). Los fakes de desarrollo (`Fake…Repository`, con contenido del periódico) viven en `data/repositories/` mientras no exista el DataSource real.

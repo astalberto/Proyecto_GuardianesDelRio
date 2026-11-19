@@ -14,7 +14,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 
 | Requerimiento | Historias (dueño) | Diseño | Estado |
 |---|---|---|---|
-| RF-01 Onboarding y cuenta | F0.3 (Cody + Alberto) | Estándar §9 Onboarding · [SECURITY.md](architecture/SECURITY.md) · D3 | 🟡 Bienvenida y entrada como invitado local; faltan Firebase Auth, alias y consentimiento (D3) |
+| RF-01 Onboarding y cuenta | F0.3 (Cody + Alberto) | Estándar §9 Onboarding · [SECURITY.md](architecture/SECURITY.md) · D3 · ADR-0020 | 🟡 Invitado con Firebase Auth (anónimo), ingreso con cuenta escolar creada por un admin y cierre de sesión en Perfil; en el modo local, invitado local. Faltan registro, alias, consentimiento y vincular al invitado (D3) |
 | RF-02 Pantalla de inicio | F0.5 (Josué) · F1.1 (Cody) · F3.4 (Cody + Josué) | Estándar §9 Dashboard | ✅ Dashboard con avance, río destacado, mapa, reto diario con "Ir a jugar", accesos rápidos y reporte (datos locales) |
 | RF-03 Contenido educativo por río y sector | F1.1, F1.3 (Cody) · F1.4 (Josué) | [DATA_MODEL](architecture/DATA_MODEL.md) · plan §2.2 (dos niveles) · ADR-0015 | 🟡 Fichas de río y de sector con pestañas; motor de lecciones completo. Las 3 lecciones son de prueba y esperan revisión docente; nada se lee aún de Firestore |
 | RF-04 Mapa interactivo | F1.2 (Cody) | ADR-0005 · Estándar §7.3 | 🟡 Mapbox con trazado real, hitos, filtros y respaldo esquemático, probado en un Pixel 8 y en el emulador (§8.1), con la telemetría apagada en Android. Falta la geolocalización |
@@ -51,7 +51,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 |---|---|---|---|
 | F0.1 Repositorio (Cody) | 🟡 | Firebase `dev` con claves en `.env` (ADR-0013); reglas y seeds en `firebase/`; sin carpetas de escritorio · `backend/`: FastAPI con `GET /healthz`, `Dockerfile` para Render y configuración de `pytest` y `ruff` (`pyproject.toml`) | `firebase/tests/` (`zones`, `sectors`, `games`, `content`) · `backend/tests/test_health.py` · `backend/tests/test_seed_validation.py` · falta CI, `CODEOWNERS`, flavors y el despliegue en Render |
 | F0.2 Sistema de diseño (Alberto) | ✅ | `lib/core/theme/` · `lib/core/widgets/` (botones, tarjetas, chips, progreso, filtros, formulario, insignias, estados) · `DesignSystemScreen` | Recorrido de rutas (`app_router_test.dart`) |
-| F0.3 Sesión (Cody + Alberto) | 🟡 | `LocalSessionRepository` (invitado local) · `WelcomeScreen` | `welcome_test.dart` · `app_router_test.dart` · falta Firebase Auth |
+| F0.3 Sesión (Cody + Alberto) | 🟡 | `SessionRepository` en `core/` con `FirebaseSessionRepository` y `LocalSessionRepository` · ruta de carga y redirección en `app_router.dart` · `WelcomeScreen`, `LoginScreen` · cerrar sesión en Perfil (ADR-0020) | `session_usecases_test.dart` · `session_repositories_test.dart` · `session_redirect_test.dart` · `login_test.dart` · `sign_out_test.dart` · `welcome_test.dart` · `app_router_test.dart` · falta registro y consentimiento (D3) |
 | F0.4 Contratos (todos) | 🟡 | [API_CONTRACTS.md §2.1](architecture/API_CONTRACTS.md) · `lib/core/domain/` | Tests de cada repositorio · falta la aprobación de los tres |
 | F0.5 Navegación (Josué) | ✅ | `lib/core/navigation/` · `lib/core/widgets/state_views.dart` | `app_router_test.dart` (recorre las 24 rutas) · `state_views_test.dart` |
 
@@ -83,7 +83,9 @@ Implementación: `lib/core/navigation/app_routes.dart` y `app_router.dart`. "Pr�
 
 | Pantalla | Ruta | Sección | Feature (dueño) | Estado |
 |---|---|---|---|---|
+| Carga de la sesión | `/cargando` | Fuera de la barra | core (ADR-0020) | ✅ Solo mientras Firebase restaura la sesión |
 | Bienvenida | `/bienvenida` | Fuera de la barra | auth (Alberto) | ✅ |
+| Ingreso con cuenta escolar | `/bienvenida/cuenta-escolar` | Fuera de la barra | auth (Alberto) | ✅ Solo con Firebase; en el modo local se explica que llegan pronto |
 | Inicio (Dashboard) | `/inicio` | Inicio | home | ✅ |
 | Sensores y calidad del agua (Eco-Datos) | `/inicio/calidad-agua` | Inicio | water_quality (Cody) | ✅ Editorial |
 | Explora (Historia y Eco-Datos) | `/inicio/explora` | Inicio | learning (Josué) | ✅ |

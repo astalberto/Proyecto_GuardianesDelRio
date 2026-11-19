@@ -11,6 +11,10 @@
 /// - **Perfil:** perfil y progreso, insignias, ranking.
 abstract final class AppRoutes {
   static const welcome = '/bienvenida';
+  static const schoolAccount = '/bienvenida/cuenta-escolar';
+
+  /// Mientras Firebase restaura la sesión guardada (ADR-0020).
+  static const loading = '/cargando';
   static const designSystem = '/sistema-de-diseno';
 
   // Inicio

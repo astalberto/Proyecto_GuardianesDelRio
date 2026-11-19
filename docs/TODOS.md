@@ -417,6 +417,19 @@ el plan manda.
 
 ## Privacidad y cumplimiento
 
+### Registro, Google y vincular al invitado (D3)
+
+**What:** Lo que la sesión de ADR-0020 dejó para D3: registro propio con alias y rango de edad, consentimiento del representante, entrar con Google y vincular la cuenta de invitado a una cuenta para conservar su avance.
+
+**Why:** Hoy un invitado que pasa a una cuenta escolar empieza de cero, y las cuentas escolares solo las crea un admin. El criterio de F0.3 pide que un usuario pueda registrarse.
+
+**Context:** `SessionRepository` (`core/domain/repositories/`) ya tiene `signInAsGuest`, `signInWithEmail` y `signOut`; `register` y `signInWithGoogle` siguen en API_CONTRACTS §2 como pendientes. Google exige la huella SHA-1 en la consola de Firebase y sus cuentas empiezan a los 13 años. La vinculación usa `linkWithCredential` y solo funciona si la cuenta de destino no existe todavía.
+
+**Effort:** L
+**Priority:** P1
+**Depends on:** D3
+
+
 ### La transcripción del periódico todavía nombra a una persona menor
 
 **What:** Decidir si se redacta ese nombre en `docs/PERIÓDICO GENERAL TALLER URBANO ARQUITECTÓNICO (2).md` (línea 1082).

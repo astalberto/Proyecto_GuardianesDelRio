@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'config/app_config.dart';
 import 'data/content/content_assets.dart';
 import 'data/content/river_repository_impl.dart';
+import 'data/firebase/firebase_providers.dart';
+import 'data/firebase/firebase_session_repository.dart';
 import 'data/map/mapbox_river_map.dart';
 import 'data/progress/progress_rules.dart';
 import 'data/progress/simulated_progress_repository.dart';
@@ -16,6 +18,7 @@ import 'domain/entities/player_progress.dart';
 import 'domain/repositories/progress_event_repository.dart';
 import 'domain/repositories/river_repository.dart';
 import 'domain/repositories/session_repository.dart';
+import 'domain/usecases/session_usecases.dart';
 import 'widgets/map/river_map.dart';
 import 'widgets/map/schematic_river_map.dart';
 
@@ -35,12 +38,44 @@ final riverRepositoryProvider = Provider<RiverRepository>(
   (ref) => RiverRepositoryImpl(ref.watch(contentAssetsProvider)),
 );
 
-final sessionRepositoryProvider = Provider<SessionRepository>(
-  (ref) => LocalSessionRepository(ref.watch(sharedPreferencesProvider)),
+/// Firebase Auth si Firebase está configurado; si no (web de desarrollo y
+/// pruebas), el invitado local (ADR-0020).
+final sessionRepositoryProvider = Provider<SessionRepository>((ref) {
+  final preferences = ref.watch(sharedPreferencesProvider);
+  if (ref.watch(firebaseAvailableProvider)) {
+    final repository = FirebaseSessionRepository(
+      ref.watch(firebaseAuthProvider),
+      preferences,
+    );
+    ref.onDispose(repository.dispose);
+    return repository;
+  }
+  final repository = LocalSessionRepository(preferences);
+  ref.onDispose(repository.dispose);
+  return repository;
+});
+
+/// Estado de la sesión: lo que depende del usuario se reconstruye al entrar
+/// o salir.
+final sessionStatusProvider = StreamProvider<SessionStatus>(
+  (ref) => ref.watch(sessionRepositoryProvider).watchSession(),
 );
 
-final currentUserProvider = Provider<AppUser>(
-  (ref) => ref.watch(sessionRepositoryProvider).currentUser,
+final currentUserProvider = Provider<AppUser>((ref) {
+  ref.watch(sessionStatusProvider);
+  return ref.watch(sessionRepositoryProvider).currentUser;
+});
+
+final signInAsGuestUseCaseProvider = Provider<SignInAsGuestUseCase>(
+  (ref) => SignInAsGuestUseCase(ref.watch(sessionRepositoryProvider)),
+);
+
+final signInWithEmailUseCaseProvider = Provider<SignInWithEmailUseCase>(
+  (ref) => SignInWithEmailUseCase(ref.watch(sessionRepositoryProvider)),
+);
+
+final signOutUseCaseProvider = Provider<SignOutUseCase>(
+  (ref) => SignOutUseCase(ref.watch(sessionRepositoryProvider)),
 );
 
 final progressRulesProvider = FutureProvider<ProgressRules>((ref) async {

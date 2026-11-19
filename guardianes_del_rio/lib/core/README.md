@@ -4,7 +4,7 @@
 
 | Carpeta | Contenido |
 |---|---|
-| `config/` | `AppConfig`: flavor y `API_BASE_URL` (vía `--dart-define`), `mapboxToken` · `Env`: claves de `.env` leídas con `envied`; `env.g.dart` se genera con `build_runner` y no se commitea (ADR-0013) |
+| `config/` | `AppConfig`: flavor, `API_BASE_URL` (vacía = modo local) y `FIREBASE_EMULATOR_HOST` (vía `--dart-define`), `mapboxToken` · `Env`: claves de `.env` leídas con `envied`; `env.g.dart` se genera con `build_runner` y no se commitea (ADR-0013) |
 | `error/` | `Failure` (sealed): Network/Auth/Validation/NotFound/ServerFailure · `appRetryPolicy`: Riverpod solo reintenta fallos pasajeros |
 | `theme/` | Sistema de diseño F0.2 (lidera Alberto): `AppColors`, `AppText` (Plus Jakarta Sans), `AppSpace`/`AppRadius`/`AppMotion`, `AppIcons` (Lucide) y `appTheme` |
 | `navigation/` | Router go_router, F0.5 (lidera Josué): `app_routes` (rutas), `app_router` (árbol del estándar §13 y raíz de composición de pantallas, ADR-0012) y `app_shell` (barra inferior con Escanear) |
@@ -14,9 +14,9 @@
 | `domain/repositories/` | Contratos transversales: `RiverRepository`, `SessionRepository` y `ProgressEventRepository` |
 | `data/content/` | `ContentAssets` y `RiverRepositoryImpl`: ríos y sectores empaquetados en `assets/content/` (ADR-0015) |
 | `data/progress/` | `ProgressRules` (lee `gamification.json`) y `SimulatedProgressRepository`: el backend simulado con su registro idempotente de eventos (ADR-0015) |
-| `data/session/` | `LocalSessionRepository`: invitado local hasta F0.3 |
+| `data/session/` | `LocalSessionRepository`: invitado local del modo local, la web de desarrollo y las pruebas (ADR-0020) |
 | `data/map/` | `MapboxRiverMap`: el único archivo que importa Mapbox |
-| `data/firebase/` | `firebase_options_dev`, leído desde `Env` |
+| `data/firebase/` | `firebase_options_dev` (leído desde `Env`), `firebase_providers` (Auth, Firestore y el Emulator Suite) y `FirebaseSessionRepository`: invitado anónimo y cuenta escolar (ADR-0020) |
 | `core_providers.dart` | Raíz de composición de `core/` (ADR-0012): `SharedPreferences`, contenido, sesión, reglas, progreso y mapa |
 | `utils/` | Helpers puros: `formatThousands` y `formatReward` (`+1.240 Gotas XP`) |
 
