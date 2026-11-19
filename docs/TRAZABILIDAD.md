@@ -137,8 +137,13 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 | ADR-0017 `refId` por actividad | [adr/0017](adr/0017-refid-por-actividad-en-game-completed.md) | `ProgressEvent.gameActivityCompleted` · `progress_event_test.dart` | Propuesta |
 | ADR-0018 Juegos con actividades | [adr/0018](adr/0018-juegos-como-paginas-con-actividades.md) | `features/games/` · `assets/content/games.json` · `app/game_overlay.json` | Propuesta; en uso |
 | ADR-0019 Lecciones sembradas desde el periódico | [adr/0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md) | Sin código todavía: las lecciones siguen en `FakeLessonRepository` | Propuesta (decide Josué) |
+| ADR-0020 Sesión con Firebase Auth y modos local y servidor | [adr/0020](adr/0020-sesion-con-firebase-auth-y-modos-local-y-servidor.md) | `SessionRepository` · `core/core_providers.dart` · `core/navigation/app_router.dart` | Propuesta |
+| ADR-0021 Contenido en Firestore con la forma de la app | [adr/0021](adr/0021-contenido-en-firestore-con-la-forma-de-la-app.md) | `backend/scripts/seed_firestore.py` · `core/data/content/` | Propuesta |
+| ADR-0022 Motor de puntos en el backend | [adr/0022](adr/0022-motor-de-puntos-en-el-backend.md) | `backend/app/` · `core/data/progress/` · `firebase/seeds/app/progress_cases.json` | Propuesta |
+| ADR-0023 Fotos de reportes con firma de Cloudinary | [adr/0023](adr/0023-fotos-de-reportes-con-firma-de-cloudinary.md) | `POST /reports/upload-signature`, apagado por defecto | Propuesta |
+| ADR-0009 Tótems QR (D1) | [adr/0009](adr/0009-totems-qr.md) | Sin código: el escáner sigue en "Próximamente" | Propuesta |
 
-ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3); ADR-0014, para la cirugía de los documentos de contenido (TODOS.md).
+ADR-0010 queda reservada para D3 (plan §3) y ADR-0014, para la cirugía de los documentos de contenido (TODOS.md). ADR-0009 ya es la propuesta de D1.
 
 ---
 
