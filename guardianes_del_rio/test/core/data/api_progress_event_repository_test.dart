@@ -210,6 +210,23 @@ void main() {
 
     expect(seen.last.totalPoints, 35);
   });
+
+  test(
+    'pide el resumen una sola vez aunque varias pantallas escuchen',
+    () async {
+      final home = repository.watchProgress('u1').listen((_) {});
+      final missions = repository.watchProgress('u1').listen((_) {});
+      addTearDown(home.cancel);
+      addTearDown(missions.cancel);
+      await pumpEventQueue();
+
+      final later = repository.watchProgress('u1').listen((_) {});
+      addTearDown(later.cancel);
+      await pumpEventQueue();
+
+      expect(calls.where((path) => path == '/progress/refresh'), hasLength(1));
+    },
+  );
 }
 
 /// `progress/{uid}` como lo escribe el backend (el ejemplo compartido), con

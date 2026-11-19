@@ -48,6 +48,11 @@ final class ApiProgressEventRepository implements ProgressEventRepository {
   /// Último saldo conocido por usuario: lo que informa un evento pendiente.
   final Map<String, ({int totalPoints, int level})> _known = {};
 
+  /// Usuarios cuyo resumen ya se pidió en esta ejecución. Varias pantallas
+  /// escuchan el progreso, y cada `POST /progress/refresh` escribe en
+  /// Firestore: se pide una vez por arranque (o hasta que salga bien).
+  final Set<String> _refreshed = {};
+
   /// Los envíos van de a uno, en orden, para no mandar dos veces lo mismo.
   Future<void> _sending = Future.value();
   Timer? _retry;
@@ -109,10 +114,11 @@ final class ApiProgressEventRepository implements ProgressEventRepository {
 
   Future<void> _open(String uid) async {
     await sendPending(uid);
-    if (_signedInUid() != uid) return;
+    if (_signedInUid() != uid || !_refreshed.add(uid)) return;
     try {
       await _api.refresh();
     } on ApiException catch (error) {
+      _refreshed.remove(uid); // lo intenta la próxima pantalla que escuche
       debugPrint('No se pudo refrescar el progreso: $error');
     }
   }
