@@ -35,7 +35,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 | RNF-03 Rendimiento | Reintentos acotados (ADR-0011); mapa esquemático si Mapbox no carga | `test/core/error/retry_policy_test.dart` | 🟡 Falta medir en gama básica |
 | RNF-04 Usabilidad (≤ 3 toques) | Trivia a 2 toques desde Jugar; lección a 2 desde Inicio; reporte a 1 desde Inicio | Tests de flujo (`trivia_flow_test.dart`, `lesson_flow_test.dart`, `reports_test.dart`) | ✅ En lo implementado |
 | RNF-05 Accesibilidad | `Semantics` en títulos, opciones y tarjetas; estado en texto; `liveRegion` en retroalimentación; texto al 130 %; "reducir movimiento" | `test/helpers/pump_app.dart` · `state_views_test.dart` | 🟡 Falta la prueba con TalkBack en un dispositivo |
-| RNF-06 Idioma | UI en español, código en inglés | — | 🟡 Sin infraestructura de traducción |
+| RNF-06 Idioma | UI en español, código en inglés. Los textos del sistema de Material (contador de caracteres, cierre de hojas, botones del sistema) también en español, con `flutter_localizations` y el locale `es_EC` | `lib/app.dart` · `test/app_test.dart` | ✅ La app es solo en español; falta oírla con TalkBack (RNF-05) |
 | RNF-07 Privacidad | Solo alias; el ranking muestra alias y nada más; el reporte usa el sector y no el GPS ni fotos; los seeds y el contenido traen a los menores solo con alias y rango de edad | `reports_test.dart` · `ranking_test.dart` · `content_privacy_test.dart` · `backend/tests/test_seed_validation.py` (edad exacta de menores rechazada, también si viene como texto o decimal) | 🟡 Falta el consentimiento de representantes (D3) |
 | RNF-08 Seguridad | Reglas deny-by-default con tests; claves del cliente en `.env` (ADR-0013) | `firebase/tests/` (las 4 colecciones editoriales: lectura con sesión, sin escritura) · ADR-0013 | 🟡 Las claves de `dev` siguen en el historial de git: restringirlas o rotarlas |
 | RNF-09 Escalabilidad | Contenido como datos (`assets/content/` generado desde `firebase/seeds/`); reglas de Gotas XP en `gamification.json` | ADR-0015 | 🟡 Hoy cambiar contenido exige volver a publicar la app; falta leer de Firestore |
@@ -188,7 +188,7 @@ ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3); ADR-0014, para la
 | 22 | La trivia no tiene vidas, aunque RF-06 y el Sprint 5 las piden | Sin rango de edad (D3) se aplica la regla de `child` del plan §2.3 y el criterio "sin presión" del §2.1; equivocarse muestra la respuesta correcta y se sigue | Plan, Sprint 5 | Pendiente: revisar con D3 (vidas que se recargan para `child`) |
 | 23 | `game_completed` se registra por actividad | Dos actividades del mismo juego compartían ID y la segunda no puntuaba | ADR-0017 · API_CONTRACTS §3.2 | Propuesta |
 | 24 | `Game` es la página de una zona y contiene actividades; los juegos salen de `assets/content/games.json` | El modelo anterior no podía cargar `A5`, `B4` ni `C7` | ADR-0018 · API_CONTRACTS §2.1 · DATA_MODEL | Propuesta |
-| 25 | Algunos textos del sistema se leen en inglés con el lector de pantalla | La app no carga las traducciones de Material | TODOS.md | Pendiente |
+| 25 | Algunos textos del sistema se leían en inglés con el lector de pantalla | La app no cargaba las traducciones de Material | `lib/app.dart` (`es_EC`) · `test/app_test.dart` | **Resuelto** (2026-11-19); falta oírlo con TalkBack |
 
 ---
 

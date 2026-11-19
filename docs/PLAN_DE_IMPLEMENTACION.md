@@ -162,7 +162,7 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 
 **Avance (2026-11-18):** Mapbox y su telemetría en Android, el recorrido en un Pixel 8, los tests de `map`, `rivers`, `home`, `auth` y `profile`, el `refId` por actividad, `Game` con actividades y los seudónimos de los seeds ya están en `main`. Los cambios de contrato (ADR-0017 y ADR-0018) entraron sin la aprobación de los tres, que sigue pendiente. Faltan rotar las claves, proteger `main`, CI y `CODEOWNERS`, recargar `dev`, D3 y D10.
 
-**Avance (2026-11-19):** rama `feature/sprint-estabilizacion-cimientos`. `backend/` tiene FastAPI con `GET /healthz`, `Dockerfile` y `pytest` con `ruff`, sin desplegar. Los validadores del seed tienen tests, y sus errores de forma salen como mensajes con el archivo. Las reglas tienen tests para las cuatro colecciones editoriales.
+**Avance (2026-11-19):** rama `feature/sprint-estabilizacion-cimientos`. `backend/` tiene FastAPI con `GET /healthz`, `Dockerfile` y `pytest` con `ruff`, sin desplegar. Los validadores del seed tienen tests, y sus errores de forma salen como mensajes con el archivo. Las reglas tienen tests para las cuatro colecciones editoriales. Los textos del sistema se leen en español (`es_EC`).
 
 ### Sprint 1 — Cimientos: repositorio, diseño y contratos (F0.1 · F0.2 · F0.4)
 

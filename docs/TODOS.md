@@ -363,18 +363,6 @@ el plan manda.
 **Priority:** P2
 **Depends on:** D1, D5 y D6
 
-### Traducir los textos del sistema para el lector de pantalla
-
-**What:** Cargar las traducciones de Material en español (`flutter_localizations`).
-
-**Why:** En el Pixel 8 el lector de accesibilidad recibe textos en inglés, como "500 characters remaining" en el contador del reporte y "Dismiss" en las hojas inferiores (RNF-05 y RNF-06).
-
-**Context:** Lo descubrió el recorrido en el teléfono. Conviene probarlo junto con TalkBack, que sigue pendiente.
-
-**Effort:** S
-**Priority:** P1
-**Depends on:** None
-
 ### Lugares de interés cerca de los ríos en el mapa
 
 **What:** Mostrar en el mapa parques y otros lugares interesantes cercanos a los ríos, con una ficha breve al tocarlos.
@@ -432,6 +420,20 @@ el plan manda.
 ## Completed
 
 _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregando la fecha y el commit o PR que lo cerró._
+
+### Traducir los textos del sistema para el lector de pantalla
+
+**What:** Cargar las traducciones de Material en español (`flutter_localizations`).
+
+**Why:** En el Pixel 8 el lector de accesibilidad recibe textos en inglés, como "500 characters remaining" en el contador del reporte y "Dismiss" en las hojas inferiores (RNF-05 y RNF-06).
+
+**Context:** Lo descubrió el recorrido en el teléfono. Conviene probarlo junto con TalkBack, que sigue pendiente.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** None
+
+**Cerrado:** 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`. `GuardianesApp` carga `GlobalMaterialLocalizations.delegates` con el locale `es_EC`, que en Flutter usa los textos del español de Latinoamérica: el contador se anuncia "Quedan 500 caracteres" y el cierre de las hojas, "Descartar". `test/app_test.dart` lo comprueba a 360 de ancho y con el texto al 130 %. En iOS se declaró `es` en `CFBundleLocalizations`, sin probar (no hay Mac). Falta oírlo con TalkBack en un teléfono.
 
 ### Las reglas de Firestore solo tienen tests para `sectors`
 

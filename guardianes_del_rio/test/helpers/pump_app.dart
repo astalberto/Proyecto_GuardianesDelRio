@@ -97,7 +97,12 @@ Future<ProviderContainer> pumpScreen(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(home: Scaffold(body: screen)),
+      child: MaterialApp(
+        locale: GuardianesApp.locale,
+        supportedLocales: GuardianesApp.supportedLocales,
+        localizationsDelegates: GuardianesApp.localizationsDelegates,
+        home: Scaffold(body: screen),
+      ),
     ),
   );
   await tester.pumpAndSettle();
