@@ -12,14 +12,16 @@
 | `domain/entities/` | Entidades transversales: `AppUser`, `River`, `Sector`, `Zone` y `PlayerProgress` (puntos, nivel, racha, `MissionStatus`, `BadgeStatus`) |
 | `domain/events/` | `ProgressEvent` + `ProgressEventType`, con el ID determinista, y `EventResult`: el contrato entre módulos (API_CONTRACTS.md §3) |
 | `domain/repositories/` | Contratos transversales: `RiverRepository`, `SessionRepository` y `ProgressEventRepository` |
-| `data/content/` | `ContentAssets` y `RiverRepositoryImpl`: ríos y sectores empaquetados en `assets/content/` (ADR-0015) |
-| `data/progress/` | `ProgressRules` (lee `gamification.json`) y `SimulatedProgressRepository`: el backend simulado con su registro idempotente de eventos (ADR-0015) |
+| `data/content/` | `ContentSource` (contrato), `ContentAssets` y `RiverRepositoryImpl`: ríos y sectores empaquetados en `assets/content/` (ADR-0015), o sectores y juegos de Firestore con ese respaldo (ADR-0021) |
+| `data/progress/` | `ProgressRules` (lee `gamification.json`) y `SimulatedProgressRepository`: el backend simulado del modo local (ADR-0015) · `ApiProgressEventRepository` y `progress_mapper`: el modo servidor, con `POST /events`, la cola y `progress/{uid}` (ADR-0022) |
 | `data/session/` | `LocalSessionRepository`: invitado local del modo local, la web de desarrollo y las pruebas (ADR-0020) |
 | `data/map/` | `MapboxRiverMap`: el único archivo que importa Mapbox |
-| `data/firebase/` | `firebase_options_dev` (leído desde `Env`), `firebase_providers` (Auth, Firestore y el Emulator Suite) y `FirebaseSessionRepository`: invitado anónimo y cuenta escolar (ADR-0020) |
+| `data/firebase/` | `firebase_options_dev` (leído desde `Env`), `firebase_providers` (Auth, Firestore, el ID token y el Emulator Suite), `FirebaseSessionRepository` (invitado anónimo y cuenta escolar, ADR-0020), `FirestoreContentSource` y `FirestoreProgressSource` |
+| `data/api/` | `ApiClient` (URL base, ID token, tiempo de espera y cuerpo de error a `ApiException`) y `ProgressApi` |
+| `data/local/` | `EventQueue`: eventos sin enviar, una cola por usuario en `SharedPreferences` (D6) |
 | `core_providers.dart` | Raíz de composición de `core/` (ADR-0012): `SharedPreferences`, contenido, sesión, reglas, progreso y mapa |
 | `utils/` | Helpers puros: `formatThousands` y `formatReward` (`+1.240 Gotas XP`) |
 
-**Todavía no existen:** `data/api/` (`ApiClient` hacia la FastAPI, F0.3) y `data/local/` (`EventQueue` offline, F2.1). Cuando lleguen, se cambian las implementaciones en `core_providers.dart` sin tocar pantallas.
+**Dos modos (ADR-0020):** `core_providers.dart` elige. Con `API_BASE_URL` y Firebase usa el modo servidor; si falta cualquiera de los dos, el modo local. Las pantallas no cambian: `serverProgressProvider` solo ajusta el texto que dice dónde se guarda el avance.
 
 **Regla de imports:** solo `core/data/` y `features/*/data/datasources/` pueden importar SDKs externos (Firebase, http, Mapbox). `core/domain/` es Dart puro. Ningún ViewModel importa nada de `data/`. Dentro de `core/`, solo `navigation/app_router.dart` importa features, y solo sus pantallas (ADR-0012).

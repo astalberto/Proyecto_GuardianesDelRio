@@ -45,13 +45,15 @@ lib/
 │   │   ├── events/                  #   ProgressEvent + ProgressEventType (ID determinista) y EventResult
 │   │   └── repositories/            #   RiverRepository, SessionRepository, ProgressEventRepository
 │   ├── data/
-│   │   ├── content/                 # Ríos y sectores desde assets/content/ (MVP local, ADR-0015)
-│   │   ├── progress/                # ProgressRules y SimulatedProgressRepository (backend simulado, ADR-0015)
+│   │   ├── content/                 # ContentSource: assets/content/ (ADR-0015) o Firestore con ese respaldo (ADR-0021)
+│   │   ├── progress/                # ProgressRules · SimulatedProgressRepository (modo local, ADR-0015) · ApiProgressEventRepository
+│   │   │                            #   y el mapper de progress/{uid} (modo servidor, ADR-0022)
 │   │   ├── session/                 # LocalSessionRepository (modo local, web y pruebas) y session_stream (ADR-0020)
 │   │   ├── map/                     # MapboxRiverMap: lo único que importa Mapbox
-│   │   ├── firebase/                # Config de Firebase, providers de FirebaseAuth/Firestore, emuladores y FirebaseSessionRepository (lo único que los conoce)
-│   │   ├── api/                     # (F0.3) ApiClient: HTTP hacia la FastAPI, adjunta ID token, mapea errores
-│   │   └── local/                   # (F2.1) EventQueue offline (cola persistente de eventos pendientes)
+│   │   ├── firebase/                # Config de Firebase, providers de FirebaseAuth/Firestore, emuladores, FirebaseSessionRepository,
+│   │   │                            #   FirestoreContentSource y FirestoreProgressSource (lo único que conoce esos SDK)
+│   │   ├── api/                     # ApiClient (URL, ID token, errores → ApiException) y ProgressApi (POST /events, /progress/refresh)
+│   │   └── local/                   # EventQueue: eventos sin enviar, una cola por usuario en SharedPreferences (D6)
 │   ├── core_providers.dart          # Raíz de composición de core/ (ADR-0012)
 │   └── utils/                       # Helpers puros (formatos como formatReward, validadores)
 │
@@ -135,37 +137,47 @@ Cada `_test.dart` vive en la misma ruta relativa que el código que prueba.
 backend/
 ├── Dockerfile                       # Imagen para Render/Railway/Fly (solo copia app/; usuario sin root; puerto ${PORT})
 ├── .dockerignore                    # Deja fuera de la imagen .env, .venv, tests y scripts
-├── requirements.txt                 # Un solo archivo: fastapi, uvicorn, firebase-admin, httpx, pytest, ruff (TESTING_DEPLOYMENT §2)
-├── pyproject.toml                   # Configuración de pytest (pythonpath: . y scripts) y de ruff
-├── .env.example                     # Variables requeridas (sin valores reales)
+├── requirements.txt                 # Un solo archivo: fastapi, uvicorn, firebase-admin, pydantic-settings, cloudinary, httpx, pytest, ruff
+├── pyproject.toml                   # Configuración de pytest (pythonpath: . y scripts; marca `emulator`) y de ruff
+├── .env.example                     # Variables requeridas, sin secretos (el de Cloudinary va vacío)
 ├── scripts/                         # seed_firestore.py (carga el seed), export_app_content.py (genera assets/content), build_river_geometry.py
 ├── app/
-│   ├── main.py                      # FastAPI app, routers, middleware, /healthz
-│   ├── config.py                    # Settings desde env vars (pydantic-settings)
+│   ├── main.py                      # FastAPI app, routers, manejadores de error, /healthz
+│   ├── config.py                    # Settings desde env vars o backend/.env (pydantic-settings)
+│   ├── errors.py                    # ApiError y el cuerpo {error: {code, message, requestId}}
+│   ├── firebase.py                  # Admin SDK y cliente de Firestore (o del emulador); lo único que los inicializa
+│   ├── dependencies.py              # Lo que inyectan los routers; las pruebas lo reemplazan
 │   ├── auth/
 │   │   └── firebase_auth.py         # Dependencia: verifica ID token → uid + rol (claims)
 │   ├── routers/                     # Capa HTTP (equivale a Presentation)
-│   │   ├── events.py                #   POST /events
-│   │   ├── reports.py               #   POST /reports, GET /reports/mine, firma Cloudinary
+│   │   ├── events.py                #   POST /events y POST /progress/refresh
+│   │   ├── reports.py               #   hoy POST /reports/upload-signature (apagado, ADR-0023); después POST /reports y GET /reports/mine
 │   │   ├── rankings.py              #   GET /rankings/{scope}
 │   │   ├── water_quality.py         #   GET /water-quality/{riverId} (proxy+caché)
 │   │   ├── notifications.py         #   POST /notify/* (protegido por secret del cron)
 │   │   └── admin.py                 #   moderación, roles, carga de contenido
 │   ├── services/                    # Lógica de negocio (equivale a Domain)
-│   │   ├── points_engine.py         #   Reglas de puntos, transacción idempotente
+│   │   ├── points_engine.py         #   Motor de Gotas XP: pliegue puro sobre el estado de progress/{uid} (ADR-0022)
+│   │   ├── event_ids.py             #   ID determinista y ventana de fechas (D7)
+│   │   ├── progress.py              #   Valida, lee las reglas con caché y llama al almacén
+│   │   ├── upload_signature.py      #   Firma de Cloudinary, sin red
 │   │   ├── badges.py                #   Reglas de desbloqueo de insignias
 │   │   ├── ranking.py               #   Agregación seudonimizada
 │   │   ├── moderation.py
 │   │   └── water_quality.py         #   Normalización de la API externa
 │   ├── repositories/                # Acceso a Firestore vía Admin SDK (equivale a Data)
-│   │   └── firestore_repo.py
+│   │   └── firestore_repo.py        #   Transacción: lee progress/{uid} y el evento, crea eventos y escribe el resumen
 │   └── schemas/                     # Modelos Pydantic (DTOs request/response)
 │       ├── events.py
 │       ├── reports.py
 │       └── ...
-└── tests/                           # pytest + TestClient; fakes de Firestore
+└── tests/                           # pytest + TestClient; fakes.py trae el almacén en memoria
     ├── test_health.py               #   GET /healthz
-    └── test_seed_validation.py      #   Validadores del seed y del contenido, sin Firestore ni credenciales
+    ├── test_seed_validation.py      #   Validadores del seed y del contenido, sin Firestore ni credenciales
+    ├── test_points_parity.py        #   Casos compartidos con la app (firebase/seeds/app/progress_cases.json)
+    ├── test_points_engine.py        #   Motor, idempotencia y el ejemplo de progress/{uid}
+    ├── test_event_ids.py · test_events_api.py · test_auth.py · test_reports_api.py
+    └── test_emulator.py             #   Marca `emulator`: transacción y token reales contra el Emulator Suite
 ```
 
 ## 5. Responsabilidad de cada carpeta raíz

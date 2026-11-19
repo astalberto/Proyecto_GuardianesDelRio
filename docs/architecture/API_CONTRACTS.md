@@ -31,6 +31,8 @@ abstract interface class AuthRepository {
 abstract interface class ProgressEventRepository {         // único "escritor" de eventos
   Future<EventResult> submit(ProgressEvent event);          // encola + POST /events
   Stream<Progress> watchProgress(String uid);               // lectura Firestore
+  Future<void> sendPending(String uid);                     // propuesta (ADR-0022, D6): envía ya lo que espera en la cola
+  int pendingCount(String uid);                             // propuesta (ADR-0022, D6): cuántos eventos siguen sin enviarse
 }
 
 // ---- rivers / map / water_quality (Cody) ----
@@ -194,7 +196,7 @@ En **una transacción** Firestore:
 
 ### 3.5 Cola offline (cliente)
 
-`EventQueue` (core/data/local): persiste eventos pendientes, reintenta con backoff al recuperar red, descarta al recibir `processed`/`duplicate`. *Propuesta (ADR-0022):* la cola es por `uid` y solo envía con el token de ese usuario; ante un 401 renueva el token una vez y reintenta; un 403 o un 422 descartan el evento y se registran; al cerrar sesión con eventos pendientes, primero intenta enviarlos y, si no puede, avisa. El ID determinista hace el reintento seguro. La UI muestra el progreso local de inmediato (optimista) y reconcilia con el listener de `user_points`.
+`EventQueue` (core/data/local): persiste eventos pendientes, reintenta con backoff al recuperar red, descarta al recibir `processed`/`duplicate`. *Propuesta (ADR-0022):* la cola es por `uid` y solo envía con el token de ese usuario; ante un 401 renueva el token una vez y reintenta; un 403 o un 422 descartan el evento y se registran; al cerrar sesión con eventos pendientes, primero intenta enviarlos y, si no puede, avisa. El ID determinista hace el reintento seguro. La UI muestra el progreso local de inmediato (optimista) y reconcilia con el listener de `user_points`. *Propuesta (ADR-0022):* no hay progreso optimista. El evento sin enviar se muestra como pendiente (`EventStatus.pending`) y el progreso llega del listener de `progress/{uid}`, que reemplaza a `user_points`; mientras ese documento no existe, la app muestra el progreso inicial con sus reglas locales (D11). `POST /progress/refresh` se pide una vez por arranque y usuario, porque cada llamada escribe en Firestore.
 
 ## 4. Endpoints de la API FastAPI
 

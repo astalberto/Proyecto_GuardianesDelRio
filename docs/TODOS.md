@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-18, al cerrar el trabajo de código del sprint de estabilización.
+> **Última actualización:** 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`: los cimientos del sprint de estabilización, más la sesión con Firebase Auth, el contenido desde Firestore, `POST /events` y la firma de fotos.
 
 ---
 
@@ -38,7 +38,8 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [x] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`. *Pixel 8, §8.2.*
 - [x] **Debe:** tests de `home`, `auth` y `profile`
 - [x] **Debe:** `refId` por actividad en `game_completed`. *Hecho y probado ([ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md)); falta la aprobación de los tres.*
-- [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`. *Seeds y contenido de la app listos; **falta recargar `dev`**, que necesita credenciales y sigue con los datos anteriores.*
+- [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`. *Seeds y contenido de la app listos; **falta recargar `dev`**, que necesita credenciales y sigue con los datos anteriores. La recarga sube además los sectores y juegos con la forma de la app y `config/gamification` (ADR-0021): mientras tanto la app usa lo empaquetado y `POST /events` responde 503.*
+- [ ] **Debe:** activar en la consola de Firebase `dev` los proveedores Anónimo y Correo/contraseña, y crear las cuentas escolares de prueba. *Sin eso, el modo servidor solo se puede probar contra el Emulator Suite.*
 - [ ] **Debe:** decidir D3 y D10, con Cody
 
 ### Cody
@@ -47,7 +48,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [x] **Debe:** confirmar Mapbox en un teléfono y corregir lo que falle. *Probado en un Pixel 8 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.1).*
 - [x] **Debe:** apagar la telemetría de Mapbox en Android. *Comprobado en el Pixel 8: el SDK queda en `TurnstileEventsOnly`.*
 - [x] **Debe:** tests de `map`, `rivers` y `RiverRepositoryImpl`
-- [ ] **Debería:** FastAPI con `/healthz`, `Dockerfile` y `pytest`
+- [ ] **Debería:** FastAPI con `/healthz`, `Dockerfile` y `pytest`. *En la rama `feature/sprint-estabilizacion-cimientos`: FastAPI con `/healthz`, `pytest` y `ruff` en verde. El `Dockerfile` está escrito, pero la imagen no se construyó porque el daemon de Docker estaba apagado: se marca al construirla y probar `/healthz` en el contenedor.*
 - [x] **Debería:** tests del validador del seed. *Rama `feature/sprint-estabilizacion-cimientos` (`backend/tests/test_seed_validation.py`); las pruebas del esquema llegan con el esquema.*
 
 ### Josué
@@ -60,6 +61,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 ### Los tres
 
 - [ ] **Debe:** aprobar ADR-0011, 0012, 0013, 0015, 0016, `API_CONTRACTS.md` §2.1 y la enmienda E-01
+- [ ] **Debe:** revisar y aprobar la rama `feature/sprint-estabilizacion-cimientos`: ADR-0009 y ADR-0019 a ADR-0023, las propuestas de `API_CONTRACTS.md`, `DATA_MODEL.md` y `SECURITY.md`, la regla de `progress/{uid}` en `firestore.rules`, los contratos de `core/` y los cambios en `learning` y `games_providers.dart` (Josué)
 
 ---
 
@@ -69,16 +71,18 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 
 **Verificado al 2026-11-18:** `flutter analyze` sin observaciones, 163 tests en verde, contenido al día, APK `debug` y `release` arm64 compiladas y recorrido completo en un Pixel 8 con Mapbox real ([TRAZABILIDAD](TRAZABILIDAD.md) §8). **Sin probar:** Android de gama básica, TalkBack e iOS.
 
+**Verificado al 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`:** `flutter analyze` sin observaciones, 242 tests de Flutter, 160 del backend más 3 contra el Emulator Suite, 17 de reglas, APK `debug` arm64 y el recorrido del modo servidor en el emulador de Android contra los emuladores de Firebase y la API local ([TRAZABILIDAD](TRAZABILIDAD.md) §8.4). **Sin probar:** la API desplegada, `dev` recargado, la imagen de Docker e iOS.
+
 ### Por sprint
 
 | Sprint | Hecho | Falta |
 |---|---|---|
-| **1** | 🟡 F0.2 completa: tokens en `core/theme/`, Plus Jakarta Sans, íconos, componentes, formulario e insignias, y `DesignSystemScreen` en `/sistema-de-diseno` · F0.1: fuera `windows/`, `linux/`, `macos/`; orientación vertical | CI, `CODEOWNERS`, flavors, FastAPI |
-| **2** | 🟡 F0.5: navegación completa, sin pantallas en blanco · Bienvenida y entrada como invitado local | F0.3: Firebase Auth, `ApiClient`, alias y consentimiento |
-| **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F1.4: motor de lecciones con pasos, preguntas y cierre que suma Gotas XP · F2.3: Perfil | Leer de Firestore · revisión docente de las lecciones de prueba |
-| **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector · F2.1 y F2.2 simulados: trivia y lección emiten eventos reales | Confirmar Mapbox en un Android de gama básica · `POST /events` real |
+| **1** | 🟡 F0.2 completa: tokens en `core/theme/`, Plus Jakarta Sans, íconos, componentes, formulario e insignias, y `DesignSystemScreen` en `/sistema-de-diseno` · F0.1: fuera `windows/`, `linux/`, `macos/`; orientación vertical · FastAPI con `/healthz`, `pytest` y `ruff` (rama de cimientos) | CI, `CODEOWNERS`, flavors · construir la imagen de Docker |
+| **2** | 🟡 F0.5: navegación completa, sin pantallas en blanco · Bienvenida y entrada como invitado local · F0.3 en la rama de cimientos: Firebase Auth (invitado anónimo, cuenta escolar por correo y cerrar sesión), `ApiClient` y textos del sistema en español | F0.3: alias, registro y consentimiento (D3), Google |
+| **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F1.4: motor de lecciones con pasos, preguntas y cierre que suma Gotas XP · F2.3: Perfil · sectores y juegos desde Firestore con respaldo empaquetado (rama de cimientos, ADR-0021) | Lecciones en Firestore (ADR-0019) · revisión docente de las lecciones de prueba |
+| **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector · F2.1 y F2.2: trivia y lección emiten eventos reales · `POST /events` real con el motor en el backend y la cola sin conexión (rama de cimientos, ADR-0022) | Confirmar Mapbox en un Android de gama básica · desplegar la API y probar contra `dev` |
 | **5** | 🟡 F2.4: trivia jugable con retroalimentación y resultado · Eco-Datos editorial (sin proveedor, D5) | Proveedor de calidad del agua · mediciones reales |
-| **6** | 🟡 Zona de juegos con la trivia jugable · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes guardados en el teléfono | Minijuegos (RF-06 `F2`) · backend real de puntos y ranking · foto y moderación de reportes · valores de D6 |
+| **6** | 🟡 Zona de juegos con la trivia jugable · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes guardados en el teléfono · firma de fotos en el backend, apagada (ADR-0023) | Minijuegos (RF-06 `F2`) · ranking real · `POST /reports`, moderación y la foto en la app · valores de D6 |
 | **7–9** | ⏳ | Según el plan |
 
 ### Definición de hecho del MVP
@@ -101,7 +105,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 
 ### Siguiente, en orden
 
-Lo inmediato está en el sprint de estabilización, arriba. Después siguen F0.3 (Firebase Auth), `POST /events` y `POST /reports` en FastAPI, la firma de Cloudinary para la foto del reporte, D1 para el escáner y la misión de recorrido, y los minijuegos.
+Lo inmediato está en el sprint de estabilización, arriba. Cuando se apruebe la rama `feature/sprint-estabilizacion-cimientos`: recargar `dev`, desplegar la API en Render, D3 (registro y consentimiento), `POST /reports` con moderación, D1 para el escáner y la misión de recorrido, y los minijuegos.
 
 ### Decisiones y configuración nuevas
 
@@ -111,6 +115,7 @@ Lo inmediato está en el sprint de estabilización, arriba. Después siguen F0.3
 - **Para compilar:** `guardianes_del_rio/.env` (no el de la raíz), `dart run build_runner build --delete-conflicting-outputs` y `android/app/google-services.json`, que el plugin de Gradle sigue exigiendo aunque Dart lea las claves de `.env`. `MAPBOX_TOKEN` es el token público tal cual, `pk.<carga>.<firma>`: mal copiado, Mapbox responde 403 y la app cae al mapa esquemático, así que conviene que cada integrante revise el suyo.
 - **Contenido:** después de tocar `firebase/seeds/`, correr `python backend/scripts/export_app_content.py`. Los textos de nivel 1 de `firebase/seeds/app/` esperan revisión docente (plan §2.2).
 - **Pendiente de un asset:** `img_welcome_rio.webp` sale de una captura a 1x; conviene exportarla de Figma a 3x.
+- **Rama `feature/sprint-estabilizacion-cimientos`:** la app suma `firebase_auth`, `http` y `flutter_localizations` (y `fake_cloud_firestore` en las pruebas); el backend, `fastapi`, `firebase-admin`, `pydantic-settings` y `cloudinary`. Con `--dart-define=API_BASE_URL=...` y Firebase configurado, la app entra en el modo servidor; sin eso sigue el modo local de siempre (ADR-0020).
 
 ---
 
@@ -127,9 +132,9 @@ parados contra ese plan** y qué quedó fuera de él.
 |---|---|---|---|
 | F0.4 contratos y fakes | Josué | ✅ hecho | — |
 | F0.5 navegación | Josué | ✅ hecho | — |
-| **F0.1 repositorio, CI y backend** | **Cody** | 🟡 parcial | no existe `.github/` ni `ci.yml` · no existe `CODEOWNERS` ni protección de `main` · `backend/` no tiene FastAPI, `/healthz` ni Dockerfile |
+| **F0.1 repositorio, CI y backend** | **Cody** | 🟡 parcial | no existe `.github/` ni `ci.yml` · no existe `CODEOWNERS` ni protección de `main` · FastAPI con `/healthz`, `pytest`, `ruff` y `Dockerfile` en la rama de cimientos, sin construir la imagen |
 | **F0.2 sistema de diseño** | **Alberto** | ✅ hecho | `DesignSystemScreen` en `/sistema-de-diseno` y todas las pantallas en los componentes (2026-11-18) |
-| **F0.3 sesión** | **Cody + Alberto** | 🟡 parcial | hay bienvenida e invitado local · sin `FirebaseAuthDataSource`, `AuthRepositoryImpl` ni `ApiClient` |
+| **F0.3 sesión** | **Cody + Alberto** | 🟡 parcial | en la rama de cimientos: invitado anónimo, cuenta escolar por correo, cerrar sesión y `ApiClient` (ADR-0020) · falta alias, registro y consentimiento (D3) y Google |
 
 El criterio de salida del Sprint 1 es "la app compila en los tres equipos **y el CI pasa**". Sin
 `.github/` no hay CI, así que el Sprint 1 no está cerrado aunque la app compile.
@@ -261,6 +266,54 @@ el plan manda.
 **Priority:** P1
 **Depends on:** None
 
+### Desplegar la API en Render
+
+**What:** Crear el servicio de Render con `backend/Dockerfile`, sus variables (`FIREBASE_PROJECT_ID`, la service account como secreto, Cloudinary) y el chequeo de salud en `/healthz`.
+
+**Why:** El modo servidor de la app necesita una URL pública. Hoy la API solo corre en una computadora, contra el Emulator Suite.
+
+**Context:** TESTING_DEPLOYMENT §4. El arranque en frío (30–60 s) ya lo cubre la cola de eventos: lo que no llega queda pendiente y se reintenta. Antes hay que recargar `dev`, porque sin `config/gamification` la API responde 503. `PHOTO_UPLOADS_ENABLED` se queda en `false` (D9).
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** cuenta de Render y recargar `dev`
+
+### `POST /reports` con moderación
+
+**What:** Crear un reporte en estado `received`, moderarlo con `PATCH /admin/reports/{id}` y emitir `report_approved` al aprobarlo; después, encender la foto en la app.
+
+**Why:** Hoy los reportes se guardan solo en el teléfono. La firma de fotos ya existe, pero está apagada hasta que haya dónde revisarlas (ADR-0023).
+
+**Context:** API_CONTRACTS §4, SECURITY §9 (nada público sin moderación) y D3 (consentimiento). La firma ya limita la carpeta a `reports/{uid}` y los formatos; el tamaño necesita un *upload preset* de Cloudinary.
+
+**Effort:** L
+**Priority:** P2
+**Depends on:** D3
+
+### Limitar la frecuencia de llamadas a la API
+
+**What:** Un límite por usuario en `POST /events` y `POST /reports/upload-signature`.
+
+**Why:** SECURITY §5 lo pide. Un cliente alterado puede llamar sin parar y gastar la cuota diaria de Firestore del proyecto (cada evento lee 2 documentos y escribe 2 o 3).
+
+**Context:** En Render gratis hay un solo proceso, así que un límite en memoria alcanza al principio; no hace falta infraestructura nueva.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** Desplegar la API
+
+### Automatizar el recorrido de punta a punta contra los emuladores
+
+**What:** Un `integration_test` de Flutter que recorra invitado → contenido de Firestore → trivia procesada y repetida, contra los emuladores de Auth y Firestore y un `uvicorn` local, lanzado por un script.
+
+**Why:** Hoy ese recorrido es manual (adb en el emulador de Android, TRAZABILIDAD §8.4). Un cambio en la sesión, la API, la cola o el listener de progreso solo se detecta si alguien repite la prueba a mano.
+
+**Context:** Necesita un emulador de Android en el CI de Cody, que en GitHub es lento. Empezar por un script local que levante los emuladores, siembre con `seed_firestore.py --emulator`, inicie `uvicorn` y corra `flutter test integration_test`. Decisión D15 de la revisión de ingeniería del 2026-11-19.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** que la rama de cimientos esté en `main` y el CI de Cody
+
 ---
 
 ## Gamificación y contratos de eventos
@@ -292,6 +345,18 @@ el plan manda.
 **Effort:** S
 **Priority:** P1
 **Depends on:** El `refId` a nivel actividad
+
+### Validar el `refId` de lecciones y trivias en `POST /events`
+
+**What:** Que el backend compruebe que la lección de `lesson_completed` y `quiz_completed` existe y, cuando las preguntas estén en Firestore, recalcule la trivia.
+
+**Why:** Hoy el backend solo valida el `refId` de `game_completed`. Un cliente alterado puede inventar lecciones y sumar Gotas XP por cada `refId` nuevo (ADR-0022, brecha documentada).
+
+**Context:** API_CONTRACTS §3.4 lo pide. Las reglas actuales dan puntos fijos por tipo, así que el puntaje de la trivia todavía no importa.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** Llevar las lecciones al seed (ADR-0019)
 
 ### Topes anti-farming con 14 actividades
 
@@ -349,21 +414,21 @@ el plan manda.
 **Priority:** P0
 **Depends on:** None
 
-### Falta `bun`: seis ayudantes de gstack no corren en esta máquina
-
-**What:** Instalar `bun` en el entorno de desarrollo de Windows.
-
-**Why:** Sin él fallan `gstack-review-log`, `gstack-tasks`, `gstack-plan-reality`, `gstack-redact`, `gstack-office-hours-review` y `gstack-learnings-log`. Consecuencia concreta: las revisiones de plan se completan pero **no se pueden publicar como revisiones guardadas**, así que el tablero de `/ship` nunca las reconoce y el aprendizaje entre sesiones no se acumula.
-
-**Context:** Sí funcionan `gstack-skill-start`, `gstack-skill-end`, `gstack-config`, `gstack-slug`, `gstack-paths` y `gstack-review-read`. La revisión de ingeniería del 2026-11-17 quedó completa en su archivo pero sin registro; su comando de persistencia está al final de ese documento para correrlo cuando `bun` esté disponible.
-
-**Effort:** S
-**Priority:** P3
-**Depends on:** None
-
 ---
 
 ## Producto
+
+### Alinear el público objetivo en la documentación
+
+**What:** Reescribir el "Público" de `CLAUDE.md` y el §2 del plan según lo conversado (app para todo público), sin tocar las reglas de privacidad de menores (regla 7, LOPDP).
+
+**Why:** Las dos fuentes que todo agente y desarrollador lee primero dicen "se diseña primero para niños", así que cada diseño y revisión seguirá optimizando para niños.
+
+**Context:** Aclaración de Alberto en la revisión del plan del 2026-11-19 (decisión D14). Afecta el checklist infantil del plan §2.1 y quizás el estándar. Es una decisión de producto de los tres, con su ADR.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** acuerdo de los tres
 
 ### Alinear las pantallas con las capturas aprobadas de Figma
 
@@ -447,6 +512,20 @@ el plan manda.
 ## Completed
 
 _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregando la fecha y el commit o PR que lo cerró._
+
+### Falta `bun`: seis ayudantes de gstack no corren en esta máquina
+
+**What:** Instalar `bun` en el entorno de desarrollo de Windows.
+
+**Why:** Sin él fallan `gstack-review-log`, `gstack-tasks`, `gstack-plan-reality`, `gstack-redact`, `gstack-office-hours-review` y `gstack-learnings-log`. Consecuencia concreta: las revisiones de plan se completan pero **no se pueden publicar como revisiones guardadas**, así que el tablero de `/ship` nunca las reconoce y el aprendizaje entre sesiones no se acumula.
+
+**Context:** Sí funcionan `gstack-skill-start`, `gstack-skill-end`, `gstack-config`, `gstack-slug`, `gstack-paths` y `gstack-review-read`. La revisión de ingeniería del 2026-11-17 quedó completa en su archivo pero sin registro; su comando de persistencia está al final de ese documento para correrlo cuando `bun` esté disponible.
+
+**Effort:** S
+**Priority:** P3
+**Depends on:** None
+
+**Cerrado:** 2026-11-19. `bun` 1.4.5 quedó instalado y `gstack-redact`, que lo necesita, corre en esta máquina.
 
 ### Traducir los textos del sistema para el lector de pantalla
 

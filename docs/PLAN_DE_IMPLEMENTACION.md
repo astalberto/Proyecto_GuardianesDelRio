@@ -162,7 +162,21 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 
 **Avance (2026-11-18):** Mapbox y su telemetría en Android, el recorrido en un Pixel 8, los tests de `map`, `rivers`, `home`, `auth` y `profile`, el `refId` por actividad, `Game` con actividades y los seudónimos de los seeds ya están en `main`. Los cambios de contrato (ADR-0017 y ADR-0018) entraron sin la aprobación de los tres, que sigue pendiente. Faltan rotar las claves, proteger `main`, CI y `CODEOWNERS`, recargar `dev`, D3 y D10.
 
-**Avance (2026-11-19):** rama `feature/sprint-estabilizacion-cimientos`. `backend/` tiene FastAPI con `GET /healthz`, `Dockerfile` y `pytest` con `ruff`, sin desplegar. Los validadores del seed tienen tests, y sus errores de forma salen como mensajes con el archivo. Las reglas tienen tests para las cuatro colecciones editoriales. Los textos del sistema se leen en español (`es_EC`). El modelo de lecciones tiene su propuesta en ADR-0019.
+**Avance (2026-11-19):** rama `feature/sprint-estabilizacion-cimientos`, sin integrar a `main`.
+- **Cimientos:**
+  - `backend/` tiene FastAPI con `GET /healthz`, `pytest` con `ruff` y un `Dockerfile`. La imagen no se construyó porque el daemon de Docker estaba apagado, y no hay despliegue.
+  - Los validadores del seed tienen tests, y sus errores de forma salen como mensajes con el archivo.
+  - Las reglas tienen tests para las cuatro colecciones editoriales y `progress/{uid}`.
+  - Los textos del sistema se leen en español (`es_EC`).
+  - El modelo de lecciones tiene su propuesta en ADR-0019.
+- **Adelantado de los Sprints 2, 3, 4 y 6:**
+  - sesión con Firebase Auth
+  - sectores y juegos desde Firestore
+  - `POST /events` con la cola sin conexión
+  - la firma de fotos, apagada (ADR-0020 a ADR-0023)
+
+  Todo se probó contra el Emulator Suite ([TRAZABILIDAD.md](TRAZABILIDAD.md) §8.4).
+- **Pendiente:** rotar las claves, proteger `main`, CI y `CODEOWNERS`, recargar `dev`, D3 y D10.
 
 ### Sprint 1 — Cimientos: repositorio, diseño y contratos (F0.1 · F0.2 · F0.4)
 
@@ -179,6 +193,7 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 **Dependencias nuevas:** `flutter_riverpod`, `go_router`, `firebase_core`; para desarrollo, `mocktail`.
 **Avance (2026-11-17):** la parte de Josué está hecha, con pruebas, y espera la aprobación de los tres (rama `feature/navigation-contratos-sprint1`). F0.2 todavía no tiene código en el repositorio. De F0.1 existen la conexión a Firebase `dev`, los alias `dev`/`prod` y las reglas con sus tests. Detalle en [TRAZABILIDAD.md](TRAZABILIDAD.md) §3.
 **Avance (2026-11-18):** F0.2 hecha: tokens, componentes y `DesignSystemScreen` en `/sistema-de-diseno` (ramas `feature/mvp-ui` y `feature/mvp-cierre`). De F0.1 se quitaron las carpetas de escritorio y se bloqueó la orientación vertical; faltan CI, `CODEOWNERS`, flavors y FastAPI, así que el criterio de salida sigue abierto.
+**Avance (2026-11-19):** FastAPI con `/healthz`, `pytest`, `ruff` y `Dockerfile` en la rama de cimientos, sin construir la imagen. Faltan CI, `CODEOWNERS` y flavors.
 
 ### Sprint 2 — Cimientos: sesión y navegación (F0.3 · F0.5)
 
@@ -194,6 +209,14 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 **Dependencias nuevas:** `firebase_auth`, `cloud_firestore`, `google_sign_in`, `http`.
 **Avance (2026-11-17):** F0.5 de Josué está parcial (ver la fila de arriba), con pruebas a 360 de ancho y texto al 130 %. `cloud_firestore` ya está en el pubspec desde la conexión a Firebase `dev`. Detalle en [TRAZABILIDAD.md](TRAZABILIDAD.md) §3.
 **Avance (2026-11-18):** F0.5 hecha: barra con el botón Escanear lima y todas las rutas con pantallas reales o "Próximamente" explícito. F0.3 parcial: Bienvenida y entrada como invitado local (`LocalSessionRepository`), sin Firebase Auth, alias ni consentimiento (D3).
+**Avance (2026-11-19), adelantado en la rama de cimientos (ADR-0020):**
+- **Hecho de F0.3 con Firebase Auth:**
+  - entrar como invitado anónimo
+  - entrar con una cuenta escolar por correo, creada por un admin
+  - cerrar sesión
+  - una ruta de carga mientras se restaura la sesión
+- **`ApiClient`:** en `core/data/api/`.
+- **Falta:** alias, registro y consentimiento (D3), y Google.
 
 ### Sprint 3 — Contenido I: ríos y motor de lecciones (F1.1 · F1.4 · F2.3)
 
@@ -205,6 +228,10 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 
 **Criterio de salida:** ríos y sectores reales desde Firestore (F1.1) · la lección de prueba se recorre completa (F1.4) · el test de idempotencia del backend pasa.
 **Avance (2026-11-18), adelantado en el MVP local (ADR-0015):** ríos y sectores desde `assets/content/`, todavía no desde Firestore (F1.1) · F1.4 hecha: la lección se recorre completa, con preguntas que se comprueban y un cierre que suma Gotas XP; el botón "Escuchar" no está · Perfil hecho (F2.3) · sin backend: los puntos los calcula `SimulatedProgressRepository`.
+**Avance (2026-11-19), adelantado en la rama de cimientos (ADR-0021):**
+- **Lectura (F1.1):** la app lee sectores y juegos de Firestore cuando traen el `schemaVersion` del contenido empaquetado; si no, usa ese contenido de respaldo.
+- **Seed:** sube los documentos con la forma de la app.
+- **Lecciones:** siguen en el fake (ADR-0019).
 
 ### Sprint 4 — Contenido II: mapa, fichas y puntos (F1.2 · F1.3 · F1.5 · F2.1 · F2.2)
 
@@ -217,6 +244,16 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 **Criterio de salida (Hito "MVP de contenido"):** mapa → ficha → lección → Gotas XP en la cabecera · reenviar el mismo evento no duplica puntos (F2.2) · el equipo crea una lección nueva sin tocar código (F1.5) · **prueba con usuarios n.º 1** (§6).
 **Dependencias nuevas:** `mapbox_maps_flutter` y persistencia local para la cola (`shared_preferences` o `drift`; decide Josué).
 **Avance (2026-11-18):** mapa → ficha → lección → Gotas XP en la cabecera funciona en el MVP local, con eventos idempotentes en el backend simulado. Faltan la `EventQueue`, `POST /events` y F1.5. Se usa `shared_preferences`.
+**Avance (2026-11-19), adelantado en la rama de cimientos (ADR-0022):**
+- **F2.2:** `POST /events` y `POST /progress/refresh` en FastAPI.
+  - Una transacción idempotente registra cada evento.
+  - El motor es un pliegue: unas 2 lecturas por evento.
+- **F2.1:** la app envía los eventos por la API, con una `EventQueue` por usuario.
+- **Paridad:** los casos de `progress_cases.json` prueban que el motor del backend y el simulado coinciden.
+- **Falta:**
+  - desplegar la API
+  - validar el `refId` de las lecciones
+  - F1.5
 
 ### Sprint 5 — Jugar y calidad del agua (F2.4 · RF-05 · inicio de F3.2)
 
@@ -240,6 +277,7 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 **Criterio de salida:** juego → progreso → puntos (F3.1) · la insignia aparece al cumplir su condición (F3.2) · el ranking no contiene uid ni datos personales, verificado con test de reglas (F3.3) · un reporte aprobado aparece en el mapa.
 **Dependencias nuevas:** `image_picker` en la app; `cloudinary` en el backend.
 **Avance (2026-11-18), parcial (ADR-0016):** insignias completas en pantalla · ranking con alias y guardianes de muestra · reporte con la seguridad primero, categoría, sector y seguimiento, guardado en el teléfono en "Recibido" (sin foto, sin ubicación GPS, sin moderación ni capa en el mapa) · minijuegos sin empezar · D6 sigue con valores provisionales en `gamification.json`.
+**Avance (2026-11-19):** `POST /reports/upload-signature` firma subidas a Cloudinary; está apagado por defecto y no atiende a invitados (ADR-0023). La app todavía no sube fotos: faltan D3, la moderación y `POST /reports`.
 
 ### Sprint 7 — Misiones, mascota y tótems (F3.4 · F3.5 · D1)
 
@@ -252,6 +290,7 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 **Criterio de salida:** una misión se inicia y se completa de punta a punta (F3.4) · las animaciones no bajan el rendimiento en gama básica (F3.5) · escanear el mismo tótem dos veces no duplica puntos · **prueba con usuarios n.º 2**, en un aula.
 **Dependencias nuevas:** `mobile_scanner` y la librería de animación elegida en D8.
 **Avance (2026-11-18):** reto diario y misiones con avance real calculado por el backend simulado (ADR-0016), con "Ir a jugar" desde Inicio. Faltan el mapa del recorrido, las jornadas, la mascota animada y los tótems (D1).
+**Avance (2026-11-19):** propuesta de tótems QR en ADR-0009, sin código; D1 sigue sin decidir.
 
 ### Sprint 8 — Experiencia completa (F4.1 · F4.2 · F4.3 · F4.4)
 
