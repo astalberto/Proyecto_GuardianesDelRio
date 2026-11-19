@@ -168,7 +168,8 @@ backend/
 │       ├── reports.py
 │       └── ...
 └── tests/                           # pytest + TestClient; fakes de Firestore
-    └── test_health.py               #   GET /healthz
+    ├── test_health.py               #   GET /healthz
+    └── test_seed_validation.py      #   Validadores del seed y del contenido, sin Firestore ni credenciales
 ```
 
 ## 5. Responsabilidad de cada carpeta raíz
