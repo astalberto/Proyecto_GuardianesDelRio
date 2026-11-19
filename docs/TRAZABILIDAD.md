@@ -49,7 +49,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 
 | Historia | Estado | Código | Pruebas |
 |---|---|---|---|
-| F0.1 Repositorio (Cody) | 🟡 | Firebase `dev` con claves en `.env` (ADR-0013); reglas y seeds en `firebase/`; sin carpetas de escritorio | `firebase/tests/` · falta CI, `CODEOWNERS`, flavors y FastAPI |
+| F0.1 Repositorio (Cody) | 🟡 | Firebase `dev` con claves en `.env` (ADR-0013); reglas y seeds en `firebase/`; sin carpetas de escritorio · `backend/`: FastAPI con `GET /healthz`, `Dockerfile` para Render y configuración de `pytest` y `ruff` (`pyproject.toml`) | `firebase/tests/` · `backend/tests/test_health.py` · falta CI, `CODEOWNERS`, flavors y el despliegue en Render |
 | F0.2 Sistema de diseño (Alberto) | ✅ | `lib/core/theme/` · `lib/core/widgets/` (botones, tarjetas, chips, progreso, filtros, formulario, insignias, estados) · `DesignSystemScreen` | Recorrido de rutas (`app_router_test.dart`) |
 | F0.3 Sesión (Cody + Alberto) | 🟡 | `LocalSessionRepository` (invitado local) · `WelcomeScreen` | `welcome_test.dart` · `app_router_test.dart` · falta Firebase Auth |
 | F0.4 Contratos (todos) | 🟡 | [API_CONTRACTS.md §2.1](architecture/API_CONTRACTS.md) · `lib/core/domain/` | Tests de cada repositorio · falta la aprobación de los tres |

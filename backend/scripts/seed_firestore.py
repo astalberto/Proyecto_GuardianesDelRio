@@ -120,7 +120,8 @@ def get_client(project: str, emulator: bool):
         sys.exit("Define GOOGLE_APPLICATION_CREDENTIALS con la ruta del JSON de la service account.")
 
     import firebase_admin
-    from firebase_admin import credentials, firestore as admin_firestore
+    from firebase_admin import credentials
+    from firebase_admin import firestore as admin_firestore
 
     app = firebase_admin.initialize_app(credentials.ApplicationDefault(), {"projectId": project})
     return admin_firestore.client(app)

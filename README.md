@@ -41,7 +41,7 @@ docs/
    - Antes de un PR: `flutter analyze && flutter test` (ver [guardianes_del_rio/README.md](guardianes_del_rio/README.md)).
    - `.env`, `env.g.dart` y `google-services.json` nunca se commitean; la config de prod solo existirá en CI.
    - Las reglas exigen usuario autenticado (Auth anónimo sirve). App ID: `ec.edu.guardianesdelrio`.
-3. **Backend:** `cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload` (requiere `.env` según `.env.example`; para desarrollo usa el Firebase Emulator Suite).
+3. **Backend:** `cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload`. Pruebas y lint, desde `backend/`: `ruff check . && pytest`. Por ahora la API solo expone `GET /healthz` y no necesita `.env`. La imagen para Render se construye con `docker build -t guardianes-api backend`.
 4. **Emuladores:** `cd firebase && firebase emulators:start --only firestore --project guardianes-del-rio-dev` para trabajar sin tocar cuota. Tests de reglas: `cd firebase && npm install && npm test`.
 5. **Seed de contenido** (zonas, sectores, juegos): `cd backend && python scripts/seed_firestore.py --project guardianes-del-rio-dev --emulator`. Para escribir en dev/prod hace falta una service account propia vía `GOOGLE_APPLICATION_CREDENTIALS` (nunca dentro del repo).
 

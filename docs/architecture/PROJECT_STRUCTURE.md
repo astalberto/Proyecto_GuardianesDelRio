@@ -137,9 +137,12 @@ Cada `_test.dart` vive en la misma ruta relativa que el código que prueba.
 
 ```
 backend/
-├── Dockerfile                       # Imagen para Render/Railway/Fly
-├── requirements.txt                 # fastapi, uvicorn, firebase-admin, httpx, cloudinary, pytest
+├── Dockerfile                       # Imagen para Render/Railway/Fly (solo copia app/; usuario sin root; puerto ${PORT})
+├── .dockerignore                    # Deja fuera de la imagen .env, .venv, tests y scripts
+├── requirements.txt                 # Un solo archivo: fastapi, uvicorn, firebase-admin, httpx, pytest, ruff (TESTING_DEPLOYMENT §2)
+├── pyproject.toml                   # Configuración de pytest (pythonpath: . y scripts) y de ruff
 ├── .env.example                     # Variables requeridas (sin valores reales)
+├── scripts/                         # seed_firestore.py (carga el seed), export_app_content.py (genera assets/content), build_river_geometry.py
 ├── app/
 │   ├── main.py                      # FastAPI app, routers, middleware, /healthz
 │   ├── config.py                    # Settings desde env vars (pydantic-settings)
@@ -165,6 +168,7 @@ backend/
 │       ├── reports.py
 │       └── ...
 └── tests/                           # pytest + TestClient; fakes de Firestore
+    └── test_health.py               #   GET /healthz
 ```
 
 ## 5. Responsabilidad de cada carpeta raíz

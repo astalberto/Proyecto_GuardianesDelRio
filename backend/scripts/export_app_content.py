@@ -20,6 +20,7 @@ Además de copiar, protege a los lectores:
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import math
 import re
@@ -117,7 +118,7 @@ def _project(point: tuple[float, float], a: list[float], b: list[float]) -> tupl
 def snap_to_river(anchor: list[float], lines: list[list[list[float]]]) -> tuple[list[float], float]:
     best: tuple[float, float, float] | None = None
     for line in lines:
-        for a, b in zip(line, line[1:]):
+        for a, b in itertools.pairwise(line):
             candidate = _project((anchor[0], anchor[1]), a, b)
             if best is None or candidate[2] < best[2]:
                 best = candidate
