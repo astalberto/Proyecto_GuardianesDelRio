@@ -33,6 +33,7 @@
 
 ### 1.4 Integración con Firebase (Emulator Suite — gratuito y local)
 - **Tests de reglas** (`firebase/`): con `@firebase/rules-unit-testing` se verifica la matriz de API_CONTRACTS.md §6 (ej. "un niño no puede escribir `user_points`", "un usuario no lee el perfil de otro"). Corren en CI.
+- Hoy cubren las cuatro colecciones editoriales (`zones`, `sectors`, `games`, `content`) con una tabla: lectura con sesión, sin sesión no, y nadie escribe, ni con `role: admin`. `npm test` nombra el archivo de pruebas porque Node 22 no acepta una carpeta en `node --test`.
 - **Tests de flujo**: backend apuntado al emulador (`FIRESTORE_EMULATOR_HOST`) → `POST /events` dos veces ⇒ puntos otorgados una sola vez (criterio F2.2).
 
 ### 1.5 Backend Python

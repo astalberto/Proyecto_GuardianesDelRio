@@ -37,7 +37,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 | RNF-05 Accesibilidad | `Semantics` en títulos, opciones y tarjetas; estado en texto; `liveRegion` en retroalimentación; texto al 130 %; "reducir movimiento" | `test/helpers/pump_app.dart` · `state_views_test.dart` | 🟡 Falta la prueba con TalkBack en un dispositivo |
 | RNF-06 Idioma | UI en español, código en inglés | — | 🟡 Sin infraestructura de traducción |
 | RNF-07 Privacidad | Solo alias; el ranking muestra alias y nada más; el reporte usa el sector y no el GPS ni fotos; los seeds y el contenido traen a los menores solo con alias y rango de edad | `reports_test.dart` · `ranking_test.dart` · `content_privacy_test.dart` · `backend/tests/test_seed_validation.py` (edad exacta de menores rechazada, también si viene como texto o decimal) | 🟡 Falta el consentimiento de representantes (D3) |
-| RNF-08 Seguridad | Reglas deny-by-default con tests; claves del cliente en `.env` (ADR-0013) | `firebase/tests/` · ADR-0013 | 🟡 Las claves de `dev` siguen en el historial de git: restringirlas o rotarlas |
+| RNF-08 Seguridad | Reglas deny-by-default con tests; claves del cliente en `.env` (ADR-0013) | `firebase/tests/` (las 4 colecciones editoriales: lectura con sesión, sin escritura) · ADR-0013 | 🟡 Las claves de `dev` siguen en el historial de git: restringirlas o rotarlas |
 | RNF-09 Escalabilidad | Contenido como datos (`assets/content/` generado desde `firebase/seeds/`); reglas de Gotas XP en `gamification.json` | ADR-0015 | 🟡 Hoy cambiar contenido exige volver a publicar la app; falta leer de Firestore |
 | RNF-10 Identidad visual | Sistema de diseño en `core/theme/` y `core/widgets/`, con su pantalla de muestra | `core/widgets/design_system_screen.dart` (ruta `/sistema-de-diseno`) | ✅ Sin acceso directo al archivo de Figma: se siguió el estándar y sus capturas |
 
@@ -49,7 +49,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 
 | Historia | Estado | Código | Pruebas |
 |---|---|---|---|
-| F0.1 Repositorio (Cody) | 🟡 | Firebase `dev` con claves en `.env` (ADR-0013); reglas y seeds en `firebase/`; sin carpetas de escritorio · `backend/`: FastAPI con `GET /healthz`, `Dockerfile` para Render y configuración de `pytest` y `ruff` (`pyproject.toml`) | `firebase/tests/` · `backend/tests/test_health.py` · `backend/tests/test_seed_validation.py` · falta CI, `CODEOWNERS`, flavors y el despliegue en Render |
+| F0.1 Repositorio (Cody) | 🟡 | Firebase `dev` con claves en `.env` (ADR-0013); reglas y seeds en `firebase/`; sin carpetas de escritorio · `backend/`: FastAPI con `GET /healthz`, `Dockerfile` para Render y configuración de `pytest` y `ruff` (`pyproject.toml`) | `firebase/tests/` (`zones`, `sectors`, `games`, `content`) · `backend/tests/test_health.py` · `backend/tests/test_seed_validation.py` · falta CI, `CODEOWNERS`, flavors y el despliegue en Render |
 | F0.2 Sistema de diseño (Alberto) | ✅ | `lib/core/theme/` · `lib/core/widgets/` (botones, tarjetas, chips, progreso, filtros, formulario, insignias, estados) · `DesignSystemScreen` | Recorrido de rutas (`app_router_test.dart`) |
 | F0.3 Sesión (Cody + Alberto) | 🟡 | `LocalSessionRepository` (invitado local) · `WelcomeScreen` | `welcome_test.dart` · `app_router_test.dart` · falta Firebase Auth |
 | F0.4 Contratos (todos) | 🟡 | [API_CONTRACTS.md §2.1](architecture/API_CONTRACTS.md) · `lib/core/domain/` | Tests de cada repositorio · falta la aprobación de los tres |

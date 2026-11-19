@@ -247,18 +247,6 @@ el plan manda.
 **Priority:** P1
 **Depends on:** None
 
-### Las reglas de Firestore solo tienen tests para `sectors`
-
-**What:** Extender `firebase/tests/firestore.rules.test.mjs` a `zones`, `games` y `content`.
-
-**Why:** La app lee cuatro colecciones y solo una tiene verificación de reglas. Una regla futura que abra escritura o cierre lectura en las otras tres pasaría sin que nada falle, y el síntoma sería una pantalla vacía.
-
-**Context:** El runner ya existe y no consume cuota (`firebase/package.json` → `npm test`, con emulador y `@firebase/rules-unit-testing`). Son las mismas tres aserciones que ya tiene `sectors`: lectura autenticada sí, lectura anónima no, escritura de nadie — ni con `role: admin`.
-
-**Effort:** S
-**Priority:** P2
-**Depends on:** None
-
 ---
 
 ## Gamificación y contratos de eventos
@@ -444,6 +432,20 @@ el plan manda.
 ## Completed
 
 _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregando la fecha y el commit o PR que lo cerró._
+
+### Las reglas de Firestore solo tienen tests para `sectors`
+
+**What:** Extender `firebase/tests/firestore.rules.test.mjs` a `zones`, `games` y `content`.
+
+**Why:** La app lee cuatro colecciones y solo una tiene verificación de reglas. Una regla futura que abra escritura o cierre lectura en las otras tres pasaría sin que nada falle, y el síntoma sería una pantalla vacía.
+
+**Context:** El runner ya existe y no consume cuota (`firebase/package.json` → `npm test`, con emulador y `@firebase/rules-unit-testing`). Son las mismas tres aserciones que ya tiene `sectors`: lectura autenticada sí, lectura anónima no, escritura de nadie — ni con `role: admin`.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+**Cerrado:** 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`. `firebase/tests/firestore.rules.test.mjs` recorre una tabla con `zones`, `sectors`, `games` y `content` y aplica a cada una las tres aserciones de `sectors` (12 pruebas). Una mutación que deja escribir `games` hace fallar solo su prueba. De paso se corrigió `npm test`: `node --test tests/` falla en Node 22, que trata la carpeta como un archivo; ahora nombra el archivo de pruebas. `firestore.rules` no cambió.
 
 ### El validador del seed no tiene ni un test
 
