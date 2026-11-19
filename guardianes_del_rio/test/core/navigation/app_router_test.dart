@@ -82,7 +82,8 @@ void main() {
       AppRoutes.ranking: 'Ranking',
       AppRoutes.designSystem: 'Sistema de diseño',
     };
-    final app = await pumpGuardianesApp(tester);
+    // Con sesión: sin ella, el router lleva todo a la Bienvenida (ADR-0020).
+    final app = await pumpGuardianesApp(tester, location: AppRoutes.home);
 
     for (final MapEntry(key: location, value: title) in routes.entries) {
       app.router.go(location);

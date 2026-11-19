@@ -11,7 +11,7 @@
 
 **Rutas:** `/mapa/reportes` · `/mapa/reportes/nuevo?sector=` · `/mapa/reportes/confirmacion?reporte=` · `/mapa/reportes/:reportId`.
 
-**Privacidad:** la ubicación es el sector elegido, nunca el GPS; no hay foto hasta que exista la firma de Cloudinary (ADR-0008); el formulario dice qué no se guarda (nombre, foto, ubicación).
+**Privacidad:** la ubicación es el sector elegido, nunca el GPS; no hay foto: la firma de Cloudinary ya existe en el backend (ADR-0023), pero está apagada hasta que existan el consentimiento (D3), la moderación y `POST /reports`; el formulario dice qué no se guarda (nombre, foto, ubicación).
 
 **Siguiente:** `POST /reports` con moderación (`PATCH /admin/reports/{id}`), la foto con Cloudinary y la capa de reportes aprobados en el mapa (Sprint 6).
 

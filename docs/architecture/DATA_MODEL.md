@@ -231,3 +231,28 @@ Todos los documentos llevan `updatedAt` (timestamp del servidor). `dataQuality` 
 3. **Species:** §1 tiene una colección `species` con N–N hacia Sector (`speciesIds[]`); la propuesta embebe las especies en cada sector. Se puede extraer a `species` más adelante si hace falta reutilizarlas.
 4. **Reglas:** `firebase/firestore.rules` de esta rama solo cubre estas 4 colecciones (lectura autenticada, sin escritura). La matriz completa de SECURITY.md §3 sigue pendiente.
 5. **Privacidad (LOPDP / regla 7):** los testimonios de menores de B2 y C3 van con alias y `ageRange`, sin nombre ni edad exacta. Falta recargar `dev`, que todavía guarda la versión anterior.
+
+## 5. PROPUESTA (2026-11-19): contenido con la forma de la app, progreso y configuración
+
+> Estado: **borrador, no aprobado** (ADR-0021 y ADR-0022). Cambia el contrato de datos, así que requiere el PR aprobado por los tres.
+
+### Contenido que lee la app
+
+| Colección | Qué cambia |
+|---|---|
+| `sectors/{sectorId}` | Se sube el mismo documento que genera `export_app_content.build_all()`: textos de nivel 1 y ubicación del overlay, testimonios sin edades y con solo el nombre de pila de los adultos, sin `dataQuality`. Lleva `schemaVersion`. |
+| `games/{gameId}` | Igual: actividades con el texto del overlay y la lección de cada trivia, sin las respuestas de los quizzes del periódico. Lleva `schemaVersion`. |
+| `config/gamification` | Reglas provisionales de Gotas XP (D6): puntos por tipo, niveles, insignias y misiones. Solo lo escribe el seed y solo lo lee el backend. |
+
+La app usa el contenido empaquetado si algún documento no trae el `schemaVersion` esperado. La constante vive en `export_app_content.py`.
+
+### Progreso
+
+| Documento | Campos |
+|---|---|
+| `progress_events/{id}` | `uid`, `type`, `refId`, `payload`, `clientCreatedAt`, `day` (yyyymmdd, hora de Ecuador), `points`, `processedAt`. Create-only: el ID determinista es la idempotencia. También guarda los `mission_completed` derivados. |
+| `progress/{uid}` | `state`: `totalPoints`, `counts` (eventos por tipo), `refs` (`refId` distintos por tipo), `streak` (`lastDay`, `run`) y `missions` (por regla: `window` y `count`). Además, el resumen con la forma de `PlayerProgress`: `totalPoints`, `level` (`number`, `name`, `minPoints`, `nextMinPoints`), `streakDays`, `lessonsCompleted`, `quizzesCompleted`, `gamesCompleted`, `missionsCompleted`, `badges[]`, `missions[]` y `computedAt`. Solo lo escribe el backend; lo lee el propio usuario. |
+
+### Tótems (ADR-0009, D1 sin aprobar)
+
+`totems/{totemId}`: `sectorId`, `title`, `active` y `rewardPoints` (dato de configuración, D6). Lo escribe el backend o el seed; lo lee quien tenga sesión. Evento `totem_scanned` con ID `{uid}_{totemId}_totem_scanned`.

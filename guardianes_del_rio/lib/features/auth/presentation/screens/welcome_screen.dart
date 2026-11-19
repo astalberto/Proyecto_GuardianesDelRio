@@ -11,6 +11,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_common.dart';
+import '../../../../core/widgets/state_views.dart';
 import '../viewmodels/welcome_viewmodel.dart';
 
 /// Bienvenida (patrón Onboarding, estándar §9): ilustración a sangre y panel
@@ -18,9 +19,19 @@ import '../viewmodels/welcome_viewmodel.dart';
 class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
+  /// Si falla (sin conexión la primera vez no se puede crear el invitado), el
+  /// panel lo explica y el botón pasa a "Intentar otra vez" (plan §2.1).
   Future<void> _enter(BuildContext context, WidgetRef ref) async {
-    await ref.read(welcomeViewModelProvider.notifier).enter();
-    if (context.mounted) context.go(AppRoutes.home);
+    final entered = await ref.read(welcomeViewModelProvider.notifier).enter();
+    if (entered && context.mounted) context.go(AppRoutes.home);
+  }
+
+  void _openSchoolAccount(BuildContext context, WidgetRef ref) {
+    if (ref.read(welcomeViewModelProvider.notifier).schoolAccountsAvailable) {
+      context.go(AppRoutes.schoolAccount);
+    } else {
+      _explainSchoolAccount(context, ref);
+    }
   }
 
   void _explainSchoolAccount(BuildContext context, WidgetRef ref) {
@@ -68,6 +79,9 @@ class WelcomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final welcome = ref.watch(welcomeViewModelProvider);
+    final entering = welcome.isLoading;
+    final error = welcome.hasError ? welcome.error : null;
     final height = MediaQuery.sizeOf(context).height;
     final heroHeight = (height * 0.42).clamp(250.0, 420.0);
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -120,17 +134,32 @@ class WelcomeScreen extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: AppSpace.xxl),
+                      if (error != null) ...[
+                        Semantics(
+                          liveRegion: true,
+                          child: InfoBox(
+                            tone: InfoBoxTone.onDark,
+                            title: friendlyError(error).title,
+                            message: friendlyError(error).message,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpace.md),
+                      ],
                       GdrButton(
-                        label: '¡Empezar aventura!',
-                        arrow: true,
-                        onPressed: () => _enter(context, ref),
+                        label: entering
+                            ? 'Entrando…'
+                            : error != null
+                            ? 'Intentar otra vez'
+                            : '¡Empezar aventura!',
+                        arrow: !entering,
+                        onPressed: entering ? null : () => _enter(context, ref),
                       ),
                       const SizedBox(height: AppSpace.xxs),
                       GdrTextLink(
                         label: 'Ya tengo cuenta escolar',
                         color: AppColors.onDark,
                         alignment: MainAxisAlignment.center,
-                        onPressed: () => _explainSchoolAccount(context, ref),
+                        onPressed: () => _openSchoolAccount(context, ref),
                       ),
                       const SizedBox(height: AppSpace.xs),
                       Text(

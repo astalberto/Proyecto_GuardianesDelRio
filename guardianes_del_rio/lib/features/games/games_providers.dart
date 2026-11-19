@@ -6,10 +6,11 @@ import 'domain/repositories/game_repository.dart';
 import 'domain/usecases/get_games_usecase.dart';
 
 // Composición de dependencias de games (ADR-0012). Los juegos salen del
-// contenido empaquetado; en tests se sobreescribe el repositorio.
+// contenido (empaquetado o Firestore, ADR-0021); en tests se sobreescribe el
+// repositorio.
 
 final gameRepositoryProvider = Provider<GameRepository>(
-  (ref) => GameRepositoryImpl(ref.watch(contentAssetsProvider)),
+  (ref) => GameRepositoryImpl(ref.watch(contentSourceProvider)),
 );
 
 final getGamesUseCaseProvider = Provider<GetGamesUseCase>(

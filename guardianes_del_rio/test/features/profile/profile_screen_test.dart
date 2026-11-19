@@ -83,7 +83,30 @@ void main() {
     await scrollTo(tester, find.text('Tu privacidad'));
 
     expect(find.textContaining('No pedimos tu nombre'), findsOneWidget);
+    expect(find.textContaining('solo en este teléfono'), findsOneWidget);
   });
+
+  testWidgets(
+    'en el modo servidor no dice que el avance queda en el teléfono',
+    (tester) async {
+      await pumpScreen(
+        tester,
+        const ProfileScreen(),
+        overrides: [
+          serverProgressProvider.overrideWithValue(true),
+          playerProgressProvider.overrideWith(
+            (ref) => Stream.value(_progress()),
+          ),
+        ],
+      );
+
+      await scrollTo(tester, find.text('Tu privacidad'));
+
+      expect(find.textContaining('se guarda con tu sesión'), findsOneWidget);
+      expect(find.textContaining('solo en este teléfono'), findsNothing);
+      expect(find.textContaining('No pedimos tu nombre'), findsOneWidget);
+    },
+  );
 
   testWidgets('se actualiza cuando el backend procesa un evento', (
     tester,

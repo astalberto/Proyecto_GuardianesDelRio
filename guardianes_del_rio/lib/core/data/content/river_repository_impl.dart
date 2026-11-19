@@ -3,16 +3,15 @@ import '../../domain/entities/sector.dart';
 import '../../domain/entities/zone.dart';
 import '../../domain/repositories/river_repository.dart';
 import '../../error/failure.dart';
-import 'content_assets.dart';
+import 'content_source.dart';
 import 'content_mappers.dart';
 
-/// Catálogo leído del contenido empaquetado (ADR-0015). Cuando exista la
-/// sesión (F0.3), un DataSource de Firestore puede reemplazar a [ContentAssets]
-/// sin cambiar el contrato.
+/// Catálogo de ríos y sectores. [ContentSource] decide de dónde sale: lo
+/// empaquetado (ADR-0015) o Firestore con respaldo (ADR-0021).
 final class RiverRepositoryImpl implements RiverRepository {
   RiverRepositoryImpl(this._assets);
 
-  final ContentAssets _assets;
+  final ContentSource _assets;
   Future<_Catalog>? _catalog;
 
   Future<_Catalog> _load() => _catalog ??= _read().catchError((Object error) {

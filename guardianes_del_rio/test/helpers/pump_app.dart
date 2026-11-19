@@ -7,6 +7,8 @@ import 'package:guardianes_del_rio/app.dart';
 import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/data/progress/progress_rules.dart';
 import 'package:guardianes_del_rio/core/data/progress/simulated_progress_repository.dart';
+import 'package:guardianes_del_rio/core/domain/repositories/progress_event_repository.dart';
+import 'package:guardianes_del_rio/core/domain/repositories/session_repository.dart';
 import 'package:guardianes_del_rio/core/navigation/app_router.dart';
 import 'package:guardianes_del_rio/core/widgets/map/river_map.dart';
 import 'package:guardianes_del_rio/core/widgets/map/schematic_river_map.dart';
@@ -27,9 +29,16 @@ import 'fixtures.dart';
 /// Cada repositorio usa su fake sin retardo salvo que el test pase el suyo,
 /// y no hay reintentos automáticos, para que los errores se vean al instante.
 /// Al agregar una feature con repositorio, se suma aquí su parámetro.
+///
+/// Sin [location], la app arranca sin sesión, en la Bienvenida. Con
+/// [location], el invitado local ya entró: el router no deja ver pantallas
+/// sin sesión (ADR-0020). [session] reemplaza la sesión local y [progress],
+/// el progreso simulado.
 Future<ProviderContainer> pumpGuardianesApp(
   WidgetTester tester, {
   String? location,
+  SessionRepository? session,
+  ProgressEventRepository? progress,
   LessonRepository? lessons,
   GameRepository? games,
   ProgressRules? rules,
@@ -37,7 +46,9 @@ Future<ProviderContainer> pumpGuardianesApp(
 }) async {
   _useSmallPhone(tester);
 
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(
+    location == null ? {} : {'welcome_seen_v1': true},
+  );
   final preferences = await SharedPreferences.getInstance();
 
   const instant = Duration.zero;
@@ -45,6 +56,7 @@ Future<ProviderContainer> pumpGuardianesApp(
     retry: (_, _) => null,
     overrides: [
       sharedPreferencesProvider.overrideWithValue(preferences),
+      if (session != null) sessionRepositoryProvider.overrideWithValue(session),
       riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
       riverMapBuilderProvider.overrideWithValue(
         mapBuilder ?? (props) => SchematicRiverMap(props: props),
@@ -53,10 +65,11 @@ Future<ProviderContainer> pumpGuardianesApp(
         (ref) async => rules ?? testProgressRules(),
       ),
       progressEventRepositoryProvider.overrideWithValue(
-        SimulatedProgressRepository(
-          loadRules: () async => rules ?? testProgressRules(),
-          store: InMemoryProgressStore(),
-        ),
+        progress ??
+            SimulatedProgressRepository(
+              loadRules: () async => rules ?? testProgressRules(),
+              store: InMemoryProgressStore(),
+            ),
       ),
       lessonRepositoryProvider.overrideWithValue(
         lessons ?? FakeLessonRepository(latency: instant),
@@ -97,7 +110,12 @@ Future<ProviderContainer> pumpScreen(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(home: Scaffold(body: screen)),
+      child: MaterialApp(
+        locale: GuardianesApp.locale,
+        supportedLocales: GuardianesApp.supportedLocales,
+        localizationsDelegates: GuardianesApp.localizationsDelegates,
+        home: Scaffold(body: screen),
+      ),
     ),
   );
   await tester.pumpAndSettle();

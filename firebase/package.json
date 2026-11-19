@@ -3,8 +3,8 @@
   "private": true,
   "description": "Tests de reglas de Firestore contra el Emulator Suite",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-guardianes-rules \"node --test tests/\"",
-    "test:rules": "node --test tests/"
+    "test": "firebase emulators:exec --only firestore --project demo-guardianes-rules \"node --test tests/firestore.rules.test.mjs\"",
+    "test:rules": "node --test tests/firestore.rules.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",

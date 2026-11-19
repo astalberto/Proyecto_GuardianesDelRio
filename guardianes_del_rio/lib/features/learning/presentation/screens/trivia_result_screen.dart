@@ -12,6 +12,7 @@ import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_common.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../domain/entities/quiz.dart';
 import '../viewmodels/trivia_viewmodel.dart';
 import '../widgets/answer_options.dart';
 import '../widgets/reward_widgets.dart';
@@ -44,6 +45,7 @@ class TriviaResultScreen extends ConsumerWidget {
       );
     }
     final rewards = outcome.rewards;
+    final pending = outcome.status == QuizSubmissionStatus.pending;
     return GdrScreen(
       children: [
         ScreenHeader(
@@ -56,10 +58,18 @@ class TriviaResultScreen extends ConsumerWidget {
           rewards: rewards,
           headline: '¡Tu conocimiento suma!',
           detail: 'Acertaste ${outcome.correct} de ${outcome.total} preguntas.',
-          noPointsMessage:
-              'Hoy ya sumaste Gotas XP con esta trivia. Vuelve mañana para '
-              'sumar más.',
+          noPointsMessage: pending
+              ? 'Tus Gotas XP se suman cuando vuelva el internet.'
+              : 'Hoy ya sumaste Gotas XP con esta trivia. Vuelve mañana para '
+                    'sumar más.',
         ),
+        if (pending)
+          const InfoBox(
+            title: 'Sin internet',
+            message:
+                'Tu trivia quedó guardada en este teléfono. Se envía sola '
+                'cuando vuelva la conexión.',
+          ),
         _AnswersReview(outcome),
         PointsComparison(rewards),
         AchievementsCard(rewards),

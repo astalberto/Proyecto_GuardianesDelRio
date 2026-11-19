@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/gamification/presentation/screens/badges_screen.dart';
 import '../../features/gamification/presentation/screens/ranking_screen.dart';
@@ -20,6 +23,7 @@ import '../../features/rivers/presentation/screens/river_detail_screen.dart';
 import '../../features/rivers/presentation/screens/sector_detail_screen.dart';
 import '../../features/water_quality/presentation/screens/eco_data_screen.dart';
 import '../core_providers.dart';
+import '../domain/repositories/session_repository.dart';
 import '../widgets/coming_soon_screen.dart';
 import '../widgets/design_system_screen.dart';
 import '../widgets/gdr_common.dart';
@@ -32,14 +36,33 @@ import 'app_shell.dart';
 /// cada dueño cambia su `_soon(...)` por un `GoRoute` con la pantalla real.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ref.read(sessionRepositoryProvider);
+  final refresh = _SessionRefresh(session.watchSession());
   final router = GoRouter(
-    initialLocation: session.hasSeenWelcome
-        ? AppRoutes.home
-        : AppRoutes.welcome,
+    initialLocation:
+        sessionRedirect(session.status, AppRoutes.loading) ?? AppRoutes.loading,
+    refreshListenable: refresh,
+    redirect: (context, state) =>
+        sessionRedirect(session.status, state.matchedLocation),
     routes: [
+      GoRoute(
+        path: AppRoutes.loading,
+        builder: (context, state) => const Scaffold(
+          body: SafeArea(
+            child: GdrScreen(
+              children: [LoadingView(message: 'Preparando tu aventura…')],
+            ),
+          ),
+        ),
+      ),
       GoRoute(
         path: AppRoutes.welcome,
         builder: (context, state) => const WelcomeScreen(),
+        routes: [
+          GoRoute(
+            path: 'cuenta-escolar',
+            builder: (context, state) => const LoginScreen(),
+          ),
+        ],
       ),
       // Herramienta del equipo (F0.2): fuera de la barra inferior.
       GoRoute(
@@ -73,8 +96,43 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ),
   );
   ref.onDispose(router.dispose);
+  ref.onDispose(refresh.dispose);
   return router;
 });
+
+/// A dónde lleva la sesión (ADR-0020); `null` es quedarse.
+///
+/// Mientras la sesión es desconocida (Firebase la está restaurando) se espera
+/// en la ruta de carga: así quien vuelve no termina en la Bienvenida creando
+/// un invitado nuevo. Sin sesión, solo la Bienvenida y el ingreso con cuenta
+/// escolar. Con sesión, la Bienvenida pasa a Inicio.
+String? sessionRedirect(SessionStatus status, String location) {
+  if (location == AppRoutes.designSystem) return null;
+  final atLoading = location == AppRoutes.loading;
+  final atWelcome =
+      location == AppRoutes.welcome ||
+      location.startsWith('${AppRoutes.welcome}/');
+  return switch (status) {
+    SessionStatus.unknown => atLoading ? null : AppRoutes.loading,
+    SessionStatus.signedOut => atWelcome ? null : AppRoutes.welcome,
+    SessionStatus.signedIn => atLoading || atWelcome ? AppRoutes.home : null,
+  };
+}
+
+/// Avisa al router cada vez que cambia la sesión.
+final class _SessionRefresh extends ChangeNotifier {
+  _SessionRefresh(Stream<SessionStatus> changes) {
+    _subscription = changes.listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<SessionStatus> _subscription;
+
+  @override
+  void dispose() {
+    unawaited(_subscription.cancel());
+    super.dispose();
+  }
+}
 
 const _home = (label: 'Inicio', location: AppRoutes.home);
 const _playRoot = (label: 'Zona de juegos', location: AppRoutes.play);

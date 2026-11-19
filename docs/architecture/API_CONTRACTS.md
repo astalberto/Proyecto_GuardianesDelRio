@@ -31,6 +31,8 @@ abstract interface class AuthRepository {
 abstract interface class ProgressEventRepository {         // único "escritor" de eventos
   Future<EventResult> submit(ProgressEvent event);          // encola + POST /events
   Stream<Progress> watchProgress(String uid);               // lectura Firestore
+  Future<void> sendPending(String uid);                     // propuesta (ADR-0022, D6): envía ya lo que espera en la cola
+  int pendingCount(String uid);                             // propuesta (ADR-0022, D6): cuántos eventos siguen sin enviarse
 }
 
 // ---- rivers / map / water_quality (Cody) ----
@@ -104,7 +106,8 @@ abstract interface class NotificationRepository {
 | `LessonRepository` | `FakeLessonRepository` (lecciones del periódico, sin revisión docente) | `features/learning/data/repositories/` |
 | `QuizRepository` | `QuizRepositoryImpl`: emite `quiz_completed` por `ProgressEventRepository` | `features/learning/data/repositories/quiz_repository_impl.dart` |
 | `GameRepository` | `GameRepositoryImpl`: lee `assets/content/games.json` (ADR-0018) | `features/games/data/repositories/` |
-| `ProgressEventRepository` | `SimulatedProgressRepository` (ADR-0015) | `core/data/progress/` |
+| `ProgressEventRepository` | `SimulatedProgressRepository` en el modo local (ADR-0015); *propuesta (ADR-0022):* `ApiProgressEventRepository`, que envía por `POST /events` y escucha `progress/{uid}` cuando hay API | `core/data/progress/` |
+| `SessionRepository` *(propuesta, ADR-0020)* | `LocalSessionRepository` en el modo local; `FirebaseSessionRepository` con Firebase Auth: invitado anónimo y cuenta escolar por correo. Reemplaza al `AuthRepository` de §2; `register` y `signInWithGoogle` quedan pendientes de D3 | `core/data/session/` · `core/data/firebase/` |
 | `ReportRepository` | `LocalReportRepository`: guarda en el teléfono, en "Recibido" | `features/reports/data/repositories/` |
 | `RankingRepository` | `SampleRankingRepository`: guardianes de muestra y los puntos reales del jugador | `features/gamification/data/repositories/` |
 
@@ -115,6 +118,7 @@ abstract interface class NotificationRepository {
 | `Question` | Como en DATA_MODEL; `isCorrect(selectedIndex)` solo da la retroalimentación inmediata | `features/learning/domain/entities/question.dart` |
 | `Quiz` | `lessonId` (es el `refId` de `quiz_completed`), `title`, `questions` | `features/learning/domain/entities/quiz.dart` |
 | `QuizSubmission` | `lessonId`, `answers[{questionId, selectedIndex}]`; sin puntaje | `features/learning/domain/entities/quiz.dart` |
+| `EventStatus` *(propuesta, ADR-0022)* | `processed` · `duplicate` · `pending` (el evento quedó en la cola sin conexión y se enviará después) | `core/domain/events/event_result.dart` |
 | `QuizResult` | `status` (`processed` · `duplicate` · `pending` si quedó en la cola offline), `pointsAwarded`, `totalPoints`, `newBadgeIds`, `completedMissionIds` (respuesta de §3.4) | `features/learning/domain/entities/quiz.dart` |
 | `Zone` | `south` (`sur`) · `center` (`centro`) · `north` (`norte`) | `core/domain/entities/zone.dart` |
 | `Game` | Página de una zona: `id`, `zone`, `title`, `activities`, `closingPhrase?` | `features/games/domain/entities/game.dart` |
@@ -148,6 +152,7 @@ abstract interface class NotificationRepository {
 | MinijuegoCompletado | `game_completed` | games (J) | `{uid}_{gameId}-{activityId}_game_completed_{yyyymmdd}` |
 | MisionCompletada | `mission_completed` | backend (derivado) | `{uid}_{missionId}_mission_completed` |
 | ReporteAprobado | `report_approved` | backend (moderación) | `{uid}_{reportId}_report_approved` |
+| TótemEscaneado *(propuesta, ADR-0009; D1 sin aprobar)* | `totem_scanned` | escáner | `{uid}_{totemId}_totem_scanned` |
 | PuntosOtorgados | — | **solo backend** | resultado, no evento de entrada: campo `pointsAwarded` en el evento procesado + update de `user_points` |
 | InsigniaDesbloqueada | — | **solo backend** | documento en `user_badges` con `eventId` causa |
 
@@ -182,9 +187,16 @@ En **una transacción** Firestore:
   "newBadges": ["maestro-del-quiz"], "totalPoints": 450, "level": 3 }
 ```
 
+**Implementación propuesta (ADR-0022, 2026-11-19), pendiente de la aprobación de los tres:**
+- El motor es un pliegue: `progress/{uid}` guarda el estado (puntos, eventos por tipo, `refId` distintos, racha y contadores por ventana de misión) y el resumen con la forma de `PlayerProgress`. Cada evento lee `progress/{uid}` y `progress_events/{id}`, sin recorrer el historial (plan Spark: 50.000 lecturas al día).
+- Validación: el `uid` del token es el del ID; el ID es `{uid}_{refId}_{type}[_{yyyymmdd}]`; el tipo lo emite el cliente; la fecha del ID está entre 7 días antes y 1 día después del día de Ecuador (UTC−5) del servidor; en `game_completed`, la actividad existe en `games`. Los días se cuentan en hora de Ecuador.
+- **Hueco conocido:** mientras las lecciones no estén en Firestore (ADR-0019), no se valida el `refId` de `lesson_completed`, `quiz_completed` ni `question_answered`, ni se recalcula el puntaje de la trivia.
+- Las reglas salen de `config/gamification`; si falta, la respuesta es 503 `rules_unavailable`.
+- Con los mismos eventos, el motor del servidor y el del modo local dan el mismo resultado: lo comprueba `firebase/seeds/app/progress_cases.json`.
+
 ### 3.5 Cola offline (cliente)
 
-`EventQueue` (core/data/local): persiste eventos pendientes, reintenta con backoff al recuperar red, descarta al recibir `processed`/`duplicate`. El ID determinista hace el reintento seguro. La UI muestra el progreso local de inmediato (optimista) y reconcilia con el listener de `user_points`.
+`EventQueue` (core/data/local): persiste eventos pendientes, reintenta con backoff al recuperar red, descarta al recibir `processed`/`duplicate`. *Propuesta (ADR-0022):* la cola es por `uid` y solo envía con el token de ese usuario; ante un 401 renueva el token una vez y reintenta; un 403 o un 422 descartan el evento y se registran; al cerrar sesión con eventos pendientes, primero intenta enviarlos y, si no puede, avisa. El ID determinista hace el reintento seguro. La UI muestra el progreso local de inmediato (optimista) y reconcilia con el listener de `user_points`. *Propuesta (ADR-0022):* no hay progreso optimista. El evento sin enviar se muestra como pendiente (`EventStatus.pending`) y el progreso llega del listener de `progress/{uid}`, que reemplaza a `user_points`; mientras ese documento no existe, la app muestra el progreso inicial con sus reglas locales (D11). `POST /progress/refresh` se pide una vez por arranque y usuario, porque cada llamada escribe en Firestore.
 
 ## 4. Endpoints de la API FastAPI
 
@@ -194,7 +206,8 @@ Base: `{API_BASE_URL}` (por flavor). Auth: header `Authorization: Bearer <Fireba
 |---|---|---|
 | `GET /healthz` | pública | Liveness (y warm-up del cron) |
 | `POST /events` | usuario | Envía un ProgressEvent (ver §3) |
-| `POST /reports/upload-signature` | usuario | Firma de subida a Cloudinary (carpeta `reports/`, límites de tamaño/formato) |
+| `POST /progress/refresh` *(propuesta, ADR-0022)* | usuario | Recalcula `progress/{uid}` con la hora actual, para que las misiones cambien de ventana aunque no lleguen eventos |
+| `POST /reports/upload-signature` | usuario con cuenta (un invitado recibe 403) | Firma de subida a Cloudinary (carpeta `reports/{uid}`, formatos permitidos). *Propuesta (ADR-0023):* responde 503 mientras `PHOTO_UPLOADS_ENABLED` esté apagado o Cloudinary no esté configurado |
 | `POST /reports` | usuario (o invitado: anónimo) | Crea reporte `received` |
 | `GET /rankings/{scope}` | usuario | Ranking seudonimizado (también legible como doc Firestore) |
 | `GET /water-quality/{riverId}` | usuario | Estado actual (proxy+caché de la API externa) |
@@ -228,6 +241,7 @@ Mientras no exista proveedor confirmado: `FakeWaterQualityProvider` en el backen
 | `users/{uid}` | solo el propio | solo campos `displayName`, `avatarId`, `neighborhoodId` | escribe rol |
 | `progress/{uid}/**`, `user_points/{uid}`, `user_badges/{uid}/**`, `quiz_attempts` | solo el propio (docente: su aula) | ❌ | escribe (motor) |
 | `progress_events` | ❌ | ❌ | create-only |
+| `config/{docId}` *(propuesta, ADR-0021)* | ❌ | ❌ | escribe el seed; lo lee el backend (`config/gamification`) |
 | `rankings/{scope}` | ✅ | ❌ | regenera |
 | `reports` | propios + `approved` | ❌ (van por API) | crea/modera |
 | `notifications/{uid}/**` | solo el propio | solo `read: true` | crea |

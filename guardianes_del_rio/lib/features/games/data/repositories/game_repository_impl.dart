@@ -1,17 +1,17 @@
-import '../../../../core/data/content/content_assets.dart';
+import '../../../../core/data/content/content_source.dart';
 import '../../../../core/domain/entities/zone.dart';
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/repositories/game_repository.dart';
 import '../game_mappers.dart';
 
-/// Juegos del contenido empaquetado, generado desde `firebase/seeds/games.json`
-/// (ADR-0015, ADR-0018). Con la sesión (F0.3), un DataSource de Firestore puede
-/// reemplazar a [ContentAssets] sin cambiar el contrato.
+/// Juegos generados desde `firebase/seeds/games.json` (ADR-0015, ADR-0018).
+/// [ContentSource] decide si salen de lo empaquetado o de Firestore
+/// (ADR-0021).
 final class GameRepositoryImpl implements GameRepository {
   GameRepositoryImpl(this._assets);
 
-  final ContentAssets _assets;
+  final ContentSource _assets;
   Future<List<Game>>? _games;
 
   Future<List<Game>> _load() => _games ??= _read().catchError((Object error) {

@@ -1,0 +1,14 @@
+# A la imagen solo entran requirements.txt y app/. Esto evita copiar secretos,
+# el entorno virtual y archivos que no hacen falta para correr la API.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+tests/
+scripts/
+.env
+.env.*
+*.serviceaccount.json
+*-firebase-adminsdk-*.json
+service-account*.json

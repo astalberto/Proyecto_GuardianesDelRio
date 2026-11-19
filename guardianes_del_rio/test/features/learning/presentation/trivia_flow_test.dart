@@ -1,4 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guardianes_del_rio/core/data/progress/simulated_progress_repository.dart';
+import 'package:guardianes_del_rio/core/domain/entities/player_progress.dart';
+import 'package:guardianes_del_rio/core/domain/events/event_result.dart';
+import 'package:guardianes_del_rio/core/domain/events/progress_event.dart';
+import 'package:guardianes_del_rio/core/domain/repositories/progress_event_repository.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
 import 'package:guardianes_del_rio/core/widgets/brand_header.dart';
 
@@ -6,6 +11,35 @@ import '../../../helpers/fixtures.dart';
 import '../../../helpers/pump_app.dart';
 
 const _lessonId = 'leccion-malacatos-1';
+
+/// Modo servidor sin internet: cada evento queda en la cola del teléfono.
+final class _OfflineProgress implements ProgressEventRepository {
+  final _inner = SimulatedProgressRepository(
+    loadRules: () async => mvpProgressRules(),
+    store: InMemoryProgressStore(),
+  );
+  final _queued = <String>{};
+
+  @override
+  Future<EventResult> submit(ProgressEvent event) async {
+    _queued.add(event.id);
+    return EventResult(
+      status: EventStatus.pending,
+      pointsAwarded: 0,
+      totalPoints: 0,
+      level: 1,
+    );
+  }
+
+  @override
+  Stream<PlayerProgress> watchProgress(String uid) => _inner.watchProgress(uid);
+
+  @override
+  Future<void> sendPending(String uid) async {}
+
+  @override
+  int pendingCount(String uid) => _queued.length;
+}
 
 Finder _headerPoints(String text) =>
     find.descendant(of: find.byType(BrandHeader), matching: find.text(text));
@@ -63,6 +97,30 @@ void main() {
       expect(_headerPoints('76 XP'), findsOneWidget, reason: 'Cabecera al día');
     },
   );
+
+  testWidgets('sin internet, el resultado dice que se sumará después', (
+    tester,
+  ) async {
+    final progress = _OfflineProgress();
+    await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.trivia(_lessonId),
+      rules: mvpProgressRules(),
+      progress: progress,
+    );
+
+    await _playWholeTrivia(tester);
+
+    expect(find.text('Acertaste 2 de 3 preguntas.'), findsOneWidget);
+    expect(
+      find.text('Tus Gotas XP se suman cuando vuelva el internet.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Vuelve mañana'), findsNothing);
+    await scrollTo(tester, find.text('Sin internet'));
+    expect(find.text('Sin internet'), findsOneWidget);
+    expect(progress.pendingCount('u1'), 4, reason: '3 respuestas y la trivia');
+  });
 
   testWidgets('repetir la trivia el mismo día no suma y lo explica', (
     tester,

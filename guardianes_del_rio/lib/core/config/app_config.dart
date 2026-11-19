@@ -2,11 +2,12 @@ import 'env.dart';
 
 /// Configuración por ambiente.
 ///
-/// - Parámetros de compilación, no secretos, con `--dart-define` (tienen valor
-///   por defecto, así que `flutter run` funciona sin flags):
+/// - Parámetros de compilación, no secretos, con `--dart-define`. Sin flags,
+///   `flutter run` arranca en el modo local (ADR-0020):
 ///   ```sh
 ///   flutter run --dart-define=FLAVOR=dev \
-///     --dart-define=API_BASE_URL=http://localhost:8000
+///     --dart-define=API_BASE_URL=http://10.0.2.2:8000 \
+///     --dart-define=FIREBASE_EMULATOR_HOST=10.0.2.2
 ///   ```
 /// - Claves y tokens desde `.env`, a través de [Env] (ADR-0013).
 ///
@@ -16,10 +17,16 @@ abstract final class AppConfig {
   /// `dev` o `prod`. Determina el proyecto Firebase y la API a usar.
   static const flavor = String.fromEnvironment('FLAVOR', defaultValue: 'dev');
 
-  /// URL base de la API FastAPI (sin slash final).
-  static const apiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://localhost:8000',
+  /// URL base de la API FastAPI (sin slash final). Vacía es el modo local: el
+  /// progreso lo calcula `SimulatedProgressRepository` (ADR-0015, ADR-0020).
+  static const apiBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+  static bool get hasApi => apiBaseUrl.isNotEmpty;
+
+  /// Host del Firebase Emulator Suite: `10.0.2.2` en el emulador de Android o
+  /// `127.0.0.1` con `adb reverse`. Vacío usa el Firebase real. Nunca en prod.
+  static const firebaseEmulatorHost = String.fromEnvironment(
+    'FIREBASE_EMULATOR_HOST',
   );
 
   /// Token público de Mapbox (restringido por aplicación en el dashboard);

@@ -154,8 +154,22 @@ final class SimulatedProgressRepository implements ProgressEventRepository {
     }
   }
 
+  /// En el modo local todo se procesa al momento: nunca queda nada pendiente.
+  @override
+  Future<void> sendPending(String uid) async {}
+
+  @override
+  int pendingCount(String uid) => 0;
+
   void dispose() => _changes.close();
 }
+
+/// Progreso de alguien sin eventos, con las reglas locales. El modo servidor lo
+/// muestra mientras el backend no escribió `progress/{uid}` (decisión D11); el
+/// caso «sin eventos» de `progress_cases.json` prueba que coincide con el del
+/// servidor.
+PlayerProgress emptyProgress(ProgressRules rules, DateTime now) =>
+    _Ledger(rules, []).snapshot(now);
 
 String _dayKey(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}'

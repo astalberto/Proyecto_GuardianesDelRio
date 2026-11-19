@@ -7,7 +7,8 @@
 - **Firebase Authentication**: email/contraseña, Google y **anónimo** (modo invitado, RF-01).
 - La sesión persiste con el manejo de tokens del SDK (refresh automático); no se almacenan contraseñas ni tokens manualmente.
 - El modo invitado puede explorar contenido y jugar; para ranking, misiones con recompensa y reportes no anónimos se pide crear cuenta (linking de la cuenta anónima, conserva el progreso).
-- La API verifica el **ID token** en cada request con Admin SDK (firma, expiración, revocación) y deriva `uid` + rol. Nunca se confía en un `uid` enviado en el body.
+- La API verifica el **ID token** en cada request con Admin SDK (firma, expiración, revocación) y deriva `uid` + rol. Nunca se confía en un `uid` enviado en el body. Con el emulador de Auth no se comprueba la revocación, que el emulador no admite.
+- *Propuesta (ADR-0023):* un invitado (cuenta anónima) no puede pedir firmas para subir fotos, y las subidas están apagadas por defecto (`PHOTO_UPLOADS_ENABLED`).
 
 ## 2. Autorización y roles
 
@@ -95,7 +96,7 @@ Las reglas se **prueban** con el Emulator Suite (tests de reglas en CI, ver TEST
 |---|---|---|
 | Service account de Firebase (Admin SDK) | Variable de entorno del hosting (Render) / secret de GitHub Actions | Repo, imagen Docker, app |
 | Token de Mapbox | `.env` local o secret de CI, leído con `envied` ([ADR-0013](../adr/0013-configuracion-del-cliente-en-env.md)); restricción por aplicación en el dashboard de Mapbox | Hardcodeado en código commiteado |
-| API key/secret de Cloudinary | Solo backend (env var); el cliente sube con **firmas de un solo uso** emitidas por la API | App |
+| API secret de Cloudinary (el nombre de la nube y la *key* no son secretos: viajan a la app en cada subida firmada) | Solo backend (env var); el cliente sube con **firmas de un solo uso** emitidas por la API (ADR-0023) | Repo y app |
 | `X-Cron-Key` (cron de notificaciones) | Secret de GitHub Actions + env var del backend | Repo |
 | Claves de API de Firebase del cliente (`google-services.json`, valores de `firebase_options_dev.dart`) | `.env` local y `google-services.json` descargado de Firebase Console; en CI, desde GitHub Secrets. La app las lee con `envied`, ofuscadas ([ADR-0013](../adr/0013-configuracion-del-cliente-en-env.md)). Cada clave, restringida en Google Cloud a su app y a las APIs de Firebase | Repo. *(Cambio del 2026-11-17: antes se commiteaban las de `dev`. Siguen en el historial de git, así que hay que restringirlas o rotarlas.)* |
 

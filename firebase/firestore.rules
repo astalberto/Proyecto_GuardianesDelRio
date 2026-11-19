@@ -9,6 +9,13 @@ service cloud.firestore {
     match /games/{gameId}       { allow read: if request.auth != null; allow write: if false; }
     match /content/{docId}      { allow read: if request.auth != null; allow write: if false; }
 
+    // Progreso de Gotas XP (ADR-0022): cada usuario lee solo el suyo y solo lo
+    // escribe el backend. Los eventos (progress_events) caen en el deny de abajo.
+    match /progress/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
     // Todo lo demás: denegado por defecto
     match /{document=**} { allow read, write: if false; }
   }

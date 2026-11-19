@@ -33,12 +33,23 @@
 
 ### 1.4 Integración con Firebase (Emulator Suite — gratuito y local)
 - **Tests de reglas** (`firebase/`): con `@firebase/rules-unit-testing` se verifica la matriz de API_CONTRACTS.md §6 (ej. "un niño no puede escribir `user_points`", "un usuario no lee el perfil de otro"). Corren en CI.
-- **Tests de flujo**: backend apuntado al emulador (`FIRESTORE_EMULATOR_HOST`) → `POST /events` dos veces ⇒ puntos otorgados una sola vez (criterio F2.2).
+- Hoy cubren las cuatro colecciones editoriales (`zones`, `sectors`, `games`, `content`) con una tabla: lectura con sesión, sin sesión no, y nadie escribe, ni con `role: admin`. También `progress/{uid}`: cada usuario lee solo el suyo, nadie lo escribe desde la app y `progress_events` queda cerrado. `npm test` nombra el archivo de pruebas porque Node 22 no acepta una carpeta en `node --test`.
+- **Tests de flujo** (`backend/tests/test_emulator.py`, marca `emulator`; sin los emuladores se saltan):
+  - `POST /events` dos veces ⇒ puntos otorgados una sola vez (criterio F2.2).
+  - Cuatro eventos del mismo usuario a la vez suman bien y la misión se cumple una sola vez.
+  - Un token de invitado real del emulador de Auth puntúa por la API.
+
+  Se corren desde `firebase/`: `firebase emulators:exec --only auth,firestore --project demo-guardianes "cd ../backend && .venv/Scripts/python -m pytest -m emulator"` (en Windows, con barras invertidas).
 
 ### 1.5 Backend Python
 - `pytest` + `fastapi.testclient`.
-- `points_engine` y `badges`: tests de tabla de reglas e **idempotencia** (obligatorios antes de mergear cambios de reglas de puntos).
-- Auth: tokens inválidos/expirados → 401; rol insuficiente → 403.
+- Validadores del contenido: `tests/test_seed_validation.py` prueba `seed_firestore.validate()` y `export_app_content.py` sin Firestore ni credenciales; cada clase de error rompe una sola cosa y espera un solo mensaje.
+- `points_engine` y `badges`: tests de tabla de reglas e **idempotencia** (obligatorios antes de mergear cambios de reglas de puntos). `test_points_engine.py` incluye una transacción que se reintenta y no cuenta dos veces.
+- **Paridad con la app** (ADR-0022): `test_points_parity.py` corre `firebase/seeds/app/progress_cases.json`, el mismo archivo que corre `test/core/data/progress_parity_test.dart` contra el motor simulado.
+  - Cada paso trae su ID: el validador debe aceptarlo y rechazar sus variantes alteradas.
+  - `progress_summary_example.json` es el `progress/{uid}` que escribe el backend; lo lee el mapper de la app.
+- **API:** `TestClient` con `dependency_overrides` y el almacén en memoria de `tests/fakes.py`: 401, cada 422, `processed`, `duplicate`, 503 sin reglas y `POST /progress/refresh`. La firma de fotos se prueba con un secret de prueba (apagada por defecto, 403 al invitado).
+- Auth: tokens inválidos/expirados → 401; rol insuficiente → 403. `check_revoked` va encendido salvo con el emulador de Auth, que no lo admite (`test_auth.py`).
 - Proveedor de calidad de agua: adaptador contra respuestas grabadas (fixtures), incluido el fallback a caché.
 
 ### 1.6 Seguridad
@@ -52,6 +63,12 @@
 - El progreso se prueba de punta a punta con el backend simulado real (`SimulatedProgressRepository` sobre `SharedPreferences` en memoria): `pumpGuardianesApp(rules: mvpProgressRules())` fija las reglas de Gotas XP, y el test juega la trivia o la lección y comprueba los puntos, las insignias y las misiones que resultan, y que repetir no suma. Así se prueba la idempotencia del lado de la app sin mocks.
 - `GdrScreen` es una lista perezosa: lo que queda lejos del borde no se construye. Para encontrarlo, `scrollTo(tester, finder)` desplaza hasta que aparece; `scrollAndTap` además lo toca.
 - Smoke test de navegación: `test/core/navigation/app_router_test.dart` recorre todas las rutas del estándar §13 y comprueba la barra inferior (criterio F0.5).
+- Los tests de widgets corren en el modo local.
+  - **Modo servidor (ADR-0020):** se prueba por piezas.
+    - `api_client_test.dart` usa `MockClient` de `package:http`.
+    - `api_progress_event_repository_test.dart` suma `fake_cloud_firestore`: `processed`, `duplicate`, pendiente y reenviado, 422, la cola de cada usuario y el progreso inicial.
+    - `composition_test.dart` comprueba cuándo se elige cada modo.
+  - **Recorrido completo:** se hace a mano en el emulador de Android contra los emuladores de Firebase y la API local ([TRAZABILIDAD](../TRAZABILIDAD.md) §8.4). Automatizarlo está en `docs/TODOS.md`.
 - Rendimiento (F3.5/RNF-03): prueba manual en dispositivo de gama básica antes de cada release; `flutter run --profile` para animaciones.
 
 ## 2. CI (GitHub Actions)
@@ -71,9 +88,12 @@ Workflow `reminders.yml`: `schedule` (cron) → `curl -H "X-Cron-Key: $KEY" $API
 | `dev` | `guardianes-del-rio-dev` (Spark) | Local (`uvicorn`) o servicio dev en Render | Desarrollo diario; seeds de prueba |
 | `prod` | `guardianes-del-rio-prod` (Spark) | Servicio prod en Render | Pilotos con usuarios reales y tiendas |
 
-- La app selecciona ambiente por **flavor** + `--dart-define=API_BASE_URL=...`. Las claves del cliente de cada proyecto Firebase van en `.env` y `google-services.json`, fuera del repo (ADR-0013); `firebase_options_dev.dart` las lee de `Env` y ya no se regenera con FlutterFire CLI.
+- La app selecciona ambiente por **flavor** + `--dart-define=API_BASE_URL=...`. Sin `API_BASE_URL`, o sin Firebase, queda en el modo local: progreso simulado en el teléfono (ADR-0020). Las claves del cliente de cada proyecto Firebase van en `.env` y `google-services.json`, fuera del repo (ADR-0013); `firebase_options_dev.dart` las lee de `Env` y ya no se regenera con FlutterFire CLI.
 - **Web (solo desarrollo):** `firebase_options_dev.dart` aún no tiene config web (la genera F0.1). Mientras tanto, `flutter run -d chrome` arranca sin Firebase y la app usa sus fakes (`lib/main.dart`). Cuando exista la config web, Firebase se inicializa solo, sin tocar el código; en Android e iOS un error de configuración sigue deteniendo la app.
 - Desarrollo sin red/cuota: Emulator Suite local (Auth+Firestore) — recomendado para trabajar con seeds sin tocar `dev`.
+  - **Emuladores:** se levantan con el `projectId` del `.env` de la app (`firebase emulators:start --only auth,firestore --project guardianes-del-rio-dev`), para que la app, el seed (`seed_firestore.py --emulator`) y la API compartan datos.
+  - **App:** se conecta con `--dart-define=FIREBASE_EMULATOR_HOST=10.0.2.2` (emulador de Android) o `127.0.0.1` con `adb reverse` (teléfono). El manifiesto `debug` permite HTTP; `release` no.
+  - **API:** corre con `FIRESTORE_EMULATOR_HOST` y `FIREBASE_AUTH_EMULATOR_HOST` definidos, y `FIREBASE_PROJECT_ID` igual al de la app.
 
 ## 4. Despliegue
 

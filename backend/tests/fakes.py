@@ -1,0 +1,90 @@
+"""Dobles de prueba compartidos por las pruebas del backend."""
+
+from __future__ import annotations
+
+import copy
+import json
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from app.services import points_engine as engine
+from app.services.progress import Commit
+
+REPO = Path(__file__).resolve().parents[2]
+CASES_FILE = REPO / "firebase" / "seeds" / "app" / "progress_cases.json"
+
+
+def golden_cases() -> dict[str, Any]:
+    """`progress_cases.json`: las reglas de prueba y los casos que comparten app y backend."""
+    return json.loads(CASES_FILE.read_text(encoding="utf-8"))
+
+
+class MemoryProgressStore:
+    """`ProgressStore` en memoria con la misma regla que Firestore: un evento se crea una sola vez.
+
+    `decide_runs` cuenta las veces que corrió `decide`; `retries` la hace correr de más,
+    como cuando Firestore reintenta una transacción.
+    """
+
+    def __init__(
+        self,
+        rules: dict[str, Any] | None,
+        *,
+        activities: set[str] | None = None,
+        retries: int = 0,
+    ) -> None:
+        self.rules = rules
+        self.activities = activities or set()
+        self.retries = retries
+        self.events: dict[str, dict[str, Any]] = {}
+        self.progress: dict[str, dict[str, Any]] = {}
+        self.decide_runs = 0
+
+    def read_rules(self) -> dict[str, Any] | None:
+        return copy.deepcopy(self.rules)
+
+    def activity_exists(self, activity_id: str) -> bool:
+        return activity_id in self.activities
+
+    def read_state(self, uid: str) -> engine.State:
+        document = self.progress.get(uid)
+        return engine.State.from_json(document["state"] if document else None)
+
+    def submit(
+        self,
+        uid: str,
+        event_id: str,
+        decide: Callable[[engine.State], Commit],
+        *,
+        event_fields: dict[str, Any],
+    ) -> Commit | None:
+        if event_id in self.events:
+            return None
+        commit = self._decide(uid, decide)
+        for recorded in commit.events:
+            if recorded.id in self.events:
+                raise AssertionError(f"{recorded.id} ya existía: create-only")
+            data = {"uid": uid, "type": recorded.type, "refId": recorded.ref_id, "day": recorded.day, "points": recorded.points}
+            if recorded.id == event_id:
+                data.update(event_fields)
+            self.events[recorded.id] = data
+        self._save(uid, commit)
+        return commit
+
+    def save_summary(self, uid: str, decide: Callable[[engine.State], Commit]) -> Commit:
+        commit = self._decide(uid, decide)
+        self._save(uid, commit)
+        return commit
+
+    def _decide(self, uid: str, decide: Callable[[engine.State], Commit]) -> Commit:
+        # Cada intento lee el estado guardado, como una transacción que vuelve a empezar.
+        for _ in range(self.retries):
+            self.decide_runs += 1
+            decide(self.read_state(uid))
+        self.decide_runs += 1
+        return decide(self.read_state(uid))
+
+    def _save(self, uid: str, commit: Commit) -> None:
+        # JSON de ida y vuelta: lo guardado no comparte objetos con el motor, como en Firestore.
+        self.progress[uid] = json.loads(json.dumps({"state": commit.state.to_json(), **commit.summary}))

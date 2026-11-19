@@ -14,6 +14,11 @@ Uso:
 
 Es idempotente: cada documento tiene un ID fijo (A1, sur, home…) y se escribe con set(),
 así que correrlo varias veces sobrescribe en lugar de duplicar.
+
+`sectors` y `games` se suben con la forma de la app, la misma que genera
+export_app_content.py: con la privacidad aplicada, los textos de nivel 1 y
+`schemaVersion`. También sube `config/gamification`, las reglas provisionales de Gotas
+XP que lee el backend. `zones` y `content` van tal cual (ADR-0021).
 """
 
 from __future__ import annotations
@@ -23,7 +28,9 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
+
+import export_app_content as export
 
 DEFAULT_SEED_DIR = Path(__file__).resolve().parents[2] / "firebase" / "seeds"
 DEFAULT_EMULATOR_HOST = "127.0.0.1:8080"
@@ -31,30 +38,102 @@ MAX_DOC_BYTES = 1_000_000  # Firestore admite hasta ~1 MiB por documento
 BATCH_LIMIT = 500
 
 
+class SeedError(Exception):
+    """Errores de forma del seed (archivo ausente, JSON mal formado, falta de `id`…).
+
+    Se informan como la lista de errores de siempre, nunca como un traceback,
+    para que quien edita el seed vea qué archivo arreglar.
+    """
+
+    def __init__(self, errors: list[str]) -> None:
+        super().__init__("; ".join(errors))
+        self.errors = errors
+
+
 def load_json(path: Path) -> Any:
     with path.open(encoding="utf-8") as f:
         return json.load(f)
 
 
-def build_documents(seed_dir: Path, include_review: bool) -> list[tuple[str, str, dict]]:
-    """Devuelve una lista de (colección, id, datos) a partir de los archivos del seed."""
-    docs: list[tuple[str, str, dict]] = []
+def build_documents(seed_dir: Path, include_review: bool = False) -> list[tuple[str, str, dict]]:
+    """Devuelve una lista de (colección, id, datos) a partir de los archivos del seed.
 
-    for zone in load_json(seed_dir / "zones.json"):
-        docs.append(("zones", zone["id"], zone))
+    Lanza `SeedError` con todos los errores de forma juntos, cada uno con el
+    archivo que hay que arreglar.
+    """
+    docs: list[tuple[str, str, dict]] = []
+    errors: list[str] = []
+
+    def read(relative: str) -> Any:
+        try:
+            return load_json(seed_dir / relative)
+        except FileNotFoundError:
+            errors.append(f"{relative}: no existe")
+        except UnicodeDecodeError:
+            errors.append(f"{relative}: no está en UTF-8")
+        except json.JSONDecodeError as exc:
+            errors.append(f"{relative}: JSON mal formado en la línea {exc.lineno}, columna {exc.colno} ({exc.msg})")
+        return None
+
+    def read_list(relative: str) -> list[Any]:
+        value = read(relative)
+        if value is None:
+            return []
+        if not isinstance(value, list):
+            errors.append(f"{relative}: debe ser una lista de documentos")
+            return []
+        return value
+
+    def add(collection: str, source: str, data: Any, doc_id: str | None = None) -> None:
+        if not isinstance(data, dict):
+            errors.append(f"{source}: cada documento debe ser un objeto JSON")
+            return
+        doc_id = doc_id or data.get("id")
+        if not isinstance(doc_id, str):
+            errors.append(f"{source}: falta el campo «id»")
+            return
+        docs.append((collection, doc_id, data))
+
+    for i, zone in enumerate(read_list("zones.json")):
+        add("zones", f"zones.json[{i}]", zone)
 
     for path in sorted((seed_dir / "sectors").glob("*.json")):
-        sector = load_json(path)
-        if not include_review:
+        relative = f"sectors/{path.name}"
+        sector = read(relative)
+        if sector is None:
+            continue
+        if isinstance(sector, dict) and not include_review:
             sector.pop("dataQuality", None)  # notas internas: no deben llegar a la app
-        docs.append(("sectors", sector["id"], sector))
+        add("sectors", relative, sector)
 
-    for game in load_json(seed_dir / "games.json"):
-        docs.append(("games", game["id"], game))
+    for i, game in enumerate(read_list("games.json")):
+        add("games", f"games.json[{i}]", game)
 
-    docs.append(("content", "home", load_json(seed_dir / "home.json")))
-    docs.append(("content", "about", load_json(seed_dir / "about.json")))
+    for doc_id in ("home", "about"):
+        relative = f"{doc_id}.json"
+        data = read(relative)
+        if data is not None:
+            add("content", relative, data, doc_id=doc_id)
+
+    if errors:
+        raise SeedError(errors)
     return docs
+
+
+def app_documents(seed_dir: Path, raw_docs: list[tuple[str, str, dict]]) -> tuple[list[tuple[str, str, dict]], list[str]]:
+    """Cambia `sectors` y `games` por su forma de la app y suma `config/gamification` (ADR-0021).
+
+    Devuelve los documentos a subir y los errores de export_app_content.validate()
+    (privacidad, juegos, ubicaciones). Lanza `export.ContentError` si un archivo de
+    firebase/seeds/app/ no se puede leer.
+    """
+    content = export.build_all(seed_dir)
+    errors = export.validate(content, seed_dir)
+    docs = [doc for doc in raw_docs if doc[0] not in ("sectors", "games")]
+    docs += [("sectors", sector["id"], sector) for sector in content["sectors.json"]]
+    docs += [("games", game["id"], game) for game in content["games.json"]]
+    docs.append(("config", "gamification", content["gamification.json"]))
+    return docs, errors
 
 
 def find_nested_arrays(value: Any, path: str = "") -> list[str]:
@@ -94,7 +173,12 @@ def validate(docs: list[tuple[str, str, dict]]) -> list[str]:
         if col == "sectors":
             for testimony in data.get("testimonies", []):
                 age = testimony.get("age")
-                if isinstance(age, int) and age < 18:
+                if age is None:
+                    continue
+                if isinstance(age, bool) or not isinstance(age, int):
+                    # "12" o 12.0 se saltarían la regla de menores (CLAUDE.md, regla 7).
+                    errors.append(f"sectors/{doc_id}: la edad de un testimonio debe ser un número entero, no {age!r}")
+                elif age < 18:
                     errors.append(f"sectors/{doc_id}: un testimonio de menor lleva edad exacta; usa alias y ageRange")
         if col == "zones":
             for sid in data.get("sectorIds", []):
@@ -120,10 +204,18 @@ def get_client(project: str, emulator: bool):
         sys.exit("Define GOOGLE_APPLICATION_CREDENTIALS con la ruta del JSON de la service account.")
 
     import firebase_admin
-    from firebase_admin import credentials, firestore as admin_firestore
+    from firebase_admin import credentials
+    from firebase_admin import firestore as admin_firestore
 
     app = firebase_admin.initialize_app(credentials.ApplicationDefault(), {"projectId": project})
     return admin_firestore.client(app)
+
+
+def _fail(errors: list[str]) -> NoReturn:
+    print("❌ El seed tiene errores, no se subió nada:")
+    for e in errors:
+        print("  -", e)
+    sys.exit(1)
 
 
 def main() -> None:
@@ -132,21 +224,31 @@ def main() -> None:
     parser.add_argument("--emulator", action="store_true", help=f"Escribir en el emulador ({DEFAULT_EMULATOR_HOST})")
     parser.add_argument("--seed-dir", type=Path, default=DEFAULT_SEED_DIR, help="Carpeta con los JSON")
     parser.add_argument("--dry-run", action="store_true", help="Validar y listar sin escribir")
-    parser.add_argument(
-        "--include-review",
-        action="store_true",
-        help="Subir también dataQuality.needsReview (solo para revisión interna, nunca en prod)",
-    )
     parser.add_argument("--yes", action="store_true", help="No pedir confirmación al escribir en un proyecto real")
     args = parser.parse_args()
 
-    docs = build_documents(args.seed_dir, args.include_review)
-    errors = validate(docs)
+    # En una consola de Windows con salida redirigida (cp1252) el "❌" no se puede
+    # escribir: se reemplaza en vez de cortar el mensaje con un traceback.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+
+    try:
+        raw_docs = build_documents(args.seed_dir)
+    except SeedError as exc:
+        _fail(exc.errors)
+    errors = validate(raw_docs)
     if errors:
-        print("❌ El seed tiene errores, no se subió nada:")
-        for e in errors:
-            print("  -", e)
-        sys.exit(1)
+        _fail(errors)
+    try:
+        docs, content_errors = app_documents(args.seed_dir, raw_docs)
+    except export.ContentError as exc:
+        _fail([str(exc)])
+    except KeyError as exc:
+        _fail([f"Falta {exc} para armar el contenido de la app: revisa firebase/seeds/app/"])
+    errors = content_errors + validate(docs)
+    if errors:
+        _fail(errors)
 
     target = f"emulador {os.environ.get('FIRESTORE_EMULATOR_HOST', DEFAULT_EMULATOR_HOST)}" if args.emulator else "Firestore REAL"
     print(f"Proyecto: {args.project} · Destino: {target}")
