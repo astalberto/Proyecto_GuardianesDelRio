@@ -14,6 +14,11 @@ Uso:
 
 Es idempotente: cada documento tiene un ID fijo (A1, sur, home…) y se escribe con set(),
 así que correrlo varias veces sobrescribe en lugar de duplicar.
+
+`sectors` y `games` se suben con la forma de la app, la misma que genera
+export_app_content.py: con la privacidad aplicada, los textos de nivel 1 y
+`schemaVersion`. También sube `config/gamification`, las reglas provisionales de Gotas
+XP que lee el backend. `zones` y `content` van tal cual (ADR-0021).
 """
 
 from __future__ import annotations
@@ -24,6 +29,8 @@ import os
 import sys
 from pathlib import Path
 from typing import Any, NoReturn
+
+import export_app_content as export
 
 DEFAULT_SEED_DIR = Path(__file__).resolve().parents[2] / "firebase" / "seeds"
 DEFAULT_EMULATOR_HOST = "127.0.0.1:8080"
@@ -48,7 +55,7 @@ def load_json(path: Path) -> Any:
         return json.load(f)
 
 
-def build_documents(seed_dir: Path, include_review: bool) -> list[tuple[str, str, dict]]:
+def build_documents(seed_dir: Path, include_review: bool = False) -> list[tuple[str, str, dict]]:
     """Devuelve una lista de (colección, id, datos) a partir de los archivos del seed.
 
     Lanza `SeedError` con todos los errores de forma juntos, cada uno con el
@@ -111,6 +118,22 @@ def build_documents(seed_dir: Path, include_review: bool) -> list[tuple[str, str
     if errors:
         raise SeedError(errors)
     return docs
+
+
+def app_documents(seed_dir: Path, raw_docs: list[tuple[str, str, dict]]) -> tuple[list[tuple[str, str, dict]], list[str]]:
+    """Cambia `sectors` y `games` por su forma de la app y suma `config/gamification` (ADR-0021).
+
+    Devuelve los documentos a subir y los errores de export_app_content.validate()
+    (privacidad, juegos, ubicaciones). Lanza `export.ContentError` si un archivo de
+    firebase/seeds/app/ no se puede leer.
+    """
+    content = export.build_all(seed_dir)
+    errors = export.validate(content, seed_dir)
+    docs = [doc for doc in raw_docs if doc[0] not in ("sectors", "games")]
+    docs += [("sectors", sector["id"], sector) for sector in content["sectors.json"]]
+    docs += [("games", game["id"], game) for game in content["games.json"]]
+    docs.append(("config", "gamification", content["gamification.json"]))
+    return docs, errors
 
 
 def find_nested_arrays(value: Any, path: str = "") -> list[str]:
@@ -201,11 +224,6 @@ def main() -> None:
     parser.add_argument("--emulator", action="store_true", help=f"Escribir en el emulador ({DEFAULT_EMULATOR_HOST})")
     parser.add_argument("--seed-dir", type=Path, default=DEFAULT_SEED_DIR, help="Carpeta con los JSON")
     parser.add_argument("--dry-run", action="store_true", help="Validar y listar sin escribir")
-    parser.add_argument(
-        "--include-review",
-        action="store_true",
-        help="Subir también dataQuality.needsReview (solo para revisión interna, nunca en prod)",
-    )
     parser.add_argument("--yes", action="store_true", help="No pedir confirmación al escribir en un proyecto real")
     args = parser.parse_args()
 
@@ -216,10 +234,19 @@ def main() -> None:
             stream.reconfigure(errors="replace")
 
     try:
-        docs = build_documents(args.seed_dir, args.include_review)
+        raw_docs = build_documents(args.seed_dir)
     except SeedError as exc:
         _fail(exc.errors)
-    errors = validate(docs)
+    errors = validate(raw_docs)
+    if errors:
+        _fail(errors)
+    try:
+        docs, content_errors = app_documents(args.seed_dir, raw_docs)
+    except export.ContentError as exc:
+        _fail([str(exc)])
+    except KeyError as exc:
+        _fail([f"Falta {exc} para armar el contenido de la app: revisa firebase/seeds/app/"])
+    errors = content_errors + validate(docs)
     if errors:
         _fail(errors)
 

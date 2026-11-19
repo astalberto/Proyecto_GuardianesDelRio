@@ -30,7 +30,6 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 SEEDS = ROOT / "firebase" / "seeds"
-APP_SEEDS = SEEDS / "app"
 OUTPUT = ROOT / "guardianes_del_rio" / "assets" / "content"
 
 LOJA_BBOX = {"lat": (-4.10, -3.88), "lng": (-79.28, -79.15)}
@@ -55,6 +54,11 @@ GAME_TYPES = {
 READING_TYPES = {"comic", "story", "joke", "fun_fact"}
 MINOR_AGE_RANGES = {"child", "teen"}
 Json = dict[str, Any]
+
+# Forma del contenido de la app (sectores y juegos). Va en cada documento, en el
+# contenido empaquetado y en Firestore: la app solo confía en Firestore si coincide
+# con lo empaquetado (ADR-0021). Súbela cuando cambie la forma.
+SCHEMA_VERSION = 1
 
 
 class ContentError(Exception):
@@ -148,6 +152,7 @@ def build_sector(raw: Json, overlay: Json, geometry: Json) -> Json:
     location, _ = snap_to_river(overlay["anchor"], lines)
     sector: Json = {
         "id": raw["id"],
+        "schemaVersion": SCHEMA_VERSION,
         "zoneId": raw["zoneId"],
         "order": raw["order"],
         "name": raw["name"],
@@ -201,6 +206,7 @@ def build_activity(raw: Json, overlay: Json) -> Json:
 def build_game(raw: Json, overlay: Json) -> Json:
     game: Json = {
         "id": raw["id"],
+        "schemaVersion": SCHEMA_VERSION,
         "zoneId": raw["zoneId"],
         "title": raw["title"],
         "activities": [build_activity(activity, overlay) for activity in raw["activities"]],
@@ -210,32 +216,36 @@ def build_game(raw: Json, overlay: Json) -> Json:
     return game
 
 
-def build_all() -> dict[str, Any]:
-    geometry = load_json(APP_SEEDS / "river_geometry.json")
-    overlays = load_json(APP_SEEDS / "sector_overlay.json")
-    raw_sectors = [load_json(path) for path in sorted((SEEDS / "sectors").glob("*.json"))]
+def build_all(seeds: Path | None = None) -> dict[str, Any]:
+    """Arma el contenido de la app desde la carpeta del seed (por defecto, firebase/seeds/)."""
+    seeds = seeds or SEEDS
+    app_seeds = seeds / "app"
+    geometry = load_json(app_seeds / "river_geometry.json")
+    overlays = load_json(app_seeds / "sector_overlay.json")
+    raw_sectors = [load_json(path) for path in sorted((seeds / "sectors").glob("*.json"))]
     sectors = sorted(
         (build_sector(raw, overlays[raw["id"]], geometry) for raw in raw_sectors),
         key=lambda sector: sector["id"],
     )
     rivers = [
         {**river, "course": geometry["rivers"][river["id"]]}
-        for river in load_json(APP_SEEDS / "rivers.json")
+        for river in load_json(app_seeds / "rivers.json")
     ]
-    gamification = {k: v for k, v in load_json(APP_SEEDS / "gamification.json").items() if not k.startswith("_")}
-    game_overlay = {k: v for k, v in load_json(APP_SEEDS / "game_overlay.json").items() if not k.startswith("_")}
+    gamification = {k: v for k, v in load_json(app_seeds / "gamification.json").items() if not k.startswith("_")}
+    game_overlay = {k: v for k, v in load_json(app_seeds / "game_overlay.json").items() if not k.startswith("_")}
     return {
-        "games.json": [build_game(game, game_overlay) for game in load_json(SEEDS / "games.json")],
+        "games.json": [build_game(game, game_overlay) for game in load_json(seeds / "games.json")],
         "sectors.json": sectors,
         "rivers.json": {"attribution": geometry["attribution"], "rivers": rivers},
         "gamification.json": gamification,
     }
 
 
-def validate_games(games: list[Json]) -> list[str]:
+def validate_games(games: list[Json], seeds: Path | None = None) -> list[str]:
     errors: list[str] = []
-    zones = {zone["id"] for zone in load_json(SEEDS / "zones.json")}
-    overlay = {k for k in load_json(APP_SEEDS / "game_overlay.json") if not k.startswith("_")}
+    seeds = seeds or SEEDS
+    zones = {zone["id"] for zone in load_json(seeds / "zones.json")}
+    overlay = {k for k in load_json(seeds / "app" / "game_overlay.json") if not k.startswith("_")}
     seen: set[str] = set()
     for game in games:
         game_id = game["id"]
@@ -277,9 +287,10 @@ def validate_minors(raw_sectors: list[Json]) -> list[str]:
     return errors
 
 
-def validate(content: dict[str, Any]) -> list[str]:
-    raw_sectors = [load_json(path) for path in sorted((SEEDS / "sectors").glob("*.json"))]
-    errors: list[str] = [*validate_games(content["games.json"]), *validate_minors(raw_sectors)]
+def validate(content: dict[str, Any], seeds: Path | None = None) -> list[str]:
+    seeds = seeds or SEEDS
+    raw_sectors = [load_json(path) for path in sorted((seeds / "sectors").glob("*.json"))]
+    errors: list[str] = [*validate_games(content["games.json"], seeds), *validate_minors(raw_sectors)]
     if "dataQuality" in json.dumps(content, ensure_ascii=False):
         errors.append("El contenido de la app no puede incluir «dataQuality»")
     for sector in content["sectors.json"]:

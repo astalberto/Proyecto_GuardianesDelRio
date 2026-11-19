@@ -150,7 +150,6 @@ def content_seed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     seeds = tmp_path / "seeds"
     write_json(seeds / "zones.json", [{"id": "sur"}])
     monkeypatch.setattr(export, "SEEDS", seeds)
-    monkeypatch.setattr(export, "APP_SEEDS", seeds / "app")
 
     def set_overlay(overlay: dict[str, Any]) -> None:
         write_json(seeds / "app" / "game_overlay.json", {"_nota": "fixture", **overlay})
@@ -366,3 +365,61 @@ def test_export_names_a_malformed_json_file(tmp_path: Path) -> None:
 
     with pytest.raises(export.ContentError, match="zones.json: JSON mal formado"):
         export.load_json(broken)
+
+
+# --- Lo que se sube: sectores y juegos con la forma de la app (ADR-0021) ------
+
+
+def upload_documents() -> list[tuple[str, str, dict]]:
+    raw = seed.build_documents(seed.DEFAULT_SEED_DIR)
+    docs, errors = seed.app_documents(seed.DEFAULT_SEED_DIR, raw)
+    assert errors == []
+    return docs
+
+
+def test_upload_is_valid_and_complete() -> None:
+    docs = upload_documents()
+
+    assert seed.validate(docs) == []
+    counts: dict[str, int] = {}
+    for collection, _, _ in docs:
+        counts[collection] = counts.get(collection, 0) + 1
+    assert counts == {"zones": 3, "content": 2, "sectors": 13, "games": 3, "config": 1}
+
+
+def test_sectors_and_games_are_uploaded_with_the_app_shape() -> None:
+    docs = {(collection, doc_id): data for collection, doc_id, data in upload_documents()}
+    app_content = export.build_all()
+
+    for sector in app_content["sectors.json"]:
+        assert docs[("sectors", sector["id"])] == sector
+        assert sector["schemaVersion"] == export.SCHEMA_VERSION
+    for game in app_content["games.json"]:
+        assert docs[("games", game["id"])] == game
+        assert game["schemaVersion"] == export.SCHEMA_VERSION
+
+
+def test_uploaded_sectors_carry_no_ages_or_review_notes() -> None:
+    sectors = [data for collection, _, data in upload_documents() if collection == "sectors"]
+    dumped = json.dumps(sectors, ensure_ascii=False)
+
+    assert "dataQuality" not in dumped
+    for sector in sectors:
+        for testimony in sector["testimonies"]:
+            assert "age" not in testimony
+            assert "author" not in testimony
+
+
+def test_gamification_rules_are_uploaded_for_the_backend() -> None:
+    config = {doc_id: data for collection, doc_id, data in upload_documents() if collection == "config"}
+
+    assert set(config) == {"gamification"}
+    assert {"points", "levels", "badges", "missions"} <= set(config["gamification"])
+    assert not any(key.startswith("_") for key in config["gamification"])
+
+
+def test_dry_run_lists_the_config_document() -> None:
+    result = run_seed("--project", "demo-guardianes", "--dry-run")
+
+    assert result.returncode == 0, result.stderr
+    assert "config/gamification" in result.stdout

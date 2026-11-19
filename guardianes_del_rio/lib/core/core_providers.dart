@@ -6,9 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config/app_config.dart';
 import 'data/content/content_assets.dart';
+import 'data/content/content_source.dart';
 import 'data/content/river_repository_impl.dart';
 import 'data/firebase/firebase_providers.dart';
 import 'data/firebase/firebase_session_repository.dart';
+import 'data/firebase/firestore_content_source.dart';
 import 'data/map/mapbox_river_map.dart';
 import 'data/progress/progress_rules.dart';
 import 'data/progress/simulated_progress_repository.dart';
@@ -34,8 +36,16 @@ final contentAssetsProvider = Provider<ContentAssets>(
   (ref) => ContentAssets(rootBundle),
 );
 
+/// Sectores y juegos desde Firestore cuando hay Firebase, con lo empaquetado
+/// como respaldo; si no, solo lo empaquetado (ADR-0021).
+final contentSourceProvider = Provider<ContentSource>((ref) {
+  final bundled = ref.watch(contentAssetsProvider);
+  if (!ref.watch(firebaseAvailableProvider)) return bundled;
+  return FirestoreContentSource(ref.watch(firestoreProvider), bundled);
+});
+
 final riverRepositoryProvider = Provider<RiverRepository>(
-  (ref) => RiverRepositoryImpl(ref.watch(contentAssetsProvider)),
+  (ref) => RiverRepositoryImpl(ref.watch(contentSourceProvider)),
 );
 
 /// Firebase Auth si Firebase está configurado; si no (web de desarrollo y
