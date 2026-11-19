@@ -1,0 +1,173 @@
+"""POST /events y POST /progress/refresh, con la sesión y el almacén reemplazados."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from datetime import UTC, datetime
+from typing import Any
+
+import pytest
+from fakes import MemoryProgressStore, golden_cases
+from fastapi.testclient import TestClient
+
+from app.auth.firebase_auth import CurrentUser, current_user
+from app.dependencies import get_now, get_progress_service
+from app.main import app as api
+from app.services.progress import ProgressService
+
+RULES = golden_cases()["rules"]
+NOW = datetime(2026, 11, 18, 15, 0, tzinfo=UTC)  # miércoles 18, 10:00 en Ecuador
+QUIZ = {"id": "u1_leccion-a_quiz_completed_20261118", "type": "quiz_completed", "refId": "leccion-a"}
+
+
+@pytest.fixture
+def store() -> MemoryProgressStore:
+    return MemoryProgressStore(RULES, activities={"A5-sopa"})
+
+
+@pytest.fixture
+def client(store: MemoryProgressStore) -> Iterator[TestClient]:
+    api.dependency_overrides[get_progress_service] = lambda: ProgressService(store)
+    api.dependency_overrides[current_user] = lambda: CurrentUser(uid="u1", role="child", is_anonymous=True)
+    api.dependency_overrides[get_now] = lambda: NOW
+    try:
+        yield TestClient(api)
+    finally:
+        api.dependency_overrides.clear()
+
+
+def error_code(response: Any) -> str:
+    body = response.json()["error"]
+    assert body["message"] and body["requestId"]
+    return body["code"]
+
+
+def test_without_a_token_the_api_answers_401(store: MemoryProgressStore) -> None:
+    api.dependency_overrides[get_progress_service] = lambda: ProgressService(store)
+    try:
+        events = TestClient(api).post("/events", json=QUIZ)
+        refresh = TestClient(api).post("/progress/refresh")
+    finally:
+        api.dependency_overrides.clear()
+
+    assert (events.status_code, error_code(events)) == (401, "missing_token")
+    assert (refresh.status_code, error_code(refresh)) == (401, "missing_token")
+    assert store.events == {}
+
+
+def test_a_new_event_is_processed(client: TestClient, store: MemoryProgressStore) -> None:
+    response = client.post(
+        "/events",
+        json={**QUIZ, "payload": {"score": 4, "total": 5}, "clientCreatedAt": "2026-11-18T09:59:00-05:00"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "processed",
+        "pointsAwarded": 35,
+        "totalPoints": 35,
+        "level": 1,
+        "newBadges": ["primera-trivia", "guardian-a"],
+        "completedMissions": ["trivia-del-dia_20261118"],
+    }
+    saved = store.events[QUIZ["id"]]
+    assert saved["uid"] == "u1"
+    assert saved["payload"] == {"score": 4, "total": 5}
+    assert saved["clientCreatedAt"] == "2026-11-18T09:59:00-05:00"
+    assert store.progress["u1"]["totalPoints"] == 35
+
+
+def test_sending_the_same_event_again_is_a_duplicate(client: TestClient) -> None:
+    client.post("/events", json=QUIZ)
+
+    response = client.post("/events", json=QUIZ)
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "duplicate",
+        "pointsAwarded": 0,
+        "totalPoints": 35,
+        "level": 1,
+        "newBadges": [],
+        "completedMissions": [],
+    }
+
+
+def test_a_game_activity_that_exists_is_processed(client: TestClient) -> None:
+    response = client.post(
+        "/events", json={"id": "u1_A5-sopa_game_completed_20261118", "type": "game_completed", "refId": "A5-sopa"}
+    )
+
+    assert (response.status_code, response.json()["pointsAwarded"]) == (200, 10)
+
+
+@pytest.mark.parametrize("day", ["20261111", "20261119"], ids=["7 días atrás", "1 día adelante"])
+def test_dates_inside_the_window_are_accepted(client: TestClient, day: str) -> None:
+    response = client.post("/events", json={**QUIZ, "id": f"u1_leccion-a_quiz_completed_{day}"})
+
+    assert response.status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("event", "code"),
+    [
+        ({**QUIZ, "id": "u2_leccion-a_quiz_completed_20261118"}, "invalid_event"),
+        ({"id": "u1_conoce-el-a_mission_completed", "type": "mission_completed", "refId": "conoce-el-a"}, "invalid_event"),
+        ({**QUIZ, "id": "u1_leccion-a_quiz_completed"}, "invalid_event"),
+        ({**QUIZ, "id": "u1_leccion-a_quiz_completed_20261110"}, "invalid_event"),
+        ({**QUIZ, "id": "u1_leccion-a_quiz_completed_20261120"}, "invalid_event"),
+        ({"id": "u1_A5-nada_game_completed_20261118", "type": "game_completed", "refId": "A5-nada"}, "unknown_activity"),
+        ({**QUIZ, "points": 999}, "invalid_request"),
+        ({"type": "quiz_completed", "refId": "leccion-a"}, "invalid_request"),
+    ],
+    ids=[
+        "ID de otro usuario",
+        "tipo que solo emite el backend",
+        "sin fecha",
+        "8 días atrás",
+        "2 días adelante",
+        "actividad que no existe",
+        "el cliente envía puntos",
+        "sin ID",
+    ],
+)
+def test_invalid_events_answer_422(
+    client: TestClient, store: MemoryProgressStore, event: dict[str, Any], code: str
+) -> None:
+    response = client.post("/events", json=event)
+
+    assert (response.status_code, error_code(response)) == (422, code)
+    assert store.events == {}
+    assert store.progress == {}
+
+
+def test_without_rules_the_api_answers_503(client: TestClient, store: MemoryProgressStore) -> None:
+    store.rules = None
+
+    events = client.post("/events", json=QUIZ)
+    refresh = client.post("/progress/refresh")
+
+    assert (events.status_code, error_code(events)) == (503, "rules_unavailable")
+    assert (refresh.status_code, error_code(refresh)) == (503, "rules_unavailable")
+    assert store.events == {}
+
+
+def test_refresh_writes_the_summary_of_a_new_user(client: TestClient, store: MemoryProgressStore) -> None:
+    response = client.post("/progress/refresh")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["totalPoints"], body["level"]["number"], body["streakDays"]) == (0, 1, 0)
+    assert store.progress["u1"]["totalPoints"] == 0
+
+
+def test_refresh_moves_the_missions_to_the_current_day(client: TestClient, store: MemoryProgressStore) -> None:
+    client.post("/events", json=QUIZ)
+    api.dependency_overrides[get_now] = lambda: datetime(2026, 11, 19, 15, 0, tzinfo=UTC)
+
+    body = client.post("/progress/refresh").json()
+
+    daily = next(mission for mission in body["missions"] if mission["ruleId"] == "trivia-del-dia")
+    assert (daily["id"], daily["current"], daily["completed"]) == ("trivia-del-dia_20261119", 0, False)
+    assert (body["totalPoints"], body["streakDays"]) == (35, 1)
+    assert store.progress["u1"]["missions"] == body["missions"]

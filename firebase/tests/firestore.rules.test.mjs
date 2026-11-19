@@ -35,6 +35,11 @@ beforeEach(async () => {
     for (const { collection, id, data } of EDITORIAL) {
       await setDoc(doc(ctx.firestore(), `${collection}/${id}`), data);
     }
+    await setDoc(doc(ctx.firestore(), 'progress/kid-1'), { totalPoints: 35 });
+    await setDoc(doc(ctx.firestore(), 'progress_events/kid-1_leccion-a_lesson_completed'), {
+      uid: 'kid-1',
+      points: 30,
+    });
   });
 });
 
@@ -65,3 +70,38 @@ for (const { collection, id } of EDITORIAL) {
     });
   });
 }
+
+// Progreso de Gotas XP (ADR-0022): lo escribe solo el backend con el Admin SDK.
+describe('progress', () => {
+  test('un usuario lee su propio progreso', async () => {
+    const db = env.authenticatedContext('kid-1').firestore();
+    await assertSucceeds(getDoc(doc(db, 'progress/kid-1')));
+  });
+
+  test('un usuario no lee el progreso de otro', async () => {
+    const db = env.authenticatedContext('kid-2').firestore();
+    await assertFails(getDoc(doc(db, 'progress/kid-1')));
+  });
+
+  test('sin sesión no se lee ningún progreso', async () => {
+    const db = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(db, 'progress/kid-1')));
+  });
+
+  test('nadie escribe progreso, ni el dueño ni admin', async () => {
+    const anon = env.unauthenticatedContext().firestore();
+    const kid = env.authenticatedContext('kid-1').firestore();
+    const admin = env.authenticatedContext('admin-1', { role: 'admin' }).firestore();
+    for (const db of [anon, kid, admin]) {
+      await assertFails(setDoc(doc(db, 'progress/kid-1'), { totalPoints: 9999 }));
+      await assertFails(setDoc(doc(db, 'progress/kid-9'), { totalPoints: 9999 }));
+    }
+  });
+
+  test('los eventos procesados no se leen ni se escriben desde la app', async () => {
+    const kid = env.authenticatedContext('kid-1').firestore();
+    const ref = doc(kid, 'progress_events/kid-1_leccion-a_lesson_completed');
+    await assertFails(getDoc(ref));
+    await assertFails(setDoc(ref, { uid: 'kid-1', points: 9999 }));
+  });
+});

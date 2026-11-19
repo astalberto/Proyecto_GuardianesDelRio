@@ -3,7 +3,8 @@
 # (TESTING_DEPLOYMENT.md §2: pip install -r requirements.txt, ruff check, pytest).
 fastapi>=0.165
 uvicorn>=0.54
-httpx>=0.28             # lo usa fastapi.testclient en las pruebas
-firebase-admin>=6.5     # hoy solo scripts/seed_firestore.py, con import perezoso
+httpx>=0.28             # fastapi.testclient y el emulador de Auth en las pruebas
+firebase-admin>=7.8     # la API (tokens y Firestore) y scripts/seed_firestore.py
+pydantic-settings>=2.16 # configuración desde el entorno o backend/.env (app/config.py)
 pytest>=9.2
 ruff==0.17.6            # versión exacta: sus reglas cambian entre versiones

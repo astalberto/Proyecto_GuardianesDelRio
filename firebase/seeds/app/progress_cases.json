@@ -1,0 +1,277 @@
+{
+  "_nota": "Casos compartidos del motor de Gotas XP (ADR-0022, decisiones D5 y D12). Los corren guardianes_del_rio/test/core/data/progress_parity_test.dart (motor de la app, modo local) y backend/tests/test_points_parity.py (motor del servidor): si un motor cambia solo, fallan. Las horas son locales: del teléfono en la app y de Ecuador (UTC-5) en el servidor. Las reglas son de prueba, no las de D6. Cada paso trae el ID que arma la app; invalidIds son IDs que la app nunca arma y el servidor rechaza.",
+  "rules": {
+    "points": {
+      "question_answered": 2,
+      "quiz_completed": 20,
+      "lesson_completed": 30,
+      "game_completed": 10
+    },
+    "levels": [
+      { "level": 1, "name": "Arcilla", "minPoints": 0 },
+      { "level": 2, "name": "Piedra", "minPoints": 50 },
+      { "level": 3, "name": "Hierro", "minPoints": 120 }
+    ],
+    "badges": [
+      { "id": "primera-trivia", "name": "Primera trivia", "description": "Completa una trivia.", "icon": "trophy", "rule": { "eventType": "quiz_completed", "count": 1 } },
+      { "id": "guardian-a", "name": "Guardián A", "description": "Completa la trivia A.", "icon": "medal", "rule": { "eventType": "quiz_completed", "refId": "leccion-a", "count": 1 } },
+      { "id": "dos-lecciones", "name": "Lector", "description": "Termina dos lecciones.", "icon": "book", "rule": { "eventType": "lesson_completed", "count": 2 } },
+      { "id": "cien-gotas", "name": "Cien gotas", "description": "Junta 100 Gotas XP.", "icon": "drop", "rule": { "pointsThreshold": 100 } },
+      { "id": "explorador", "name": "Explorador", "description": "Muy pronto.", "icon": "map", "comingSoon": true }
+    ],
+    "missions": [
+      { "id": "trivia-del-dia", "kind": "daily", "title": "Trivia del día", "description": "Completa una trivia hoy.", "goal": { "eventType": "quiz_completed", "count": 1 }, "rewardPoints": 15 },
+      { "id": "tres-preguntas", "kind": "weekly", "title": "Tres preguntas", "description": "Responde tres preguntas esta semana.", "goal": { "eventType": "question_answered", "count": 3 }, "rewardPoints": 25 },
+      { "id": "conoce-el-a", "kind": "special", "title": "Conoce el río A", "description": "Termina la lección A.", "goal": { "eventType": "lesson_completed", "refId": "leccion-a", "count": 1 }, "rewardPoints": 40 }
+    ],
+    "sampleRanking": []
+  },
+  "cases": [
+    {
+      "name": "sin eventos: nivel 1 y todo en cero",
+      "uid": "u1",
+      "steps": [],
+      "checks": [
+        {
+          "at": "2026-11-18T09:00:00",
+          "expect": {
+            "totalPoints": 0,
+            "level": 1,
+            "nextMinPoints": 50,
+            "streakDays": 0,
+            "lessonsCompleted": 0,
+            "quizzesCompleted": 0,
+            "gamesCompleted": 0,
+            "missionsCompleted": 0,
+            "badges": { "primera-trivia": "locked", "guardian-a": "locked", "dos-lecciones": "locked", "cien-gotas": "locked", "explorador": "comingSoon" },
+            "missions": {
+              "trivia-del-dia": { "id": "trivia-del-dia_20261118", "current": 0, "completed": false },
+              "tres-preguntas": { "id": "tres-preguntas_20261116", "current": 0, "completed": false },
+              "conoce-el-a": { "id": "conoce-el-a", "current": 0, "completed": false }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "una trivia suma sus puntos, la misión del día y dos insignias; repetirla no suma",
+      "uid": "u1",
+      "steps": [
+        {
+          "at": "2026-11-18T10:00:00",
+          "type": "quiz_completed",
+          "refId": "leccion-a",
+          "id": "u1_leccion-a_quiz_completed_20261118",
+          "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 35, "level": 1, "newBadgeIds": ["primera-trivia", "guardian-a"], "completedMissionIds": ["trivia-del-dia_20261118"] }
+        },
+        {
+          "at": "2026-11-18T10:30:00",
+          "type": "quiz_completed",
+          "refId": "leccion-a",
+          "id": "u1_leccion-a_quiz_completed_20261118",
+          "result": { "status": "duplicate", "pointsAwarded": 0, "totalPoints": 35, "level": 1, "newBadgeIds": [], "completedMissionIds": [] }
+        }
+      ],
+      "checks": [
+        {
+          "at": "2026-11-18T11:00:00",
+          "expect": {
+            "totalPoints": 35,
+            "level": 1,
+            "streakDays": 1,
+            "quizzesCompleted": 1,
+            "missionsCompleted": 1,
+            "badges": { "primera-trivia": "unlocked", "guardian-a": "unlocked", "dos-lecciones": "locked", "cien-gotas": "inProgress", "explorador": "comingSoon" },
+            "missions": { "trivia-del-dia": { "id": "trivia-del-dia_20261118", "current": 1, "completed": true } }
+          }
+        },
+        {
+          "at": "2026-11-19T08:00:00",
+          "expect": {
+            "streakDays": 1,
+            "missions": { "trivia-del-dia": { "id": "trivia-del-dia_20261119", "current": 0, "completed": false } }
+          }
+        }
+      ]
+    },
+    {
+      "name": "otro día la trivia vuelve a puntuar, sube de nivel y la racha crece",
+      "uid": "u1",
+      "steps": [
+        {
+          "at": "2026-11-18T10:00:00",
+          "type": "quiz_completed",
+          "refId": "leccion-a",
+          "id": "u1_leccion-a_quiz_completed_20261118",
+          "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 35, "level": 1 }
+        },
+        {
+          "at": "2026-11-19T16:00:00",
+          "type": "quiz_completed",
+          "refId": "leccion-b",
+          "id": "u1_leccion-b_quiz_completed_20261119",
+          "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 70, "level": 2, "newBadgeIds": [], "completedMissionIds": ["trivia-del-dia_20261119"] }
+        }
+      ],
+      "checks": [
+        {
+          "at": "2026-11-19T17:00:00",
+          "expect": { "totalPoints": 70, "level": 2, "nextMinPoints": 120, "streakDays": 2, "quizzesCompleted": 2, "missionsCompleted": 2 }
+        }
+      ]
+    },
+    {
+      "name": "la misión semanal cuenta dentro de su semana y la siguiente empieza en cero",
+      "uid": "u1",
+      "steps": [
+        {
+          "at": "2026-11-16T09:00:00",
+          "type": "question_answered",
+          "refId": "q-1",
+          "id": "u1_q-1_question_answered_20261116",
+          "result": { "status": "processed", "pointsAwarded": 2, "totalPoints": 2, "level": 1, "newBadgeIds": [], "completedMissionIds": [] }
+        },
+        {
+          "at": "2026-11-17T09:00:00",
+          "type": "question_answered",
+          "refId": "q-2",
+          "id": "u1_q-2_question_answered_20261117",
+          "result": { "status": "processed", "pointsAwarded": 2, "totalPoints": 4, "level": 1 }
+        },
+        {
+          "at": "2026-11-18T09:00:00",
+          "type": "question_answered",
+          "refId": "q-3",
+          "id": "u1_q-3_question_answered_20261118",
+          "result": { "status": "processed", "pointsAwarded": 27, "totalPoints": 31, "level": 1, "newBadgeIds": [], "completedMissionIds": ["tres-preguntas_20261116"] }
+        },
+        {
+          "at": "2026-11-23T09:00:00",
+          "type": "question_answered",
+          "refId": "q-4",
+          "id": "u1_q-4_question_answered_20261123",
+          "result": { "status": "processed", "pointsAwarded": 2, "totalPoints": 33, "level": 1, "newBadgeIds": [], "completedMissionIds": [] }
+        }
+      ],
+      "checks": [
+        {
+          "at": "2026-11-18T12:00:00",
+          "expect": {
+            "streakDays": 3,
+            "missionsCompleted": 1,
+            "missions": { "tres-preguntas": { "id": "tres-preguntas_20261116", "current": 3, "completed": true } }
+          }
+        },
+        {
+          "at": "2026-11-23T12:00:00",
+          "expect": {
+            "totalPoints": 33,
+            "streakDays": 1,
+            "missions": { "tres-preguntas": { "id": "tres-preguntas_20261123", "current": 1, "completed": false } }
+          }
+        }
+      ]
+    },
+    {
+      "name": "las lecciones distintas cuentan una vez y la misión especial se cumple una sola vez",
+      "uid": "u1",
+      "steps": [
+        {
+          "at": "2026-11-18T09:00:00",
+          "type": "lesson_completed",
+          "refId": "leccion-a",
+          "id": "u1_leccion-a_lesson_completed",
+          "result": { "status": "processed", "pointsAwarded": 70, "totalPoints": 70, "level": 2, "newBadgeIds": [], "completedMissionIds": ["conoce-el-a"] }
+        },
+        {
+          "at": "2026-11-18T10:00:00",
+          "type": "lesson_completed",
+          "refId": "leccion-b",
+          "id": "u1_leccion-b_lesson_completed",
+          "result": { "status": "processed", "pointsAwarded": 30, "totalPoints": 100, "level": 2, "newBadgeIds": ["dos-lecciones", "cien-gotas"], "completedMissionIds": [] }
+        },
+        {
+          "at": "2026-11-20T10:00:00",
+          "type": "lesson_completed",
+          "refId": "leccion-a",
+          "id": "u1_leccion-a_lesson_completed",
+          "result": { "status": "duplicate", "pointsAwarded": 0, "totalPoints": 100, "level": 2, "newBadgeIds": [], "completedMissionIds": [] }
+        }
+      ],
+      "checks": [
+        {
+          "at": "2026-11-18T11:00:00",
+          "expect": {
+            "totalPoints": 100,
+            "lessonsCompleted": 2,
+            "missionsCompleted": 1,
+            "badges": { "dos-lecciones": "unlocked", "cien-gotas": "unlocked" },
+            "missions": { "conoce-el-a": { "id": "conoce-el-a", "current": 1, "completed": true } }
+          }
+        }
+      ]
+    },
+    {
+      "name": "un día sin actividad corta la racha, pero no quita lo ganado",
+      "uid": "u1",
+      "steps": [
+        {
+          "at": "2026-11-16T10:00:00",
+          "type": "quiz_completed",
+          "refId": "leccion-a",
+          "id": "u1_leccion-a_quiz_completed_20261116",
+          "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 35, "level": 1 }
+        },
+        {
+          "at": "2026-11-17T10:00:00",
+          "type": "quiz_completed",
+          "refId": "leccion-a",
+          "id": "u1_leccion-a_quiz_completed_20261117",
+          "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 70, "level": 2 }
+        },
+        {
+          "at": "2026-11-19T10:00:00",
+          "type": "quiz_completed",
+          "refId": "leccion-a",
+          "id": "u1_leccion-a_quiz_completed_20261119",
+          "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 105, "level": 2, "newBadgeIds": ["cien-gotas"], "completedMissionIds": ["trivia-del-dia_20261119"] }
+        }
+      ],
+      "checks": [
+        { "at": "2026-11-17T20:00:00", "expect": { "streakDays": 2 } },
+        { "at": "2026-11-19T20:00:00", "expect": { "streakDays": 1, "totalPoints": 105 } },
+        { "at": "2026-11-20T20:00:00", "expect": { "streakDays": 1 } },
+        { "at": "2026-11-21T20:00:00", "expect": { "streakDays": 0, "totalPoints": 105 } }
+      ]
+    },
+    {
+      "name": "cada actividad de un juego puntúa por separado",
+      "uid": "u1",
+      "steps": [
+        {
+          "at": "2026-11-18T09:00:00",
+          "type": "game_completed",
+          "refId": "A5-sopa",
+          "id": "u1_A5-sopa_game_completed_20261118",
+          "result": { "status": "processed", "pointsAwarded": 10, "totalPoints": 10, "level": 1 }
+        },
+        {
+          "at": "2026-11-18T09:10:00",
+          "type": "game_completed",
+          "refId": "A5-laberinto",
+          "id": "u1_A5-laberinto_game_completed_20261118",
+          "result": { "status": "processed", "pointsAwarded": 10, "totalPoints": 20, "level": 1 }
+        }
+      ],
+      "checks": [{ "at": "2026-11-18T10:00:00", "expect": { "totalPoints": 20, "gamesCompleted": 2 } }]
+    }
+  ],
+  "invalidIds": [
+    { "why": "otro uid", "uid": "u1", "type": "quiz_completed", "refId": "leccion-a", "at": "2026-11-18T10:00:00", "id": "u2_leccion-a_quiz_completed_20261118" },
+    { "why": "falta la fecha", "uid": "u1", "type": "quiz_completed", "refId": "leccion-a", "at": "2026-11-18T10:00:00", "id": "u1_leccion-a_quiz_completed" },
+    { "why": "un segmento de más", "uid": "u1", "type": "quiz_completed", "refId": "leccion-a", "at": "2026-11-18T10:00:00", "id": "u1_leccion-a_quiz_completed_20261118_x" },
+    { "why": "una fecha que no existe", "uid": "u1", "type": "quiz_completed", "refId": "leccion-a", "at": "2026-11-18T10:00:00", "id": "u1_leccion-a_quiz_completed_20261132" },
+    { "why": "otro refId", "uid": "u1", "type": "quiz_completed", "refId": "leccion-a", "at": "2026-11-18T10:00:00", "id": "u1_leccion-b_quiz_completed_20261118" },
+    { "why": "la lección no lleva fecha", "uid": "u1", "type": "lesson_completed", "refId": "leccion-a", "at": "2026-11-18T10:00:00", "id": "u1_leccion-a_lesson_completed_20261118" }
+  ]
+}

@@ -5,6 +5,8 @@
 testpaths = ["tests"]
 # La API (`app`) y los scripts del seed se importan como módulos en las pruebas.
 pythonpath = [".", "scripts"]
+# `pytest -m emulator` dentro de `firebase emulators:exec`; sin los emuladores se saltan.
+markers = ["emulator: necesita los emuladores de Auth y Firestore"]
 
 [tool.ruff]
 target-version = "py311"

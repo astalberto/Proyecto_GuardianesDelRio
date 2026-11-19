@@ -1,0 +1,146 @@
+"""Procesar eventos y recalcular el progreso (ADR-0022). Une validación, reglas y almacén."""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, Protocol
+
+from app.errors import ApiError
+from app.services import points_engine as engine
+from app.services.event_ids import check_event_id
+
+
+class RulesUnavailable(Exception):
+    """Falta `config/gamification` o no se puede leer."""
+
+
+@dataclass(frozen=True)
+class Commit:
+    """Lo que el almacén escribe junto: el estado, el resumen y los eventos nuevos."""
+
+    state: engine.State
+    summary: dict[str, Any]
+    events: list[engine.RecordedEvent]
+    outcome: engine.Outcome | None = None
+
+
+class ProgressStore(Protocol):
+    """Acceso a Firestore (o a un doble en las pruebas)."""
+
+    def read_rules(self) -> dict[str, Any] | None: ...
+
+    def activity_exists(self, activity_id: str) -> bool: ...
+
+    def submit(
+        self,
+        uid: str,
+        event_id: str,
+        decide: Callable[[engine.State], Commit],
+        *,
+        event_fields: dict[str, Any],
+    ) -> Commit | None:
+        """En una transacción: si `progress_events/{event_id}` ya existe, no escribe nada y
+        devuelve `None`; si no, llama a `decide(estado)` y escribe el evento, los
+        derivados y `progress/{uid}`. `decide` puede correr más de una vez si la
+        transacción se reintenta: no tiene efectos propios."""
+        ...
+
+    def read_state(self, uid: str) -> engine.State: ...
+
+    def save_summary(self, uid: str, decide: Callable[[engine.State], Commit]) -> Commit: ...
+
+
+@dataclass(frozen=True)
+class EventResult:
+    status: str
+    points_awarded: int
+    total_points: int
+    level: int
+    new_badges: list[str]
+    completed_missions: list[str]
+
+
+class ProgressService:
+    def __init__(
+        self,
+        store: ProgressStore,
+        *,
+        rules_ttl_seconds: float = 300,
+        monotonic: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self._store = store
+        self._rules_ttl = rules_ttl_seconds
+        self._monotonic = monotonic
+        self._rules: engine.Rules | None = None
+        self._rules_at = 0.0
+
+    def rules(self) -> engine.Rules:
+        """Reglas de `config/gamification`, con caché. Se leen fuera de la transacción."""
+        if self._rules is not None and self._monotonic() - self._rules_at < self._rules_ttl:
+            return self._rules
+        data = self._store.read_rules()
+        if not data:
+            raise RulesUnavailable("Falta config/gamification")
+        try:
+            rules = engine.Rules.from_json(data)
+        except (KeyError, TypeError, ValueError) as error:
+            raise RulesUnavailable(f"config/gamification no se puede leer: {error}") from error
+        self._rules, self._rules_at = rules, self._monotonic()
+        return rules
+
+    def submit(
+        self,
+        *,
+        uid: str,
+        event_id: str,
+        event_type: str,
+        ref_id: str,
+        payload: dict[str, Any],
+        client_created_at: datetime | None,
+        now: datetime,
+    ) -> EventResult:
+        problem = check_event_id(uid=uid, event_type=event_type, ref_id=ref_id, event_id=event_id, now=now)
+        if problem:
+            raise ApiError(422, "invalid_event", problem)
+        if event_type == "game_completed" and not self._store.activity_exists(ref_id):
+            raise ApiError(422, "unknown_activity", f"La actividad {ref_id} no existe")
+        rules = self.rules()
+
+        def decide(state: engine.State) -> Commit:
+            outcome = engine.apply(
+                state, rules, uid=uid, event_id=event_id, event_type=event_type, ref_id=ref_id, now=now
+            )
+            return Commit(outcome.state, engine.snapshot(outcome.state, rules, now), outcome.events, outcome)
+
+        commit = self._store.submit(
+            uid,
+            event_id,
+            decide,
+            event_fields={
+                "uid": uid,
+                "payload": payload,
+                "clientCreatedAt": client_created_at.isoformat() if client_created_at else None,
+            },
+        )
+        if commit is None or commit.outcome is None:
+            # Ya se había procesado: no puntúa otra vez (idempotencia).
+            summary = engine.snapshot(self._store.read_state(uid), rules, now)
+            return EventResult("duplicate", 0, summary["totalPoints"], summary["level"]["number"], [], [])
+        outcome = commit.outcome
+        return EventResult(
+            "processed",
+            outcome.points_awarded,
+            outcome.total_points,
+            outcome.level,
+            outcome.new_badge_ids,
+            outcome.completed_mission_ids,
+        )
+
+    def refresh(self, *, uid: str, now: datetime) -> dict[str, Any]:
+        """Recalcula `progress/{uid}` con la hora actual: las misiones cambian de ventana."""
+        rules = self.rules()
+        commit = self._store.save_summary(uid, lambda state: Commit(state, engine.snapshot(state, rules, now), []))
+        return commit.summary

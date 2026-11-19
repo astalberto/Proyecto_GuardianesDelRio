@@ -1,12 +1,17 @@
 """API de Guardianes del Río (FastAPI).
 
-Por ahora solo expone `/healthz`, el chequeo de salud que usa Render
-(TESTING_DEPLOYMENT.md §4). Los demás endpoints llegan con sus historias.
+- `GET /healthz`: chequeo de salud de Render (TESTING_DEPLOYMENT.md §4). No toca Firestore.
+- `POST /events` y `POST /progress/refresh`: el motor de Gotas XP (ADR-0022).
 """
 
 from fastapi import FastAPI
 
-app = FastAPI(title="Guardianes del Río API", version="0.1.0")
+from app.errors import install_error_handlers
+from app.routers import events
+
+app = FastAPI(title="Guardianes del Río API", version="0.2.0")
+install_error_handlers(app)
+app.include_router(events.router)
 
 
 @app.get("/healthz", tags=["salud"])
