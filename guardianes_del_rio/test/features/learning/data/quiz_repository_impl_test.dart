@@ -1,11 +1,35 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/data/progress/simulated_progress_repository.dart';
+import 'package:guardianes_del_rio/core/domain/entities/player_progress.dart';
+import 'package:guardianes_del_rio/core/domain/events/event_result.dart';
+import 'package:guardianes_del_rio/core/domain/events/progress_event.dart';
+import 'package:guardianes_del_rio/core/domain/repositories/progress_event_repository.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/features/learning/data/repositories/quiz_repository_impl.dart';
 import 'package:guardianes_del_rio/features/learning/domain/entities/quiz.dart';
 
 import '../../../helpers/fake_session.dart';
 import '../../../helpers/fixtures.dart';
+
+/// Sin conexión con la API: todo queda en la cola del teléfono.
+final class _OfflineProgress implements ProgressEventRepository {
+  @override
+  Future<EventResult> submit(ProgressEvent event) async => EventResult(
+    status: EventStatus.pending,
+    pointsAwarded: 0,
+    totalPoints: 120,
+    level: 2,
+  );
+
+  @override
+  Stream<PlayerProgress> watchProgress(String uid) => const Stream.empty();
+
+  @override
+  Future<void> sendPending(String uid) async {}
+
+  @override
+  int pendingCount(String uid) => 1;
+}
 
 void main() {
   late QuizRepositoryImpl repository;
@@ -38,6 +62,15 @@ void main() {
     expect(first.newBadgeIds, ['primera-trivia']);
     expect(again.status, QuizSubmissionStatus.duplicate);
     expect(again.pointsAwarded, 0);
+  });
+
+  test('sin conexión, la trivia queda pendiente y todavía no suma', () async {
+    final offline = QuizRepositoryImpl(_OfflineProgress(), const FakeSession());
+
+    final result = await offline.submitQuiz(submission());
+
+    expect(result.status, QuizSubmissionStatus.pending);
+    expect((result.pointsAwarded, result.totalPoints), (0, 120));
   });
 
   test('un quiz sin respuestas lanza ValidationFailure', () async {

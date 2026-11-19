@@ -27,6 +27,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(playerProgressProvider);
     final user = ref.watch(currentUserProvider);
+    final savedOnServer = ref.watch(serverProgressProvider);
     return GdrScreen(
       children: [
         const ScreenHeader(overline: 'Tu espacio', title: 'Perfil y progreso'),
@@ -35,7 +36,11 @@ class ProfileScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(playerProgressProvider),
           exitLabel: 'Volver a Inicio',
           exitLocation: AppRoutes.home,
-          data: (progress) => _ProfileBody(user: user, progress: progress),
+          data: (progress) => _ProfileBody(
+            user: user,
+            progress: progress,
+            savedOnServer: savedOnServer,
+          ),
         ),
       ],
     );
@@ -43,10 +48,17 @@ class ProfileScreen extends ConsumerWidget {
 }
 
 class _ProfileBody extends StatelessWidget {
-  const _ProfileBody({required this.user, required this.progress});
+  const _ProfileBody({
+    required this.user,
+    required this.progress,
+    required this.savedOnServer,
+  });
 
   final AppUser user;
   final PlayerProgress progress;
+
+  /// Modo servidor: el avance se guarda con la sesión, no en el teléfono.
+  final bool savedOnServer;
 
   @override
   Widget build(BuildContext context) {
@@ -103,12 +115,14 @@ class _ProfileBody extends StatelessWidget {
           onPressed: () => context.go(AppRoutes.missions),
         ),
         const SizedBox(height: AppSpace.block),
-        const InfoBox(
+        InfoBox(
           tone: InfoBoxTone.safety,
           title: 'Tu privacidad',
-          message:
-              'Tu avance se guarda solo en este teléfono. No pedimos tu '
-              'nombre, tu foto ni tu ubicación.',
+          message: savedOnServer
+              ? 'Tu avance se guarda con tu sesión y solo tú lo ves. No '
+                    'pedimos tu nombre, tu foto ni tu ubicación.'
+              : 'Tu avance se guarda solo en este teléfono. No pedimos tu '
+                    'nombre, tu foto ni tu ubicación.',
         ),
         const SizedBox(height: AppSpace.block),
         const _SignOutButton(),
@@ -123,6 +137,8 @@ class _SignOutButton extends ConsumerWidget {
 
   Future<void> _confirm(BuildContext context, WidgetRef ref) async {
     final viewModel = ref.read(signOutViewModelProvider.notifier);
+    final unsent = await viewModel.unsentEvents();
+    if (!context.mounted) return;
     final confirmed = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -141,12 +157,7 @@ class _SignOutButton extends ConsumerWidget {
               Text('¿Cerrar sesión?', style: AppText.titleCard),
               const SizedBox(height: AppSpace.xs),
               Text(
-                viewModel.isGuest
-                    ? 'Entraste como invitado: si sales, este avance no se '
-                          'puede recuperar. En este teléfono podrás empezar '
-                          'otra vez.'
-                    : 'Podrás volver a entrar con tu cuenta escolar cuando '
-                          'quieras.',
+                _leaveMessage(isGuest: viewModel.isGuest, unsent: unsent),
                 style: AppText.bodyLead,
               ),
               const SizedBox(height: AppSpace.xxl),
@@ -173,6 +184,25 @@ class _SignOutButton extends ConsumerWidget {
         ),
       );
     }
+  }
+
+  /// Qué pasa con el avance al salir. Si quedaron avances sin enviar (sin
+  /// internet), lo dice primero (decisión D6).
+  static String _leaveMessage({required bool isGuest, required int unsent}) {
+    if (unsent > 0) {
+      final pending = unsent == 1
+          ? 'Tienes un avance que todavía no se envió'
+          : 'Tienes $unsent avances que todavía no se enviaron';
+      return isGuest
+          ? '$pending porque no hay internet. Si sales ahora como invitado, '
+                'se pierde.'
+          : '$pending porque no hay internet. Se enviará cuando vuelvas a '
+                'entrar con tu cuenta en este teléfono.';
+    }
+    return isGuest
+        ? 'Entraste como invitado: si sales, este avance no se puede '
+              'recuperar. En este teléfono podrás empezar otra vez.'
+        : 'Podrás volver a entrar con tu cuenta escolar cuando quieras.';
   }
 
   @override

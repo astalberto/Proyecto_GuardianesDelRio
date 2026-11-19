@@ -43,6 +43,7 @@ final class QuizRepositoryImpl implements QuizRepository {
       status: switch (result.status) {
         EventStatus.processed => QuizSubmissionStatus.processed,
         EventStatus.duplicate => QuizSubmissionStatus.duplicate,
+        EventStatus.pending => QuizSubmissionStatus.pending,
       },
       pointsAwarded: result.pointsAwarded,
       totalPoints: result.totalPoints,

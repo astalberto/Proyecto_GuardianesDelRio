@@ -5,13 +5,18 @@ import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config/app_config.dart';
+import 'data/api/api_client.dart';
+import 'data/api/progress_api.dart';
 import 'data/content/content_assets.dart';
 import 'data/content/content_source.dart';
 import 'data/content/river_repository_impl.dart';
 import 'data/firebase/firebase_providers.dart';
 import 'data/firebase/firebase_session_repository.dart';
 import 'data/firebase/firestore_content_source.dart';
+import 'data/firebase/firestore_progress_source.dart';
+import 'data/local/event_queue.dart';
 import 'data/map/mapbox_river_map.dart';
+import 'data/progress/api_progress_event_repository.dart';
 import 'data/progress/progress_rules.dart';
 import 'data/progress/simulated_progress_repository.dart';
 import 'data/session/local_session_repository.dart';
@@ -85,7 +90,10 @@ final signInWithEmailUseCaseProvider = Provider<SignInWithEmailUseCase>(
 );
 
 final signOutUseCaseProvider = Provider<SignOutUseCase>(
-  (ref) => SignOutUseCase(ref.watch(sessionRepositoryProvider)),
+  (ref) => SignOutUseCase(
+    ref.watch(sessionRepositoryProvider),
+    ref.watch(progressEventRepositoryProvider),
+  ),
 );
 
 final progressRulesProvider = FutureProvider<ProgressRules>((ref) async {
@@ -93,12 +101,47 @@ final progressRulesProvider = FutureProvider<ProgressRules>((ref) async {
   return ProgressRules.fromJson(json! as Map<String, dynamic>);
 });
 
+/// URL de la API (`--dart-define=API_BASE_URL`); vacía es el modo local.
+final apiBaseUrlProvider = Provider<String>((ref) => AppConfig.apiBaseUrl);
+
+/// Modo servidor: hay API y Firebase. El backend calcula el progreso y lo
+/// guarda con la sesión; si no, lo calcula el teléfono y se queda en él
+/// (ADR-0020). Las pantallas lo usan también para decir dónde se guarda.
+final serverProgressProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(apiBaseUrlProvider).isNotEmpty &&
+      ref.watch(firebaseAvailableProvider),
+);
+
 final progressEventRepositoryProvider = Provider<ProgressEventRepository>((
   ref,
 ) {
+  final preferences = ref.watch(sharedPreferencesProvider);
+  if (ref.watch(serverProgressProvider)) {
+    final auth = ref.watch(firebaseAuthProvider);
+    final session = ref.watch(sessionRepositoryProvider);
+    final client = ApiClient(
+      baseUrl: ref.watch(apiBaseUrlProvider),
+      idToken: ({required refresh}) => firebaseIdToken(auth, refresh: refresh),
+    );
+    final repository = ApiProgressEventRepository(
+      api: ProgressApi(client),
+      progress: FirestoreProgressSource(ref.watch(firestoreProvider)),
+      queue: EventQueue(preferences),
+      loadRules: () => ref.read(progressRulesProvider.future),
+      signedInUid: () => session.status == SessionStatus.signedIn
+          ? session.currentUser.uid
+          : null,
+    );
+    ref.onDispose(() {
+      repository.dispose();
+      client.close();
+    });
+    return repository;
+  }
   final repository = SimulatedProgressRepository(
     loadRules: () => ref.read(progressRulesProvider.future),
-    store: PreferencesProgressStore(ref.watch(sharedPreferencesProvider)),
+    store: PreferencesProgressStore(preferences),
   );
   ref.onDispose(repository.dispose);
   return repository;

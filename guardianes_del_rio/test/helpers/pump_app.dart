@@ -7,6 +7,7 @@ import 'package:guardianes_del_rio/app.dart';
 import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/data/progress/progress_rules.dart';
 import 'package:guardianes_del_rio/core/data/progress/simulated_progress_repository.dart';
+import 'package:guardianes_del_rio/core/domain/repositories/progress_event_repository.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/session_repository.dart';
 import 'package:guardianes_del_rio/core/navigation/app_router.dart';
 import 'package:guardianes_del_rio/core/widgets/map/river_map.dart';
@@ -31,11 +32,13 @@ import 'fixtures.dart';
 ///
 /// Sin [location], la app arranca sin sesión, en la Bienvenida. Con
 /// [location], el invitado local ya entró: el router no deja ver pantallas
-/// sin sesión (ADR-0020). [session] reemplaza la sesión local.
+/// sin sesión (ADR-0020). [session] reemplaza la sesión local y [progress],
+/// el progreso simulado.
 Future<ProviderContainer> pumpGuardianesApp(
   WidgetTester tester, {
   String? location,
   SessionRepository? session,
+  ProgressEventRepository? progress,
   LessonRepository? lessons,
   GameRepository? games,
   ProgressRules? rules,
@@ -62,10 +65,11 @@ Future<ProviderContainer> pumpGuardianesApp(
         (ref) async => rules ?? testProgressRules(),
       ),
       progressEventRepositoryProvider.overrideWithValue(
-        SimulatedProgressRepository(
-          loadRules: () async => rules ?? testProgressRules(),
-          store: InMemoryProgressStore(),
-        ),
+        progress ??
+            SimulatedProgressRepository(
+              loadRules: () async => rules ?? testProgressRules(),
+              store: InMemoryProgressStore(),
+            ),
       ),
       lessonRepositoryProvider.overrideWithValue(
         lessons ?? FakeLessonRepository(latency: instant),

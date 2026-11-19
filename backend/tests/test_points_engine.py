@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 
 import pytest
-from fakes import MemoryProgressStore, golden_cases
+from fakes import REPO, MemoryProgressStore, golden_cases
 
+from app.repositories.firestore_repo import _progress_document
 from app.services import points_engine as engine
-from app.services.progress import EventResult, ProgressService, RulesUnavailable
+from app.services.progress import Commit, EventResult, ProgressService, RulesUnavailable
 
 RULES = golden_cases()["rules"]
 NOW = datetime(2026, 11, 18, 15, 0, tzinfo=UTC)  # miércoles 18, 10:00 en Ecuador
@@ -140,3 +142,20 @@ def test_rules_are_cached_until_they_expire() -> None:
     clock[0] = 61
     with pytest.raises(RulesUnavailable):
         service.rules()
+
+
+def test_the_progress_document_example_is_what_the_backend_writes() -> None:
+    """`progress_summary_example.json` es el contrato con la app: su mapper lee ese
+    mismo archivo (`progress_mapper_test.dart`). Si la forma cambia, se regenera con
+    lo que escribe `_progress_document` y se revisa el mapper."""
+    example = json.loads((REPO / "firebase/seeds/app/progress_summary_example.json").read_text(encoding="utf-8"))
+    example.pop("_nota")
+    rules = engine.Rules.from_json(RULES)
+    outcome = engine.apply(
+        engine.State(), rules, uid="u1", event_id=QUIZ_ID, event_type="quiz_completed", ref_id="leccion-a", now=NOW
+    )
+
+    written = _progress_document(Commit(outcome.state, engine.snapshot(outcome.state, rules, NOW), outcome.events))
+    written.pop("computedAt")
+
+    assert written == example

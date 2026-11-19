@@ -1,11 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/domain/entities/app_user.dart';
+import 'package:guardianes_del_rio/core/domain/repositories/progress_event_repository.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/session_repository.dart';
 import 'package:guardianes_del_rio/core/domain/usecases/session_usecases.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockSession extends Mock implements SessionRepository {}
+
+class _MockEvents extends Mock implements ProgressEventRepository {}
 
 void main() {
   late _MockSession session;
@@ -101,11 +104,36 @@ void main() {
       when(session.signOut).thenAnswer((_) async {});
       when(() => session.currentUser).thenReturn(student);
 
-      final signOut = SignOutUseCase(session);
+      final signOut = SignOutUseCase(session, _MockEvents());
       await signOut();
 
       expect(signOut.isGuest, isFalse);
       verify(session.signOut).called(1);
+    });
+
+    test('antes de salir intenta enviar y cuenta lo que quedó', () async {
+      final events = _MockEvents();
+      when(() => session.currentUser).thenReturn(student);
+      when(() => events.sendPending('cuenta-1')).thenAnswer((_) async {});
+      when(() => events.pendingCount('cuenta-1')).thenReturn(2);
+
+      final unsent = await SignOutUseCase(session, events).sendPendingEvents();
+
+      expect(unsent, 2);
+      verify(() => events.sendPending('cuenta-1')).called(1);
+      verifyNever(session.signOut);
+    });
+
+    test('si el envío falla, igual dice cuántos quedan', () async {
+      final events = _MockEvents();
+      when(() => session.currentUser).thenReturn(student);
+      when(() => events.sendPending('cuenta-1'))
+          .thenAnswer((_) => Future.error(const NetworkFailure()));
+      when(() => events.pendingCount('cuenta-1')).thenReturn(1);
+
+      final unsent = await SignOutUseCase(session, events).sendPendingEvents();
+
+      expect(unsent, 1);
     });
   });
 }

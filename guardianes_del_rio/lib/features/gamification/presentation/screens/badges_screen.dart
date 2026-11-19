@@ -21,6 +21,7 @@ class BadgesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(playerProgressProvider);
+    final savedOnServer = ref.watch(serverProgressProvider);
     return GdrScreen(
       children: [
         const ScreenHeader(
@@ -37,7 +38,8 @@ class BadgesScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(playerProgressProvider),
           exitLabel: 'Volver a Perfil',
           exitLocation: AppRoutes.profile,
-          data: (progress) => _BadgesBody(progress),
+          data: (progress) =>
+              _BadgesBody(progress, savedOnServer: savedOnServer),
         ),
       ],
     );
@@ -45,9 +47,12 @@ class BadgesScreen extends ConsumerWidget {
 }
 
 class _BadgesBody extends StatelessWidget {
-  const _BadgesBody(this.progress);
+  const _BadgesBody(this.progress, {required this.savedOnServer});
 
   final PlayerProgress progress;
+
+  /// Modo servidor: las insignias se guardan con la sesión.
+  final bool savedOnServer;
 
   @override
   Widget build(BuildContext context) {
@@ -80,10 +85,12 @@ class _BadgesBody extends StatelessWidget {
           onPressed: () => context.go(AppRoutes.play),
         ),
         const SizedBox(height: AppSpace.block),
-        const InfoBox(
+        InfoBox(
           tone: InfoBoxTone.safety,
           title: 'Tu privacidad',
-          message: 'Tus insignias se guardan solo en este teléfono.',
+          message: savedOnServer
+              ? 'Tus insignias se guardan con tu sesión y solo tú las ves.'
+              : 'Tus insignias se guardan solo en este teléfono.',
         ),
       ],
     );

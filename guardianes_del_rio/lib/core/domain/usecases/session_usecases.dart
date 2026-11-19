@@ -1,5 +1,6 @@
 import '../../error/failure.dart';
 import '../entities/app_user.dart';
+import '../repositories/progress_event_repository.dart';
 import '../repositories/session_repository.dart';
 
 // Casos de uso de la sesión. Viven en core/ porque los usan la Bienvenida
@@ -42,11 +43,24 @@ final class SignInWithEmailUseCase {
 /// Cierra la sesión. A un invitado se le advierte antes en la pantalla: su
 /// avance queda en esa cuenta de invitado y no se puede recuperar.
 final class SignOutUseCase {
-  const SignOutUseCase(this._session);
+  const SignOutUseCase(this._session, this._events);
 
   final SessionRepository _session;
+  final ProgressEventRepository _events;
 
   bool get isGuest => _session.currentUser.isGuest;
+
+  /// Antes de salir intenta enviar los avances que esperan en el teléfono y
+  /// dice cuántos siguen sin enviarse (decisión D6).
+  Future<int> sendPendingEvents() async {
+    final uid = _session.currentUser.uid;
+    try {
+      await _events.sendPending(uid);
+    } on Object {
+      // Lo que no se pudo enviar sigue en la cola: se cuenta abajo.
+    }
+    return _events.pendingCount(uid);
+  }
 
   Future<void> call() => _session.signOut();
 }

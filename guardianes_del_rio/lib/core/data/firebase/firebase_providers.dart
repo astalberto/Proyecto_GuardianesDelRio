@@ -28,6 +28,11 @@ final firestoreProvider = Provider<FirebaseFirestore>(
   (ref) => FirebaseFirestore.instance,
 );
 
+/// ID token del usuario con la sesión abierta, para la API (`Bearer`). Con
+/// [refresh], uno nuevo aunque el guardado no haya vencido.
+Future<String?> firebaseIdToken(FirebaseAuth auth, {required bool refresh}) =>
+    auth.currentUser?.getIdToken(refresh) ?? Future.value();
+
 /// Conecta Auth (9099) y Firestore (8080) al Emulator Suite si se definió
 /// `FIREBASE_EMULATOR_HOST`. Se llama una vez, justo después de
 /// `Firebase.initializeApp` y antes de cualquier lectura. Se ignora en prod.

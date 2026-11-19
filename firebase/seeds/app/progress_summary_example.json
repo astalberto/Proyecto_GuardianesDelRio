@@ -1,0 +1,132 @@
+{
+  "_nota": "Ejemplo de progress/{uid} tal como lo escribe el backend (ADR-0022), con las reglas de progress_cases.json, después de una trivia el 2026-11-18 a las 10:00 de Ecuador. Lo comprueban backend/tests/test_points_engine.py (que el motor lo siga produciendo) y guardianes_del_rio/test/core/data/progress_mapper_test.dart (que la app lo lea). En Firestore lleva además computedAt.",
+  "state": {
+    "totalPoints": 35,
+    "counts": {
+      "quiz_completed": 1,
+      "mission_completed": 1
+    },
+    "refs": {
+      "quiz_completed": [
+        "leccion-a"
+      ],
+      "mission_completed": [
+        "trivia-del-dia_20261118"
+      ]
+    },
+    "streak": {
+      "lastDay": "20261118",
+      "run": 1
+    },
+    "missions": {
+      "trivia-del-dia": {
+        "window": "trivia-del-dia_20261118",
+        "count": 1
+      }
+    }
+  },
+  "totalPoints": 35,
+  "level": {
+    "number": 1,
+    "name": "Arcilla",
+    "minPoints": 0,
+    "nextMinPoints": 50
+  },
+  "streakDays": 1,
+  "lessonsCompleted": 0,
+  "quizzesCompleted": 1,
+  "gamesCompleted": 0,
+  "missionsCompleted": 1,
+  "badges": [
+    {
+      "id": "primera-trivia",
+      "name": "Primera trivia",
+      "description": "Completa una trivia.",
+      "iconName": "trophy",
+      "state": "unlocked",
+      "current": 1,
+      "target": 1
+    },
+    {
+      "id": "guardian-a",
+      "name": "Guardián A",
+      "description": "Completa la trivia A.",
+      "iconName": "medal",
+      "state": "unlocked",
+      "current": 1,
+      "target": 1
+    },
+    {
+      "id": "dos-lecciones",
+      "name": "Lector",
+      "description": "Termina dos lecciones.",
+      "iconName": "book",
+      "state": "locked",
+      "current": 0,
+      "target": 2
+    },
+    {
+      "id": "cien-gotas",
+      "name": "Cien gotas",
+      "description": "Junta 100 Gotas XP.",
+      "iconName": "drop",
+      "state": "inProgress",
+      "current": 35,
+      "target": 100
+    },
+    {
+      "id": "explorador",
+      "name": "Explorador",
+      "description": "Muy pronto.",
+      "iconName": "map",
+      "state": "comingSoon",
+      "current": 0,
+      "target": 1
+    }
+  ],
+  "missions": [
+    {
+      "id": "trivia-del-dia_20261118",
+      "ruleId": "trivia-del-dia",
+      "cadence": "daily",
+      "title": "Trivia del día",
+      "description": "Completa una trivia hoy.",
+      "eventType": "quiz_completed",
+      "rewardPoints": 15,
+      "current": 1,
+      "target": 1,
+      "completed": true,
+      "startsAt": "2026-11-18T00:00:00-05:00",
+      "endsAt": "2026-11-19T00:00:00-05:00"
+    },
+    {
+      "id": "tres-preguntas_20261116",
+      "ruleId": "tres-preguntas",
+      "cadence": "weekly",
+      "title": "Tres preguntas",
+      "description": "Responde tres preguntas esta semana.",
+      "eventType": "question_answered",
+      "rewardPoints": 25,
+      "current": 0,
+      "target": 3,
+      "completed": false,
+      "startsAt": "2026-11-16T00:00:00-05:00",
+      "endsAt": "2026-11-23T00:00:00-05:00"
+    },
+    {
+      "id": "conoce-el-a",
+      "ruleId": "conoce-el-a",
+      "cadence": "special",
+      "title": "Conoce el río A",
+      "description": "Termina la lección A.",
+      "eventType": "lesson_completed",
+      "rewardPoints": 40,
+      "current": 0,
+      "target": 1,
+      "completed": false,
+      "startsAt": "2026-11-01T00:00:00-05:00",
+      "endsAt": "2027-01-01T00:00:00-05:00",
+      "refId": "leccion-a"
+    }
+  ]
+}

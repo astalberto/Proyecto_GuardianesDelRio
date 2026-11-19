@@ -4,6 +4,10 @@ enum EventStatus {
 
   /// Ya se había recibido: no vuelve a puntuar (idempotencia).
   duplicate,
+
+  /// Sin conexión con la API: el evento quedó en la cola del teléfono y se
+  /// enviará después. Todavía no otorgó nada (API_CONTRACTS.md §3.5).
+  pending,
 }
 
 /// Respuesta a `POST /events` (API_CONTRACTS.md §3.4).
