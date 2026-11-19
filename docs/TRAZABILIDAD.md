@@ -136,6 +136,7 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 | ADR-0016 Cierre del MVP local | [adr/0016](adr/0016-cierre-del-mvp-local.md) | Trivia y lección con eventos; misiones desde el progreso; reportes locales; ranking de muestra; Eco-Datos editorial | Propuesta; en uso |
 | ADR-0017 `refId` por actividad | [adr/0017](adr/0017-refid-por-actividad-en-game-completed.md) | `ProgressEvent.gameActivityCompleted` · `progress_event_test.dart` | Propuesta |
 | ADR-0018 Juegos con actividades | [adr/0018](adr/0018-juegos-como-paginas-con-actividades.md) | `features/games/` · `assets/content/games.json` · `app/game_overlay.json` | Propuesta; en uso |
+| ADR-0019 Lecciones sembradas desde el periódico | [adr/0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md) | Sin código todavía: las lecciones siguen en `FakeLessonRepository` | Propuesta (decide Josué) |
 
 ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3); ADR-0014, para la cirugía de los documentos de contenido (TODOS.md).
 
@@ -189,6 +190,7 @@ ADR-0009 y ADR-0010 quedan reservadas para D1 y D3 (plan §3); ADR-0014, para la
 | 23 | `game_completed` se registra por actividad | Dos actividades del mismo juego compartían ID y la segunda no puntuaba | ADR-0017 · API_CONTRACTS §3.2 | Propuesta |
 | 24 | `Game` es la página de una zona y contiene actividades; los juegos salen de `assets/content/games.json` | El modelo anterior no podía cargar `A5`, `B4` ni `C7` | ADR-0018 · API_CONTRACTS §2.1 · DATA_MODEL | Propuesta |
 | 25 | Algunos textos del sistema se leían en inglés con el lector de pantalla | La app no cargaba las traducciones de Material | `lib/app.dart` (`es_EC`) · `test/app_test.dart` | **Resuelto** (2026-11-19); falta oírlo con TalkBack |
+| 26 | Las lecciones serían una colección sembrada desde el periódico, no una vista sobre `sections[]` (premisa P3 del diseño de estandarización) | La vista ya es la ficha de sector, y `sections[]` no tiene nivel 1 ni preguntas | ADR-0019 | Propuesta (decide Josué) |
 
 ---
 

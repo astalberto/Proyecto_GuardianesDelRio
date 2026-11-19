@@ -54,7 +54,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 
 - [x] **Debe:** rediseñar `Game` para varias actividades. *Hecho y probado ([ADR-0018](adr/0018-juegos-como-paginas-con-actividades.md)); falta la aprobación de los tres.*
 - [x] **Debe:** exportar los juegos a `assets/content/` y sacar su contenido de `fake_game_repository.dart`
-- [ ] **Debería:** decidir el modelo de lecciones, con ADR
+- [ ] **Debería:** decidir el modelo de lecciones, con ADR. *Propuesta en [ADR-0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md); falta la decisión de Josué.*
 - [ ] **Debería:** repetir el recorrido en un Android de gama básica y a 360 de ancho
 
 ### Los tres
@@ -213,9 +213,23 @@ el plan manda.
 
 **Context:** Dueño: Josué (`features/learning`, `features/games`). El argumento a favor de la vista es que `sections[]` ya existe verificado contra las 56 páginas y es más rico que `LessonStep` (trae `comic[]`, `issues[]`, `testimonies[]`). El argumento a favor de la colección es que ya está modelada y que las trivias necesitan preguntas con `correctIndex`, que los sectores no traen. Posible salida intermedia: lecciones como colección, pero **sembradas** desde `sections[]` en vez de escritas a mano.
 
+**Estado (2026-11-19):** propuesta en [ADR-0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md): colección propia, escrita en `firebase/seeds/lessons/`, con el nivel 1 escrito y el nivel 2 tomado de `sections[]` por referencia. Falta la decisión de Josué y la aprobación de los tres.
+
 **Effort:** M
 **Priority:** P1
 **Depends on:** None
+
+### Llevar las lecciones al seed (ADR-0019)
+
+**What:** Pasar las tres lecciones y las ocho preguntas de `FakeLessonRepository` a `firebase/seeds/lessons/`, con referencias `{sectorId, sectionId}`, y exportarlas a `assets/content/` como los juegos.
+
+**Why:** Hoy son contenido escrito a mano en Dart, sin revisión docente ni rastro de la sección del periódico que lo respalda. Además, el backend no puede validar el `refId` de `lesson_completed` ni recalcular la trivia mientras las lecciones no estén en Firestore.
+
+**Context:** Depende de que se apruebe ADR-0019. `export_app_content.py` ya tiene el patrón: overlay, validación y salida en `assets/content/`. Las reglas de `lessons` llevan las tres pruebas de las colecciones editoriales.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** aprobación de ADR-0019
 
 ### `rivers` y `species` como colecciones de primer nivel
 
