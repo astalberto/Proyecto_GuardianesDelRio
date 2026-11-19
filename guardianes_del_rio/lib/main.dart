@@ -9,6 +9,7 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/core_providers.dart';
 import 'core/data/firebase/firebase_options_dev.dart' as dev;
+import 'core/data/firebase/firebase_providers.dart';
 import 'core/error/retry_policy.dart';
 
 Future<void> main() async {
@@ -21,6 +22,7 @@ Future<void> main() async {
   final options = _devFirebaseOptions();
   if (options != null) {
     await Firebase.initializeApp(options: options);
+    await connectFirebaseEmulators();
   }
   final preferences = await SharedPreferences.getInstance();
   runApp(
