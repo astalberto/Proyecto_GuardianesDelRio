@@ -190,13 +190,15 @@ class _SignOutButton extends ConsumerWidget {
   /// internet), lo dice primero (decisión D6).
   static String _leaveMessage({required bool isGuest, required int unsent}) {
     if (unsent > 0) {
-      final pending = unsent == 1
+      final one = unsent == 1;
+      final pending = one
           ? 'Tienes un avance que todavía no se envió'
           : 'Tienes $unsent avances que todavía no se enviaron';
       return isGuest
           ? '$pending porque no hay internet. Si sales ahora como invitado, '
-                'se pierde.'
-          : '$pending porque no hay internet. Se enviará cuando vuelvas a '
+                '${one ? 'se pierde' : 'se pierden'}.'
+          : '$pending porque no hay internet. '
+                '${one ? 'Se enviará' : 'Se enviarán'} cuando vuelvas a '
                 'entrar con tu cuenta en este teléfono.';
     }
     return isGuest

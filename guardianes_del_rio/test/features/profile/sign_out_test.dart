@@ -75,7 +75,7 @@ void main() {
       find.textContaining('Tienes 2 avances que todavía no se enviaron'),
       findsOneWidget,
     );
-    expect(find.textContaining('se pierde'), findsOneWidget);
+    expect(find.textContaining('invitado, se pierden.'), findsOneWidget);
     await tester.tap(find.text('Quedarme'));
     await tester.pumpAndSettle();
     expect(app.location, AppRoutes.profile);
