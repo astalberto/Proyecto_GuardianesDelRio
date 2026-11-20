@@ -12,7 +12,7 @@
 | `domain/entities/` | Entidades transversales: `AppUser`, `River`, `Sector`, `Zone` y `PlayerProgress` (puntos, nivel, racha, `MissionStatus`, `BadgeStatus`) |
 | `domain/events/` | `ProgressEvent` + `ProgressEventType`, con el ID determinista, `EventResult` y `RewardSummary` (lo que ganó una partida, sumando las respuestas del backend): el contrato entre módulos (API_CONTRACTS.md §3) |
 | `domain/repositories/` | Contratos transversales: `RiverRepository`, `SessionRepository` y `ProgressEventRepository` |
-| `data/content/` | `ContentSource` (contrato), `ContentAssets` y `RiverRepositoryImpl`: ríos y sectores empaquetados en `assets/content/` (ADR-0015), o sectores y juegos de Firestore con ese respaldo (ADR-0021) |
+| `data/content/` | `ContentSource` (contrato), `ContentAssets` y `RiverRepositoryImpl`: ríos y sectores empaquetados en `assets/content/` (ADR-0015), o sectores, juegos y lecciones de Firestore con ese respaldo (ADR-0021; las preguntas de cada lección se juntan desde `lessons/{id}/questions`, ADR-0019) |
 | `data/progress/` | `ProgressRules` (lee `gamification.json`) y `SimulatedProgressRepository`: el backend simulado del modo local (ADR-0015) · `ApiProgressEventRepository` y `progress_mapper`: el modo servidor, con `POST /events`, la cola y `progress/{uid}` (ADR-0022) |
 | `data/session/` | `LocalSessionRepository`: invitado local del modo local, la web de desarrollo y las pruebas (ADR-0020) |
 | `data/map/` | `MapboxRiverMap`: el único archivo que importa Mapbox |

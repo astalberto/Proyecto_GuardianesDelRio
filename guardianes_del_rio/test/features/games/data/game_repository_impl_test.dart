@@ -9,7 +9,7 @@ import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/features/games/data/game_mappers.dart';
 import 'package:guardianes_del_rio/features/games/data/repositories/game_repository_impl.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/game.dart';
-import 'package:guardianes_del_rio/features/learning/data/repositories/fake_lesson_repository.dart';
+import 'package:guardianes_del_rio/features/learning/data/repositories/lesson_repository_impl.dart';
 
 final class _FakeBundle extends CachingAssetBundle {
   _FakeBundle(this.text);
@@ -65,7 +65,7 @@ void main() {
     });
 
     test('las trivias apuntan a lecciones que existen', () async {
-      final lessons = FakeLessonRepository(latency: Duration.zero);
+      final lessons = LessonRepositoryImpl(ContentAssets(rootBundle));
       final trivias = [
         for (final activity in await allActivities())
           if (activity.config case final TriviaConfig config) config,
