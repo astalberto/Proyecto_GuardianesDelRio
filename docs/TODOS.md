@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`: los cimientos del sprint de estabilización, más la sesión con Firebase Auth, el contenido desde Firestore, `POST /events` y la firma de fotos.
+> **Última actualización:** 2026-11-20, rama `feature/games-minijuegos`: la Zona de juegos completa ([ADR-0024](adr/0024-minijuegos-jugables-y-adaptaciones.md)). **Antes:** 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`: los cimientos del sprint de estabilización, más la sesión con Firebase Auth, el contenido desde Firestore, `POST /events` y la firma de fotos.
 
 ---
 
@@ -57,6 +57,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [x] **Debe:** exportar los juegos a `assets/content/` y sacar su contenido de `fake_game_repository.dart`
 - [ ] **Debería:** decidir el modelo de lecciones, con ADR. *Propuesta en [ADR-0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md); falta la decisión de Josué.*
 - [ ] **Debería:** repetir el recorrido en un Android de gama básica y a 360 de ancho
+- [x] **Debería:** volver jugables los minijuegos de la Zona de juegos. *Hecho (2026-11-20, rama `feature/games-minijuegos`, [ADR-0024](adr/0024-minijuegos-jugables-y-adaptaciones.md)): las 11 actividades se juegan y emiten `game_completed`. Faltan la revisión docente de las adaptaciones (`app/game_overlay.json`, `play`) y recargar `dev` para que `POST /events` acepte `GDR-limpiador`.*
 
 ### Los tres
 
@@ -82,7 +83,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 | **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F1.4: motor de lecciones con pasos, preguntas y cierre que suma Gotas XP · F2.3: Perfil · sectores y juegos desde Firestore con respaldo empaquetado (rama de cimientos, ADR-0021) | Lecciones en Firestore (ADR-0019) · revisión docente de las lecciones de prueba |
 | **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector · F2.1 y F2.2: trivia y lección emiten eventos reales · `POST /events` real con el motor en el backend y la cola sin conexión (rama de cimientos, ADR-0022) | Confirmar Mapbox en un Android de gama básica · desplegar la API y probar contra `dev` |
 | **5** | 🟡 F2.4: trivia jugable con retroalimentación y resultado · Eco-Datos editorial (sin proveedor, D5) | Proveedor de calidad del agua · mediciones reales |
-| **6** | 🟡 Zona de juegos con la trivia jugable · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes guardados en el teléfono · firma de fotos en el backend, apagada (ADR-0023) | Minijuegos (RF-06 `F2`) · ranking real · `POST /reports`, moderación y la foto en la app · valores de D6 |
+| **6** | 🟡 Zona de juegos completa: 2 trivias, 8 minijuegos del periódico (4 adaptados sin ilustración) y el Limpiador de Ríos, con `game_completed` por actividad (ADR-0024) · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes guardados en el teléfono · firma de fotos en el backend, apagada (ADR-0023) | Revisión docente de las adaptaciones · relatos interactivos · ranking real · `POST /reports`, moderación y la foto en la app · valores de D6 |
 | **7–9** | ⏳ | Según el plan |
 
 ### Definición de hecho del MVP
@@ -95,7 +96,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 - [x] Navegación entre secciones
 - [x] Mapa interactivo confirmado con Mapbox en un teléfono (Pixel 8, TRAZABILIDAD §8.1)
 - [x] Detalle de río y de sector
-- [x] Un juego jugable: la trivia. Los minijuegos del periódico siguen como "Próximamente" (fase 2 de RF-06)
+- [x] Un juego jugable: la trivia. Desde el 2026-11-20 se juegan además los 8 minijuegos del periódico y el Limpiador de Ríos (ADR-0024)
 - [x] Pantalla de resultados: aciertos, revisión de respuestas, Gotas XP antes y ahora, insignias y misiones logradas
 - [x] Progreso básico visible y en movimiento: trivia, lección y misiones lo cambian
 - [x] Perfil básico, con insignias y ranking
@@ -105,7 +106,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 
 ### Siguiente, en orden
 
-Lo inmediato está en el sprint de estabilización, arriba. Cuando se apruebe la rama `feature/sprint-estabilizacion-cimientos`: recargar `dev`, desplegar la API en Render, D3 (registro y consentimiento), `POST /reports` con moderación, D1 para el escáner y la misión de recorrido, y los minijuegos.
+Lo inmediato está en el sprint de estabilización, arriba. Cuando se apruebe la rama `feature/sprint-estabilizacion-cimientos`: recargar `dev`, desplegar la API en Render, D3 (registro y consentimiento), `POST /reports` con moderación, D1 para el escáner y la misión de recorrido, y la revisión docente de los juegos adaptados.
 
 ### Decisiones y configuración nuevas
 
@@ -364,7 +365,9 @@ el plan manda.
 
 **Why:** Si cada actividad puntúa una vez al día, la Zona Sur rinde 6 eventos diarios y la Norte otros 6. Sin topes, el ranking se vuelve una medida de constancia mecánica.
 
-**Context:** Es la decisión D6 del plan (Sprint 6), así que no urge — pero el **namespace** de `refId` hay que fijarlo ahora, porque de él depende poder contar.
+**Context:** Es la decisión D6 del plan (Sprint 6). El **namespace** de `refId` ya está fijado (ADR-0017).
+
+**Estado (2026-11-20):** ahora urge más. Con ADR-0024 se juegan las 11 actividades de la Zona de juegos, y cada una da 30 Gotas XP provisionales una vez al día: hasta 270 diarias solo con los 9 minijuegos, más las trivias. Un tope por día para `game_completed` en `config/gamification` resolvería lo inmediato.
 
 **Effort:** M
 **Priority:** P3

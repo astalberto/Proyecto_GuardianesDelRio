@@ -105,7 +105,7 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **Atributos:** `id`, `name`, `type` (`trivia`|`word_search`|`maze`|`crossword`|`detective`|`catch_trash`), `zone?`, `configJson` (datos del juego: palabras, grilla…), `pointsRule`, `published`.
 - **ID:** slug (`sopa-letras-sur`).
 - **Persistencia:** `games/{gameId}`; el `configJson` permite agregar niveles sin republicar la app (RNF-09).
-- **En el cliente (ADR-0018):** `Game` es la página de una zona y contiene `GameActivity[]`, cada una con su `type` y, si la app usa sus datos, un `GameConfig`: `TriviaConfig(lessonId)` usa las preguntas de esa lección y emite `quiz_completed` con `refId` = `lessonId`; `WordSearchConfig(words, grid)`; `CrosswordConfig(clues)`. `pointsRule` y `published` no llegan al cliente. Código: `features/games/domain/entities/game.dart`.
+- **En el cliente (ADR-0018):** `Game` es la página de una zona y contiene `GameActivity[]`, cada una con su `type` y, si la app usa sus datos, un `GameConfig`: `TriviaConfig(lessonId)` usa las preguntas de esa lección y emite `quiz_completed` con `refId` = `lessonId`; `WordSearchConfig(words, grid)`; `CrosswordConfig(clues)`. Con ADR-0024 se suman `ChoiceRoundsConfig` (detective, encuentra los errores, reto visual), `MatchConfig`, `MazeConfig` y `RiverCleanerConfig`, que salen de `play`. Una actividad sin configuración se muestra como "Próximamente". `GameActivity.difficulty` es `easy` o `medium`. `Game.zone` es opcional solo para las páginas propias de la app (`featured`). `pointsRule` y `published` no llegan al cliente. Código: `features/games/domain/entities/game.dart`; la partida de cada mecánica, en `*_play.dart` de esa carpeta.
 
 ### Progress
 - **Responsabilidad:** estado de avance del usuario.
@@ -219,7 +219,7 @@ Cualquier otra duplicación requiere justificarse aquí vía PR.
 |---|---|---|---|---|
 | `zones/{zoneId}` | `sur`, `centro`, `norte` | `order`, `code`, `name`, `title`, `rivers[]`, `sectorIds[]`, `gameId` | Solo backend/seed | Usuario autenticado |
 | `sectors/{sectorId}` | `A1`…`A4`, `B1`…`B3`, `C1`…`C6` | `zoneId`, `order`, `name`, `headline`, `rivers[]`, `sections[]`, `news[]`, `services` (`coverage`, `proximity[]`, `landmarks[]`), `species[]` (embebidas), `testimonies[]`, `source.pages[]` + campos opcionales por sector | Solo backend/seed | Usuario autenticado |
-| `games/{gameId}` | `A5`, `B4`, `C7` | `zoneId`, `title`, `activities[]` (`type` ∈ quiz, word_search, crossword, true_false, open_questions, maze, spot_the_errors, match_lines, visual_challenge, comic, story, joke, fun_fact; `requiresImage`), `closingPhrase?` | Solo backend/seed | Usuario autenticado |
+| `games/{gameId}` | `A5`, `B4`, `C7` y `GDR` (propio de la app, ADR-0024) | `zoneId` (falta solo si `featured`), `title`, `activities[]` (`type` ∈ quiz, word_search, crossword, true_false, open_questions, maze, spot_the_errors, match_lines, visual_challenge, river_cleaner, comic, story, joke, fun_fact; `requiresImage`), `closingPhrase?` | Solo backend/seed | Usuario autenticado |
 | `content/{docId}` | `home`, `about` | Textos de inicio y créditos del periódico | Solo backend/seed | Usuario autenticado |
 
 Todos los documentos llevan `updatedAt` (timestamp del servidor). `dataQuality` (notas internas de revisión) **nunca se sube**.
@@ -241,7 +241,7 @@ Todos los documentos llevan `updatedAt` (timestamp del servidor). `dataQuality` 
 | Colección | Qué cambia |
 |---|---|
 | `sectors/{sectorId}` | Se sube el mismo documento que genera `export_app_content.build_all()`: textos de nivel 1 y ubicación del overlay, testimonios sin edades y con solo el nombre de pila de los adultos, sin `dataQuality`. Lleva `schemaVersion`. |
-| `games/{gameId}` | Igual: actividades con el texto del overlay y la lección de cada trivia, sin las respuestas de los quizzes del periódico. Lleva `schemaVersion`. |
+| `games/{gameId}` | Igual: actividades con el texto del overlay y la lección de cada trivia, sin las respuestas de los quizzes del periódico. Lleva `schemaVersion` (2 desde ADR-0024). Del overlay se suman `difficulty` (`easy` o `medium`), `play` (los datos jugables de las adaptaciones: `rounds[]` con `prompt`, `mode` ∈ find, color o choose y `options[]` de `text`, `icon` y `correct`; `pairs[]`; `maze[]` con `S`, `G`, `#`, `T` y `.`; o `goal` e `items[]` del Limpiador) e `instructions` cuando reemplaza la del periódico. La página `GDR` (de `app/app_games.json`) va sin `zoneId` y con `featured: true`. |
 | `config/gamification` | Reglas provisionales de Gotas XP (D6): puntos por tipo, niveles, insignias y misiones. Solo lo escribe el seed y solo lo lee el backend. |
 
 La app usa el contenido empaquetado si algún documento no trae el `schemaVersion` esperado. La constante vive en `export_app_content.py`.

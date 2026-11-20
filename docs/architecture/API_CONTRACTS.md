@@ -122,7 +122,7 @@ abstract interface class NotificationRepository {
 | `QuizResult` | `status` (`processed` · `duplicate` · `pending` si quedó en la cola offline), `pointsAwarded`, `totalPoints`, `newBadgeIds`, `completedMissionIds` (respuesta de §3.4) | `features/learning/domain/entities/quiz.dart` |
 | `Zone` | `south` (`sur`) · `center` (`centro`) · `north` (`norte`) | `core/domain/entities/zone.dart` |
 | `Game` | Página de una zona: `id`, `zone`, `title`, `activities`, `closingPhrase?` | `features/games/domain/entities/game.dart` |
-| `GameActivity` | `id` (es el `refId` de `game_completed`), `type` (13 tipos), `title`, `description?`, `subtitle?`, `instructions?`, `requiresImage`, `sensitive`, `config?`: `TriviaConfig(lessonId)` · `WordSearchConfig(words, grid)` · `CrosswordConfig(clues)` | `features/games/domain/entities/game.dart` |
+| `GameActivity` | `id` (es el `refId` de `game_completed`), `type` (13 tipos), `title`, `description?`, `subtitle?`, `instructions?`, `requiresImage`, `sensitive`, `difficulty?`, `config?`: `TriviaConfig(lessonId)` · `WordSearchConfig(words, grid)` · `CrosswordConfig(clues)` · `ChoiceRoundsConfig(rounds)` · `MatchConfig(pairs)` · `MazeConfig(rows)` · `RiverCleanerConfig(goal, items)` (ADR-0024). `Game.zone` es opcional si `featured` | `features/games/domain/entities/game.dart` |
 | `MissionStatus` | Lo publica el backend: `id` (de la vigencia), `cadence` (daily · weekly · special), `title`, `eventType`, `refId?`, `rewardPoints`, `current`, `target`, `completed`, `startsAt`, `endsAt` | `core/domain/entities/player_progress.dart` |
 | `NewReport` / `Report` | `category` (trash · sewage · debris · smell · flood · landslide), `sectorId`, `sectorName`, `description?` (≤ 500); `Report` suma `id`, `createdAt` y `status` (received · in_review · approved · resolved · rejected). Sin GPS ni foto todavía | `features/reports/domain/entities/report.dart` |
 | `Ranking` / `RankingEntry` | `entries[{position, alias, points, isCurrentPlayer}]`, `isSample`; **sin uid** (regla 7). Los empates comparten puesto | `features/gamification/domain/entities/ranking.dart` |
@@ -170,7 +170,7 @@ Reglas:
 | `lesson_completed` | `{}` |
 | `question_answered` | `{ "selectedIndex": 2 }` |
 | `quiz_completed` | `{ "answers": [{"questionId": "...", "selectedIndex": 1}, ...] }` — el backend **recalcula** el score contra Firestore |
-| `game_completed` | `{ "resultRaw": {...} }` — el backend aplica la `pointsRule` del juego con topes |
+| `game_completed` | `{}` en la app (ADR-0024): la partida terminada es el hecho y no se envía puntaje. El backend da los puntos de `config/gamification` (D6) |
 
 ### 3.4 Procesamiento (contrato de comportamiento del backend)
 
