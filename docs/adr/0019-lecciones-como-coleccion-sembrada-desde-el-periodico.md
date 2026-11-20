@@ -1,6 +1,6 @@
 # ADR-0019: Lecciones como colección sembrada desde el periódico
 
-- **Estado:** Propuesta (2026-11-19). Decide Josué, dueño de `learning` y `games`. Cambia el modelo `Lesson` de DATA_MODEL.md, así que necesita la aprobación de los tres. Es solo una decisión: no migra nada todavía.
+- **Estado:** Aceptada por Josué (2026-11-20) e implementada en la rama `feature/learning-lecciones-seed`. Propuesta el 2026-11-19. Cambia el modelo `Lesson` de DATA_MODEL.md, así que falta la aprobación de Cody y Alberto.
 - **Contexto:**
   - El diseño de estandarización del modelo de contenido (premisa P3, 2026-11-17, citada en TODOS.md) dice que una lección es una vista sobre las `sections[]` de un sector y que `lessons/{id}` con `steps[]` escritos a mano no se construye.
   - El código hace lo contrario: `Lesson` trae pasos embebidos (`TextStep` en dos niveles, `ImageStep`, `QuestionBlockStep`) detrás de `LessonRepository`, y `FakeLessonRepository` tiene tres lecciones y ocho preguntas escritas a mano, sin revisión docente. `TriviaConfig(lessonId)` y `quiz_completed` usan el `lessonId` como `refId`, y `rivers.json` y `game_overlay.json` apuntan a esas lecciones.
@@ -21,8 +21,17 @@
     - Las lecciones temáticas cruzan sectores.
     - `lesson_completed` y `quiz_completed` perderían un `refId` propio.
   - **Lecciones escritas a mano, en Dart o en Firestore (lo de hoy):** son una tercera copia del periódico, sin rastro de la fuente ni validación.
+- **Implementación (2026-11-20):**
+  - **Seed:** las tres lecciones y sus ocho preguntas están en `firebase/seeds/lessons/`, un archivo por lección. `FakeLessonRepository` se borró de `lib/`.
+  - **Qué se puede citar:** el periódico no trae todo en los sectores, así que `source` admite tres formas:
+    - una sección de sector: `{sectorId, sectionId, paragraphs?}`. `paragraphs` elige párrafos para que el "Saber más" no sea la sección entera;
+    - la portada: `{page: "home", paragraphs?}`. De ahí salen las seis causas de las inundaciones;
+    - solo en las preguntas, una actividad de juego: `{activityId, questionId?}`, como el quiz de A5 o el verdadero o falso de C7.
+  - **Nivel 1:** de 2 a 4 frases de hasta 16 palabras.
+  - **Paso de preguntas:** se llama `question_block`, como en DATA_MODEL.
+  - **App:** las lee `LessonRepositoryImpl` desde el `ContentSource`, igual que los juegos: lo empaquetado (`assets/content/lessons.json`) o Firestore, donde las preguntas viven en `lessons/{id}/questions`.
+  - **Reglas:** `lessons` y su subcolección tienen sus reglas y las tres pruebas de las colecciones editoriales.
 - **Consecuencias:**
-  - Queda un TODO: llevar las tres lecciones y las ocho preguntas de `FakeLessonRepository` a `firebase/seeds/lessons/`, con el exportador (Josué, Sprint 3: F1.4 y F1.5).
-  - `lessons` necesitará sus reglas en `firestore.rules`, con las tres pruebas de las colecciones editoriales.
+  - El "Saber más" pasa a ser el texto del periódico, de 33 a 95 palabras por paso. Antes era un resumen escrito a mano.
   - Entra en ADR-0014 y en la reescritura de DATA_MODEL: cada paso de `Lesson` y cada `Question` ganan su `source`.
   - Con las lecciones en Firestore, el backend podrá validar el `refId` de `lesson_completed` y `quiz_completed` y recalcular el puntaje de la trivia, algo que hoy no puede (ADR-0022).

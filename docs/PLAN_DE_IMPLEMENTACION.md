@@ -178,6 +178,8 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
   Todo se probó contra el Emulator Suite ([TRAZABILIDAD.md](TRAZABILIDAD.md) §8.4).
 - **Pendiente:** rotar las claves, proteger `main`, CI y `CODEOWNERS`, recargar `dev`, D3 y D10.
 
+**Avance (2026-11-20):** Josué decidió el modelo de lecciones: aceptó ADR-0019 y quedó implementada en la rama `feature/learning-lecciones-seed`, encima de la de juegos. Falta la aprobación de Cody y Alberto. Repetir el recorrido en un Android de gama básica sigue pendiente.
+
 ### Sprint 1 — Cimientos: repositorio, diseño y contratos (F0.1 · F0.2 · F0.4)
 
 **Objetivo:** cualquier integrante clona, compila y ve el sistema de diseño; cada módulo tiene sus contratos con datos falsos.
@@ -233,6 +235,12 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 - **Seed:** sube los documentos con la forma de la app.
 - **Lecciones:** siguen en el fake (ADR-0019).
 
+**Avance (2026-11-20), rama `feature/learning-lecciones-seed` (ADR-0019):** F1.4 tiene sus lecciones en Firestore.
+- **Seed:** las 3 lecciones y sus 8 preguntas salen de `firebase/seeds/lessons/`, sin contenido en Dart.
+- **"Saber más":** cada paso cita la sección del periódico que lo respalda, y su texto es ese.
+- **Lectura:** la app las lee del contenido empaquetado o de Firestore, como los sectores y los juegos.
+- **Falta:** la revisión docente del nivel 1 y las preguntas, y recargar `dev`.
+
 ### Sprint 4 — Contenido II: mapa, fichas y puntos (F1.2 · F1.3 · F1.5 · F2.1 · F2.2)
 
 | Quién | Historia | Tareas |
@@ -250,6 +258,8 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
   - El motor es un pliegue: unas 2 lecturas por evento.
 - **F2.1:** la app envía los eventos por la API, con una `EventQueue` por usuario.
 - **Paridad:** los casos de `progress_cases.json` prueban que el motor del backend y el simulado coinciden.
+
+**Avance (2026-11-20), F1.5 parcial (ADR-0019):** las lecciones y sus preguntas se cargan desde JSON con el script (`export_app_content.py` y `seed_firestore.py`), que valida referencias y frases antes de subir. Falta `POST /admin/content/*`, y que el backend valide el `refId` de las lecciones.
 - **Falta:**
   - desplegar la API
   - validar el `refId` de las lecciones

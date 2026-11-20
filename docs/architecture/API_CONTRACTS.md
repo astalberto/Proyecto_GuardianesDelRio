@@ -103,7 +103,7 @@ abstract interface class NotificationRepository {
 
 | Contrato | Implementación hoy | Archivo (en `lib/`) |
 |---|---|---|
-| `LessonRepository` | `FakeLessonRepository` (lecciones del periódico, sin revisión docente) | `features/learning/data/repositories/` |
+| `LessonRepository` | `LessonRepositoryImpl`: lee las lecciones del `ContentSource`, de `assets/content/lessons.json` o de Firestore, con las preguntas en `lessons/{id}/questions` (ADR-0019). Esperan revisión docente | `features/learning/data/repositories/lesson_repository_impl.dart` |
 | `QuizRepository` | `QuizRepositoryImpl`: emite `quiz_completed` por `ProgressEventRepository` | `features/learning/data/repositories/quiz_repository_impl.dart` |
 | `GameRepository` | `GameRepositoryImpl`: lee `assets/content/games.json` (ADR-0018) | `features/games/data/repositories/` |
 | `ProgressEventRepository` | `SimulatedProgressRepository` en el modo local (ADR-0015); *propuesta (ADR-0022):* `ApiProgressEventRepository`, que envía por `POST /events` y escucha `progress/{uid}` cuando hay API | `core/data/progress/` |
