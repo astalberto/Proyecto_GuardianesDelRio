@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/question.dart';
 import '../../domain/entities/quiz.dart';
-import '../../domain/entities/reward_summary.dart';
+import '../../domain/entities/quiz_rewards.dart';
+import '../../../../core/domain/events/reward_summary.dart';
 import '../../learning_providers.dart';
 
 /// Estado de una trivia en curso. Las respuestas se corrigen al instante con

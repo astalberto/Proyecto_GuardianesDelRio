@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/lesson.dart';
 import '../../domain/entities/question.dart';
-import '../../domain/entities/reward_summary.dart';
+import '../../../../core/domain/events/reward_summary.dart';
 import '../../domain/usecases/get_lesson_usecase.dart';
 import '../../learning_providers.dart';
 

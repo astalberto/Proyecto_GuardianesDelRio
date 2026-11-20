@@ -1,7 +1,6 @@
-import '../../../../core/domain/events/event_result.dart';
-import 'quiz.dart';
+import 'event_result.dart';
 
-/// Lo que ganó el jugador en una partida (trivia o lección), sumando las
+/// Lo que ganó el jugador en una partida (trivia, lección o minijuego), sumando las
 /// respuestas del backend a cada evento. No calcula puntos: solo junta lo que
 /// el servidor ya decidió (regla 5).
 final class RewardSummary {
@@ -27,21 +26,16 @@ final class RewardSummary {
   /// Gotas XP ganadas en esta partida (0 si todo era repetido).
   int get earned => (pointsAfter ?? 0) - (pointsBefore ?? 0);
 
-  RewardSummary addEvent(EventResult result) => _add(
+  RewardSummary addEvent(EventResult result) => add(
     pointsAwarded: result.pointsAwarded,
     totalPoints: result.totalPoints,
     newBadgeIds: result.newBadgeIds,
     completedMissionIds: result.completedMissionIds,
   );
 
-  RewardSummary addQuiz(QuizResult result) => _add(
-    pointsAwarded: result.pointsAwarded,
-    totalPoints: result.totalPoints,
-    newBadgeIds: result.newBadgeIds,
-    completedMissionIds: result.completedMissionIds,
-  );
-
-  RewardSummary _add({
+  /// Suma una respuesta del backend que no llega como [EventResult] (por
+  /// ejemplo, la de una trivia).
+  RewardSummary add({
     required int pointsAwarded,
     required int totalPoints,
     required List<String> newBadgeIds,

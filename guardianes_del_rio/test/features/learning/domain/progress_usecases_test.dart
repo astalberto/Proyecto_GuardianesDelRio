@@ -7,7 +7,8 @@ import 'package:guardianes_del_rio/features/learning/data/repositories/fake_less
 import 'package:guardianes_del_rio/features/learning/domain/entities/lesson.dart';
 import 'package:guardianes_del_rio/features/learning/domain/entities/question.dart';
 import 'package:guardianes_del_rio/features/learning/domain/entities/quiz.dart';
-import 'package:guardianes_del_rio/features/learning/domain/entities/reward_summary.dart';
+import 'package:guardianes_del_rio/core/domain/events/reward_summary.dart';
+import 'package:guardianes_del_rio/features/learning/domain/entities/quiz_rewards.dart';
 import 'package:guardianes_del_rio/features/learning/domain/repositories/lesson_repository.dart';
 import 'package:guardianes_del_rio/features/learning/domain/usecases/get_quiz_usecase.dart';
 import 'package:guardianes_del_rio/features/learning/domain/usecases/progress_usecases.dart';
