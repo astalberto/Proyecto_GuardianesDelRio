@@ -14,7 +14,9 @@ Además de copiar, protege a los lectores:
   rango de edad (CLAUDE.md, regla 7);
 - deja solo el nombre de pila de las personas adultas;
 - marca los testimonios y las actividades sensibles, que no se muestran en el nivel 1 (plan §2.2);
-- de los juegos exporta solo lo que la app usa: nunca las respuestas de los quizzes del periódico.
+- de los juegos exporta solo lo que la app usa: nunca las respuestas de los quizzes del periódico;
+- arma el "Saber más" de cada lección con el texto del periódico que cita, sin copiarlo a mano
+  (firebase/seeds/lessons/, ADR-0019).
 """
 
 from __future__ import annotations
@@ -59,9 +61,26 @@ ROUND_MODES = {"find", "color", "choose"}
 DIFFICULTIES = {"easy", "medium"}
 READING_TYPES = {"comic", "story", "joke", "fun_fact"}
 MINOR_AGE_RANGES = {"child", "teen"}
+LESSON_DIFFICULTIES = {"easy", "medium", "hard"}
+QUESTION_TYPES = {"multiple_choice", "true_false"}
+QUESTION_FIELDS = (
+    "id",
+    "type",
+    "text",
+    "options",
+    "correctIndex",
+    "feedbackCorrect",
+    "feedbackWrong",
+    "difficulty",
+    "tags",
+    "source",
+)
+# Páginas del periódico fuera de los sectores que una lección puede citar (ADR-0019).
+PAGES = ("home",)
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 Json = dict[str, Any]
 
-# Forma del contenido de la app (sectores y juegos). Va en cada documento, en el
+# Forma del contenido de la app (sectores, juegos y lecciones). Va en cada documento, en el
 # contenido empaquetado y en Firestore: la app solo confía en Firestore si coincide
 # con lo empaquetado (ADR-0021). Súbela cuando cambie la forma.
 SCHEMA_VERSION = 2
@@ -237,6 +256,66 @@ def build_app_game(raw: Json) -> Json:
     }
 
 
+def content_library(raw_sectors: list[Json], home: Json, raw_games: list[Json]) -> Json:
+    """Lo que una lección puede citar del periódico: secciones, portada y actividades (ADR-0019)."""
+    return {
+        "sections": {
+            (sector["id"], section["id"]): section.get("paragraphs", [])
+            for sector in raw_sectors
+            for section in sector.get("sections", [])
+        },
+        "pages": {"home": home.get("paragraphs", [])},
+        "activities": {activity["id"]: activity for game in raw_games for activity in game["activities"]},
+    }
+
+
+def _cited_paragraphs(source: Any, library: Json) -> list[str] | None:
+    """Los párrafos que cita una sección de sector o una página, o None si no existen."""
+    if not isinstance(source, dict):
+        return None
+    if "sectorId" in source:
+        paragraphs = library["sections"].get((source["sectorId"], source.get("sectionId")))
+    elif "page" in source:
+        paragraphs = library["pages"].get(source["page"])
+    else:
+        return None
+    if not paragraphs:
+        return None
+    chosen = source.get("paragraphs")
+    if chosen is None:
+        return paragraphs
+    in_range = all(isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(paragraphs) for i in chosen)
+    return [paragraphs[i] for i in chosen] if isinstance(chosen, list) and chosen and in_range else None
+
+
+def build_step(raw: Json, library: Json) -> Json:
+    kind = raw.get("type")
+    if kind == "text":
+        step: Json = {"type": "text", "text": raw.get("text"), "source": raw.get("source")}
+        # El nivel 2 ("Saber más") es el texto del periódico: no se copia a mano (ADR-0019).
+        paragraphs = _cited_paragraphs(raw.get("source"), library)
+        if paragraphs:
+            step["moreInfo"] = "\n\n".join(paragraphs)
+        return step
+    if kind == "image":
+        return {"type": "image", "imageUrl": raw.get("imageUrl"), "altText": raw.get("altText")}
+    return {"type": kind, "questionIds": raw.get("questionIds")}
+
+
+def build_lesson(raw: Json, library: Json) -> Json:
+    lesson: Json = {"id": raw["id"], "schemaVersion": SCHEMA_VERSION, "title": raw["title"]}
+    for field in ("riverId", "sectorId"):
+        if raw.get(field):
+            lesson[field] = raw[field]
+    lesson["difficulty"] = raw.get("difficulty")
+    lesson["order"] = raw.get("order")
+    lesson["steps"] = [build_step(step, library) for step in raw.get("steps", [])]
+    lesson["questions"] = [
+        {field: question[field] for field in QUESTION_FIELDS if field in question} for question in raw.get("questions", [])
+    ]
+    return lesson
+
+
 def build_all(seeds: Path | None = None) -> dict[str, Any]:
     """Arma el contenido de la app desde la carpeta del seed (por defecto, firebase/seeds/)."""
     seeds = seeds or SEEDS
@@ -256,11 +335,19 @@ def build_all(seeds: Path | None = None) -> dict[str, Any]:
     game_overlay = {k: v for k, v in load_json(app_seeds / "game_overlay.json").items() if not k.startswith("_")}
     app_games_path = app_seeds / "app_games.json"
     app_games = load_json(app_games_path)["games"] if app_games_path.exists() else []
+    raw_games = load_json(seeds / "games.json")
+    home_path = seeds / "home.json"
+    library = content_library(raw_sectors, load_json(home_path) if home_path.exists() else {}, raw_games)
+    raw_lessons = [load_json(path) for path in sorted((seeds / "lessons").glob("*.json"))]
     return {
         "games.json": [
-            *(build_game(game, game_overlay) for game in load_json(seeds / "games.json")),
+            *(build_game(game, game_overlay) for game in raw_games),
             *(build_app_game(game) for game in app_games),
         ],
+        "lessons.json": sorted(
+            (build_lesson(raw, library) for raw in raw_lessons),
+            key=lambda lesson: (lesson["order"] if isinstance(lesson["order"], int) else 0, lesson["id"]),
+        ),
         "sectors.json": sectors,
         "rivers.json": {"attribution": geometry["attribution"], "rivers": rivers},
         "gamification.json": gamification,
@@ -366,6 +453,133 @@ def _maze_problems(rows: Any) -> list[str]:
     return [] if goals[0] in seen else ["el laberinto no tiene salida de S a G"]
 
 
+def validate_lessons(
+    lessons: list[Json],
+    library: Json,
+    *,
+    river_ids: set[str],
+    trivia_lessons: dict[str, str],
+    river_lessons: dict[str, str],
+) -> list[str]:
+    """Que cada lección se pueda mostrar y que cite al periódico (ADR-0019).
+
+    `trivia_lessons` y `river_lessons` dicen qué lección pide cada trivia (por su
+    actividad) y cada río: tienen que existir, y la de una trivia, tener preguntas.
+    """
+    errors: list[str] = []
+    sector_ids = {sector_id for sector_id, _ in library["sections"]}
+    by_id: dict[str, Json] = {}
+    orders: set[Any] = set()
+    for lesson in lessons:
+        lesson_id = lesson["id"]
+        if lesson_id in by_id:
+            errors.append(f"{lesson_id}: ID de lección repetido")
+        by_id[lesson_id] = lesson
+        if "/" in lesson_id or not lesson_id.strip():
+            errors.append(f"{lesson_id!r}: el ID de una lección no puede estar vacío ni llevar «/»")
+        if lesson["difficulty"] not in LESSON_DIFFICULTIES:
+            errors.append(f"{lesson_id}: dificultad desconocida «{lesson['difficulty']}»")
+        order = lesson["order"]
+        if not isinstance(order, int) or isinstance(order, bool):
+            errors.append(f"{lesson_id}: «order» debe ser un número entero")
+        elif order in orders:
+            errors.append(f"{lesson_id}: otra lección ya tiene el orden {order}")
+        orders.add(order)
+        if lesson.get("riverId") and lesson["riverId"] not in river_ids:
+            errors.append(f"{lesson_id}: el río {lesson['riverId']} no existe")
+        if lesson.get("sectorId") and lesson["sectorId"] not in sector_ids:
+            errors.append(f"{lesson_id}: el sector {lesson['sectorId']} no existe")
+        errors += [f"{lesson_id}: {problem}" for problem in _lesson_problems(lesson, library)]
+    for activity_id, lesson_id in sorted(trivia_lessons.items()):
+        if lesson_id not in by_id:
+            errors.append(f"app/game_overlay.json: la trivia {activity_id} pide la lección {lesson_id}, que no existe")
+        elif not by_id[lesson_id]["questions"]:
+            errors.append(f"app/game_overlay.json: la trivia {activity_id} pide la lección {lesson_id}, que no tiene preguntas")
+    for river_id, lesson_id in sorted(river_lessons.items()):
+        if lesson_id not in by_id:
+            errors.append(f"app/rivers.json: el río {river_id} pide la lección {lesson_id}, que no existe")
+    return errors
+
+
+def _lesson_problems(lesson: Json, library: Json) -> list[str]:
+    problems: list[str] = []
+    questions = {question.get("id"): question for question in lesson["questions"]}
+    if len(questions) != len(lesson["questions"]):
+        problems.append("dos preguntas tienen el mismo «id»")
+    if not lesson["steps"]:
+        problems.append("necesita al menos un paso")
+    used: set[str] = set()
+    for i, step in enumerate(lesson["steps"], start=1):
+        kind = step["type"]
+        if kind == "text":
+            problems += [f"paso {i}: {problem}" for problem in _level_one_problems(step["text"])]
+            if "moreInfo" not in step:
+                problems.append(f"paso {i}: su «source» no cita una sección ni una página del periódico que exista")
+        elif kind == "image":
+            if not step["imageUrl"] or not step["altText"]:
+                problems.append(f"paso {i}: una imagen necesita «imageUrl» y «altText»")
+        elif kind == "question_block":
+            ids = step["questionIds"]
+            if not isinstance(ids, list) or not ids:
+                problems.append(f"paso {i}: «questionIds» debe ser una lista con al menos una pregunta")
+                continue
+            for question_id in ids:
+                if question_id not in questions:
+                    problems.append(f"paso {i}: la pregunta {question_id} no existe en la lección")
+                used.add(question_id)
+        else:
+            problems.append(f"paso {i}: tipo desconocido «{kind}»")
+    for question_id, question in questions.items():
+        if question_id not in used:
+            problems.append(f"la pregunta {question_id} no aparece en ningún paso")
+        problems += [f"{question_id}: {problem}" for problem in _question_problems(question, library)]
+    return problems
+
+
+def _level_one_problems(text: Any) -> list[str]:
+    """Nivel 1 de lectura: de 2 a 4 frases de hasta 16 palabras (plan §2.2)."""
+    if not isinstance(text, str) or not text.strip():
+        return ["falta «text»"]
+    sentences = [sentence for sentence in SENTENCE_END.split(text.strip()) if sentence]
+    problems = [] if 2 <= len(sentences) <= 4 else [f"el nivel 1 lleva de 2 a 4 frases, no {len(sentences)}"]
+    problems += [f"frase de nivel 1 demasiado larga: {s}" for s in sentences if len(s.split()) > 16]
+    return problems
+
+
+def _question_problems(question: Json, library: Json) -> list[str]:
+    problems: list[str] = []
+    options = question.get("options")
+    if question.get("type") not in QUESTION_TYPES:
+        problems.append(f"tipo desconocido «{question.get('type')}»")
+    if not question.get("text"):
+        problems.append("falta «text»")
+    if not isinstance(options, list) or not 2 <= len(options) <= 4 or not all(isinstance(o, str) and o for o in options):
+        problems.append("«options» debe tener de 2 a 4 textos")
+    elif question.get("type") == "true_false" and len(options) != 2:
+        problems.append("un verdadero o falso lleva exactamente 2 opciones")
+    else:
+        correct = question.get("correctIndex")
+        if not isinstance(correct, int) or isinstance(correct, bool) or not 0 <= correct < len(options):
+            problems.append("«correctIndex» no señala ninguna opción")
+    if not question.get("feedbackCorrect") or not question.get("feedbackWrong"):
+        problems.append("necesita «feedbackCorrect» y «feedbackWrong»")
+    if question.get("difficulty") not in LESSON_DIFFICULTIES:
+        problems.append(f"dificultad desconocida «{question.get('difficulty')}»")
+    if not _question_source_exists(question.get("source"), library):
+        problems.append("su «source» no cita una sección, una página ni una actividad del periódico que exista")
+    return problems
+
+
+def _question_source_exists(source: Any, library: Json) -> bool:
+    if isinstance(source, dict) and "activityId" in source:
+        activity = library["activities"].get(source["activityId"])
+        if activity is None:
+            return False
+        question_id = source.get("questionId")
+        return question_id is None or any(q.get("id") == question_id for q in activity.get("questions", []))
+    return _cited_paragraphs(source, library) is not None
+
+
 def validate_minors(raw_sectors: list[Json]) -> list[str]:
     """El seed solo admite alias y rango de edad para las personas menores de edad."""
     errors: list[str] = []
@@ -385,7 +599,24 @@ def validate_minors(raw_sectors: list[Json]) -> list[str]:
 def validate(content: dict[str, Any], seeds: Path | None = None) -> list[str]:
     seeds = seeds or SEEDS
     raw_sectors = [load_json(path) for path in sorted((seeds / "sectors").glob("*.json"))]
-    errors: list[str] = [*validate_games(content["games.json"], seeds), *validate_minors(raw_sectors)]
+    library = content_library(raw_sectors, load_json(seeds / "home.json"), load_json(seeds / "games.json"))
+    rivers = content["rivers.json"]["rivers"]
+    errors: list[str] = [
+        *validate_games(content["games.json"], seeds),
+        *validate_minors(raw_sectors),
+        *validate_lessons(
+            content["lessons.json"],
+            library,
+            river_ids={river["id"] for river in rivers},
+            trivia_lessons={
+                activity["id"]: activity["lessonId"]
+                for game in content["games.json"]
+                for activity in game["activities"]
+                if activity.get("lessonId")
+            },
+            river_lessons={river["id"]: river["lessonId"] for river in rivers if river.get("lessonId")},
+        ),
+    ]
     if "dataQuality" in json.dumps(content, ensure_ascii=False):
         errors.append("El contenido de la app no puede incluir «dataQuality»")
     for sector in content["sectors.json"]:

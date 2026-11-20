@@ -20,6 +20,12 @@ const EDITORIAL = [
   { collection: 'sectors', id: 'A1', data: { id: 'A1', zoneId: 'sur' } },
   { collection: 'games', id: 'A5', data: { id: 'A5', zoneId: 'sur' } },
   { collection: 'content', id: 'home', data: { title: 'Inicio' } },
+  { collection: 'lessons', id: 'leccion-a', data: { id: 'leccion-a', title: 'El parque' } },
+  {
+    collection: 'lessons/leccion-a/questions',
+    id: 'q-1',
+    data: { id: 'q-1', correctIndex: 1 },
+  },
 ];
 
 before(async () => {

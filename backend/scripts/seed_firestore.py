@@ -15,9 +15,10 @@ Uso:
 Es idempotente: cada documento tiene un ID fijo (A1, sur, home…) y se escribe con set(),
 así que correrlo varias veces sobrescribe en lugar de duplicar.
 
-`sectors` y `games` se suben con la forma de la app, la misma que genera
+`sectors`, `games` y `lessons` se suben con la forma de la app, la misma que genera
 export_app_content.py: con la privacidad aplicada, los textos de nivel 1 y
-`schemaVersion`. También sube `config/gamification`, las reglas provisionales de Gotas
+`schemaVersion`. Las preguntas de cada lección van en `lessons/{id}/questions`
+(ADR-0019). También sube `config/gamification`, las reglas provisionales de Gotas
 XP que lee el backend. `zones` y `content` van tal cual (ADR-0021).
 """
 
@@ -121,7 +122,7 @@ def build_documents(seed_dir: Path, include_review: bool = False) -> list[tuple[
 
 
 def app_documents(seed_dir: Path, raw_docs: list[tuple[str, str, dict]]) -> tuple[list[tuple[str, str, dict]], list[str]]:
-    """Cambia `sectors` y `games` por su forma de la app y suma `config/gamification` (ADR-0021).
+    """Cambia `sectors` y `games` por su forma de la app y suma `lessons` y `config/gamification` (ADR-0021).
 
     Devuelve los documentos a subir y los errores de export_app_content.validate()
     (privacidad, juegos, ubicaciones). Lanza `export.ContentError` si un archivo de
@@ -132,6 +133,10 @@ def app_documents(seed_dir: Path, raw_docs: list[tuple[str, str, dict]]) -> tupl
     docs = [doc for doc in raw_docs if doc[0] not in ("sectors", "games")]
     docs += [("sectors", sector["id"], sector) for sector in content["sectors.json"]]
     docs += [("games", game["id"], game) for game in content["games.json"]]
+    # Lecciones (ADR-0019): el documento sin sus preguntas, que van en lessons/{id}/questions.
+    for lesson in content["lessons.json"]:
+        docs.append(("lessons", lesson["id"], {k: v for k, v in lesson.items() if k != "questions"}))
+        docs += [(f"lessons/{lesson['id']}/questions", q["id"], q) for q in lesson["questions"]]
     docs.append(("config", "gamification", content["gamification.json"]))
     return docs, errors
 

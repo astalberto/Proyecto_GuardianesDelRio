@@ -1,0 +1,33 @@
+{
+  "id": "leccion-inundaciones-1",
+  "title": "¿Por qué se inundan las calles de Loja?",
+  "difficulty": "medium",
+  "order": 3,
+  "steps": [
+    {
+      "type": "text",
+      "text": "Loja creció mucho en pocos años. Ahora hay más casas, calles y carros cerca de los ríos. Por eso el agua de lluvia tiene menos espacio para correr.",
+      "source": { "page": "home", "paragraphs": [1] }
+    },
+    {
+      "type": "text",
+      "text": "La basura en el río tapa su camino. Cuando llueve, el agua se desborda más rápido. Si no botas basura, ayudas a que el río fluya.",
+      "source": { "sectorId": "B2", "sectionId": "efecto-represa" }
+    },
+    { "type": "question_block", "questionIds": ["q-desborde"] }
+  ],
+  "questions": [
+    {
+      "id": "q-desborde",
+      "type": "multiple_choice",
+      "text": "¿Qué hace que el río se desborde más rápido cuando llueve?",
+      "options": ["La basura que tapa su camino", "Los árboles de la orilla", "Los pájaros del parque"],
+      "correctIndex": 0,
+      "feedbackCorrect": "¡Muy bien! Sin basura, el agua corre mejor.",
+      "feedbackWrong": "¡Casi! Piensa en lo que tapa el camino del agua.",
+      "difficulty": "medium",
+      "tags": [],
+      "source": { "sectorId": "B2", "sectionId": "efecto-represa" }
+    }
+  ]
+}

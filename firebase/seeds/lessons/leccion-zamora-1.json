@@ -1,0 +1,76 @@
+{
+  "id": "leccion-zamora-1",
+  "title": "El río Zamora y el Parque Jipiro",
+  "riverId": "zamora",
+  "sectorId": "C1",
+  "difficulty": "easy",
+  "order": 2,
+  "steps": [
+    {
+      "type": "text",
+      "text": "El Parque Jipiro está en el norte de Loja. Lo cruza el río Jipiro, que llega hasta el río Zamora. El Zamora es el río más grande del valle.",
+      "source": { "sectorId": "C1", "sectionId": "riesgo-inundacion", "paragraphs": [0] }
+    },
+    {
+      "type": "text",
+      "text": "En el parque crecen árboles nativos: guayacán, cedro y aliso. Dan sombra y casa a muchas aves.",
+      "source": { "sectorId": "C1", "sectionId": "entorno-vivo" }
+    },
+    {
+      "type": "text",
+      "text": "Las plantas de la orilla protegen al río. Tú también puedes ayudar: no botes basura y cuida los árboles.",
+      "source": { "sectorId": "C2", "sectionId": "horizontes-verdes", "paragraphs": [0] }
+    },
+    { "type": "question_block", "questionIds": ["q-jipiro-llega", "q-rio-cuidado", "q-vegetacion", "q-responsables"] }
+  ],
+  "questions": [
+    {
+      "id": "q-jipiro-llega",
+      "type": "multiple_choice",
+      "text": "¿A qué río llega el río Jipiro?",
+      "options": ["Al río Malacatos", "Al río Zamora", "Al río Catamayo"],
+      "correctIndex": 1,
+      "feedbackCorrect": "¡Muy bien! El Jipiro llega al Zamora, el más grande.",
+      "feedbackWrong": "¡Casi! Es el río más grande del valle de Loja.",
+      "difficulty": "easy",
+      "tags": ["zamora", "jipiro", "C1"],
+      "source": { "sectorId": "C1", "sectionId": "riesgo-inundacion", "paragraphs": [0] }
+    },
+    {
+      "id": "q-rio-cuidado",
+      "type": "true_false",
+      "text": "El río no necesita cuidado humano.",
+      "options": ["Verdadero", "Falso"],
+      "correctIndex": 1,
+      "feedbackCorrect": "¡Exacto! El río necesita que todos lo cuidemos.",
+      "feedbackWrong": "¡Casi! El río sí necesita nuestro cuidado.",
+      "difficulty": "easy",
+      "tags": ["zamora"],
+      "source": { "activityId": "C7-true-false" }
+    },
+    {
+      "id": "q-vegetacion",
+      "type": "true_false",
+      "text": "La vegetación ayuda a proteger el río.",
+      "options": ["Verdadero", "Falso"],
+      "correctIndex": 0,
+      "feedbackCorrect": "¡Exacto! Las plantas de la orilla lo protegen.",
+      "feedbackWrong": "¡Casi! Las plantas de la orilla sí protegen al río.",
+      "difficulty": "easy",
+      "tags": ["zamora"],
+      "source": { "activityId": "C7-true-false" }
+    },
+    {
+      "id": "q-responsables",
+      "type": "true_false",
+      "text": "Todos somos responsables de cuidar el río.",
+      "options": ["Verdadero", "Falso"],
+      "correctIndex": 0,
+      "feedbackCorrect": "¡Exacto! Tú también eres guardián del río.",
+      "feedbackWrong": "¡Casi! Cuidar el río es tarea de todos, también tuya.",
+      "difficulty": "easy",
+      "tags": ["zamora"],
+      "source": { "activityId": "C7-true-false" }
+    }
+  ]
+}
