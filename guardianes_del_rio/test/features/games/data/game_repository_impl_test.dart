@@ -40,12 +40,13 @@ void main() {
       for (final game in await repository.getGames()) ...game.activities,
     ];
 
-    test('trae 3 páginas con sus 14 actividades', () async {
+    test('trae las 3 páginas del periódico y la de la app', () async {
       final games = await repository.getGames();
 
-      expect(games.map((game) => game.id), ['A5', 'B4', 'C7']);
-      expect(games.map((game) => game.zone), Zone.values);
-      expect(games.map((game) => game.activities.length), [6, 2, 6]);
+      expect(games.map((game) => game.id), ['A5', 'B4', 'C7', 'GDR']);
+      expect(games.map((game) => game.zone), [...Zone.values, null]);
+      expect(games.map((game) => game.activities.length), [6, 2, 6, 1]);
+      expect(games.last.featured, isTrue);
     });
 
     test('cada actividad sirve como refId de game_completed', () async {
@@ -83,8 +84,8 @@ void main() {
       final games = await repository.getGames();
       final hub = [for (final game in games) ...game.hubActivities];
 
-      expect(hub, hasLength(10));
-      expect(hub.where((activity) => activity.isPlayable), hasLength(2));
+      expect(hub, hasLength(11));
+      expect(hub.every((activity) => activity.isPlayable), isTrue);
       for (final activity in hub) {
         expect(activity.type.isGame, isTrue, reason: activity.id);
         expect(activity.description, isNotEmpty, reason: activity.id);
@@ -150,6 +151,56 @@ void main() {
 
       expect(activity.isPlayable, isTrue);
       expect((activity.config! as TriviaConfig).lessonId, 'leccion-1');
+    });
+
+    test(
+      'la adaptación (play) vuelve jugable una actividad con ilustración',
+      () {
+        final activity = gameFromJson(
+          doc({
+            'type': 'maze',
+            'requiresImage': true,
+            'difficulty': 'easy',
+            'play': {
+              'maze': ['S.G'],
+              'startLabel': 'Lluvia',
+              'goalLabel': 'Río',
+              'blockLabel': 'Basura',
+            },
+          }),
+        ).activities.single;
+
+        expect(activity.isPlayable, isTrue);
+        expect(activity.difficulty, GameDifficulty.easy);
+        expect((activity.config! as MazeConfig).rows, ['S.G']);
+      },
+    );
+
+    test('un juego sin zona se lee como destacado', () {
+      final game = gameFromJson({
+        'id': 'GDR',
+        'title': 'Propios',
+        'featured': true,
+        'activities': [
+          {
+            'id': 'GDR-limpiador',
+            'type': 'river_cleaner',
+            'title': 'Limpiador',
+            'play': {
+              'goal': 2,
+              'items': [
+                {'name': 'Botella', 'icon': 'bottle', 'trash': true},
+                {'name': 'Pez', 'icon': 'fish', 'trash': false},
+              ],
+            },
+          },
+        ],
+      });
+
+      expect(game.zone, isNull);
+      expect(game.featured, isTrue);
+      final config = game.activities.single.config! as RiverCleanerConfig;
+      expect(config.items.map((item) => item.isTrash), [true, false]);
     });
 
     test('una actividad sin datos propios no se puede jugar', () {
