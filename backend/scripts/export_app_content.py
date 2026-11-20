@@ -50,7 +50,13 @@ GAME_TYPES = {
     "spot_the_errors",
     "match_lines",
     "visual_challenge",
+    "river_cleaner",
 }
+# Actividades que se juegan con una adaptación escrita en el overlay (`play`), porque en el
+# periódico dependen de una ilustración o de respuestas abiertas (ADR-0024).
+PLAY_TYPES = {"open_questions", "maze", "spot_the_errors", "match_lines", "visual_challenge", "river_cleaner"}
+ROUND_MODES = {"find", "color", "choose"}
+DIFFICULTIES = {"easy", "medium"}
 READING_TYPES = {"comic", "story", "joke", "fun_fact"}
 MINOR_AGE_RANGES = {"child", "teen"}
 Json = dict[str, Any]
@@ -58,7 +64,7 @@ Json = dict[str, Any]
 # Forma del contenido de la app (sectores y juegos). Va en cada documento, en el
 # contenido empaquetado y en Firestore: la app solo confía en Firestore si coincide
 # con lo empaquetado (ADR-0021). Súbela cuando cambie la forma.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 class ContentError(Exception):
@@ -187,7 +193,10 @@ def build_activity(raw: Json, overlay: Json) -> Json:
     for field in ("subtitle", "instructions"):
         if raw.get(field):
             activity[field] = raw[field]
-    for field in ("description", "lessonId"):
+    # Una adaptación sin ilustración no puede pedir "observa las ilustraciones" (ADR-0024).
+    if text.get("instructions"):
+        activity["instructions"] = text["instructions"]
+    for field in ("description", "lessonId", "difficulty", "play"):
         if text.get(field):
             activity[field] = text[field]
     if raw.get("requiresImage"):
@@ -216,6 +225,18 @@ def build_game(raw: Json, overlay: Json) -> Json:
     return game
 
 
+def build_app_game(raw: Json) -> Json:
+    """Juego propio de la app (`app/app_games.json`): sin zona y destacado en la Zona de juegos."""
+    fields = ("id", "type", "title", "description", "instructions", "difficulty", "play")
+    return {
+        "id": raw["id"],
+        "schemaVersion": SCHEMA_VERSION,
+        "title": raw["title"],
+        "featured": True,
+        "activities": [{k: activity[k] for k in fields if activity.get(k)} for activity in raw["activities"]],
+    }
+
+
 def build_all(seeds: Path | None = None) -> dict[str, Any]:
     """Arma el contenido de la app desde la carpeta del seed (por defecto, firebase/seeds/)."""
     seeds = seeds or SEEDS
@@ -233,8 +254,13 @@ def build_all(seeds: Path | None = None) -> dict[str, Any]:
     ]
     gamification = {k: v for k, v in load_json(app_seeds / "gamification.json").items() if not k.startswith("_")}
     game_overlay = {k: v for k, v in load_json(app_seeds / "game_overlay.json").items() if not k.startswith("_")}
+    app_games_path = app_seeds / "app_games.json"
+    app_games = load_json(app_games_path)["games"] if app_games_path.exists() else []
     return {
-        "games.json": [build_game(game, game_overlay) for game in load_json(seeds / "games.json")],
+        "games.json": [
+            *(build_game(game, game_overlay) for game in load_json(seeds / "games.json")),
+            *(build_app_game(game) for game in app_games),
+        ],
         "sectors.json": sectors,
         "rivers.json": {"attribution": geometry["attribution"], "rivers": rivers},
         "gamification.json": gamification,
@@ -251,8 +277,11 @@ def validate_games(games: list[Json], seeds: Path | None = None) -> list[str]:
         game_id = game["id"]
         if "-" in game_id:
             errors.append(f"{game_id}: el ID de un juego no puede llevar «-» (ADR-0017)")
-        if game["zoneId"] not in zones:
-            errors.append(f"{game_id}: la zona {game['zoneId']} no existe")
+        zone_id = game.get("zoneId")
+        if zone_id is None and not game.get("featured"):
+            errors.append(f"{game_id}: falta zoneId (solo los juegos destacados van sin zona)")
+        elif zone_id is not None and zone_id not in zones:
+            errors.append(f"{game_id}: la zona {zone_id} no existe")
         for activity in game["activities"]:
             activity_id, kind = activity["id"], activity["type"]
             if activity_id in seen:
@@ -266,9 +295,75 @@ def validate_games(games: list[Json], seeds: Path | None = None) -> list[str]:
                 errors.append(f"{activity_id}: falta su texto en app/game_overlay.json")
             if kind == "word_search" and len({len(row) for row in activity["grid"]}) != 1:
                 errors.append(f"{activity_id}: las filas de la grilla miden distinto")
+            if activity.get("difficulty") not in (None, *DIFFICULTIES):
+                errors.append(f"{activity_id}: dificultad desconocida «{activity['difficulty']}»")
+            if kind in PLAY_TYPES:
+                errors += [f"{activity_id}: {problem}" for problem in _play_problems(kind, activity.get("play"))]
     for activity_id in sorted(overlay - seen):
         errors.append(f"app/game_overlay.json: la actividad {activity_id} no existe")
     return errors
+
+
+def _play_problems(kind: str, play: Any) -> list[str]:
+    """Que la adaptación de una actividad se pueda jugar hasta el final (ADR-0024)."""
+    if not isinstance(play, dict):
+        return ["falta su adaptación jugable («play») en app/game_overlay.json"]
+    if kind in {"open_questions", "spot_the_errors", "visual_challenge"}:
+        return _rounds_problems(play.get("rounds"))
+    if kind == "match_lines":
+        pairs = play.get("pairs") or []
+        lefts, rights = [p.get("left") for p in pairs], [p.get("right") for p in pairs]
+        if len(pairs) < 2 or not all(lefts) or not all(rights):
+            return ["«pairs» necesita al menos 2 parejas con «left» y «right»"]
+        if len(set(lefts)) != len(lefts) or len(set(rights)) != len(rights):
+            return ["«pairs» repite un texto"]
+        return []
+    if kind == "maze":
+        return _maze_problems(play.get("maze"))
+    if kind == "river_cleaner":
+        items = play.get("items") or []
+        goal = play.get("goal")
+        if not isinstance(goal, int) or isinstance(goal, bool) or goal < 1:
+            return ["«goal» debe ser un número entero positivo"]
+        if not any(item.get("trash") for item in items) or all(item.get("trash") for item in items):
+            return ["«items» necesita basura y también algo que sea parte del río"]
+        return []
+    return []
+
+
+def _rounds_problems(rounds: Any) -> list[str]:
+    if not isinstance(rounds, list) or not rounds:
+        return ["«rounds» debe ser una lista con al menos una ronda"]
+    problems: list[str] = []
+    for i, round_ in enumerate(rounds, start=1):
+        options = round_.get("options") or []
+        if round_.get("mode") not in ROUND_MODES:
+            problems.append(f"ronda {i}: «mode» debe ser uno de {sorted(ROUND_MODES)}")
+        if not round_.get("prompt") or len(options) < 2 or not all(o.get("text") for o in options):
+            problems.append(f"ronda {i}: necesita «prompt» y al menos 2 opciones con texto")
+        elif not any(o.get("correct") for o in options):
+            problems.append(f"ronda {i}: ninguna opción es correcta")
+    return problems
+
+
+def _maze_problems(rows: Any) -> list[str]:
+    if not isinstance(rows, list) or not rows or len({len(row) for row in rows}) != 1:
+        return ["«maze» debe ser una lista de filas del mismo largo"]
+    cells = {(r, c): ch for r, row in enumerate(rows) for c, ch in enumerate(row)}
+    if set(cells.values()) - set("SG#T."):
+        return ["«maze» solo admite S, G, #, T y ."]
+    starts = [p for p, ch in cells.items() if ch == "S"]
+    goals = [p for p, ch in cells.items() if ch == "G"]
+    if len(starts) != 1 or len(goals) != 1:
+        return ["«maze» necesita exactamente una S (inicio) y una G (meta)"]
+    seen, pending = {starts[0]}, [starts[0]]
+    while pending:
+        r, c = pending.pop()
+        for step in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if cells.get(step, "#") != "#" and step not in seen:
+                seen.add(step)
+                pending.append(step)
+    return [] if goals[0] in seen else ["el laberinto no tiene salida de S a G"]
 
 
 def validate_minors(raw_sectors: list[Json]) -> list[str]:

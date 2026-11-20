@@ -131,9 +131,22 @@ def test_validate_accepts_a_minor_with_alias_and_age_range() -> None:
 # --- export_app_content: juegos y menores -------------------------------------
 
 
+MAZE_PLAY = {"maze": ["S.#", "#.#", "#.G"]}
+
+
 def maze(**fields: Any) -> dict[str, Any]:
-    activity = {"id": "A5-maze", "type": "maze", "title": "Laberinto", "description": "Encuentra la salida."}
+    activity = {
+        "id": "A5-maze",
+        "type": "maze",
+        "title": "Laberinto",
+        "description": "Encuentra la salida.",
+        "play": MAZE_PLAY,
+    }
     return {**activity, **fields}
+
+
+def rounds(*options: dict[str, Any], mode: str = "find") -> dict[str, Any]:
+    return {"rounds": [{"prompt": "Toca las causas.", "mode": mode, "options": list(options)}]}
 
 
 def joke(activity_id: str = "A5-chiste") -> dict[str, Any]:
@@ -164,6 +177,25 @@ def test_real_content_is_valid() -> None:
 
 def test_minimal_games_are_valid(content_seed) -> None:
     assert export.validate_games([game(maze(), joke())]) == []
+
+
+def test_featured_app_game_goes_without_zone(content_seed) -> None:
+    content_seed({})
+    cleaner = {
+        "id": "GDR-limpiador",
+        "type": "river_cleaner",
+        "title": "Limpiador",
+        "description": "Saca la basura.",
+        "play": {"goal": 3, "items": [{"name": "Botella", "trash": True}, {"name": "Pez", "trash": False}]},
+    }
+    assert export.validate_games([{"id": "GDR", "title": "Propios", "featured": True, "activities": [cleaner]}]) == []
+
+
+def test_every_offered_game_has_a_playable_adaptation() -> None:
+    games = export.build_all()["games.json"]
+    offered = [a for g in games for a in g["activities"] if a["type"] in export.PLAY_TYPES]
+    assert {a["id"] for a in offered} >= {"A5-detective", "A5-maze", "A5-spot", "C7-match", "C7-visual", "GDR-limpiador"}
+    assert all("play" in a for a in offered)
 
 
 @pytest.mark.parametrize(
@@ -202,6 +234,39 @@ def test_minimal_games_are_valid(content_seed) -> None:
             {"A5-fantasma": {"title": "Fantasma", "description": "No existe."}},
             "app/game_overlay.json: la actividad A5-fantasma no existe",
             id="overlay-for-missing-activity",
+        ),
+        pytest.param([game(maze(play=None))], None, "A5-maze: falta su adaptación jugable", id="missing-play"),
+        pytest.param(
+            [game(maze(play={"maze": ["S#", "#G"]}))], None, "A5-maze: el laberinto no tiene salida", id="maze-without-exit"
+        ),
+        pytest.param(
+            [game(maze(play={"maze": ["S.", ".."]}))], None, "A5-maze: «maze» necesita exactamente una S", id="maze-without-goal"
+        ),
+        pytest.param(
+            [
+                game(
+                    maze(
+                        type="spot_the_errors",
+                        play=rounds({"text": "Sembrar", "correct": False}, {"text": "Caminar", "correct": False}),
+                    )
+                )
+            ],
+            None,
+            "A5-maze: ronda 1: ninguna opción es correcta",
+            id="round-without-answer",
+        ),
+        pytest.param(
+            [game(maze(type="match_lines", play={"pairs": [{"left": "Río", "right": "Agua"}]}))],
+            None,
+            "A5-maze: «pairs» necesita al menos 2 parejas",
+            id="match-with-one-pair",
+        ),
+        pytest.param([game(maze(difficulty="extrema"))], None, "A5-maze: dificultad desconocida", id="unknown-difficulty"),
+        pytest.param(
+            [{"id": "GDR", "title": "Propios", "activities": [joke("GDR-chiste")]}],
+            {},
+            "GDR: falta zoneId",
+            id="zone-only-optional-when-featured",
         ),
     ],
 )
@@ -384,7 +449,7 @@ def test_upload_is_valid_and_complete() -> None:
     counts: dict[str, int] = {}
     for collection, _, _ in docs:
         counts[collection] = counts.get(collection, 0) + 1
-    assert counts == {"zones": 3, "content": 2, "sectors": 13, "games": 3, "config": 1}
+    assert counts == {"zones": 3, "content": 2, "sectors": 13, "games": 4, "config": 1}
 
 
 def test_sectors_and_games_are_uploaded_with_the_app_shape() -> None:

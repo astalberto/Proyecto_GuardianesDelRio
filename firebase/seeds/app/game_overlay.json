@@ -1,45 +1,192 @@
 {
-  "_nota": "Textos de nivel 1 de la Zona de juegos (plan §2.2) y lección de cada trivia. Lo que no está aquí no se ofrece como juego. Esperan revisión docente.",
+  "_nota": "Textos de nivel 1 de la Zona de juegos (plan §2.2), lección de cada trivia y la adaptación jugable (`play`) de las actividades que en el periódico dependen de una ilustración o de respuestas abiertas (ADR-0024). Las adaptaciones salen de los sectores del periódico (A2, A3, A4, B2, C3, C5, C6 y la página C7). Lo que no está aquí no se ofrece como juego. Esperan revisión docente.",
   "A5-quiz": {
     "title": "Trivia del río Malacatos",
     "description": "Responde 3 preguntas sobre el parque La Tebaida.",
-    "lessonId": "leccion-malacatos-1"
+    "lessonId": "leccion-malacatos-1",
+    "difficulty": "easy"
   },
   "A5-wordsearch": {
     "title": "Sopa de letras",
-    "description": "12 palabras de la Zona Sur."
+    "description": "12 palabras de la Zona Sur.",
+    "difficulty": "medium"
   },
   "A5-detective": {
     "title": "Detective del río",
-    "description": "Descubre por qué se inundó."
+    "description": "Descubre por qué se inundó.",
+    "difficulty": "easy",
+    "play": {
+      "rounds": [
+        {
+          "title": "Pista 1",
+          "prompt": "¿Por qué se inundó el barrio? Toca las 3 causas.",
+          "mode": "find",
+          "options": [
+            {"text": "Llovió muy fuerte en pocas horas", "icon": "rain", "correct": true},
+            {"text": "Los peces nadaron río arriba", "icon": "fish", "correct": false},
+            {"text": "El suelo ya estaba empapado", "icon": "droplet", "correct": true},
+            {"text": "Las familias jugaron en el parque", "icon": "heart", "correct": false},
+            {"text": "Basura y troncos taparon el cauce", "icon": "trash", "correct": true},
+            {"text": "Era un día de verano seco", "icon": "sun", "correct": false}
+          ],
+          "explanation": "En marzo de 2025 cayó muchísima lluvia en pocas horas. El suelo no absorbió más y la basura tapó el paso del agua."
+        },
+        {
+          "title": "Pista 2",
+          "prompt": "¿Qué empeoró la crecida? Toca las 3 pistas.",
+          "mode": "find",
+          "options": [
+            {"text": "Basura atorada bajo los puentes", "icon": "trash", "correct": true},
+            {"text": "Árboles nativos en la orilla", "icon": "tree", "correct": false},
+            {"text": "Alcantarillas tapadas", "icon": "sewer", "correct": true},
+            {"text": "Calles de cemento que no absorben", "icon": "wall", "correct": true},
+            {"text": "Un sendero limpio", "icon": "route", "correct": false}
+          ],
+          "explanation": "La basura atorada bajo un puente funciona como una represa: el agua se sale antes del tapón. Los árboles de la orilla, en cambio, protegen el suelo."
+        },
+        {
+          "title": "Pista 3",
+          "prompt": "¿Qué se debería retirar del río? Toca las 3 cosas.",
+          "mode": "find",
+          "options": [
+            {"text": "Plásticos y fundas", "icon": "bag", "correct": true},
+            {"text": "Los sauces de la orilla", "icon": "tree", "correct": false},
+            {"text": "Escombros", "icon": "debris", "correct": true},
+            {"text": "Las aves de la laguna", "icon": "bird", "correct": false},
+            {"text": "Llantas", "icon": "tire", "correct": true}
+          ],
+          "explanation": "Los plásticos, los escombros y las llantas no son del río. Sacarlos es trabajo de personas adultas con equipo: tú ayudas no botando nada."
+        }
+      ]
+    }
   },
   "A5-maze": {
     "title": "Laberinto del agua",
-    "description": "Sigue el agua en la lluvia."
+    "description": "Sigue el agua en la lluvia.",
+    "difficulty": "easy",
+    "play": {
+      "maze": [
+        "S..#...",
+        "##.#.#.",
+        "...T.#.",
+        ".###.#.",
+        "...#...",
+        "#.##.##",
+        "...#.T.",
+        ".#.###.",
+        ".#.T..G"
+      ],
+      "startLabel": "Lluvia en la montaña",
+      "goalLabel": "Río Malacatos",
+      "blockLabel": "Alcantarilla tapada con basura",
+      "explanation": "El agua de lluvia baja por las calles hasta el río. Si la basura tapa las alcantarillas, el agua se queda en la calle y el barrio se inunda."
+    }
   },
   "A5-spot": {
     "title": "Encuentra los errores",
-    "description": "Busca lo que daña al río."
+    "description": "Busca lo que daña al río.",
+    "instructions": "Toca las malas prácticas urbanas que afectan al río.",
+    "difficulty": "easy",
+    "play": {
+      "rounds": [
+        {
+          "prompt": "Toca las 5 malas prácticas que dañan al río.",
+          "mode": "find",
+          "options": [
+            {"text": "Botar basura en la orilla", "icon": "trash", "correct": true},
+            {"text": "Llevar la basura al tacho", "icon": "recycle", "correct": false},
+            {"text": "Descargar aguas sucias al río", "icon": "sewage", "correct": true},
+            {"text": "Sembrar plantas nativas", "icon": "sprout", "correct": false},
+            {"text": "Llenar la orilla de escombros", "icon": "debris", "correct": true},
+            {"text": "Cortar los árboles de la orilla", "icon": "axe", "correct": true},
+            {"text": "Caminar por el sendero", "icon": "route", "correct": false},
+            {"text": "Tirar basura a la alcantarilla", "icon": "sewer", "correct": true},
+            {"text": "Mirar el río crecido de lejos", "icon": "shield", "correct": false}
+          ],
+          "explanation": "La basura, las aguas sucias y los escombros tapan y ensucian el río. Sin árboles, la orilla se derrumba con la lluvia."
+        }
+      ]
+    }
   },
   "C7-true-false": {
     "title": "Trivia del río Zamora",
     "description": "Responde 4 preguntas sobre el Parque Jipiro.",
-    "lessonId": "leccion-zamora-1"
+    "lessonId": "leccion-zamora-1",
+    "difficulty": "easy"
   },
   "C7-crossword": {
     "title": "Crucigrama ecológico",
-    "description": "6 pistas sobre el río."
+    "description": "6 pistas sobre el río.",
+    "difficulty": "medium"
   },
   "C7-wordsearch": {
     "title": "Sopa de letras",
-    "description": "12 palabras del río Zamora."
+    "description": "12 palabras del río Zamora.",
+    "difficulty": "medium"
   },
   "C7-match": {
     "title": "Une con líneas",
-    "description": "¿Conoces el río Zamora?"
+    "description": "¿Conoces el río Zamora?",
+    "instructions": "Une cada concepto con la frase que lo explica.",
+    "difficulty": "easy",
+    "play": {
+      "pairs": [
+        {"left": "Contaminación", "icon": "trash", "right": "Basura y aguas sucias que llegan al agua"},
+        {"left": "Río Zamora", "icon": "waves", "right": "El río principal de la ciudad de Loja"},
+        {"left": "Vegetación ribereña", "icon": "tree", "right": "Plantas de la orilla que protegen el río"}
+      ],
+      "explanation": "El río Zamora atraviesa Loja. Sus plantas de la orilla lo protegen, y la basura y las aguas sucias lo enferman."
+    }
   },
   "C7-visual": {
     "title": "Reto visual",
-    "description": "Sé detective del río."
+    "description": "Sé detective del río.",
+    "instructions": "Piensa en el río Zamora limpio y en el río contaminado, y resuelve las tres partes.",
+    "difficulty": "easy",
+    "play": {
+      "rounds": [
+        {
+          "title": "Parte 1 · Colorea con intención",
+          "prompt": "En el río limpio, toca cada parte para darle color.",
+          "mode": "color",
+          "options": [
+            {"text": "Plantas y árboles", "icon": "tree", "correct": true},
+            {"text": "Animales", "icon": "bird", "correct": true},
+            {"text": "El agua", "icon": "waves", "correct": true},
+            {"text": "El entorno natural", "icon": "mountain", "correct": true}
+          ],
+          "explanation": "Un río limpio tiene plantas, animales, agua clara y un entorno natural."
+        },
+        {
+          "title": "Parte 2 · Encuentra y encierra",
+          "prompt": "En el río contaminado, busca 5 objetos que lo ensucian, 1 animal afectado y 1 señal de daño.",
+          "mode": "find",
+          "options": [
+            {"text": "Botella plástica", "icon": "bottle", "correct": true},
+            {"text": "Un sauce en la orilla", "icon": "tree", "correct": false},
+            {"text": "Funda de basura", "icon": "bag", "correct": true},
+            {"text": "Llanta", "icon": "tire", "correct": true},
+            {"text": "Escombros", "icon": "debris", "correct": true},
+            {"text": "Tubo de aguas sucias", "icon": "sewage", "correct": true},
+            {"text": "Ave cubierta de basura", "icon": "bird", "correct": true},
+            {"text": "Agua turbia con mal olor", "icon": "smell", "correct": true},
+            {"text": "Una piedra del río", "icon": "mountain", "correct": false}
+          ],
+          "explanation": "El río Zamora todavía recibe basura, llantas y aguas sucias. Los animales que viven en él son los primeros en sufrirlo."
+        },
+        {
+          "title": "Parte 3 · Reflexiona",
+          "prompt": "Completa la frase: El río Zamora es importante porque…",
+          "mode": "choose",
+          "options": [
+            {"text": "da vida a plantas y animales", "icon": "sprout", "correct": true},
+            {"text": "es parte de la historia de Loja", "icon": "book", "correct": true},
+            {"text": "formó zonas verdes y senderos", "icon": "route", "correct": true},
+            {"text": "nos refresca y da un paisaje bonito", "icon": "heart", "correct": true}
+          ],
+          "explanation": "No hay una respuesta incorrecta: todas son razones para cuidarlo."
+        }
+      ]
+    }
   }
 }
