@@ -3,17 +3,18 @@ import 'package:guardianes_del_rio/core/domain/events/event_result.dart';
 import 'package:guardianes_del_rio/core/domain/events/progress_event.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/progress_event_repository.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
-import 'package:guardianes_del_rio/features/learning/data/repositories/fake_lesson_repository.dart';
 import 'package:guardianes_del_rio/features/learning/domain/entities/lesson.dart';
 import 'package:guardianes_del_rio/features/learning/domain/entities/question.dart';
 import 'package:guardianes_del_rio/features/learning/domain/entities/quiz.dart';
-import 'package:guardianes_del_rio/features/learning/domain/entities/reward_summary.dart';
+import 'package:guardianes_del_rio/core/domain/events/reward_summary.dart';
+import 'package:guardianes_del_rio/features/learning/domain/entities/quiz_rewards.dart';
 import 'package:guardianes_del_rio/features/learning/domain/repositories/lesson_repository.dart';
 import 'package:guardianes_del_rio/features/learning/domain/usecases/get_quiz_usecase.dart';
 import 'package:guardianes_del_rio/features/learning/domain/usecases/progress_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fake_session.dart';
+import '../../../helpers/packaged_lessons.dart';
 
 class _MockEvents extends Mock implements ProgressEventRepository {}
 
@@ -103,9 +104,9 @@ void main() {
     test(
       'arma la trivia con el título y las preguntas de la lección',
       () async {
-        final quiz = await GetQuizUseCase(
-          FakeLessonRepository(latency: Duration.zero),
-        )('leccion-malacatos-1');
+        final quiz = await GetQuizUseCase(packagedLessonRepository())(
+          'leccion-malacatos-1',
+        );
 
         expect(quiz.title, 'El río Malacatos y el parque La Tebaida');
         expect(quiz.questions, hasLength(3));

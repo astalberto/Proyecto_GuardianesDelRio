@@ -15,7 +15,7 @@ import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/quiz.dart';
 import '../viewmodels/trivia_viewmodel.dart';
 import '../widgets/answer_options.dart';
-import '../widgets/reward_widgets.dart';
+import '../../../../core/widgets/reward_widgets.dart';
 
 /// Resultado de trivia (patrón Resultado / Confirmación, estándar §9).
 class TriviaResultScreen extends ConsumerWidget {

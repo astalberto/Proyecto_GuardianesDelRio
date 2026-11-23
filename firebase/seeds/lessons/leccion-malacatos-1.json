@@ -1,0 +1,64 @@
+{
+  "id": "leccion-malacatos-1",
+  "title": "El río Malacatos y el parque La Tebaida",
+  "riverId": "malacatos",
+  "sectorId": "A3",
+  "difficulty": "easy",
+  "order": 1,
+  "steps": [
+    {
+      "type": "text",
+      "text": "El río Malacatos entra a Loja por el sur. En La Tebaida pasa junto a un parque largo y verde. Allí las familias caminan, juegan y hacen deporte.",
+      "source": { "sectorId": "A3", "sectionId": "ecos-de-un-parque" }
+    },
+    {
+      "type": "text",
+      "text": "Cuando llueve mucho, el río crece y se sale de su camino. El agua deja lodo y basura en el parque. Si el río está crecido, míralo de lejos y con una persona adulta.",
+      "source": { "sectorId": "A3", "sectionId": "impacto-inundaciones", "paragraphs": [0] }
+    },
+    {
+      "type": "text",
+      "text": "¿Sabías que el árbol que más vas a ver en el parque es el sauce? Sus ramas cuelgan hacia el agua y dan sombra.",
+      "source": { "sectorId": "A3", "sectionId": "pulmon-urbano", "paragraphs": [0] }
+    },
+    { "type": "question_block", "questionIds": ["q-tebaida-visitas", "q-crecida-segura", "q-sauce"] }
+  ],
+  "questions": [
+    {
+      "id": "q-tebaida-visitas",
+      "type": "multiple_choice",
+      "text": "¿Por qué muchas personas visitan el río cerca de La Tebaida?",
+      "options": ["Porque es un lugar de pesca", "Porque hay comercio y recreación", "Porque hay cascadas"],
+      "correctIndex": 1,
+      "feedbackCorrect": "¡Muy bien! Allí hay un mercado y un parque para jugar.",
+      "feedbackWrong": "¡Casi! Piensa en el mercado y el parque que están cerca.",
+      "difficulty": "easy",
+      "tags": ["malacatos", "A3"],
+      "source": { "activityId": "A5-quiz", "questionId": "q4" }
+    },
+    {
+      "id": "q-crecida-segura",
+      "type": "true_false",
+      "text": "Cuando el río está crecido, es seguro jugar cerca de él.",
+      "options": ["Verdadero", "Falso"],
+      "correctIndex": 1,
+      "feedbackCorrect": "¡Exacto! Con el río crecido, míralo de lejos y con una persona adulta.",
+      "feedbackWrong": "¡Casi! El río crecido es peligroso: míralo de lejos y con una persona adulta.",
+      "difficulty": "easy",
+      "tags": ["malacatos"],
+      "source": { "sectorId": "A3", "sectionId": "topografia-y-deterioro", "paragraphs": [1] }
+    },
+    {
+      "id": "q-sauce",
+      "type": "multiple_choice",
+      "text": "¿Qué árbol es el que más se ve en el parque La Tebaida?",
+      "options": ["El sauce", "La palmera", "El cactus"],
+      "correctIndex": 0,
+      "feedbackCorrect": "¡Muy bien! El sauce da sombra junto al agua.",
+      "feedbackWrong": "¡Casi! Es un árbol con ramas que cuelgan hacia el agua.",
+      "difficulty": "easy",
+      "tags": ["malacatos", "A3"],
+      "source": { "sectorId": "A3", "sectionId": "pulmon-urbano", "paragraphs": [0] }
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/gamification/presentation/screens/badges_screen.dart';
 import '../../features/gamification/presentation/screens/ranking_screen.dart';
+import '../../features/games/presentation/screens/game_play_screen.dart';
 import '../../features/games/presentation/screens/games_hub_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/learning/presentation/screens/explore_screen.dart';
@@ -135,7 +136,6 @@ final class _SessionRefresh extends ChangeNotifier {
 }
 
 const _home = (label: 'Inicio', location: AppRoutes.home);
-const _playRoot = (label: 'Zona de juegos', location: AppRoutes.play);
 
 GoRoute _soon(
   String path, {
@@ -258,12 +258,10 @@ GoRoute _playRoutes() => GoRoute(
       builder: (context, state) =>
           TriviaResultScreen(lessonId: state.pathParameters['quizId']!),
     ),
-    _soon(
-      'minijuego/:activityId',
-      overline: 'Jugar',
-      title: 'Minijuego',
-      message: 'Este juego todavía no está disponible. ¡Ya casi llega!',
-      parent: _playRoot,
+    GoRoute(
+      path: 'minijuego/:activityId',
+      builder: (context, state) =>
+          GamePlayScreen(activityId: state.pathParameters['activityId']!),
     ),
   ],
 );

@@ -15,12 +15,22 @@ Contenido del *Periódico General "Alojario" — Taller de proyectos urbano arqu
 | `games.json` (array) | `games/{id}` | `A5`, `B4`, `C7` |
 | `home.json` | `content/home` | `home` |
 | `about.json` | `content/about` | `about` |
+| `lessons/*.json` | `lessons/{id}` y `lessons/{id}/questions/{id}` | `leccion-malacatos-1`… · `q-sauce`… |
 
 Los IDs son fijos para que el seed sea idempotente (`set()` sobrescribe en lugar de duplicar).
 
 ## Capa de la app (`app/`)
 
-`app/` guarda lo que el periódico no trae: ubicación y textos de nivel 1 de cada sector, ríos, trazado (OpenStreetMap), reglas provisionales de Gotas XP y, en `game_overlay.json`, los textos de la Zona de juegos y la lección de cada trivia. **No se sube tal cual**: `backend/scripts/export_app_content.py` la combina con este seed y genera `guardianes_del_rio/assets/content/` (ADR-0015), y `seed_firestore.py` sube a Firestore esa misma forma de `sectors` y `games`, con `schemaVersion`, más las reglas en `config/gamification` (ADR-0021).
+`app/` guarda lo que el periódico no trae: ubicación y textos de nivel 1 de cada sector, ríos, trazado (OpenStreetMap), reglas provisionales de Gotas XP y, en `game_overlay.json`, los textos de la Zona de juegos, la lección de cada trivia, la dificultad y la adaptación jugable (`play`) de las actividades que en el periódico dependen de una ilustración (ADR-0024). `app_games.json` trae los juegos propios de la app, como el Limpiador de Ríos, aparte del periódico. **No se sube tal cual**: `backend/scripts/export_app_content.py` la combina con este seed y genera `guardianes_del_rio/assets/content/` (ADR-0015), y `seed_firestore.py` sube a Firestore esa misma forma de `sectors`, `games` y `lessons`, con `schemaVersion`, más las reglas en `config/gamification` (ADR-0021).
+
+## Lecciones (`lessons/`)
+
+Una lección por archivo, con sus preguntas en `questions[]` (ADR-0019). Las escribe Josué y las revisa un docente antes de `prod`:
+
+- **Pasos de texto:** traen el nivel 1, de 2 a 4 frases de hasta 16 palabras, y un `source`. Ese `source` es la sección del periódico que lo respalda, `{sectorId, sectionId, paragraphs?}`, o la portada, `{page: "home", paragraphs?}`. El "Saber más" no se escribe: el exportador lo arma con esos párrafos.
+- **Preguntas:** traen `correctIndex`, las dos retroalimentaciones y un `source`. El `source` puede ser también la actividad del periódico de la que salen, `{activityId, questionId?}`.
+- **Bloques:** un paso `question_block` dice qué preguntas van y en qué orden.
+- **En Firestore:** cada pregunta queda en `lessons/{id}/questions/{questionId}`.
 
 ## Esquema de `sectors/{id}`
 

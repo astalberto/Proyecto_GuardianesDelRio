@@ -68,12 +68,62 @@ abstract final class AppIcons {
   static const recycle = LucideIcons.recycle;
 
   /// Ícono de un dato que llega por nombre (insignias en `gamification.json`).
+  // Juegos (ADR-0024): tipos de actividad, controles y lo que aparece en ellos.
+  static const wordSearch = LucideIcons.textSearch;
+  static const crossword = LucideIcons.grid3x3;
+  static const detective = LucideIcons.scanSearch;
+  static const spotErrors = LucideIcons.eye;
+  static const matchLines = LucideIcons.link;
+  static const visualChallenge = LucideIcons.palette;
+  static const riverCleaner = LucideIcons.recycle;
+  static const arrowUp = LucideIcons.arrowUp;
+  static const arrowDown = LucideIcons.arrowDown;
+  static const arrowLeft = LucideIcons.arrowLeft;
+  static const arrowRight = LucideIcons.arrowRight;
+  static const restart = LucideIcons.rotateCcw;
+  static const fish = LucideIcons.fish;
+  static const bottle = LucideIcons.milk;
+  static const bag = LucideIcons.shoppingBag;
+  static const tire = LucideIcons.lifeBuoy;
+  static const can = LucideIcons.cupSoda;
+  static const axe = LucideIcons.axe;
+  static const wall = LucideIcons.brickWall;
+  static const sewer = LucideIcons.circleDot;
+  static const sun = LucideIcons.sun;
+  static const heart = LucideIcons.heart;
+
+  /// Ícono por el nombre que trae el contenido (insignias y juegos). Si el
+  /// nombre no se conoce, una estrella: el texto siempre acompaña al ícono.
   static IconData byName(String name) => switch (name) {
     'trophy' => trophy,
     'medal' => medal,
     'book' => book,
     'droplet' => drop,
     'scan' => scan,
+    'rain' => flood,
+    'trash' => pollution,
+    'sewage' => sewage,
+    'debris' => debris,
+    'smell' => smell,
+    'tree' => tree,
+    'bird' => bird,
+    'leaf' => leaf,
+    'sprout' => sprout,
+    'waves' => waves,
+    'mountain' => landslide,
+    'route' => route,
+    'shield' => shield,
+    'recycle' => recycle,
+    'fish' => fish,
+    'bottle' => bottle,
+    'bag' => bag,
+    'tire' => tire,
+    'can' => can,
+    'axe' => axe,
+    'wall' => wall,
+    'sewer' => sewer,
+    'sun' => sun,
+    'heart' => heart,
     _ => star,
   };
 }

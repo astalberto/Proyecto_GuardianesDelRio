@@ -26,7 +26,7 @@ void main() {
 
   /// Escucha (para que el provider autoDispose siga vivo) y espera el
   /// resultado. Se llama después de preparar el mock.
-  Future<List<GameSection>> load() {
+  Future<GamesHub> load() {
     container.listen(gamesHubViewModelProvider, (_, _) {});
     return container.read(gamesHubViewModelProvider.future);
   }
@@ -35,24 +35,43 @@ void main() {
     when(() => repository.getGames(zone: any(named: 'zone')))
         .thenAnswer((_) async => sampleGames().reversed.toList());
 
-    final sections = await load();
+    final hub = await load();
 
-    expect(sections.map((s) => s.zone), [Zone.south, Zone.north]);
-    expect(sections.last.activities.map((a) => a.id), [
+    expect(hub.sections.map((s) => s.zone), [Zone.south, Zone.north]);
+    expect(hub.sections.last.activities.map((a) => a.id), [
       'C7-true-false',
       'C7-crossword',
       'C7-match',
+      'C7-visual',
     ]);
+  });
+
+  test('el juego propio de la app va destacado, fuera de las zonas', () async {
+    when(() => repository.getGames(zone: any(named: 'zone')))
+        .thenAnswer((_) async => sampleGames());
+
+    final hub = await load();
+
+    expect(hub.featured.map((a) => a.id), ['GDR-limpiador']);
+    expect(
+      hub.sections.expand((s) => s.activities).map((a) => a.id),
+      isNot(contains('GDR-limpiador')),
+    );
+    expect(hub.playableCount, 8);
   });
 
   test('separa lo que se juega de lo que llega pronto', () async {
     when(() => repository.getGames(zone: any(named: 'zone')))
         .thenAnswer((_) async => sampleGames());
 
-    final south = (await load()).first;
+    final north = (await load()).sections.last;
 
-    expect(south.playable.map((a) => a.id), ['A5-quiz']);
-    expect(south.comingSoon.map((a) => a.id), ['A5-wordsearch']);
+    expect(north.playable.map((a) => a.id), [
+      'C7-true-false',
+      'C7-crossword',
+      'C7-match',
+    ]);
+    expect(north.comingSoon.map((a) => a.id), ['C7-visual']);
   });
 
   test('reúne las actividades de dos páginas de la misma zona', () async {
@@ -79,9 +98,10 @@ void main() {
       ],
     );
 
-    final sections = await load();
+    final hub = await load();
 
-    expect(sections.single.activities.map((a) => a.id), ['A-1', 'B-1']);
+    expect(hub.featured, isEmpty);
+    expect(hub.sections.single.activities.map((a) => a.id), ['A-1', 'B-1']);
   });
 
   test('expone el error del repositorio como AsyncError', () async {
@@ -91,7 +111,7 @@ void main() {
     await expectLater(load(), throwsA(isA<NetworkFailure>()));
     expect(
       container.read(gamesHubViewModelProvider),
-      isA<AsyncError<List<GameSection>>>(),
+      isA<AsyncError<GamesHub>>(),
     );
   });
 }
