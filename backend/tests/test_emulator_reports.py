@@ -1,4 +1,4 @@
-"""Contra el emulador de Firestore: `reports/{uid}_{id}` se crea una sola vez (ADR-0024).
+"""Contra el emulador de Firestore: `reports/{uid}_{id}` se crea una sola vez (ADR-0025).
 
 Se salta sin el emulador. Desde `firebase/` (en Windows, con barras invertidas):
 

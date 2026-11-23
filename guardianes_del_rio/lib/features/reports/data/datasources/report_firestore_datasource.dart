@@ -11,7 +11,7 @@ typedef ServerReport = ({
   DateTime? clientCreatedAt,
 });
 
-/// `reports/` en Firestore (ADR-0024): los reportes del usuario, en vivo. Las
+/// `reports/` en Firestore (ADR-0025): los reportes del usuario, en vivo. Las
 /// reglas solo dejan leer los propios, así que la consulta filtra por `uid`.
 /// Sin índice compuesto: se ordenan en la app. Firestore los guarda para
 /// mostrarlos sin conexión.

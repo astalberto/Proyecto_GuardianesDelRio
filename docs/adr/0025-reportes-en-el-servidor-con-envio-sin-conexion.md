@@ -1,4 +1,4 @@
-# ADR-0024: Reportes en el servidor, con envío sin conexión y seguimiento desde Firestore
+# ADR-0025: Reportes en el servidor, con envío sin conexión y seguimiento desde Firestore
 
 - **Estado:** Propuesta (2026-11-22, rama `feature/reports`).
   - Lleva RF-07 del teléfono al backend en el modo servidor (ADR-0020). El modo local sigue igual (ADR-0016).

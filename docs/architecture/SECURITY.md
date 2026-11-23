@@ -55,7 +55,7 @@ service cloud.firestore {
     // Eventos: nadie desde el cliente
     match /progress_events/{e} { allow read, write: if false; }
 
-    // Reportes: solo los propios (ADR-0024, ya en firestore.rules con sus tests).
+    // Reportes: solo los propios (ADR-0025, ya en firestore.rules con sus tests).
     // Los aprobados NO se abren aquí: el documento trae el uid (regla 7); la capa
     // del mapa leerá un modelo público sin uid.
     match /reports/{id} {
