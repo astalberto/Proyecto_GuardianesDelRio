@@ -23,6 +23,15 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Reportes ciudadanos (ADR-0024): cada usuario lee solo los suyos, para seguir
+    // su estado en "Mis reportes". Los crea (POST /reports/new) y modera el backend.
+    // Una consulta tiene que filtrar por uid == el propio, o Firestore la rechaza.
+    // Los aprobados no se abren a todos aquí: el documento trae el uid (regla 7).
+    match /reports/{reportId} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
     // Todo lo demás: denegado por defecto
     match /{document=**} { allow read, write: if false; }
   }

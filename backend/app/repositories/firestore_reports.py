@@ -1,0 +1,33 @@
+"""Reportes en Firestore con el Admin SDK. Solo el backend escribe `reports/` (SECURITY.md)."""
+
+from __future__ import annotations
+
+import time
+from typing import Any
+
+from google.api_core.exceptions import AlreadyExists
+from google.cloud import firestore
+
+
+class FirestoreReportStore:
+    def __init__(self, client: firestore.Client, *, sectors_ttl_seconds: float = 300) -> None:
+        self._db = client
+        self._sectors_ttl = sectors_ttl_seconds
+        self._sectors: dict[str, tuple[float, bool]] = {}
+
+    def sector_exists(self, sector_id: str) -> bool:
+        """Con caché: los sectores casi no cambian y cada lectura gasta cuota."""
+        cached = self._sectors.get(sector_id)
+        if cached is None or time.monotonic() - cached[0] > self._sectors_ttl:
+            cached = (time.monotonic(), self._db.document(f"sectors/{sector_id}").get().exists)
+            self._sectors[sector_id] = cached
+        return cached[1]
+
+    def create_once(self, report_id: str, data: dict[str, Any]) -> dict[str, Any] | None:
+        ref = self._db.document(f"reports/{report_id}")
+        try:
+            # create() falla si el documento ya existe: un reenvío no duplica.
+            ref.create(data)
+        except AlreadyExists:
+            return ref.get().to_dict()
+        return None

@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from app.errors import install_error_handlers
 from app.routers import events, reports
 
-app = FastAPI(title="Guardianes del Río API", version="0.2.0")
+app = FastAPI(title="Guardianes del Río API", version="0.2.1")
 install_error_handlers(app)
 app.include_router(events.router)
 app.include_router(reports.router)

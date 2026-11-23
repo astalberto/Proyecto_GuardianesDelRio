@@ -24,13 +24,22 @@ final class LocalReportRepository implements ReportRepository {
 
   static String _key(String uid) => 'local_reports_v1_$uid';
 
-  List<Report> _read(String uid) {
+  /// Reportes de [uid] guardados en el teléfono, del más nuevo al más viejo.
+  List<Report> read(String uid) {
     final stored = _preferences.getString(_key(uid));
     if (stored == null) return [];
     return [
       for (final item in jsonDecode(stored) as List)
         _fromJson(item as Map<String, dynamic>),
     ];
+  }
+
+  Future<void> _write(String uid, List<Report> reports) async {
+    await _preferences.setString(
+      _key(uid),
+      jsonEncode([for (final item in reports) _toJson(item)]),
+    );
+    _changes.add(null);
   }
 
   @override
@@ -46,20 +55,30 @@ final class LocalReportRepository implements ReportRepository {
       createdAt: now,
       status: ReportStatus.received,
     );
-    final reports = [report, ..._read(uid)];
-    await _preferences.setString(
-      _key(uid),
-      jsonEncode([for (final item in reports) _toJson(item)]),
-    );
-    _changes.add(null);
+    await save(uid, report);
     return report;
   }
 
+  /// Guarda [report] como el más nuevo de [uid]. `ApiReportRepository` lo usa
+  /// para los reportes por enviar y los que ya aceptó la API.
+  Future<void> save(String uid, Report report) =>
+      _write(uid, [report, ...read(uid)]);
+
+  /// Cambia el reporte [id] por [report], en el mismo lugar.
+  Future<void> replace(String uid, String id, Report report) => _write(uid, [
+    for (final item in read(uid)) item.id == id ? report : item,
+  ]);
+
+  Future<void> remove(String uid, String id) => _write(uid, [
+    for (final item in read(uid))
+      if (item.id != id) item,
+  ]);
+
   @override
   Stream<List<Report>> watchMyReports(String uid) async* {
-    yield _read(uid);
+    yield read(uid);
     await for (final _ in _changes.stream) {
-      yield _read(uid);
+      yield read(uid);
     }
   }
 
@@ -73,6 +92,7 @@ final class LocalReportRepository implements ReportRepository {
     'description': report.description,
     'createdAt': report.createdAt.toIso8601String(),
     'status': report.status.id,
+    if (report.pending) 'pending': true,
   };
 
   static Report _fromJson(Map<String, dynamic> json) => Report(
@@ -83,5 +103,6 @@ final class LocalReportRepository implements ReportRepository {
     description: json['description'] as String?,
     createdAt: DateTime.parse(json['createdAt'] as String),
     status: ReportStatus.fromId(json['status'] as String),
+    pending: json['pending'] as bool? ?? false,
   );
 }

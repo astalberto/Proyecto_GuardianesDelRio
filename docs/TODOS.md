@@ -6,6 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
+> **Última actualización:** 2026-11-22, rama `feature/reports`: reportes en el servidor con `POST /reports/new`, envío sin conexión y seguimiento desde Firestore ([ADR-0024](adr/0024-reportes-en-el-servidor-con-envio-sin-conexion.md)). Antes, 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`: los cimientos del sprint, la sesión con Firebase Auth, el contenido desde Firestore, `POST /events` y la firma de fotos.
 > **Última actualización:** 2026-11-20, rama `feature/learning-lecciones-seed`: las lecciones salen de `firebase/seeds/lessons/` ([ADR-0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md), aceptada por Josué). **Antes:** 2026-11-20, rama `feature/games-minijuegos`: la Zona de juegos completa ([ADR-0024](adr/0024-minijuegos-jugables-y-adaptaciones.md)). Y 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`: los cimientos del sprint de estabilización, más la sesión con Firebase Auth, el contenido desde Firestore, `POST /events` y la firma de fotos.
 
 ---
@@ -39,7 +40,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [x] **Debe:** tests de `home`, `auth` y `profile`
 - [x] **Debe:** `refId` por actividad en `game_completed`. *Hecho y probado ([ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md)); falta la aprobación de los tres.*
 - [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`. *Seeds y contenido de la app listos; **falta recargar `dev`**, que necesita credenciales y sigue con los datos anteriores. La recarga sube además los sectores y juegos con la forma de la app y `config/gamification` (ADR-0021): mientras tanto la app usa lo empaquetado y `POST /events` responde 503.*
-- [ ] **Debe:** activar en la consola de Firebase `dev` los proveedores Anónimo y Correo/contraseña, y crear las cuentas escolares de prueba. *Sin eso, el modo servidor solo se puede probar contra el Emulator Suite.*
+- [ ] **Debe:** iniciar Authentication en la consola de Firebase `dev` ("Comenzar"), activar los proveedores Anónimo y Correo/contraseña y crear las cuentas escolares de prueba. *Comprobado el 2026-11-21 en un Infinix por USB: `dev` responde `CONFIGURATION_NOT_FOUND` a todo inicio de sesión, porque Authentication nunca se inició. Sin eso, el modo servidor solo se puede probar contra el Emulator Suite. Desde ese día `FirebaseSessionRepository` escribe el código del error en la consola.*
 - [ ] **Debe:** decidir D3 y D10, con Cody
 
 ### Cody
@@ -50,6 +51,8 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [x] **Debe:** tests de `map`, `rivers` y `RiverRepositoryImpl`
 - [ ] **Debería:** FastAPI con `/healthz`, `Dockerfile` y `pytest`. *En la rama `feature/sprint-estabilizacion-cimientos`: FastAPI con `/healthz`, `pytest` y `ruff` en verde. El `Dockerfile` está escrito, pero la imagen no se construyó porque el daemon de Docker estaba apagado: se marca al construirla y probar `/healthz` en el contenedor.*
 - [x] **Debería:** tests del validador del seed. *Rama `feature/sprint-estabilizacion-cimientos` (`backend/tests/test_seed_validation.py`); las pruebas del esquema llegan con el esquema.*
+- [x] **Fuera del sprint:** reportes en el servidor (ADR-0024). *Rama `feature/reports`; ver Completed.*
+- [ ] **Debe, al integrar `feature/reports`:** recorrido de reportes en un teléfono (enviar, sin red, volver la red, "Mis reportes") y desplegar la regla de `reports` en `dev`
 
 ### Josué
 
@@ -63,6 +66,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 
 - [ ] **Debe:** aprobar ADR-0011, 0012, 0013, 0015, 0016, `API_CONTRACTS.md` §2.1 y la enmienda E-01
 - [ ] **Debe:** revisar y aprobar la rama `feature/sprint-estabilizacion-cimientos`: ADR-0009 y ADR-0019 a ADR-0023, las propuestas de `API_CONTRACTS.md`, `DATA_MODEL.md` y `SECURITY.md`, la regla de `progress/{uid}` en `firestore.rules`, los contratos de `core/` y los cambios en `learning` y `games_providers.dart` (Josué)
+- [ ] **Debe:** revisar y aprobar la rama `feature/reports`: ADR-0024, la ruta `POST /reports/new`, el `id` generado por la app, la regla de `reports` y los cambios en `API_CONTRACTS.md`, `DATA_MODEL.md` y `SECURITY.md`. Los reportes son de Alberto (API_CONTRACTS §7): necesita su revisión
 
 ---
 
@@ -74,6 +78,8 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 
 **Verificado al 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`:** `flutter analyze` sin observaciones, 242 tests de Flutter, 160 del backend más 3 contra el Emulator Suite, 17 de reglas, APK `debug` arm64 y el recorrido del modo servidor en el emulador de Android contra los emuladores de Firebase y la API local ([TRAZABILIDAD](TRAZABILIDAD.md) §8.4). **Sin probar:** la API desplegada, `dev` recargado, la imagen de Docker e iOS.
 
+**Verificado al 2026-11-22, rama `feature/reports`:** `flutter analyze` sin observaciones, 247 tests de Flutter, 187 del backend más 4 contra el emulador (uno nuevo de reportes), 23 de reglas y `ruff` en verde. **Sin probar:** el recorrido de reportes en un teléfono contra la API. En esa pasada, `test_concurrent_events_of_one_user_add_up` falló una de dos veces (ítem propio, abajo).
+
 ### Por sprint
 
 | Sprint | Hecho | Falta |
@@ -83,7 +89,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 | **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F1.4: motor de lecciones con pasos, preguntas y cierre que suma Gotas XP · F2.3: Perfil · sectores y juegos desde Firestore con respaldo empaquetado (rama de cimientos, ADR-0021) · lecciones sembradas desde el periódico, en `assets/content/` y en Firestore (rama de lecciones, ADR-0019) | Revisión docente de las lecciones · recargar `dev` |
 | **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector · F2.1 y F2.2: trivia y lección emiten eventos reales · `POST /events` real con el motor en el backend y la cola sin conexión (rama de cimientos, ADR-0022) | Confirmar Mapbox en un Android de gama básica · desplegar la API y probar contra `dev` |
 | **5** | 🟡 F2.4: trivia jugable con retroalimentación y resultado · Eco-Datos editorial (sin proveedor, D5) | Proveedor de calidad del agua · mediciones reales |
-| **6** | 🟡 Zona de juegos completa: 2 trivias, 8 minijuegos del periódico (4 adaptados sin ilustración) y el Limpiador de Ríos, con `game_completed` por actividad (ADR-0024) · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes guardados en el teléfono · firma de fotos en el backend, apagada (ADR-0023) | Revisión docente de las adaptaciones · relatos interactivos · ranking real · `POST /reports`, moderación y la foto en la app · valores de D6 |
+| **6** | 🟡 Zona de juegos con la trivia jugable · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes en el teléfono (modo local) y en el backend con `POST /reports/new`, "Por enviar" sin conexión y seguimiento desde Firestore (modo servidor, ADR-0024) · firma de fotos en el backend, apagada (ADR-0023) | Minijuegos (RF-06 `F2`) · ranking real · moderación, foto en la app y capa de aprobados · valores de D6 |
 | **7–9** | ⏳ | Según el plan |
 
 ### Definición de hecho del MVP
@@ -106,7 +112,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 
 ### Siguiente, en orden
 
-Lo inmediato está en el sprint de estabilización, arriba. Cuando se apruebe la rama `feature/sprint-estabilizacion-cimientos`: recargar `dev`, desplegar la API en Render, D3 (registro y consentimiento), `POST /reports` con moderación, D1 para el escáner y la misión de recorrido, y la revisión docente de los juegos adaptados.
+Lo inmediato está en el sprint de estabilización, arriba. Cuando se apruebe la rama `feature/sprint-estabilizacion-cimientos`: recargar `dev`, desplegar la API en Render, D3 (registro y consentimiento), la moderación de reportes, D1 para el escáner y la misión de recorrido, y los minijuegos. Los reportes ya se envían al backend en la rama `feature/reports`.
 
 ### Decisiones y configuración nuevas
 
@@ -117,6 +123,7 @@ Lo inmediato está en el sprint de estabilización, arriba. Cuando se apruebe la
 - **Contenido:** después de tocar `firebase/seeds/`, correr `python backend/scripts/export_app_content.py`. Los textos de nivel 1 de `firebase/seeds/app/` esperan revisión docente (plan §2.2).
 - **Pendiente de un asset:** `img_welcome_rio.webp` sale de una captura a 1x; conviene exportarla de Figma a 3x.
 - **Rama `feature/sprint-estabilizacion-cimientos`:** la app suma `firebase_auth`, `http` y `flutter_localizations` (y `fake_cloud_firestore` en las pruebas); el backend, `fastapi`, `firebase-admin`, `pydantic-settings` y `cloudinary`. Con `--dart-define=API_BASE_URL=...` y Firebase configurado, la app entra en el modo servidor; sin eso sigue el modo local de siempre (ADR-0020).
+- **Rama `feature/reports` ([ADR-0024](adr/0024-reportes-en-el-servidor-con-envio-sin-conexion.md)):** sin dependencias nuevas. `ApiClient` pasó a `apiClientProvider` en `core/core_providers.dart`, compartido por progreso y reportes. Para probarla en un teléfono por USB contra los emuladores: `adb reverse` de los puertos 8000, 8080 y 9099, `--dart-define=API_BASE_URL=http://127.0.0.1:8000` y `--dart-define=FIREBASE_EMULATOR_HOST=127.0.0.2`. Con `127.0.0.1` o `localhost`, el plugin de Firebase en Android lo cambia solo por `10.0.2.2` ("Mapping Auth Emulator host…"), que solo existe en el emulador de Android, y el inicio de sesión falla con `network-request-failed`; `127.0.0.2` también es el propio teléfono y la redirección lo atiende. El backend se arranca con `uvicorn app.main:app --reload`, no con `fastapi dev`, y necesita los sectores sembrados o responde `unknown_sector`.
 
 ---
 
@@ -253,29 +260,77 @@ el plan manda.
 **Priority:** P1
 **Depends on:** cuenta de Render y recargar `dev`
 
-### `POST /reports` con moderación
+### Moderación de reportes
 
-**What:** Crear un reporte en estado `received`, moderarlo con `PATCH /admin/reports/{id}` y emitir `report_approved` al aprobarlo; después, encender la foto en la app.
+**What:** `PATCH /admin/reports/{id}` para que un admin o docente cambie el estado (`in_review`, `approved`, `resolved`, `rejected`), con `moderatedBy` y `moderatedAt`, y emitir `report_approved` al aprobar.
 
-**Why:** Hoy los reportes se guardan solo en el teléfono. La firma de fotos ya existe, pero está apagada hasta que haya dónde revisarlas (ADR-0023).
+**Why:** Desde ADR-0024 los reportes llegan al backend, pero nadie los revisa: todos se quedan en "Recibido". La app ya escucha el estado en Firestore, así que el cambio se verá solo en "Mis reportes".
 
-**Context:** API_CONTRACTS §4, SECURITY §9 (nada público sin moderación) y D3 (consentimiento). La firma ya limita la carpeta a `reports/{uid}` y los formatos; el tamaño necesita un *upload preset* de Cloudinary.
+**Context:** Dueño: Alberto (plan, Sprint 6). API_CONTRACTS §4, SECURITY §9 (nada público sin moderación). El rol sale del custom claim (`CurrentUser.role`). El evento `report_approved` usa el ID determinista de §3.2 con el `refId` del reporte. Avisar del cambio por FCM es del Sprint 7.
 
-**Effort:** L
+**Effort:** M
+**Priority:** P1
+**Depends on:** roles por custom claims en `dev`
+
+### Foto en los reportes
+
+**What:** Encender `PHOTO_UPLOADS_ENABLED`, subir la foto desde la app con la firma de `POST /reports/upload-signature` y mandar su `photoUrl` en `POST /reports/new`.
+
+**Why:** RF-07 la pide y DATA_MODEL la exige salvo en `smell`. El backend ya valida la carpeta `reports/{uid}` y la exige cuando está encendida (ADR-0024).
+
+**Context:** ADR-0023: sin invitados, apagado hasta D3 y la moderación. El tamaño necesita un *upload preset* de Cloudinary. Ojo con el envío sin conexión: la foto se sube antes que el reporte, así que un reporte "Por enviar" tiene que guardar también la foto pendiente.
+
+**Effort:** M
 **Priority:** P2
-**Depends on:** D3
+**Depends on:** D3 y la moderación
+
+### Capa de reportes aprobados y `GET /reports`
+
+**What:** Un listado público de reportes `approved` para la capa del mapa, sin `uid` ni `anonymous`.
+
+**Why:** La regla de `reports` deja leer solo los propios: abrir los aprobados a todos expondría el `uid` (regla 7). El equipo reservó `GET /reports` para este listado.
+
+**Context:** Dos salidas: `GET /reports` en la API con un modelo público (`category`, `sectorId`, `status`, fecha, foto ya moderada), o un documento agregado que regenere el backend al moderar, como el ranking. Decidirlo con la moderación.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** Moderación de reportes
+
+### Desplegar la regla de `reports` en `dev`
+
+**What:** `firebase deploy --only firestore:rules` desde `main`, una vez aprobada la rama `feature/reports`.
+
+**Why:** Sin la regla, la consulta de "Mis reportes" falla por permisos. La app lo aguanta (muestra lo del teléfono y lo registra en la consola), pero un reporte ya enviado no aparece en el seguimiento.
+
+**Context:** CLAUDE.md, comandos de Firebase. Conviene hacerlo junto con la recarga de `dev`.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** aprobar `feature/reports`
 
 ### Limitar la frecuencia de llamadas a la API
 
-**What:** Un límite por usuario en `POST /events` y `POST /reports/upload-signature`.
+**What:** Un límite por usuario en `POST /events`, `POST /reports/new` y `POST /reports/upload-signature`.
 
-**Why:** SECURITY §5 lo pide. Un cliente alterado puede llamar sin parar y gastar la cuota diaria de Firestore del proyecto (cada evento lee 2 documentos y escribe 2 o 3).
+**Why:** SECURITY §5 lo pide. Un cliente alterado puede llamar sin parar y gastar la cuota diaria de Firestore del proyecto (cada evento lee 2 documentos y escribe 2 o 3; cada reporte nuevo lee el sector y escribe uno, y como el `id` lo elige la app, un cliente puede crear tantos como quiera).
 
 **Context:** En Render gratis hay un solo proceso, así que un límite en memoria alcanza al principio; no hace falta infraestructura nueva.
 
 **Effort:** S
 **Priority:** P2
 **Depends on:** Desplegar la API
+
+### El test de eventos concurrentes falla a veces contra el emulador
+
+**What:** Que `test_concurrent_events_of_one_user_add_up` (`backend/tests/test_emulator.py`) pase siempre, o explicar por qué no puede.
+
+**Why:** El 2026-11-22 falló una de dos veces, también corrido solo y sin los cambios de reportes: `ValueError: Failed to commit transaction in 5 attempts`. Una prueba que falla al azar deja de creerse, y esta es la que cuida que dos eventos simultáneos no se pisen.
+
+**Context:** Varios eventos del mismo usuario en paralelo compiten por `progress/{uid}` en una transacción. El cliente de Python reintenta 5 veces por defecto; con muchos hilos contra el emulador, puede no alcanzar. Opciones: subir `max_attempts` en `FirestoreProgressStore.submit`, o bajar la concurrencia de la prueba a lo que la app hace de verdad (la cola envía de a uno).
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
 
 ### Automatizar el recorrido de punta a punta contra los emuladores
 
@@ -490,39 +545,24 @@ el plan manda.
 
 _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregando la fecha y el commit o PR que lo cerró._
 
-### Decidir si las lecciones son una colección propia o una vista sobre los sectores
+### `POST /reports`: enviar los reportes al backend
 
-**What:** Resolver la contradicción entre el código y la premisa P3 del diseño de contenido, y dejar la decisión escrita.
+**What:** Crear un reporte en estado `received` en el backend y que la app lo envíe y lo siga.
 
-**Why:** El diseño aprobado dice que una lección es una **vista sobre las `sections[]` de un sector** y que `lessons/{id}` con `steps[]` escritos a mano no se construye. El código en `main` ya construyó lo contrario: `features/learning/domain/entities/lesson.dart` tiene `Lesson` con pasos embebidos, `riverId`, `sectorId` y `published`, y `TriviaConfig(lessonId:)` depende de `lessons/{lessonId}/questions`. Una de las dos está mal y las dos están en el repo.
+**Why:** Hasta ahora los reportes se guardaban solo en el teléfono y nunca llegaban a nadie.
 
-**Context:** Dueño: Josué (`features/learning`, `features/games`). El argumento a favor de la vista es que `sections[]` ya existe verificado contra las 56 páginas y es más rico que `LessonStep` (trae `comic[]`, `issues[]`, `testimonies[]`). El argumento a favor de la colección es que ya está modelada y que las trivias necesitan preguntas con `correctIndex`, que los sectores no traen. Posible salida intermedia: lecciones como colección, pero **sembradas** desde `sections[]` en vez de escritas a mano.
+**Context:** API_CONTRACTS §4 y RF-07. La moderación, la foto y la capa del mapa quedan como ítems propios en "Backend y CI".
 
-**Estado (2026-11-19):** propuesta en [ADR-0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md): colección propia, escrita en `firebase/seeds/lessons/`, con el nivel 1 escrito y el nivel 2 tomado de `sections[]` por referencia. Falta la decisión de Josué y la aprobación de los tres.
-
-**Effort:** M
-**Priority:** P1
+**Effort:** L
+**Priority:** P2
 **Depends on:** None
 
-**Cerrado:** 2026-11-20. Josué aceptó ADR-0019: colección propia, sembrada desde el periódico. Falta la aprobación de Cody y Alberto.
-
-### Llevar las lecciones al seed (ADR-0019)
-
-**What:** Pasar las tres lecciones y las ocho preguntas de `FakeLessonRepository` a `firebase/seeds/lessons/`, con referencias `{sectorId, sectionId}`, y exportarlas a `assets/content/` como los juegos.
-
-**Why:** Hoy son contenido escrito a mano en Dart, sin revisión docente ni rastro de la sección del periódico que lo respalda. Además, el backend no puede validar el `refId` de `lesson_completed` ni recalcular la trivia mientras las lecciones no estén en Firestore.
-
-**Context:** Depende de que se apruebe ADR-0019. `export_app_content.py` ya tiene el patrón: overlay, validación y salida en `assets/content/`. Las reglas de `lessons` llevan las tres pruebas de las colecciones editoriales.
-
-**Effort:** M
-**Priority:** P2
-**Depends on:** aprobación de ADR-0019
-
-**Cerrado:** 2026-11-20, rama `feature/learning-lecciones-seed`.
-- **Seed y exportador:** las 3 lecciones y sus 8 preguntas están en `firebase/seeds/lessons/`. `export_app_content.py` genera `assets/content/lessons.json`: arma el "Saber más" con el texto que cita cada paso y valida referencias, frases y lecciones pedidas.
-- **Firestore:** `seed_firestore.py` sube `lessons/{id}` y `lessons/{id}/questions`, y tienen sus reglas con pruebas.
-- **App:** `FakeLessonRepository` se borró, y la app lee con `LessonRepositoryImpl`.
-- **Falta:** recargar `dev` y la revisión docente.
+**Cerrado:** 2026-11-22, rama `feature/reports` ([ADR-0024](adr/0024-reportes-en-el-servidor-con-envio-sin-conexion.md)), sin integrar.
+- **Backend:** `POST /reports/new` (la ruta `GET /reports` queda para el listado). Valida con `ReportIn` (un `uid` o `status` del cliente es un 422), comprueba el sector en `sectors/` y la foto, y crea `reports/{uid}_{id}` una sola vez: un reenvío recibe 200 con el mismo reporte. `ReportStatus` incluye `rejected`.
+- **App:** `ApiReportRepository` guarda el reporte como "Por enviar" antes de enviarlo y lo reintenta con espera creciente y al abrir "Mis reportes". "Mis reportes" escucha `reports where uid == yo` en Firestore y suma los pendientes.
+- **Reglas:** cada usuario lee solo sus reportes; nadie escribe desde la app (6 pruebas nuevas).
+- **Pruebas:** `test_create_report_api.py`, `test_report_schemas.py`, `test_emulator_reports.py` (contra el emulador) y `api_report_repository_test.dart`.
+- **Falta:** el recorrido en un teléfono y desplegar la regla en `dev` (sprint de estabilización, Cody).
 
 ### Falta `bun`: seis ayudantes de gstack no corren en esta máquina
 

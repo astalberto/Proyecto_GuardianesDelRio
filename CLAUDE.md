@@ -84,6 +84,17 @@ firebase deploy --only firestore:rules        # solo desde main
   - **Gotas XP** calculadas por el backend:
     - la app envía `POST /events` con una cola por usuario (`EventStatus.pending` sin conexión) y escucha `progress/{uid}`
     - `firebase/seeds/app/progress_cases.json` prueba que los dos motores coinciden
+  - **Probado** contra el Emulator Suite en el emulador de Android (TRAZABILIDAD §8.4). Falta `dev` (recargarlo y activar los proveedores: Authentication ni siquiera está iniciado, responde `CONFIGURATION_NOT_FOUND`) y desplegar la API en Render.
+- **Reportes en el servidor** (2026-11-22, rama `feature/reports`, sin integrar; ADR-0024, propuesta). Solo en el modo servidor:
+  - `POST /reports/new` crea `reports/{uid}_{id}` con el `id` que genera la app; un reenvío devuelve el mismo reporte (200) y no lo duplica.
+  - Sin conexión el reporte queda "Por enviar" en el teléfono y se reenvía solo.
+  - "Mis reportes" escucha `reports where uid == yo` (nueva regla: cada uno lee solo los suyos) y suma los pendientes.
+  - Faltan la moderación, la foto, la capa del mapa, desplegar la regla en `dev` y el recorrido en el teléfono.
+- **Tests:** 247 de Flutter, 187 del backend (más 4 contra los emuladores) y 23 de reglas.
+- `guardianes_del_rio/`: Firebase `dev` con la config en `.env` (`envied`), `firebase_auth`, Riverpod, go_router, `http`, `flutter_localizations` (`es_EC`), `mapbox_maps_flutter`, `shared_preferences` y `lucide_icons_flutter`; solo `android/`, `ios/` y `web/` (desarrollo), en vertical. `core/` tiene `config/`, `error/` (`Failure`, `appRetryPolicy`), `domain/` (`AppUser`, `River`, `Sector`, `Zone`, `PlayerProgress`, `ProgressEvent` con su ID, y los contratos de ríos, sesión y eventos), `data/` (contenido con `ContentSource` y `FirestoreContentSource`, mapa Mapbox, progreso simulado o por la API con `ApiClient` y `EventQueue`, y sesión local o con Firebase), `theme/` (tokens del estándar), `widgets/` (componentes del sistema de diseño, formulario, insignias, estados y `DesignSystemScreen` en `/sistema-de-diseno`) y `navigation/` (árbol del §13 completo). Features: `auth` (Bienvenida y cuenta escolar), `home`, `map`, `rivers` (fichas), `learning` (Explora, lección, trivia y resultado), `games` (páginas del periódico con actividades, ADR-0018: la trivia se juega, los minijuegos son "Próximamente"), `missions` (avance real desde `PlayerProgress`), `profile`, `gamification` (insignias y ranking de muestra), `water_quality` (Eco-Datos editorial) y `reports` (sin foto: en el teléfono en el modo local; con `POST /reports/new`, "Por enviar" sin conexión y seguimiento desde Firestore en el modo servidor). Siguen como "Próximamente": escáner y QR completado (D1), recorrido de misión y minijuegos. Los tests de widgets montan la app con `test/helpers/pump_app.dart` (360 de ancho, texto al 130 %).
+- `firebase/` tiene:
+  - las reglas, también las de `progress/{uid}` y `reports` (cada uno lee lo suyo), con sus tests
+  - los seeds del periódico (propuesta de DATA_MODEL §4, pendiente de aprobar)
   - **Probado** contra el Emulator Suite en el emulador de Android (TRAZABILIDAD §8.4). Falta `dev` (recargarlo y activar los proveedores) y desplegar la API en Render.
   - **Tests:** 242 de Flutter, 160 del backend (más 3 contra los emuladores) y 17 de reglas.
 - **Zona de juegos completa** (2026-11-20, rama `feature/games-minijuegos`; ADR-0024, propuesta):
@@ -102,7 +113,7 @@ firebase deploy --only firestore:rules        # solo desde main
   - los seeds del periódico (propuesta de DATA_MODEL §4, pendiente de aprobar), con las lecciones en `seeds/lessons/`
   - `seeds/app/progress_cases.json`
 - `backend/` tiene:
-  - **FastAPI** con `/healthz`, `POST /events`, `POST /progress/refresh` y `POST /reports/upload-signature` (apagado)
+  - **FastAPI** con `/healthz`, `POST /events`, `POST /progress/refresh`, `POST /reports/new` y `POST /reports/upload-signature` (apagado)
   - el **motor de Gotas XP**
   - **`pytest` y `ruff`**
   - un **`Dockerfile`** cuya imagen todavía no se construyó
@@ -116,6 +127,7 @@ firebase deploy --only firestore:rules        # solo desde main
 - Pendientes de aprobación de los tres:
   - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1)
   - ADR-0009, ADR-0011 a ADR-0013 y ADR-0015 a ADR-0024
+  - las propuestas de la rama de cimientos en API_CONTRACTS, DATA_MODEL y SECURITY, con la regla de `progress/{uid}`, y las de la rama `feature/reports` (ADR-0024 y la regla de `reports`)
   - las propuestas de la rama de cimientos en API_CONTRACTS, DATA_MODEL y SECURITY, con la regla de `progress/{uid}`
   - la enmienda E-01 del estándar Avance por historia y desviaciones: `docs/TRAZABILIDAD.md`; pendientes del MVP: `docs/TODOS.md`.
 
