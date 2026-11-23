@@ -6,8 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-22, rama `feature/reports`: reportes en el servidor con `POST /reports/new`, envío sin conexión y seguimiento desde Firestore ([ADR-0024](adr/0024-reportes-en-el-servidor-con-envio-sin-conexion.md)). Antes, 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`: los cimientos del sprint, la sesión con Firebase Auth, el contenido desde Firestore, `POST /events` y la firma de fotos.
-> **Última actualización:** 2026-11-20, rama `feature/learning-lecciones-seed`: las lecciones salen de `firebase/seeds/lessons/` ([ADR-0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md), aceptada por Josué). **Antes:** 2026-11-20, rama `feature/games-minijuegos`: la Zona de juegos completa ([ADR-0024](adr/0024-minijuegos-jugables-y-adaptaciones.md)). Y 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`: los cimientos del sprint de estabilización, más la sesión con Firebase Auth, el contenido desde Firestore, `POST /events` y la firma de fotos.
+> **Última actualización:** 2026-11-23, rama `fix/main-post-merge`: `main` coherente después de integrar #13, #14 y #15, con el ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md) y la batería completa corrida sobre el resultado. **Antes:** 2026-11-22, rama `feature/reports` (reportes en el servidor); 2026-11-20, ramas `feature/learning-lecciones-seed` ([ADR-0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md)) y `feature/games-minijuegos` ([ADR-0024](adr/0024-minijuegos-jugables-y-adaptaciones.md)); 2026-11-19, rama `feature/sprint-estabilizacion-cimientos` (cimientos, sesión con Firebase Auth, contenido desde Firestore, `POST /events` y firma de fotos).
 
 ---
 
@@ -34,13 +33,13 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 
 ### Alberto
 
-- [ ] **Debe, día 1:** rotar las claves de Firebase `dev`, restringir las nuevas y eliminar las viejas; compartirlas por un canal privado
+- [ ] **Debe, día 1:** rotar las claves de Firebase `dev`, restringir las nuevas y eliminar las viejas; compartirlas por un canal privado. *Alberto las rotó (2026-11-23), pero ese día la `FIREBASE_ANDROID_API_KEY` del `.env` todavía coincidía con una del historial de git: falta poner la nueva en el `.env` de cada uno y borrar la vieja en Google Cloud.*
 - [ ] **Debe:** decidir cómo proteger `main`; hoy GitHub no lo permite en este repo privado. No hacerlo público mientras las claves viejas sigan activas
 - [x] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`. *Pixel 8, §8.2.*
 - [x] **Debe:** tests de `home`, `auth` y `profile`
 - [x] **Debe:** `refId` por actividad en `game_completed`. *Hecho y probado ([ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md)); falta la aprobación de los tres.*
 - [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`. *Seeds y contenido de la app listos; **falta recargar `dev`**, que necesita credenciales y sigue con los datos anteriores. La recarga sube además los sectores y juegos con la forma de la app y `config/gamification` (ADR-0021): mientras tanto la app usa lo empaquetado y `POST /events` responde 503.*
-- [ ] **Debe:** iniciar Authentication en la consola de Firebase `dev` ("Comenzar"), activar los proveedores Anónimo y Correo/contraseña y crear las cuentas escolares de prueba. *Comprobado el 2026-11-21 en un Infinix por USB: `dev` responde `CONFIGURATION_NOT_FOUND` a todo inicio de sesión, porque Authentication nunca se inició. Sin eso, el modo servidor solo se puede probar contra el Emulator Suite. Desde ese día `FirebaseSessionRepository` escribe el código del error en la consola.*
+- [ ] **Debe:** iniciar Authentication en la consola de Firebase `dev` ("Comenzar"), activar los proveedores Anónimo y Correo/contraseña y crear las cuentas escolares de prueba. *Comprobado el 2026-11-21 en un Infinix por USB: `dev` responde `CONFIGURATION_NOT_FOUND` a todo inicio de sesión, porque Authentication nunca se inició. Sin eso, el modo servidor solo se puede probar contra el Emulator Suite. Desde ese día `FirebaseSessionRepository` escribe el código del error en la consola. **2026-11-23:** iniciado, con Correo/contraseña y Anónimo habilitados; `createAuthUri` ya no responde `CONFIGURATION_NOT_FOUND`. Faltan las cuentas escolares de prueba.*
 - [ ] **Debe:** decidir D3 y D10, con Cody
 
 ### Cody
@@ -51,8 +50,8 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [x] **Debe:** tests de `map`, `rivers` y `RiverRepositoryImpl`
 - [ ] **Debería:** FastAPI con `/healthz`, `Dockerfile` y `pytest`. *En la rama `feature/sprint-estabilizacion-cimientos`: FastAPI con `/healthz`, `pytest` y `ruff` en verde. El `Dockerfile` está escrito, pero la imagen no se construyó porque el daemon de Docker estaba apagado: se marca al construirla y probar `/healthz` en el contenedor.*
 - [x] **Debería:** tests del validador del seed. *Rama `feature/sprint-estabilizacion-cimientos` (`backend/tests/test_seed_validation.py`); las pruebas del esquema llegan con el esquema.*
-- [x] **Fuera del sprint:** reportes en el servidor (ADR-0024). *Rama `feature/reports`; ver Completed.*
-- [ ] **Debe, al integrar `feature/reports`:** recorrido de reportes en un teléfono (enviar, sin red, volver la red, "Mis reportes") y desplegar la regla de `reports` en `dev`
+- [x] **Fuera del sprint:** reportes en el servidor (ADR-0025). *Rama `feature/reports`; ver Completed.*
+- [ ] **Debe, al integrar `feature/reports`:** recorrido de reportes en un teléfono (enviar, sin red, volver la red, "Mis reportes") y desplegar la regla de `reports` en `dev`. *2026-11-23: el recorrido pasó en el emulador de Android contra el Emulator Suite ([TRAZABILIDAD](TRAZABILIDAD.md) §8.7); faltan un teléfono físico y desplegar la regla en `dev`.*
 
 ### Josué
 
@@ -66,7 +65,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 
 - [ ] **Debe:** aprobar ADR-0011, 0012, 0013, 0015, 0016, `API_CONTRACTS.md` §2.1 y la enmienda E-01
 - [ ] **Debe:** revisar y aprobar la rama `feature/sprint-estabilizacion-cimientos`: ADR-0009 y ADR-0019 a ADR-0023, las propuestas de `API_CONTRACTS.md`, `DATA_MODEL.md` y `SECURITY.md`, la regla de `progress/{uid}` en `firestore.rules`, los contratos de `core/` y los cambios en `learning` y `games_providers.dart` (Josué)
-- [ ] **Debe:** revisar y aprobar la rama `feature/reports`: ADR-0024, la ruta `POST /reports/new`, el `id` generado por la app, la regla de `reports` y los cambios en `API_CONTRACTS.md`, `DATA_MODEL.md` y `SECURITY.md`. Los reportes son de Alberto (API_CONTRACTS §7): necesita su revisión
+- [ ] **Debe:** revisar y aprobar la rama `feature/reports`: ADR-0025, la ruta `POST /reports/new`, el `id` generado por la app, la regla de `reports` y los cambios en `API_CONTRACTS.md`, `DATA_MODEL.md` y `SECURITY.md`. Los reportes son de Alberto (API_CONTRACTS §7): necesita su revisión
 
 ---
 
@@ -80,6 +79,8 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 
 **Verificado al 2026-11-22, rama `feature/reports`:** `flutter analyze` sin observaciones, 247 tests de Flutter, 187 del backend más 4 contra el emulador (uno nuevo de reportes), 23 de reglas y `ruff` en verde. **Sin probar:** el recorrido de reportes en un teléfono contra la API. En esa pasada, `test_concurrent_events_of_one_user_add_up` falló una de dos veces (ítem propio, abajo).
 
+**Verificado al 2026-11-23, sobre `main` después de integrar #13, #14 y #15 (rama `fix/main-post-merge`):** `dart format` sin cambios, `flutter analyze` sin observaciones, 309 tests de Flutter, 221 del backend más 4 contra los emuladores (`emulators:exec`), 29 de reglas, `ruff`, `export_app_content.py --check` y `seed_firestore.py --dry-run` en verde. El merge no rompió nada. `test_concurrent_events_of_one_user_add_up` pasó esta vez. **Sin probar:** la API desplegada, `dev` recargado, la imagen de Docker e iOS.
+
 ### Por sprint
 
 | Sprint | Hecho | Falta |
@@ -89,7 +90,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 | **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F1.4: motor de lecciones con pasos, preguntas y cierre que suma Gotas XP · F2.3: Perfil · sectores y juegos desde Firestore con respaldo empaquetado (rama de cimientos, ADR-0021) · lecciones sembradas desde el periódico, en `assets/content/` y en Firestore (rama de lecciones, ADR-0019) | Revisión docente de las lecciones · recargar `dev` |
 | **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector · F2.1 y F2.2: trivia y lección emiten eventos reales · `POST /events` real con el motor en el backend y la cola sin conexión (rama de cimientos, ADR-0022) | Confirmar Mapbox en un Android de gama básica · desplegar la API y probar contra `dev` |
 | **5** | 🟡 F2.4: trivia jugable con retroalimentación y resultado · Eco-Datos editorial (sin proveedor, D5) | Proveedor de calidad del agua · mediciones reales |
-| **6** | 🟡 Zona de juegos con la trivia jugable · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes en el teléfono (modo local) y en el backend con `POST /reports/new`, "Por enviar" sin conexión y seguimiento desde Firestore (modo servidor, ADR-0024) · firma de fotos en el backend, apagada (ADR-0023) | Minijuegos (RF-06 `F2`) · ranking real · moderación, foto en la app y capa de aprobados · valores de D6 |
+| **6** | 🟡 Zona de juegos con la trivia jugable · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes en el teléfono (modo local) y en el backend con `POST /reports/new`, "Por enviar" sin conexión y seguimiento desde Firestore (modo servidor, ADR-0025) · firma de fotos en el backend, apagada (ADR-0023) | Minijuegos (RF-06 `F2`) · ranking real · moderación, foto en la app y capa de aprobados · valores de D6 |
 | **7–9** | ⏳ | Según el plan |
 
 ### Definición de hecho del MVP
@@ -123,7 +124,7 @@ Lo inmediato está en el sprint de estabilización, arriba. Cuando se apruebe la
 - **Contenido:** después de tocar `firebase/seeds/`, correr `python backend/scripts/export_app_content.py`. Los textos de nivel 1 de `firebase/seeds/app/` esperan revisión docente (plan §2.2).
 - **Pendiente de un asset:** `img_welcome_rio.webp` sale de una captura a 1x; conviene exportarla de Figma a 3x.
 - **Rama `feature/sprint-estabilizacion-cimientos`:** la app suma `firebase_auth`, `http` y `flutter_localizations` (y `fake_cloud_firestore` en las pruebas); el backend, `fastapi`, `firebase-admin`, `pydantic-settings` y `cloudinary`. Con `--dart-define=API_BASE_URL=...` y Firebase configurado, la app entra en el modo servidor; sin eso sigue el modo local de siempre (ADR-0020).
-- **Rama `feature/reports` ([ADR-0024](adr/0024-reportes-en-el-servidor-con-envio-sin-conexion.md)):** sin dependencias nuevas. `ApiClient` pasó a `apiClientProvider` en `core/core_providers.dart`, compartido por progreso y reportes. Para probarla en un teléfono por USB contra los emuladores: `adb reverse` de los puertos 8000, 8080 y 9099, `--dart-define=API_BASE_URL=http://127.0.0.1:8000` y `--dart-define=FIREBASE_EMULATOR_HOST=127.0.0.2`. Con `127.0.0.1` o `localhost`, el plugin de Firebase en Android lo cambia solo por `10.0.2.2` ("Mapping Auth Emulator host…"), que solo existe en el emulador de Android, y el inicio de sesión falla con `network-request-failed`; `127.0.0.2` también es el propio teléfono y la redirección lo atiende. El backend se arranca con `uvicorn app.main:app --reload`, no con `fastapi dev`, y necesita los sectores sembrados o responde `unknown_sector`.
+- **Rama `feature/reports` ([ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)):** sin dependencias nuevas. `ApiClient` pasó a `apiClientProvider` en `core/core_providers.dart`, compartido por progreso y reportes. Para probarla en un teléfono por USB contra los emuladores: `adb reverse` de los puertos 8000, 8080 y 9099, `--dart-define=API_BASE_URL=http://127.0.0.1:8000` y `--dart-define=FIREBASE_EMULATOR_HOST=127.0.0.2`. Con `127.0.0.1` o `localhost`, el plugin de Firebase en Android lo cambia solo por `10.0.2.2` ("Mapping Auth Emulator host…"), que solo existe en el emulador de Android, y el inicio de sesión falla con `network-request-failed`; `127.0.0.2` también es el propio teléfono y la redirección lo atiende. El backend se arranca con `uvicorn app.main:app --reload`, no con `fastapi dev`, y necesita los sectores sembrados o responde `unknown_sector`.
 
 ---
 
@@ -260,11 +261,22 @@ el plan manda.
 **Priority:** P1
 **Depends on:** cuenta de Render y recargar `dev`
 
+### Textos de reportes que no distinguen el modo servidor
+
+**What:** En el modo servidor, la tarjeta "Versión de prueba" de la confirmación ("Por ahora tus reportes se guardan solo en tu teléfono") y el aviso de privacidad del formulario ("En esta versión de prueba el reporte se guarda en tu teléfono") son falsos: el reporte va a `POST /reports/new`. Mostrar esos textos solo en el modo local, o cambiarlos.
+
+**Why:** Un niño lee que su reporte no salió del teléfono cuando sí llegó al servidor. Visto en el emulador el 2026-11-23 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.7).
+
+**Context:** `features/reports/presentation/` (Cody; los reportes son de Alberto según API_CONTRACTS §7). El ViewModel necesita saber el modo sin importar Firebase (regla 1): por ejemplo, un flag del repositorio de reportes.
+
+**Priority:** P2
+**Depends on:** nada
+
 ### Moderación de reportes
 
 **What:** `PATCH /admin/reports/{id}` para que un admin o docente cambie el estado (`in_review`, `approved`, `resolved`, `rejected`), con `moderatedBy` y `moderatedAt`, y emitir `report_approved` al aprobar.
 
-**Why:** Desde ADR-0024 los reportes llegan al backend, pero nadie los revisa: todos se quedan en "Recibido". La app ya escucha el estado en Firestore, así que el cambio se verá solo en "Mis reportes".
+**Why:** Desde ADR-0025 los reportes llegan al backend, pero nadie los revisa: todos se quedan en "Recibido". La app ya escucha el estado en Firestore, así que el cambio se verá solo en "Mis reportes".
 
 **Context:** Dueño: Alberto (plan, Sprint 6). API_CONTRACTS §4, SECURITY §9 (nada público sin moderación). El rol sale del custom claim (`CurrentUser.role`). El evento `report_approved` usa el ID determinista de §3.2 con el `refId` del reporte. Avisar del cambio por FCM es del Sprint 7.
 
@@ -276,7 +288,7 @@ el plan manda.
 
 **What:** Encender `PHOTO_UPLOADS_ENABLED`, subir la foto desde la app con la firma de `POST /reports/upload-signature` y mandar su `photoUrl` en `POST /reports/new`.
 
-**Why:** RF-07 la pide y DATA_MODEL la exige salvo en `smell`. El backend ya valida la carpeta `reports/{uid}` y la exige cuando está encendida (ADR-0024).
+**Why:** RF-07 la pide y DATA_MODEL la exige salvo en `smell`. El backend ya valida la carpeta `reports/{uid}` y la exige cuando está encendida (ADR-0025).
 
 **Context:** ADR-0023: sin invitados, apagado hasta D3 y la moderación. El tamaño necesita un *upload preset* de Cloudinary. Ojo con el envío sin conexión: la foto se sube antes que el reporte, así que un reporte "Por enviar" tiene que guardar también la foto pendiente.
 
@@ -557,7 +569,7 @@ _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregan
 **Priority:** P2
 **Depends on:** None
 
-**Cerrado:** 2026-11-22, rama `feature/reports` ([ADR-0024](adr/0024-reportes-en-el-servidor-con-envio-sin-conexion.md)), sin integrar.
+**Cerrado:** 2026-11-22, rama `feature/reports` ([ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)), sin integrar.
 - **Backend:** `POST /reports/new` (la ruta `GET /reports` queda para el listado). Valida con `ReportIn` (un `uid` o `status` del cliente es un 422), comprueba el sector en `sectors/` y la foto, y crea `reports/{uid}_{id}` una sola vez: un reenvío recibe 200 con el mismo reporte. `ReportStatus` incluye `rejected`.
 - **App:** `ApiReportRepository` guarda el reporte como "Por enviar" antes de enviarlo y lo reintenta con espera creciente y al abrir "Mis reportes". "Mis reportes" escucha `reports where uid == yo` en Firestore y suma los pendientes.
 - **Reglas:** cada usuario lee solo sus reportes; nadie escribe desde la app (6 pruebas nuevas).

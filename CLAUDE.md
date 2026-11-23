@@ -74,62 +74,32 @@ firebase deploy --only firestore:rules        # solo desde main
 
 ## Estado actual
 
-- **MVP local cerrado** (2026-11-18, ramas `feature/mvp-ui` y `feature/mvp-cierre`; ADR-0015 y ADR-0016). Es el modo local, que sigue igual.
-  - **Funciona sin cuenta ni backend**, con contenido empaquetado en `guardianes_del_rio/assets/content/` (generado desde `firebase/seeds/` con `backend/scripts/export_app_content.py`).
-  - **Progreso:** lo calcula `SimulatedProgressRepository`, con las reglas provisionales de D6 en `gamification.json`.
-  - **Probado** con Mapbox y el recorrido completo en un Pixel 8 (`docs/TRAZABILIDAD.md` §8). Falta probarlo en un Android de gama básica.
-- **Modo servidor** (2026-11-19, rama `feature/sprint-estabilizacion-cimientos`, sin integrar a `main`; ADR-0020 a ADR-0023, propuestas). Se activa con `--dart-define=API_BASE_URL` y Firebase.
-  - **Sesión** con Firebase Auth: invitado anónimo, cuenta escolar por correo, cerrar sesión y la ruta `/cargando` mientras se restaura.
-  - **Contenido:** sectores y juegos desde Firestore cuando traen el `schemaVersion` del empaquetado, que queda de respaldo.
-  - **Gotas XP** calculadas por el backend:
-    - la app envía `POST /events` con una cola por usuario (`EventStatus.pending` sin conexión) y escucha `progress/{uid}`
-    - `firebase/seeds/app/progress_cases.json` prueba que los dos motores coinciden
-  - **Probado** contra el Emulator Suite en el emulador de Android (TRAZABILIDAD §8.4). Falta `dev` (recargarlo y activar los proveedores: Authentication ni siquiera está iniciado, responde `CONFIGURATION_NOT_FOUND`) y desplegar la API en Render.
-- **Reportes en el servidor** (2026-11-22, rama `feature/reports`, sin integrar; ADR-0024, propuesta). Solo en el modo servidor:
-  - `POST /reports/new` crea `reports/{uid}_{id}` con el `id` que genera la app; un reenvío devuelve el mismo reporte (200) y no lo duplica.
-  - Sin conexión el reporte queda "Por enviar" en el teléfono y se reenvía solo.
-  - "Mis reportes" escucha `reports where uid == yo` (nueva regla: cada uno lee solo los suyos) y suma los pendientes.
-  - Faltan la moderación, la foto, la capa del mapa, desplegar la regla en `dev` y el recorrido en el teléfono.
-- **Tests:** 247 de Flutter, 187 del backend (más 4 contra los emuladores) y 23 de reglas.
-- `guardianes_del_rio/`: Firebase `dev` con la config en `.env` (`envied`), `firebase_auth`, Riverpod, go_router, `http`, `flutter_localizations` (`es_EC`), `mapbox_maps_flutter`, `shared_preferences` y `lucide_icons_flutter`; solo `android/`, `ios/` y `web/` (desarrollo), en vertical. `core/` tiene `config/`, `error/` (`Failure`, `appRetryPolicy`), `domain/` (`AppUser`, `River`, `Sector`, `Zone`, `PlayerProgress`, `ProgressEvent` con su ID, y los contratos de ríos, sesión y eventos), `data/` (contenido con `ContentSource` y `FirestoreContentSource`, mapa Mapbox, progreso simulado o por la API con `ApiClient` y `EventQueue`, y sesión local o con Firebase), `theme/` (tokens del estándar), `widgets/` (componentes del sistema de diseño, formulario, insignias, estados y `DesignSystemScreen` en `/sistema-de-diseno`) y `navigation/` (árbol del §13 completo). Features: `auth` (Bienvenida y cuenta escolar), `home`, `map`, `rivers` (fichas), `learning` (Explora, lección, trivia y resultado), `games` (páginas del periódico con actividades, ADR-0018: la trivia se juega, los minijuegos son "Próximamente"), `missions` (avance real desde `PlayerProgress`), `profile`, `gamification` (insignias y ranking de muestra), `water_quality` (Eco-Datos editorial) y `reports` (sin foto: en el teléfono en el modo local; con `POST /reports/new`, "Por enviar" sin conexión y seguimiento desde Firestore en el modo servidor). Siguen como "Próximamente": escáner y QR completado (D1), recorrido de misión y minijuegos. Los tests de widgets montan la app con `test/helpers/pump_app.dart` (360 de ancho, texto al 130 %).
-- `firebase/` tiene:
-  - las reglas, también las de `progress/{uid}` y `reports` (cada uno lee lo suyo), con sus tests
-  - los seeds del periódico (propuesta de DATA_MODEL §4, pendiente de aprobar)
-  - **Probado** contra el Emulator Suite en el emulador de Android (TRAZABILIDAD §8.4). Falta `dev` (recargarlo y activar los proveedores) y desplegar la API en Render.
-  - **Tests:** 242 de Flutter, 160 del backend (más 3 contra los emuladores) y 17 de reglas.
-- **Zona de juegos completa** (2026-11-20, rama `feature/games-minijuegos`; ADR-0024, propuesta):
-  - **Qué se juega:** las 11 actividades, con seis mecánicas cuya lógica vive en `features/games/domain/entities/*_play.dart`.
-  - **Adaptaciones:** las actividades que en el periódico dependen de una ilustración se juegan con datos del overlay (`play` en `firebase/seeds/app/game_overlay.json`), que esperan revisión docente.
-  - **Juego propio:** el Limpiador de Ríos vive aparte del periódico, en `firebase/seeds/app/app_games.json` (página `GDR`, sin zona).
-  - **Contenido:** `SCHEMA_VERSION` es 2; hay que recargar `dev`.
-  - **Tests:** 300 de Flutter y 169 del backend.
-- **Lecciones sembradas desde el periódico** (2026-11-20, rama `feature/learning-lecciones-seed`, sobre la de juegos; ADR-0019, aceptada por Josué y pendiente de Cody y Alberto):
-  - **Contenido:** las 3 lecciones y sus 8 preguntas están en `firebase/seeds/lessons/`, ya no en Dart. Cada paso cita su sección del periódico (`source`), y el "Saber más" es ese texto, que arma el exportador.
-  - **Lectura:** la app las lee con `LessonRepositoryImpl` desde `assets/content/lessons.json` o desde Firestore, donde las preguntas están en `lessons/{id}/questions`. `firestore.rules` tiene la regla de `lessons`.
-  - **Tests:** 304 de Flutter, 194 del backend y 23 de reglas.
-- `guardianes_del_rio/`: Firebase `dev` con la config en `.env` (`envied`), `firebase_auth`, Riverpod, go_router, `http`, `flutter_localizations` (`es_EC`), `mapbox_maps_flutter`, `shared_preferences` y `lucide_icons_flutter`; solo `android/`, `ios/` y `web/` (desarrollo), en vertical. `core/` tiene `config/`, `error/` (`Failure`, `appRetryPolicy`), `domain/` (`AppUser`, `River`, `Sector`, `Zone`, `PlayerProgress`, `ProgressEvent` con su ID, y los contratos de ríos, sesión y eventos), `data/` (contenido con `ContentSource` y `FirestoreContentSource`, mapa Mapbox, progreso simulado o por la API con `ApiClient` y `EventQueue`, y sesión local o con Firebase), `theme/` (tokens del estándar), `widgets/` (componentes del sistema de diseño, formulario, insignias, estados y `DesignSystemScreen` en `/sistema-de-diseno`) y `navigation/` (árbol del §13 completo). Features: `auth` (Bienvenida y cuenta escolar), `home`, `map`, `rivers` (fichas), `learning` (Explora, lección, trivia y resultado; las lecciones salen de `firebase/seeds/lessons/`, ADR-0019), `games` (páginas del periódico con actividades, ADR-0018, y seis mecánicas de minijuego, ADR-0024: se juegan las 11 actividades de la Zona de juegos, incluido el Limpiador de Ríos, y cada una emite `game_completed`), `missions` (avance real desde `PlayerProgress`), `profile`, `gamification` (insignias y ranking de muestra), `water_quality` (Eco-Datos editorial) y `reports` (reportes guardados en el teléfono, sin foto). Siguen como "Próximamente": escáner y QR completado (D1) y recorrido de misión. Los tests de widgets montan la app con `test/helpers/pump_app.dart` (360 de ancho, texto al 130 %).
-- `firebase/` tiene:
-  - las reglas, también la de `progress/{uid}`, con sus tests
-  - los seeds del periódico (propuesta de DATA_MODEL §4, pendiente de aprobar), con las lecciones en `seeds/lessons/`
-  - `seeds/app/progress_cases.json`
-- `backend/` tiene:
-  - **FastAPI** con `/healthz`, `POST /events`, `POST /progress/refresh`, `POST /reports/new` y `POST /reports/upload-signature` (apagado)
-  - el **motor de Gotas XP**
-  - **`pytest` y `ruff`**
-  - un **`Dockerfile`** cuya imagen todavía no se construyó
-  - los **scripts** de seed y de exportación
-- **Pendientes de infraestructura:**
-  - **CI:** no existe `.github/workflows/`.
+Al 2026-11-23, `main` integra el MVP local y las ramas de cimientos (#13), juegos y lecciones (#14) y reportes (#15). Todo lo de abajo está en `main` salvo que se diga otra cosa.
+
+- **App (`guardianes_del_rio/`)**
+  - **Dos modos** (ADR-0020). El **modo local** funciona sin cuenta ni backend (ADR-0015 y ADR-0016): contenido empaquetado en `assets/content/` (generado desde `firebase/seeds/` con `backend/scripts/export_app_content.py`), progreso con `SimulatedProgressRepository` y las reglas provisionales de D6 en `gamification.json`, y reportes en el teléfono. El **modo servidor** se activa con `--dart-define=API_BASE_URL` y Firebase: sesión con Firebase Auth (invitado anónimo, cuenta escolar por correo, cerrar sesión y `/cargando` mientras se restaura), sectores, juegos y lecciones desde Firestore cuando traen el `schemaVersion` del empaquetado (que queda de respaldo, ADR-0021), Gotas XP del backend (`POST /events` con una cola por usuario, `EventStatus.pending` sin conexión, y escucha de `progress/{uid}`, ADR-0022) y reportes con `POST /reports/new`, "Por enviar" sin conexión y "Mis reportes" desde `reports where uid == yo` (ADR-0025).
+  - **Paquetes:** Firebase `dev` con la config en `.env` (`envied`), `firebase_auth`, Riverpod, go_router, `http`, `flutter_localizations` (`es_EC`), `mapbox_maps_flutter`, `shared_preferences` y `lucide_icons_flutter`; solo `android/`, `ios/` y `web/` (desarrollo), en vertical.
+  - **`core/`:** `config/`, `error/` (`Failure`, `appRetryPolicy`), `domain/` (`AppUser`, `River`, `Sector`, `Zone`, `PlayerProgress`, `ProgressEvent` con su ID, y los contratos de ríos, sesión y eventos), `data/` (contenido con `ContentSource` y `FirestoreContentSource`, mapa Mapbox, progreso simulado o por la API con `ApiClient` y `EventQueue`, sesión local o con Firebase), `theme/` (tokens del estándar), `widgets/` (sistema de diseño, formulario, insignias, recompensas, estados y `DesignSystemScreen` en `/sistema-de-diseno`) y `navigation/` (árbol del §13 completo).
+  - **Features:** `auth` (Bienvenida y cuenta escolar), `home`, `map`, `rivers` (fichas), `learning` (Explora, lección, trivia y resultado; las 3 lecciones y sus 8 preguntas salen de `firebase/seeds/lessons/`, ADR-0019), `games` (páginas del periódico con actividades, ADR-0018; se juegan las 11 actividades con seis mecánicas en `domain/entities/*_play.dart`, las que dependen de una ilustración con la adaptación `play` del overlay y el Limpiador de Ríos en la página propia `GDR`, y cada una emite `game_completed`, ADR-0024), `missions` (avance real desde `PlayerProgress`), `profile`, `gamification` (insignias y ranking de muestra), `water_quality` (Eco-Datos editorial) y `reports` (sin foto). Siguen como "Próximamente": escáner y QR completado (D1) y recorrido de misión.
+  - Los tests de widgets montan la app con `test/helpers/pump_app.dart` (360 de ancho, texto al 130 %).
+  - **Probado:** el modo local con Mapbox y el recorrido completo en un Pixel 8 (TRAZABILIDAD §8.2); el modo servidor contra el Emulator Suite en el emulador de Android (§8.4 a §8.7). Falta un Android de gama básica.
+- **Firebase (`firebase/`):** las reglas deny-by-default, también las de `progress/{uid}`, `lessons` y `reports` (cada uno lee solo los suyos), con sus tests; los seeds del periódico (propuesta de DATA_MODEL §4, pendiente de aprobar), con las lecciones en `seeds/lessons/`, el overlay de juegos y `seeds/app/progress_cases.json`, que prueba que el motor de la app y el del backend coinciden. `SCHEMA_VERSION` es 2.
+- **Backend (`backend/`):** FastAPI con `/healthz`, `POST /events`, `POST /progress/refresh`, `POST /reports/new` (idempotente: `reports/{uid}_{id}` con el `id` de la app; un reenvío devuelve 200 y no duplica) y `POST /reports/upload-signature` (apagado, ADR-0023); el motor de Gotas XP; `pytest` y `ruff`; un `Dockerfile` cuya imagen todavía no se construyó; los scripts de seed y de exportación.
+- **Infraestructura**
+  - **Firebase `dev`:** Authentication iniciado, con correo/contraseña y anónimo habilitados (comprobado el 2026-11-23). Falta recargarlo con el seed nuevo (conserva el anterior, con nombres de menores, y sin `GDR-limpiador` ni las lecciones) y desplegar las reglas de `progress/{uid}`, `lessons` y `reports` desde `main`.
+  - **Claves de `dev`:** estuvieron commiteadas y siguen en el historial (ADR-0013). Al 2026-11-23 la `FIREBASE_ANDROID_API_KEY` del `.env` todavía coincide con una del historial: hay que confirmar que la nueva está en el `.env` y que la vieja se borró en Google Cloud.
+  - **API:** sin desplegar en Render.
+  - **CI:** no existe `.github/workflows/`; la batería se corre a mano (Comandos). `main` todavía no está protegida.
   - **Mapbox:** la telemetría está apagada en Android (`MainActivity.kt`); falta iOS.
-  - **`dev`:** conserva el seed anterior, con nombres de menores, hasta recargarlo.
-- Brechas abiertas entre el estándar de diseño y la arquitectura: los canjes no están en DATA_MODEL ni en API_CONTRACTS (D6); los tótems QR tienen solo una propuesta (ADR-0009, D1).
-- Las claves de Firebase `dev` estuvieron commiteadas y siguen en el historial, también después del force push del 2026-11-18: hay que rotarlas (sprint de estabilización en `docs/TODOS.md`, ADR-0013).
-- Pendientes de aprobación de los tres:
+- **Tests (2026-11-23, sobre `main`):** 309 de Flutter, 221 del backend (más 4 contra los emuladores) y 29 de reglas; `dart format`, `flutter analyze`, `ruff`, `export_app_content.py --check` y `seed_firestore.py --dry-run` sin observaciones.
+- **Brechas** entre el estándar de diseño y la arquitectura: los canjes no están en DATA_MODEL ni en API_CONTRACTS (D6); los tótems QR tienen solo una propuesta (ADR-0009, D1). Faltan la moderación de reportes, la foto en la app y la capa de aprobados en el mapa.
+- **Pendientes de aprobación de los tres:**
   - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1)
-  - ADR-0009, ADR-0011 a ADR-0013 y ADR-0015 a ADR-0024
-  - las propuestas de la rama de cimientos en API_CONTRACTS, DATA_MODEL y SECURITY, con la regla de `progress/{uid}`, y las de la rama `feature/reports` (ADR-0024 y la regla de `reports`)
-  - las propuestas de la rama de cimientos en API_CONTRACTS, DATA_MODEL y SECURITY, con la regla de `progress/{uid}`
-  - la enmienda E-01 del estándar Avance por historia y desviaciones: `docs/TRAZABILIDAD.md`; pendientes del MVP: `docs/TODOS.md`.
+  - ADR-0009, ADR-0011 a ADR-0013 y ADR-0015 a ADR-0025 (ADR-0019 ya la aceptó Josué)
+  - las propuestas de cimientos y de reportes en API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}` y `reports`
+  - la revisión docente de las adaptaciones de juegos (`play` en `app/game_overlay.json`)
+  - la enmienda E-01 del estándar.
+- Avance por historia y desviaciones: `docs/TRAZABILIDAD.md`; pendientes: `docs/TODOS.md`.
 
 ## Skill routing
 
