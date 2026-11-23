@@ -33,7 +33,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 
 ### Alberto
 
-- [ ] **Debe, día 1:** rotar las claves de Firebase `dev`, restringir las nuevas y eliminar las viejas; compartirlas por un canal privado. *Alberto las rotó (2026-11-23), pero ese día la `FIREBASE_ANDROID_API_KEY` del `.env` todavía coincidía con una del historial de git: falta poner la nueva en el `.env` de cada uno y borrar la vieja en Google Cloud.*
+- [x] **Debe, día 1:** rotar las claves de Firebase `dev`, restringir las nuevas y eliminar las viejas; compartirlas por un canal privado. *Cerrado por Alberto el 2026-11-23.*
 - [ ] **Debe:** decidir cómo proteger `main`; hoy GitHub no lo permite en este repo privado. No hacerlo público mientras las claves viejas sigan activas
 - [x] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`. *Pixel 8, §8.2.*
 - [x] **Debe:** tests de `home`, `auth` y `profile`

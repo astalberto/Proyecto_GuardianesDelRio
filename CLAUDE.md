@@ -87,7 +87,7 @@ Al 2026-11-23, `main` integra el MVP local y las ramas de cimientos (#13), juego
 - **Backend (`backend/`):** FastAPI con `/healthz`, `POST /events`, `POST /progress/refresh`, `POST /reports/new` (idempotente: `reports/{uid}_{id}` con el `id` de la app; un reenvío devuelve 200 y no duplica) y `POST /reports/upload-signature` (apagado, ADR-0023); el motor de Gotas XP; `pytest` y `ruff`; un `Dockerfile` cuya imagen todavía no se construyó; los scripts de seed y de exportación.
 - **Infraestructura**
   - **Firebase `dev`:** Authentication iniciado, con correo/contraseña y anónimo habilitados (comprobado el 2026-11-23). Falta recargarlo con el seed nuevo (conserva el anterior, con nombres de menores, y sin `GDR-limpiador` ni las lecciones) y desplegar las reglas de `progress/{uid}`, `lessons` y `reports` desde `main`.
-  - **Claves de `dev`:** estuvieron commiteadas y siguen en el historial (ADR-0013). Al 2026-11-23 la `FIREBASE_ANDROID_API_KEY` del `.env` todavía coincide con una del historial: hay que confirmar que la nueva está en el `.env` y que la vieja se borró en Google Cloud.
+  - **Claves de `dev`:** estuvieron commiteadas y siguen en el historial (ADR-0013); rotadas y cerradas el 2026-11-23.
   - **API:** sin desplegar en Render.
   - **CI:** no existe `.github/workflows/`; la batería se corre a mano (Comandos). `main` todavía no está protegida.
   - **Mapbox:** la telemetría está apagada en Android (`MainActivity.kt`); falta iOS.
