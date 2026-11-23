@@ -108,7 +108,7 @@ abstract interface class NotificationRepository {
 | `GameRepository` | `GameRepositoryImpl`: lee `assets/content/games.json` (ADR-0018) | `features/games/data/repositories/` |
 | `ProgressEventRepository` | `SimulatedProgressRepository` en el modo local (ADR-0015); *propuesta (ADR-0022):* `ApiProgressEventRepository`, que envía por `POST /events` y escucha `progress/{uid}` cuando hay API | `core/data/progress/` |
 | `SessionRepository` *(propuesta, ADR-0020)* | `LocalSessionRepository` en el modo local; `FirebaseSessionRepository` con Firebase Auth: invitado anónimo y cuenta escolar por correo. Reemplaza al `AuthRepository` de §2; `register` y `signInWithGoogle` quedan pendientes de D3 | `core/data/session/` · `core/data/firebase/` |
-| `ReportRepository` | `LocalReportRepository` en el modo local: guarda en el teléfono, en "Recibido". *Propuesta:* `ApiReportRepository` en el modo servidor: guarda el reporte en el teléfono como pendiente ("Por enviar") con un ID generado por la app y lo envía con `POST /reports/new`; sin conexión se reintenta con espera creciente y al abrir "Mis reportes". `watchMyReports` escucha `reports where uid == yo` en Firestore y le suma los pendientes (ADR-0024) | `features/reports/data/repositories/` |
+| `ReportRepository` | `LocalReportRepository` en el modo local: guarda en el teléfono, en "Recibido". *Propuesta:* `ApiReportRepository` en el modo servidor: guarda el reporte en el teléfono como pendiente ("Por enviar") con un ID generado por la app y lo envía con `POST /reports/new`; sin conexión se reintenta con espera creciente y al abrir "Mis reportes". `watchMyReports` escucha `reports where uid == yo` en Firestore y le suma los pendientes (ADR-0025) | `features/reports/data/repositories/` |
 | `RankingRepository` | `SampleRankingRepository`: guardianes de muestra y los puntos reales del jugador | `features/gamification/data/repositories/` |
 
 | Tipo | Campos | Archivo (en `lib/`) |
@@ -124,7 +124,7 @@ abstract interface class NotificationRepository {
 | `Game` | Página de una zona: `id`, `zone`, `title`, `activities`, `closingPhrase?` | `features/games/domain/entities/game.dart` |
 | `GameActivity` | `id` (es el `refId` de `game_completed`), `type` (13 tipos), `title`, `description?`, `subtitle?`, `instructions?`, `requiresImage`, `sensitive`, `difficulty?`, `config?`: `TriviaConfig(lessonId)` · `WordSearchConfig(words, grid)` · `CrosswordConfig(clues)` · `ChoiceRoundsConfig(rounds)` · `MatchConfig(pairs)` · `MazeConfig(rows)` · `RiverCleanerConfig(goal, items)` (ADR-0024). `Game.zone` es opcional si `featured` | `features/games/domain/entities/game.dart` |
 | `MissionStatus` | Lo publica el backend: `id` (de la vigencia), `cadence` (daily · weekly · special), `title`, `eventType`, `refId?`, `rewardPoints`, `current`, `target`, `completed`, `startsAt`, `endsAt` | `core/domain/entities/player_progress.dart` |
-| `NewReport` / `Report` | `category` (trash · sewage · debris · smell · flood · landslide), `sectorId`, `sectorName`, `description?` (≤ 500); `Report` suma `id`, `createdAt`, `status` (received · in_review · approved · resolved · rejected) y `pending` ("Por enviar", ADR-0024). Sin GPS ni foto todavía | `features/reports/domain/entities/report.dart` |
+| `NewReport` / `Report` | `category` (trash · sewage · debris · smell · flood · landslide), `sectorId`, `sectorName`, `description?` (≤ 500); `Report` suma `id`, `createdAt`, `status` (received · in_review · approved · resolved · rejected) y `pending` ("Por enviar", ADR-0025). Sin GPS ni foto todavía | `features/reports/domain/entities/report.dart` |
 | `Ranking` / `RankingEntry` | `entries[{position, alias, points, isCurrentPlayer}]`, `isSample`; **sin uid** (regla 7). Los empates comparten puesto | `features/gamification/domain/entities/ranking.dart` |
 
 ## 3. Eventos de progreso (el contrato más importante)
@@ -243,7 +243,7 @@ Mientras no exista proveedor confirmado: `FakeWaterQualityProvider` en el backen
 | `progress_events` | ❌ | ❌ | create-only |
 | `config/{docId}` *(propuesta, ADR-0021)* | ❌ | ❌ | escribe el seed; lo lee el backend (`config/gamification`) |
 | `rankings/{scope}` | ✅ | ❌ | regenera |
-| `reports` | propios (ADR-0024; los `approved` esperan un modelo público sin `uid`) | ❌ (van por API) | crea/modera |
+| `reports` | propios (ADR-0025; los `approved` esperan un modelo público sin `uid`) | ❌ (van por API) | crea/modera |
 | `notifications/{uid}/**` | solo el propio | solo `read: true` | crea |
 
 ## 7. Responsabilidad sobre los datos (por integrante)

@@ -124,7 +124,7 @@ describe('progress', () => {
   });
 });
 
-// Reportes (ADR-0024): cada uno lee los suyos; los crea y modera solo el backend.
+// Reportes (ADR-0025): cada uno lee los suyos; los crea y modera solo el backend.
 describe('reports', () => {
   test('un usuario lee su propio reporte', async () => {
     const db = env.authenticatedContext('kid-1').firestore();

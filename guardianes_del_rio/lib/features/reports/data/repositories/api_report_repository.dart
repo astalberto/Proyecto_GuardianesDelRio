@@ -21,7 +21,7 @@ import 'local_report_repository.dart';
 /// - Reenviar no duplica: la API guarda `reports/{uid}_{id}` una sola vez y a
 ///   un reenvío le devuelve el que ya tenía.
 /// - Un rechazo que no cambiaría al reintentar (422, 403) quita el pendiente.
-/// - "Mis reportes" (ADR-0024) junta los de Firestore (`reports/`, con el
+/// - "Mis reportes" (ADR-0025) junta los de Firestore (`reports/`, con el
 ///   estado que pone la moderación, en vivo) y los del teléfono que todavía no
 ///   aparecen ahí. Cuando Firestore ya trae uno enviado, se borra su copia.
 /// - En la app el ID de un reporte es siempre el del teléfono: en el servidor
