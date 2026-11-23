@@ -165,6 +165,14 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **Persistencia:** `reports/{reportId}`; **crea y modera el backend**. Cliente lee: los suyos (`uid == token.uid`) y los `approved` (capa del mapa).
 - **Validaciones:** foto obligatoria salvo categoría `smell`; descripción ≤ 500 chars; moderación solo rol admin/teacher.
 - **En el cliente (MVP local, ADR-0016):** `features/reports/domain/entities/report.dart`. La ubicación es el sector elegido (`sectorId`), no coordenadas: no se guarda dónde está el niño. Todavía sin foto (falta la firma de Cloudinary, ADR-0008), así que la regla de foto obligatoria se aplicará con la API. Se guarda en el teléfono en `received`.
+- **En el backend (propuesta, [ADR-0024](../adr/0024-reportes-en-el-servidor-con-envio-sin-conexion.md)):** `backend/app/schemas/reports.py`.
+  - `ReportIn` es el cuerpo de `POST /reports/new`: `id` (lo genera la app), `clientCreatedAt?`, `category`, `sectorId`, `description?` y `photoUrl?`. Rechaza con 422 cualquier campo de más (`uid`, `status`, `createdAt`).
+  - `Report` es el documento: `id`, `uid`, `anonymous`, `category`, `sectorId`, `description?`, `photoUrl?`, `status`, `createdAt` (llegada al servidor), `clientCreatedAt?` (cuándo lo hizo el usuario), `moderatedBy?` y `moderatedAt?`.
+  - **ID:** `{uid}_{id}`, no autogenerado. Se crea una sola vez, así que reenviar el mismo reporte no lo duplica.
+  - **Diferencias con los atributos de arriba:** `location` pasa a ser `sectorId`, como en el cliente, y el `uid` se guarda siempre, también el del invitado, junto con `anonymous: true`, para que pueda leer los suyos.
+  - **Foto:** opcional mientras `PHOTO_UPLOADS_ENABLED` esté apagado; con las fotos encendidas el servicio la exige salvo en `smell` (`ReportIn.needs_photo()`).
+  - **Lectura:** cada usuario lee solo los suyos. Los `approved` todavía no se abren a todos, porque el documento trae el `uid` (regla 7): la capa del mapa necesita un modelo público sin él.
+- **En el cliente, modo servidor (ADR-0024):** `Report` suma `pending` ("Por enviar"), mientras el reporte espera conexión en el teléfono. En la app el `id` es el del teléfono, sin el prefijo `{uid}_`.
 
 ### Notification
 - **Responsabilidad:** notificación persistida en la bandeja del usuario (además del push FCM).

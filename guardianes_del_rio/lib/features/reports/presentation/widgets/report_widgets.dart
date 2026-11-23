@@ -21,12 +21,16 @@ IconData reportCategoryIcon(ReportCategory category) => switch (category) {
 
 /// Estado en texto, nunca solo en color (§12).
 class ReportStatusChip extends StatelessWidget {
-  const ReportStatusChip(this.status, {super.key});
+  const ReportStatusChip(this.status, {super.key, this.pending = false});
 
   final ReportStatus status;
 
+  /// Todavía en el teléfono, esperando conexión.
+  final bool pending;
+
   @override
   Widget build(BuildContext context) {
+    if (pending) return const GdrChip('Por enviar', icon: AppIcons.clock);
     return GdrChip(
       status.label,
       variant: switch (status) {
@@ -68,7 +72,7 @@ class ReportCard extends StatelessWidget {
                   style: AppText.helper,
                 ),
                 const SizedBox(height: AppSpace.xs),
-                ReportStatusChip(report.status),
+                ReportStatusChip(report.status, pending: report.pending),
               ],
             ),
           ),
@@ -85,9 +89,12 @@ class ReportCard extends StatelessWidget {
 
 /// Seguimiento Recibido → En revisión → Atendido (RF-07).
 class ReportTimeline extends StatelessWidget {
-  const ReportTimeline(this.status, {super.key});
+  const ReportTimeline(this.status, {super.key, this.pending = false});
 
   final ReportStatus status;
+
+  /// Todavía en el teléfono, esperando conexión.
+  final bool pending;
 
   static const _steps = [
     (title: 'Recibido', detail: 'Tu reporte quedó guardado.'),
@@ -110,6 +117,14 @@ class ReportTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (pending) {
+      return const InfoBox(
+        title: 'Se enviará cuando haya internet',
+        message:
+            'Tu reporte quedó guardado en este teléfono. Lo mandamos solos '
+            'apenas vuelva la conexión; no tienes que hacer nada.',
+      );
+    }
     if (status == ReportStatus.rejected) {
       return const InfoBox(
         title: 'No se publicó',

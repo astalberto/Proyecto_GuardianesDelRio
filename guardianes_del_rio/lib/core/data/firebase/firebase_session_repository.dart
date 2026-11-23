@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/entities/app_user.dart';
@@ -117,6 +118,8 @@ final class FirebaseSessionRepository implements SessionRepository {
     try {
       return await call();
     } on FirebaseAuthException catch (error) {
+      // La pantalla muestra un mensaje amable; el código queda en la consola.
+      debugPrint('FirebaseAuth falló: ${error.code} · ${error.message}');
       throw switch (error.code) {
         'network-request-failed' => NetworkFailure(error.code),
         'invalid-credential' ||

@@ -8,7 +8,9 @@ from functools import lru_cache
 from app.config import get_settings
 from app.firebase import get_firestore
 from app.repositories.firestore_repo import FirestoreProgressStore
+from app.repositories.firestore_reports import FirestoreReportStore
 from app.services.progress import ProgressService
+from app.services.reports import ReportService
 
 
 @lru_cache
@@ -17,6 +19,11 @@ def get_progress_service() -> ProgressService:
         FirestoreProgressStore(get_firestore()),
         rules_ttl_seconds=get_settings().rules_cache_seconds,
     )
+
+
+@lru_cache
+def get_report_service() -> ReportService:
+    return ReportService(FirestoreReportStore(get_firestore()))
 
 
 def get_now() -> datetime:

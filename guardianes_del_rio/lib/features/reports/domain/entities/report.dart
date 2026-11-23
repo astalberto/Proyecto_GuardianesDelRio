@@ -49,6 +49,7 @@ final class Report {
     required this.createdAt,
     required this.status,
     this.description,
+    this.pending = false,
   });
 
   final String id;
@@ -56,8 +57,13 @@ final class Report {
   final String sectorId;
   final String sectorName;
   final String? description;
+
+  /// Cuándo lo hizo el usuario, aunque se haya enviado después.
   final DateTime createdAt;
   final ReportStatus status;
+
+  /// Guardado en el teléfono, esperando conexión para llegar al servidor.
+  final bool pending;
 }
 
 /// Lo que se envía al crear un reporte.

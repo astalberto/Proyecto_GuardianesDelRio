@@ -113,19 +113,26 @@ final serverProgressProvider = Provider<bool>(
       ref.watch(firebaseAvailableProvider),
 );
 
+/// Cliente de la API con el ID token de la sesión. Solo existe en el modo
+/// servidor ([serverProgressProvider]); en el modo local nadie lo lee.
+final apiClientProvider = Provider<ApiClient>((ref) {
+  final auth = ref.watch(firebaseAuthProvider);
+  final client = ApiClient(
+    baseUrl: ref.watch(apiBaseUrlProvider),
+    idToken: ({required refresh}) => firebaseIdToken(auth, refresh: refresh),
+  );
+  ref.onDispose(client.close);
+  return client;
+});
+
 final progressEventRepositoryProvider = Provider<ProgressEventRepository>((
   ref,
 ) {
   final preferences = ref.watch(sharedPreferencesProvider);
   if (ref.watch(serverProgressProvider)) {
-    final auth = ref.watch(firebaseAuthProvider);
     final session = ref.watch(sessionRepositoryProvider);
-    final client = ApiClient(
-      baseUrl: ref.watch(apiBaseUrlProvider),
-      idToken: ({required refresh}) => firebaseIdToken(auth, refresh: refresh),
-    );
     final repository = ApiProgressEventRepository(
-      api: ProgressApi(client),
+      api: ProgressApi(ref.watch(apiClientProvider)),
       progress: FirestoreProgressSource(ref.watch(firestoreProvider)),
       queue: EventQueue(preferences),
       loadRules: () => ref.read(progressRulesProvider.future),
@@ -133,10 +140,7 @@ final progressEventRepositoryProvider = Provider<ProgressEventRepository>((
           ? session.currentUser.uid
           : null,
     );
-    ref.onDispose(() {
-      repository.dispose();
-      client.close();
-    });
+    ref.onDispose(repository.dispose);
     return repository;
   }
   final repository = SimulatedProgressRepository(

@@ -1,25 +1,25 @@
-"""POST /reports/upload-signature: firma para subir la foto de un reporte (ADR-0023)."""
+"""POST /reports/new y POST /reports/upload-signature (RF-07, ADR-0023)."""
 
 from __future__ import annotations
 
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 
 from app.auth.firebase_auth import CurrentUser, current_user
 from app.config import Settings, get_settings
-from app.dependencies import get_now
+from app.dependencies import get_now, get_report_service
 from app.errors import ApiError
-from app.schemas.reports import UploadSignatureOut
+from app.schemas.reports import Report, ReportIn, UploadSignatureOut
+from app.services.reports import ReportService
 from app.services.upload_signature import sign_report_upload
 
 router = APIRouter(tags=["reportes"])
-
 User = Annotated[CurrentUser, Depends(current_user)]
 Config = Annotated[Settings, Depends(get_settings)]
+Service = Annotated[ReportService, Depends(get_report_service)]
 Now = Annotated[datetime, Depends(get_now)]
-
 
 @router.post("/reports/upload-signature", response_model=UploadSignatureOut)
 def upload_signature(user: User, settings: Config, now: Now) -> UploadSignatureOut:
@@ -41,3 +41,23 @@ def upload_signature(user: User, settings: Config, now: Now) -> UploadSignatureO
             now=now,
         )
     )
+
+
+@router.post("/reports/new", response_model=Report, status_code=201)
+def create_report(
+    draft: ReportIn, user: User, settings: Config, service: Service, now: Now, response: Response
+) -> Report:
+    """Crea un reporte `received`. También lo puede enviar un invitado.
+
+    201 si lo creó; 200 con el mismo reporte si era un reenvío del teléfono.
+    """
+    result = service.create(
+        user=user,
+        draft=draft,
+        now=now,
+        photo_uploads_enabled=settings.photo_uploads_enabled,
+        cloud_name=settings.cloudinary_cloud_name,
+    )
+    if not result.created:
+        response.status_code = 200
+    return result.report

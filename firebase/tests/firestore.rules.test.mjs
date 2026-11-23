@@ -7,7 +7,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore';
 
 const PROJECT_ID = 'demo-guardianes-rules';
 let env;
@@ -39,6 +39,18 @@ beforeEach(async () => {
     await setDoc(doc(ctx.firestore(), 'progress_events/kid-1_leccion-a_lesson_completed'), {
       uid: 'kid-1',
       points: 30,
+    });
+    await setDoc(doc(ctx.firestore(), 'reports/kid-1_abc12345'), {
+      uid: 'kid-1',
+      category: 'trash',
+      sectorId: 'A1',
+      status: 'received',
+    });
+    await setDoc(doc(ctx.firestore(), 'reports/kid-2_xyz12345'), {
+      uid: 'kid-2',
+      category: 'smell',
+      sectorId: 'B2',
+      status: 'approved',
     });
   });
 });
@@ -103,5 +115,43 @@ describe('progress', () => {
     const ref = doc(kid, 'progress_events/kid-1_leccion-a_lesson_completed');
     await assertFails(getDoc(ref));
     await assertFails(setDoc(ref, { uid: 'kid-1', points: 9999 }));
+  });
+});
+
+// Reportes (ADR-0024): cada uno lee los suyos; los crea y modera solo el backend.
+describe('reports', () => {
+  test('un usuario lee su propio reporte', async () => {
+    const db = env.authenticatedContext('kid-1').firestore();
+    await assertSucceeds(getDoc(doc(db, 'reports/kid-1_abc12345')));
+  });
+
+  test('un usuario lista sus reportes filtrando por su uid', async () => {
+    const db = env.authenticatedContext('kid-1').firestore();
+    await assertSucceeds(getDocs(query(collection(db, 'reports'), where('uid', '==', 'kid-1'))));
+  });
+
+  test('no se leen reportes de otro, ni aprobados', async () => {
+    const db = env.authenticatedContext('kid-1').firestore();
+    await assertFails(getDoc(doc(db, 'reports/kid-2_xyz12345')));
+    await assertFails(getDocs(query(collection(db, 'reports'), where('uid', '==', 'kid-2'))));
+  });
+
+  test('no se listan todos los reportes', async () => {
+    const db = env.authenticatedContext('kid-1').firestore();
+    await assertFails(getDocs(collection(db, 'reports')));
+  });
+
+  test('sin sesión no se lee ningún reporte', async () => {
+    const db = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(db, 'reports/kid-1_abc12345')));
+  });
+
+  test('nadie crea ni cambia reportes desde la app, ni el dueño ni admin', async () => {
+    const kid = env.authenticatedContext('kid-1').firestore();
+    const admin = env.authenticatedContext('admin-1', { role: 'admin' }).firestore();
+    for (const db of [kid, admin]) {
+      await assertFails(setDoc(doc(db, 'reports/kid-1_abc12345'), { uid: 'kid-1', status: 'approved' }));
+      await assertFails(setDoc(doc(db, 'reports/kid-1_nuevo123'), { uid: 'kid-1', status: 'received' }));
+    }
   });
 });
