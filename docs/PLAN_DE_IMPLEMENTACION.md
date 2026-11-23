@@ -178,6 +178,8 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
   Todo se probó contra el Emulator Suite ([TRAZABILIDAD.md](TRAZABILIDAD.md) §8.4).
 - **Pendiente:** rotar las claves, proteger `main`, CI y `CODEOWNERS`, recargar `dev`, D3 y D10.
 
+**Avance (2026-11-20):** Josué decidió el modelo de lecciones: aceptó ADR-0019 y quedó implementada en la rama `feature/learning-lecciones-seed`, encima de la de juegos. Falta la aprobación de Cody y Alberto. Repetir el recorrido en un Android de gama básica sigue pendiente.
+
 ### Sprint 1 — Cimientos: repositorio, diseño y contratos (F0.1 · F0.2 · F0.4)
 
 **Objetivo:** cualquier integrante clona, compila y ve el sistema de diseño; cada módulo tiene sus contratos con datos falsos.
@@ -233,6 +235,12 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 - **Seed:** sube los documentos con la forma de la app.
 - **Lecciones:** siguen en el fake (ADR-0019).
 
+**Avance (2026-11-20), rama `feature/learning-lecciones-seed` (ADR-0019):** F1.4 tiene sus lecciones en Firestore.
+- **Seed:** las 3 lecciones y sus 8 preguntas salen de `firebase/seeds/lessons/`, sin contenido en Dart.
+- **"Saber más":** cada paso cita la sección del periódico que lo respalda, y su texto es ese.
+- **Lectura:** la app las lee del contenido empaquetado o de Firestore, como los sectores y los juegos.
+- **Falta:** la revisión docente del nivel 1 y las preguntas, y recargar `dev`.
+
 ### Sprint 4 — Contenido II: mapa, fichas y puntos (F1.2 · F1.3 · F1.5 · F2.1 · F2.2)
 
 | Quién | Historia | Tareas |
@@ -250,6 +258,8 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
   - El motor es un pliegue: unas 2 lecturas por evento.
 - **F2.1:** la app envía los eventos por la API, con una `EventQueue` por usuario.
 - **Paridad:** los casos de `progress_cases.json` prueban que el motor del backend y el simulado coinciden.
+
+**Avance (2026-11-20), F1.5 parcial (ADR-0019):** las lecciones y sus preguntas se cargan desde JSON con el script (`export_app_content.py` y `seed_firestore.py`), que valida referencias y frases antes de subir. Falta `POST /admin/content/*`, y que el backend valide el `refId` de las lecciones.
 - **Falta:**
   - desplegar la API
   - validar el `refId` de las lecciones
@@ -277,6 +287,7 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 **Criterio de salida:** juego → progreso → puntos (F3.1) · la insignia aparece al cumplir su condición (F3.2) · el ranking no contiene uid ni datos personales, verificado con test de reglas (F3.3) · un reporte aprobado aparece en el mapa.
 **Dependencias nuevas:** `image_picker` en la app; `cloudinary` en el backend.
 **Avance (2026-11-18), parcial (ADR-0016):** insignias completas en pantalla · ranking con alias y guardianes de muestra · reporte con la seguridad primero, categoría, sector y seguimiento, guardado en el teléfono en "Recibido" (sin foto, sin ubicación GPS, sin moderación ni capa en el mapa) · minijuegos sin empezar · D6 sigue con valores provisionales en `gamification.json`.
+**Avance (2026-11-20), F3.1 hecha (ADR-0024):** el Limpiador de Ríos y las dos sopas de letras, como pedía el sprint, y además el crucigrama, el detective, el laberinto, encuentra los errores, une con líneas y el reto visual. Los cuatro últimos se adaptaron sin la ilustración del periódico. Ninguno tiene temporizador y todos emiten `game_completed` por actividad. La configuración no sale de `configJson` sino del contenido exportado (ADR-0018) y de `play` en el overlay. Faltan la revisión docente de las adaptaciones y los topes diarios de D6.
 **Avance (2026-11-19):** `POST /reports/upload-signature` firma subidas a Cloudinary; está apagado por defecto y no atiende a invitados (ADR-0023). La app todavía no sube fotos: faltan D3, la moderación y `POST /reports`.
 **Avance (2026-11-22, rama `feature/reports`):** en el modo servidor el reporte va al backend con `POST /reports/new` (también de invitados), se guarda como "Por enviar" sin conexión y se reenvía sin duplicarse; "Mis reportes" lee `reports/` de Firestore, con una regla que deja leer solo los propios (ADR-0024). Faltan la moderación (Alberto), la foto, la capa de aprobados en el mapa y desplegar la regla en `dev`.
 

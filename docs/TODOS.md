@@ -7,6 +7,7 @@
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
 > **Última actualización:** 2026-11-22, rama `feature/reports`: reportes en el servidor con `POST /reports/new`, envío sin conexión y seguimiento desde Firestore ([ADR-0024](adr/0024-reportes-en-el-servidor-con-envio-sin-conexion.md)). Antes, 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`: los cimientos del sprint, la sesión con Firebase Auth, el contenido desde Firestore, `POST /events` y la firma de fotos.
+> **Última actualización:** 2026-11-20, rama `feature/learning-lecciones-seed`: las lecciones salen de `firebase/seeds/lessons/` ([ADR-0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md), aceptada por Josué). **Antes:** 2026-11-20, rama `feature/games-minijuegos`: la Zona de juegos completa ([ADR-0024](adr/0024-minijuegos-jugables-y-adaptaciones.md)). Y 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`: los cimientos del sprint de estabilización, más la sesión con Firebase Auth, el contenido desde Firestore, `POST /events` y la firma de fotos.
 
 ---
 
@@ -57,8 +58,9 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 
 - [x] **Debe:** rediseñar `Game` para varias actividades. *Hecho y probado ([ADR-0018](adr/0018-juegos-como-paginas-con-actividades.md)); falta la aprobación de los tres.*
 - [x] **Debe:** exportar los juegos a `assets/content/` y sacar su contenido de `fake_game_repository.dart`
-- [ ] **Debería:** decidir el modelo de lecciones, con ADR. *Propuesta en [ADR-0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md); falta la decisión de Josué.*
+- [x] **Debería:** decidir el modelo de lecciones, con ADR. *Josué aceptó [ADR-0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md) el 2026-11-20 y está implementada en la rama `feature/learning-lecciones-seed`: las lecciones salen de `firebase/seeds/lessons/`. Faltan la aprobación de Cody y Alberto, la revisión docente y recargar `dev`.*
 - [ ] **Debería:** repetir el recorrido en un Android de gama básica y a 360 de ancho
+- [x] **Debería:** volver jugables los minijuegos de la Zona de juegos. *Hecho (2026-11-20, rama `feature/games-minijuegos`, [ADR-0024](adr/0024-minijuegos-jugables-y-adaptaciones.md)): las 11 actividades se juegan y emiten `game_completed`. Faltan la revisión docente de las adaptaciones (`app/game_overlay.json`, `play`) y recargar `dev` para que `POST /events` acepte `GDR-limpiador`.*
 
 ### Los tres
 
@@ -84,7 +86,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 |---|---|---|
 | **1** | 🟡 F0.2 completa: tokens en `core/theme/`, Plus Jakarta Sans, íconos, componentes, formulario e insignias, y `DesignSystemScreen` en `/sistema-de-diseno` · F0.1: fuera `windows/`, `linux/`, `macos/`; orientación vertical · FastAPI con `/healthz`, `pytest` y `ruff` (rama de cimientos) | CI, `CODEOWNERS`, flavors · construir la imagen de Docker |
 | **2** | 🟡 F0.5: navegación completa, sin pantallas en blanco · Bienvenida y entrada como invitado local · F0.3 en la rama de cimientos: Firebase Auth (invitado anónimo, cuenta escolar por correo y cerrar sesión), `ApiClient` y textos del sistema en español | F0.3: alias, registro y consentimiento (D3), Google |
-| **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F1.4: motor de lecciones con pasos, preguntas y cierre que suma Gotas XP · F2.3: Perfil · sectores y juegos desde Firestore con respaldo empaquetado (rama de cimientos, ADR-0021) | Lecciones en Firestore (ADR-0019) · revisión docente de las lecciones de prueba |
+| **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F1.4: motor de lecciones con pasos, preguntas y cierre que suma Gotas XP · F2.3: Perfil · sectores y juegos desde Firestore con respaldo empaquetado (rama de cimientos, ADR-0021) · lecciones sembradas desde el periódico, en `assets/content/` y en Firestore (rama de lecciones, ADR-0019) | Revisión docente de las lecciones · recargar `dev` |
 | **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector · F2.1 y F2.2: trivia y lección emiten eventos reales · `POST /events` real con el motor en el backend y la cola sin conexión (rama de cimientos, ADR-0022) | Confirmar Mapbox en un Android de gama básica · desplegar la API y probar contra `dev` |
 | **5** | 🟡 F2.4: trivia jugable con retroalimentación y resultado · Eco-Datos editorial (sin proveedor, D5) | Proveedor de calidad del agua · mediciones reales |
 | **6** | 🟡 Zona de juegos con la trivia jugable · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes en el teléfono (modo local) y en el backend con `POST /reports/new`, "Por enviar" sin conexión y seguimiento desde Firestore (modo servidor, ADR-0024) · firma de fotos en el backend, apagada (ADR-0023) | Minijuegos (RF-06 `F2`) · ranking real · moderación, foto en la app y capa de aprobados · valores de D6 |
@@ -100,7 +102,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 - [x] Navegación entre secciones
 - [x] Mapa interactivo confirmado con Mapbox en un teléfono (Pixel 8, TRAZABILIDAD §8.1)
 - [x] Detalle de río y de sector
-- [x] Un juego jugable: la trivia. Los minijuegos del periódico siguen como "Próximamente" (fase 2 de RF-06)
+- [x] Un juego jugable: la trivia. Desde el 2026-11-20 se juegan además los 8 minijuegos del periódico y el Limpiador de Ríos (ADR-0024)
 - [x] Pantalla de resultados: aciertos, revisión de respuestas, Gotas XP antes y ahora, insignias y misiones logradas
 - [x] Progreso básico visible y en movimiento: trivia, lección y misiones lo cambian
 - [x] Perfil básico, con insignias y ranking
@@ -215,32 +217,6 @@ el plan manda.
 **Effort:** M
 **Priority:** P0
 **Depends on:** None (pero fijar esto antes de escribir el repositorio real de Firestore)
-
-### Decidir si las lecciones son una colección propia o una vista sobre los sectores
-
-**What:** Resolver la contradicción entre el código y la premisa P3 del diseño de contenido, y dejar la decisión escrita.
-
-**Why:** El diseño aprobado dice que una lección es una **vista sobre las `sections[]` de un sector** y que `lessons/{id}` con `steps[]` escritos a mano no se construye. El código en `main` ya construyó lo contrario: `features/learning/domain/entities/lesson.dart` tiene `Lesson` con pasos embebidos, `riverId`, `sectorId` y `published`, y `TriviaConfig(lessonId:)` depende de `lessons/{lessonId}/questions`. Una de las dos está mal y las dos están en el repo.
-
-**Context:** Dueño: Josué (`features/learning`, `features/games`). El argumento a favor de la vista es que `sections[]` ya existe verificado contra las 56 páginas y es más rico que `LessonStep` (trae `comic[]`, `issues[]`, `testimonies[]`). El argumento a favor de la colección es que ya está modelada y que las trivias necesitan preguntas con `correctIndex`, que los sectores no traen. Posible salida intermedia: lecciones como colección, pero **sembradas** desde `sections[]` en vez de escritas a mano.
-
-**Estado (2026-11-19):** propuesta en [ADR-0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md): colección propia, escrita en `firebase/seeds/lessons/`, con el nivel 1 escrito y el nivel 2 tomado de `sections[]` por referencia. Falta la decisión de Josué y la aprobación de los tres.
-
-**Effort:** M
-**Priority:** P1
-**Depends on:** None
-
-### Llevar las lecciones al seed (ADR-0019)
-
-**What:** Pasar las tres lecciones y las ocho preguntas de `FakeLessonRepository` a `firebase/seeds/lessons/`, con referencias `{sectorId, sectionId}`, y exportarlas a `assets/content/` como los juegos.
-
-**Why:** Hoy son contenido escrito a mano en Dart, sin revisión docente ni rastro de la sección del periódico que lo respalda. Además, el backend no puede validar el `refId` de `lesson_completed` ni recalcular la trivia mientras las lecciones no estén en Firestore.
-
-**Context:** Depende de que se apruebe ADR-0019. `export_app_content.py` ya tiene el patrón: overlay, validación y salida en `assets/content/`. Las reglas de `lessons` llevan las tres pruebas de las colecciones editoriales.
-
-**Effort:** M
-**Priority:** P2
-**Depends on:** aprobación de ADR-0019
 
 ### `rivers` y `species` como colecciones de primer nivel
 
@@ -406,11 +382,11 @@ el plan manda.
 
 **Why:** Hoy el backend solo valida el `refId` de `game_completed`. Un cliente alterado puede inventar lecciones y sumar Gotas XP por cada `refId` nuevo (ADR-0022, brecha documentada).
 
-**Context:** API_CONTRACTS §3.4 lo pide. Las reglas actuales dan puntos fijos por tipo, así que el puntaje de la trivia todavía no importa.
+**Context:** API_CONTRACTS §3.4 lo pide. Las reglas actuales dan puntos fijos por tipo, así que el puntaje de la trivia todavía no importa. Desde el 2026-11-20 las lecciones están en `lessons/{id}` y sus preguntas, con `correctIndex`, en `lessons/{id}/questions` (ADR-0019): el backend ya las puede leer.
 
 **Effort:** S
 **Priority:** P1
-**Depends on:** Llevar las lecciones al seed (ADR-0019)
+**Depends on:** Nada: las lecciones ya están en el seed. Antes hay que recargar `dev`.
 
 ### Topes anti-farming con 14 actividades
 
@@ -418,7 +394,9 @@ el plan manda.
 
 **Why:** Si cada actividad puntúa una vez al día, la Zona Sur rinde 6 eventos diarios y la Norte otros 6. Sin topes, el ranking se vuelve una medida de constancia mecánica.
 
-**Context:** Es la decisión D6 del plan (Sprint 6), así que no urge — pero el **namespace** de `refId` hay que fijarlo ahora, porque de él depende poder contar.
+**Context:** Es la decisión D6 del plan (Sprint 6). El **namespace** de `refId` ya está fijado (ADR-0017).
+
+**Estado (2026-11-20):** ahora urge más. Con ADR-0024 se juegan las 11 actividades de la Zona de juegos, y cada una da 30 Gotas XP provisionales una vez al día: hasta 270 diarias solo con los 9 minijuegos, más las trivias. Un tope por día para `game_completed` en `config/gamification` resolvería lo inmediato.
 
 **Effort:** M
 **Priority:** P3

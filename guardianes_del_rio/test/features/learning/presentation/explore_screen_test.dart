@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
-import 'package:guardianes_del_rio/features/learning/data/repositories/fake_lesson_repository.dart';
 import 'package:guardianes_del_rio/features/learning/domain/entities/lesson.dart';
 import 'package:guardianes_del_rio/features/learning/domain/repositories/lesson_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/packaged_lessons.dart';
 import '../../../helpers/pump_app.dart';
 
 class _MockLessonRepository extends Mock implements LessonRepository {}
@@ -54,9 +54,7 @@ void main() {
     expect(find.text('Explora'), findsOneWidget, reason: 'El encabezado sigue');
 
     when(() => repository.getLessons(riverId: any(named: 'riverId')))
-        .thenAnswer(
-          (_) => FakeLessonRepository(latency: Duration.zero).getLessons(),
-        );
+        .thenAnswer((_) => packagedLessonRepository().getLessons());
     await scrollAndTap(tester, find.text('Intentar otra vez'));
 
     expect(find.text('Parece que no hay conexión'), findsNothing);

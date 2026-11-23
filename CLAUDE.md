@@ -95,6 +95,22 @@ firebase deploy --only firestore:rules        # solo desde main
 - `firebase/` tiene:
   - las reglas, también las de `progress/{uid}` y `reports` (cada uno lee lo suyo), con sus tests
   - los seeds del periódico (propuesta de DATA_MODEL §4, pendiente de aprobar)
+  - **Probado** contra el Emulator Suite en el emulador de Android (TRAZABILIDAD §8.4). Falta `dev` (recargarlo y activar los proveedores) y desplegar la API en Render.
+  - **Tests:** 242 de Flutter, 160 del backend (más 3 contra los emuladores) y 17 de reglas.
+- **Zona de juegos completa** (2026-11-20, rama `feature/games-minijuegos`; ADR-0024, propuesta):
+  - **Qué se juega:** las 11 actividades, con seis mecánicas cuya lógica vive en `features/games/domain/entities/*_play.dart`.
+  - **Adaptaciones:** las actividades que en el periódico dependen de una ilustración se juegan con datos del overlay (`play` en `firebase/seeds/app/game_overlay.json`), que esperan revisión docente.
+  - **Juego propio:** el Limpiador de Ríos vive aparte del periódico, en `firebase/seeds/app/app_games.json` (página `GDR`, sin zona).
+  - **Contenido:** `SCHEMA_VERSION` es 2; hay que recargar `dev`.
+  - **Tests:** 300 de Flutter y 169 del backend.
+- **Lecciones sembradas desde el periódico** (2026-11-20, rama `feature/learning-lecciones-seed`, sobre la de juegos; ADR-0019, aceptada por Josué y pendiente de Cody y Alberto):
+  - **Contenido:** las 3 lecciones y sus 8 preguntas están en `firebase/seeds/lessons/`, ya no en Dart. Cada paso cita su sección del periódico (`source`), y el "Saber más" es ese texto, que arma el exportador.
+  - **Lectura:** la app las lee con `LessonRepositoryImpl` desde `assets/content/lessons.json` o desde Firestore, donde las preguntas están en `lessons/{id}/questions`. `firestore.rules` tiene la regla de `lessons`.
+  - **Tests:** 304 de Flutter, 194 del backend y 23 de reglas.
+- `guardianes_del_rio/`: Firebase `dev` con la config en `.env` (`envied`), `firebase_auth`, Riverpod, go_router, `http`, `flutter_localizations` (`es_EC`), `mapbox_maps_flutter`, `shared_preferences` y `lucide_icons_flutter`; solo `android/`, `ios/` y `web/` (desarrollo), en vertical. `core/` tiene `config/`, `error/` (`Failure`, `appRetryPolicy`), `domain/` (`AppUser`, `River`, `Sector`, `Zone`, `PlayerProgress`, `ProgressEvent` con su ID, y los contratos de ríos, sesión y eventos), `data/` (contenido con `ContentSource` y `FirestoreContentSource`, mapa Mapbox, progreso simulado o por la API con `ApiClient` y `EventQueue`, y sesión local o con Firebase), `theme/` (tokens del estándar), `widgets/` (componentes del sistema de diseño, formulario, insignias, estados y `DesignSystemScreen` en `/sistema-de-diseno`) y `navigation/` (árbol del §13 completo). Features: `auth` (Bienvenida y cuenta escolar), `home`, `map`, `rivers` (fichas), `learning` (Explora, lección, trivia y resultado; las lecciones salen de `firebase/seeds/lessons/`, ADR-0019), `games` (páginas del periódico con actividades, ADR-0018, y seis mecánicas de minijuego, ADR-0024: se juegan las 11 actividades de la Zona de juegos, incluido el Limpiador de Ríos, y cada una emite `game_completed`), `missions` (avance real desde `PlayerProgress`), `profile`, `gamification` (insignias y ranking de muestra), `water_quality` (Eco-Datos editorial) y `reports` (reportes guardados en el teléfono, sin foto). Siguen como "Próximamente": escáner y QR completado (D1) y recorrido de misión. Los tests de widgets montan la app con `test/helpers/pump_app.dart` (360 de ancho, texto al 130 %).
+- `firebase/` tiene:
+  - las reglas, también la de `progress/{uid}`, con sus tests
+  - los seeds del periódico (propuesta de DATA_MODEL §4, pendiente de aprobar), con las lecciones en `seeds/lessons/`
   - `seeds/app/progress_cases.json`
 - `backend/` tiene:
   - **FastAPI** con `/healthz`, `POST /events`, `POST /progress/refresh`, `POST /reports/new` y `POST /reports/upload-signature` (apagado)
@@ -112,6 +128,7 @@ firebase deploy --only firestore:rules        # solo desde main
   - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1)
   - ADR-0009, ADR-0011 a ADR-0013 y ADR-0015 a ADR-0024
   - las propuestas de la rama de cimientos en API_CONTRACTS, DATA_MODEL y SECURITY, con la regla de `progress/{uid}`, y las de la rama `feature/reports` (ADR-0024 y la regla de `reports`)
+  - las propuestas de la rama de cimientos en API_CONTRACTS, DATA_MODEL y SECURITY, con la regla de `progress/{uid}`
   - la enmienda E-01 del estándar Avance por historia y desviaciones: `docs/TRAZABILIDAD.md`; pendientes del MVP: `docs/TODOS.md`.
 
 ## Skill routing

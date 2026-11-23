@@ -33,7 +33,7 @@
 
 ### 1.4 Integración con Firebase (Emulator Suite — gratuito y local)
 - **Tests de reglas** (`firebase/`): con `@firebase/rules-unit-testing` se verifica la matriz de API_CONTRACTS.md §6 (ej. "un niño no puede escribir `user_points`", "un usuario no lee el perfil de otro"). Corren en CI.
-- Hoy cubren las cuatro colecciones editoriales (`zones`, `sectors`, `games`, `content`) con una tabla: lectura con sesión, sin sesión no, y nadie escribe, ni con `role: admin`. También `progress/{uid}`: cada usuario lee solo el suyo, nadie lo escribe desde la app y `progress_events` queda cerrado. `npm test` nombra el archivo de pruebas porque Node 22 no acepta una carpeta en `node --test`.
+- Hoy cubren las colecciones editoriales (`zones`, `sectors`, `games`, `content`, y `lessons` con su subcolección `questions`, ADR-0019) con una tabla: lectura con sesión, sin sesión no, y nadie escribe, ni con `role: admin`. También `progress/{uid}`: cada usuario lee solo el suyo, nadie lo escribe desde la app y `progress_events` queda cerrado. `npm test` nombra el archivo de pruebas porque Node 22 no acepta una carpeta en `node --test`. Antes de la primera vez, `npm ci` en `firebase/`. Si el Emulator Suite ya está corriendo, `npm test` no puede levantar el suyo, porque el puerto 8080 está ocupado; en ese caso se corre contra el que está arriba, con `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 node --test tests/firestore.rules.test.mjs`. Usa su propio proyecto (`demo-guardianes-rules`), así que no toca lo sembrado.
 - **Tests de flujo** (`backend/tests/test_emulator.py`, marca `emulator`; sin los emuladores se saltan):
   - `POST /events` dos veces ⇒ puntos otorgados una sola vez (criterio F2.2).
   - Cuatro eventos del mismo usuario a la vez suman bien y la misión se cumple una sola vez.
@@ -62,6 +62,8 @@
 - Las pantallas se prueban con la app completa montada por `test/helpers/pump_app.dart`: 360 de ancho, texto del sistema al 130 % (un desborde hace fallar el test, checklist §2.1 del plan), fakes sin retardo y sin reintentos. Cada feature nueva con repositorio suma ahí su parámetro.
 - El progreso se prueba de punta a punta con el backend simulado real (`SimulatedProgressRepository` sobre `SharedPreferences` en memoria): `pumpGuardianesApp(rules: mvpProgressRules())` fija las reglas de Gotas XP, y el test juega la trivia o la lección y comprueba los puntos, las insignias y las misiones que resultan, y que repetir no suma. Así se prueba la idempotencia del lado de la app sin mocks.
 - `GdrScreen` es una lista perezosa: lo que queda lejos del borde no se construye. Para encontrarlo, `scrollTo(tester, finder)` desplaza hasta que aparece; `scrollAndTap` además lo toca.
+- Contenido jugable: `test/features/games/data/game_content_playable_test.dart` juega hasta el final cada actividad del contenido empaquetado real (ADR-0024). Un cambio en el seed que deje un juego sin salida rompe el build, no a un niño. El exportador hace la misma comprobación antes de generar el contenido.
+- Animaciones continuas (el río del Limpiador): `pumpAndSettle` no termina mientras algo se mueve. El test avanza con `pump(duración)` hasta que el juego se detiene, o activa "reducir movimiento" con `tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(disableAnimations: true)`.
 - Smoke test de navegación: `test/core/navigation/app_router_test.dart` recorre todas las rutas del estándar §13 y comprueba la barra inferior (criterio F0.5).
 - Los tests de widgets corren en el modo local.
   - **Modo servidor (ADR-0020):** se prueba por piezas.

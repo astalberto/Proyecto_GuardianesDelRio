@@ -25,6 +25,14 @@ void main() {
     'games': [
       {'id': 'A5', 'schemaVersion': 1, 'title': 'Empaquetado'},
     ],
+    'lessons': [
+      {
+        'id': 'leccion-a',
+        'schemaVersion': 1,
+        'title': 'Empaquetado',
+        'questions': <Object?>[],
+      },
+    ],
     'rivers': {'rivers': []},
   });
 
@@ -74,6 +82,30 @@ void main() {
         await FirestoreContentSource(firestore, bundled).load('games') as List;
 
     expect((documents.single as Map)['title'], 'Empaquetado');
+  });
+
+  test('junta cada lección con las preguntas de su subcolección', () async {
+    final lesson = firestore.collection('lessons').doc('leccion-a');
+    await lesson.set({
+      'id': 'leccion-a',
+      'schemaVersion': 1,
+      'title': 'Desde Firestore',
+    });
+    await lesson.collection('questions').doc('q-1').set({
+      'id': 'q-1',
+      'correctIndex': 0,
+    });
+
+    final documents = await FirestoreContentSource(
+      firestore,
+      bundled,
+    ).load('lessons') as List;
+
+    final loaded = documents.single as Map;
+    expect(loaded['title'], 'Desde Firestore');
+    expect(loaded['questions'], [
+      {'id': 'q-1', 'correctIndex': 0},
+    ]);
   });
 
   test('una colección vacía deja lo empaquetado', () async {

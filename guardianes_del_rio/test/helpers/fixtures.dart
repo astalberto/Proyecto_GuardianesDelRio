@@ -112,6 +112,7 @@ ProgressRules mvpProgressRules() => ProgressRules(
     ProgressEventType.questionAnswered: 2,
     ProgressEventType.quizCompleted: 20,
     ProgressEventType.lessonCompleted: 30,
+    ProgressEventType.gameCompleted: 30,
   },
   levels: const [
     LevelRule(level: 1, name: 'Explorador de Arcilla', minPoints: 0),
@@ -163,7 +164,10 @@ ProgressRules mvpProgressRules() => ProgressRules(
 );
 
 ProgressRules testProgressRules() => ProgressRules(
-  pointsByEvent: const {ProgressEventType.quizCompleted: 20},
+  pointsByEvent: const {
+    ProgressEventType.quizCompleted: 20,
+    ProgressEventType.gameCompleted: 30,
+  },
   levels: const [
     LevelRule(level: 1, name: 'Explorador de Arcilla', minPoints: 0),
     LevelRule(level: 2, name: 'Explorador de Piedra', minPoints: 100),

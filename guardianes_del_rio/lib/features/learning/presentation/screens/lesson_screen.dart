@@ -22,7 +22,7 @@ import '../../domain/entities/question.dart';
 import '../viewmodels/lesson_viewmodel.dart';
 import '../widgets/answer_options.dart';
 import '../widgets/lesson_card.dart';
-import '../widgets/reward_widgets.dart';
+import '../../../../core/widgets/reward_widgets.dart';
 
 /// Lección paso a paso (F1.4): texto en dos niveles de lectura ("Saber más",
 /// plan §2.2), imágenes con su descripción y bloques de preguntas con
