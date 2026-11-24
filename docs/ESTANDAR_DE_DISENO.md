@@ -445,3 +445,14 @@ Los requerimientos (§6.4) los marcaban como pantallas faltantes y el checklist 
 - Sin exclamaciones (§10: solo en titulares celebratorios).
 
 Implementación: `guardianes_del_rio/lib/core/widgets/state_views.dart` y `mascot.dart`. Al aprobarse, los valores pasan a los tokens de `core/theme/`.
+
+### E-02 · Público joven y general: tono, seguridad y checklist — *aceptada por el grupo (2026-11-23, [ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md))*
+
+La app deja el enfoque infantil y pasa a ser una plataforma informativa y de reportes ciudadanos para jóvenes y público general. **Los tokens visuales, los componentes y la navegación no cambian.** Cambia lo siguiente:
+
+- **§1, audiencia principal:** jóvenes (13 a 17) y público general (vecinos, estudiantes, docentes). Ya no son "estudiantes en edad escolar".
+- **§1, pilar Aprender:** los minijuegos se rediseñan hacia la concientización ambiental (D11).
+- **§1, tono:** cercano y en segunda persona ("tú"), con lenguaje claro. Ya no se pide "apto para menores", pero sigue sin haber contenido que exponga datos personales.
+- **§10, seguridad:** el recordatorio de seguridad sigue en toda acción que involucre el entorno ("desde un lugar seguro", "sin acercarte al agua"), pero se quita "con una persona adulta".
+- **Checklist:** el "checklist infantil" del plan pasa a ser el checklist de accesibilidad (plan §2.1). Se mantienen 44×44, el texto al 130 %, TalkBack, el color y 360 de ancho. Salen las reglas propias de niños: 48×48 en juegos, temporizadores apagados para `child` y la mascota obligatoria en los errores, que queda opcional (E-01 sigue igual).
+- **Cuentas (§9, onboarding):** la Bienvenida ofrece "Explorar sin cuenta", "Crear cuenta", "Ya tengo cuenta" y "Continuar con Google". Las pantallas que piden cuenta usan un estado de "Necesitas una cuenta" con el mismo patrón de E-01: mascota, título, mensaje y acciones.

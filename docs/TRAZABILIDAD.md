@@ -3,6 +3,7 @@
 > Une cada requerimiento con su historia, su diseño, su código y sus pruebas: qué está hecho, dónde y cómo se verificó. Complementa a [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) (cuándo), [Reparto.md](Reparto.md) (quién), [requerimientos_app_guardianes_del_rio.md](requerimientos_app_guardianes_del_rio.md) (qué) y [TODOS.md](TODOS.md) (qué quedó pendiente y por qué).
 >
 > **Cuándo se actualiza:** al cerrar cada trabajo (Definición de Hecho, [CONTRIBUTING.md](../CONTRIBUTING.md) §9) y al cerrar cada sprint (plan §9).
+> **2026-11-23 · rama `docs/giro-publico-y-cuentas`:** giro de producto ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)): plataforma de reportes para jóvenes y público general, con cuentas propias y Google; D3 descartada, D10 = MVP al 31 de diciembre de 2026 y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)). Solo documentos: el código llega con el PR de cuentas.
 > **Última actualización:** 2026-11-23 · rama `fix/main-post-merge`, sobre `main` con #13, #14 y #15 integrados. El ADR de reportes pasó a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md) (había dos ADR-0024). Verificado: 309 pruebas de Flutter, 221 del backend más 4 contra los emuladores y 29 de reglas, y el recorrido de reportes en el emulador de Android (§8.7). Sin cuenta ni backend, la app sigue funcionando como el MVP local: contenido empaquetado, progreso simulado y reportes en el teléfono ([ADR-0015](adr/0015-mvp-local-con-contenido-empaquetado.md), [ADR-0016](adr/0016-cierre-del-mvp-local.md)). Con API y Firebase entra en el modo servidor: sesión con Firebase Auth, contenido de Firestore, `POST /events` con cola sin conexión y reportes con `POST /reports/new` ([ADR-0020](adr/0020-sesion-con-firebase-auth-y-modos-local-y-servidor.md) a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)).
 > **2026-11-22 · rama `feature/reports`:** en el modo servidor los reportes van al backend con `POST /reports/new`, se guardan como "Por enviar" si no hay conexión y "Mis reportes" los sigue desde Firestore ([ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)). Verificado: 247 pruebas de Flutter, 187 del backend más 4 contra el emulador y 23 de reglas; sin recorrido manual en el teléfono todavía.
 
@@ -15,7 +16,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 
 | Requerimiento | Historias (dueño) | Diseño | Estado |
 |---|---|---|---|
-| RF-01 Onboarding y cuenta | F0.3 (Cody + Alberto) | Estándar §9 Onboarding · [SECURITY.md](architecture/SECURITY.md) · D3 · ADR-0020 | 🟡 Invitado con Firebase Auth (anónimo), ingreso con cuenta escolar creada por un admin y cierre de sesión en Perfil; en el modo local, invitado local. Faltan registro, alias, consentimiento y vincular al invitado (D3) |
+| RF-01 Onboarding y cuenta | F0.3 (Cody + Alberto) | Estándar §9 Onboarding y E-02 · [SECURITY.md](architecture/SECURITY.md) · ADR-0020 · ADR-0026 | 🟡 Invitado con Firebase Auth (anónimo), ingreso por correo con cuentas creadas en la consola y cierre de sesión en Perfil; en el modo local, invitado local. Faltan (ADR-0026): registro con correo y Google, CRUD de la cuenta, alias regulado y acceso con cuenta |
 | RF-02 Pantalla de inicio | F0.5 (Josué) · F1.1 (Cody) · F3.4 (Cody + Josué) | Estándar §9 Dashboard | ✅ Dashboard con avance, río destacado, mapa, reto diario con "Ir a jugar", accesos rápidos y reporte (datos locales) |
 | RF-03 Contenido educativo por río y sector | F1.1, F1.3 (Cody) · F1.4 (Josué) | [DATA_MODEL](architecture/DATA_MODEL.md) · plan §2.2 (dos niveles) · ADR-0015 | 🟡 Fichas de río y de sector con pestañas; motor de lecciones completo. Las 3 lecciones salen de `firebase/seeds/lessons/`, citan al periódico en cada paso y esperan revisión docente (ADR-0019). Con Firebase, sectores, juegos y lecciones se leen de Firestore, con lo empaquetado como respaldo (ADR-0021) |
 | RF-04 Mapa interactivo | F1.2 (Cody) | ADR-0005 · Estándar §7.3 | 🟡 Mapbox con trazado real, hitos, filtros y respaldo esquemático, probado en un Pixel 8 y en el emulador (§8.1), con la telemetría apagada en Android. Falta la geolocalización |
@@ -127,10 +128,14 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 | D2 Barra inferior | Plan §3 · Estándar §8.2 | `core/widgets/gdr_bottom_bar.dart` · `app_shell.dart` | ✅ |
 | D4 Texto de lectura 16 | Plan §3 | `AppText.reading`, usado en las lecciones | Propuesta en uso |
 | D5 Proveedor de calidad del agua | Plan §3 | Sin proveedor: Eco-Datos editorial (ADR-0016) | ⏳ |
-| D6 Recompensas | Plan §3 | Valores provisionales en `assets/content/gamification.json`; la app no los escribe en código | ⏳ Sprint 6 |
+| D6 Recompensas | Plan §3 · ADR-0027 | Valores provisionales en `assets/content/gamification.json`; la app no los escribe en código. Decidida: suma `daily_login` y `content_viewed` | Decidida; falta el código |
 | D8 Mascota | Plan §3 | `Mascot`: gota dibujada en código, estática | ⏳ Sprint 7 |
 | D9 Gotas XP | Plan §3 · Estándar §10 | `formatReward()` → `+50 Gotas XP` | ✅ |
-| D3, D7, D10 | Plan §3 | Sin impacto en el código todavía | ⏳ |
+| D3 Cuentas de menores | Plan §3 · ADR-0026 | — | ❌ Descartada |
+| D7 | Plan §3 | Sin impacto en el código todavía | ⏳ |
+| D10 Duración | Plan §3 y §4 | MVP completo al 31 de diciembre de 2026 | ✅ |
+| D11 Minijuegos | Plan §3 · ADR-0026 | Juegos actuales congelados, detrás de la cuenta | ⏳ Josué |
+| D12 Ranking | Plan §3 · ADR-0026 | Ranking de muestra, que se oculta con el PR de cuentas | ⏳ Solo si hace falta |
 | ADR-0002 Riverpod | [adr/](adr/) | `flutter_riverpod` 3.5; ViewModels como `AsyncNotifier`/`StreamNotifier` | ✅ |
 | ADR-0006 Eventos idempotentes | adr/ | `ProgressEvent.buildId`; el backend simulado descarta duplicados | 🟡 Falta `POST /events` |
 | ADR-0011 Reintentos acotados | [adr/0011](adr/0011-reintentos-acotados-en-riverpod.md) | `appRetryPolicy` | Propuesta |
@@ -147,6 +152,8 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 | ADR-0023 Fotos de reportes con firma de Cloudinary | [adr/0023](adr/0023-fotos-de-reportes-con-firma-de-cloudinary.md) | `POST /reports/upload-signature`, apagado por defecto | Propuesta |
 | ADR-0024 Minijuegos jugables y adaptaciones | [adr/0024](adr/0024-minijuegos-jugables-y-adaptaciones.md) | `features/games/domain/entities/*_play.dart` · `play` en `app/game_overlay.json` · página `GDR` en `app/app_games.json` | Propuesta; falta la revisión docente |
 | ADR-0025 Reportes en el servidor, sin conexión y seguidos desde Firestore | [adr/0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md) | `POST /reports/new` · `ApiReportRepository` · regla de `reports` | Propuesta |
+| ADR-0026 Plataforma de reportes para jóvenes, con cuentas propias y Google | [adr/0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md) | Plan §2, CLAUDE.md, SECURITY, API_CONTRACTS, DATA_MODEL, estándar E-02. Código pendiente (PR de cuentas) | Aceptada por el grupo; contratos en propuesta |
+| ADR-0027 Gotas XP por actividad informativa | [adr/0027](adr/0027-gotas-xp-por-actividad-informativa.md) | API_CONTRACTS §3 (`daily_login`, `content_viewed`). Código pendiente | Aceptada por el grupo; esquema en propuesta |
 | ADR-0009 Tótems QR (D1) | [adr/0009](adr/0009-totems-qr.md) | Sin código: el escáner sigue en "Próximamente" | Propuesta |
 
 ADR-0010 queda reservada para D3 (plan §3) y ADR-0014, para la cirugía de los documentos de contenido (TODOS.md). ADR-0009 ya es la propuesta de D1.
@@ -214,6 +221,10 @@ ADR-0010 queda reservada para D3 (plan §3) y ADR-0014, para la cirugía de los 
 | 34 | `RewardSummary` y los widgets de recompensa pasan de learning a `core/` | Los usan learning y games (regla 4) | ADR-0024 · `core/README.md` | Propuesta |
 | 35 | El "Saber más" de cada lección es el texto del periódico que cita el paso, de 33 a 95 palabras, y ya no un resumen escrito a mano | Así el periódico no se copia a mano y cada paso tiene su fuente (ADR-0019) | ADR-0019 · DATA_MODEL LessonStep | Propuesta; revisar con docentes si es largo para el nivel 2 |
 | 36 | El `source` de una lección puede citar la portada (`home`) y, en las preguntas, una actividad de juego, además de una sección de sector | Las seis causas de las inundaciones están en la portada, y cuatro preguntas salen del quiz de A5 y del verdadero o falso de C7 | ADR-0019 (Implementación) · DATA_MODEL · `firebase/seeds/README.md` | Propuesta |
+| 37 | El público pasa a jóvenes y público general; sale el enfoque infantil (checklist infantil, contenido en dos niveles, rango de edad, vista docente y familia) | Decisión del grupo | ADR-0026 · plan §2 · estándar E-02 | Aceptada |
+| 38 | Las cuentas las crea cada persona (correo con verificación o Google); se quita la cuenta escolar creada por un admin | Sin enfoque infantil no hay consentimiento del representante (D3 descartada) | ADR-0026 · ADR-0020 · SECURITY §1 | Aceptada; código pendiente |
+| 39 | Un invitado solo lee; reportar, jugar y ganar Gotas XP piden cuenta, y reportar, el correo verificado | Antes un invitado podía reportar (ADR-0025) y sumar puntos | ADR-0026 · API_CONTRACTS §3 y §4 | Aceptada; código pendiente |
+| 40 | Roles `user`, `moderator` y `admin`, en vez de `child`, `teacher`, `parent` y `admin` | Sin enfoque infantil | ADR-0026 · SECURITY §2 | Aceptada; código pendiente |
 
 ---
 

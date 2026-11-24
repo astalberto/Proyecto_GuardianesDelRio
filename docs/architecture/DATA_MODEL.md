@@ -6,7 +6,7 @@
 ## 0. Mapa de colecciones Firestore
 
 ```
-users/{uid}                          # Perfil (datos mínimos)
+users/{uid}                          # Perfil (datos mínimos: alias, rol, proveedor; ADR-0026)
 rivers/{riverId}                     # Catálogo de ríos
 rivers/{riverId}/sectors/{sectorId}  # Sectores/puntos por río (Zona → Sector)
 species/{speciesId}                  # Atlas de flora y fauna (referenciado por sector)
@@ -33,12 +33,12 @@ notifications/{uid}/items/{notifId}  # Bandeja de notificaciones del usuario
 Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · Validaciones**.
 
 ### User
-- **Responsabilidad:** identidad y datos mínimos del usuario (principio de minimización: es una app de menores).
-- **Atributos:** `uid`, `displayName` (alias, no nombre legal), `avatarId`, `ageRange` (`child`/`teen`/`adult`, nunca fecha de nacimiento), `role` (`child`|`teacher`|`parent`|`admin`), `neighborhoodId?` (opcional), `classroomId?`, `createdAt`.
+- **Responsabilidad:** identidad y datos mínimos del usuario (principio de minimización: hay adolescentes de 13 a 17).
+- **Atributos** *(desde ADR-0026)*: `uid`, `alias` (regulado, nunca el nombre legal ni el de Google), `role` (`user`|`moderator`|`admin`), `provider` (`password`|`google.com`), `createdAt`. Sin correo (vive solo en Firebase Auth), sin `ageRange`, `classroomId` ni `neighborhoodId`.
 - **ID:** `uid` de Firebase Auth.
-- **Relaciones:** 1–1 con `UserPoints` y `Progress`; 1–N con `UserBadge`, `Report`, `Notification`.
-- **Persistencia:** `users/{uid}`. El rol vive en custom claims (fuente de verdad para autorización) y se copia aquí solo para UI.
-- **Validaciones:** `displayName` 3–20 caracteres sin apellidos sugeridos; `avatarId` debe existir en el catálogo; el cliente solo puede modificar `displayName`, `avatarId`, `neighborhoodId`.
+- **Relaciones:** 1–1 con `Progress`; 1–N con `Report`, `Notification`.
+- **Persistencia:** `users/{uid}`, lo crea `POST /me` al registrarse. El rol vive en custom claims (fuente de verdad para autorización) y se copia aquí solo para UI. Solo su dueño lo lee y nadie lo escribe desde el cliente.
+- **Validaciones:** `alias` de 3 a 20 caracteres (letras, números, espacio, `_`, `-`), sin correos, teléfonos ni URLs y fuera de la lista de palabras bloqueadas; solo lo cambia `PATCH /me`. `DELETE /me` borra el usuario y todos sus datos.
 
 ### River
 - **Responsabilidad:** ficha de un río (Malacatos, Zamora, Jipiro…).
