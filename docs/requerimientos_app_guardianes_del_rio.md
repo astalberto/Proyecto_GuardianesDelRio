@@ -13,6 +13,8 @@
 
 **Público objetivo:** jóvenes (principal), familias, estudiantes y habitantes de los sectores analizados.
 
+*(2026-11-23, [ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md): el equipo confirma este público, jóvenes y público general, y descarta el enfoque infantil que habían sumado el plan y el estándar. La app se define como plataforma informativa y de reportes ciudadanos.)*
+
 **Objetivo pedagógico:** informar desde el origen y las causas de los problemas, y resaltar lo positivo: el agua todavía convive con la gente y las prácticas del habitar lojano siguen fluyendo junto a ella.
 
 **Prioridades:** `MVP` = primera versión, `F2` = segunda fase.
@@ -25,6 +27,7 @@
 - Pantalla de bienvenida con "Comenzar aventura" e "Ya tengo cuenta".
 - Registro e inicio de sesión (correo, Google) y modo invitado.
 - Perfil básico: nombre, avatar, rango de edad y barrio (opcional).
+- *Cambio (2026-11-23, ADR-0026):* registro propio con correo (con verificación y "Olvidé mi contraseña") o con Google, y "Explorar sin cuenta" solo para lo informativo. Reportar exige el correo verificado; jugar y ganar Gotas XP, una cuenta. El perfil guarda un alias regulado (no el nombre real), sin rango de edad ni barrio, y se puede eliminar la cuenta con todos sus datos.
 
 ### RF-02. Pantalla de inicio `MVP`
 - Saludo personalizado, nivel y puntos acumulados.
@@ -114,7 +117,7 @@ Barra inferior con cinco pestañas: **Inicio, Mapa, Jugar, Misiones, Perfil**.
 | RNF-04 | Usabilidad | Lenguaje sencillo y juvenil, íconos claros, navegación de máximo 3 toques a cualquier contenido. |
 | RNF-05 | Accesibilidad | Contraste adecuado, tamaños de texto legibles, etiquetas para lectores de pantalla. |
 | RNF-06 | Idioma | Español; extensible a otros idiomas. |
-| RNF-07 | Privacidad | Consentimiento para geolocalización y fotos; protección de datos de menores; reportes anónimos opcionales. |
+| RNF-07 | Privacidad | Consentimiento para geolocalización y fotos; protección de datos de menores; reportes anónimos opcionales. *Desde ADR-0026: los reportes van con cuenta, pero lo público nunca muestra el correo, el nombre ni el `uid`; hay adolescentes de 13 a 17, así que la protección de menores sigue.* |
 | RNF-08 | Seguridad | Autenticación segura; moderación de contenido subido por usuarios. |
 | RNF-09 | Escalabilidad | Agregar ríos, sectores, trivias y misiones desde un panel, sin republicar la app. |
 | RNF-10 | Identidad visual | Paleta azul-turquesa y verde lima, tipografía sans-serif moderna, coherente con el wireframe. |

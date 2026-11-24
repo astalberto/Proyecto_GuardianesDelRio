@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-23, rama `fix/main-post-merge`: `main` coherente después de integrar #13, #14 y #15, con el ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md) y la batería completa corrida sobre el resultado. **Antes:** 2026-11-22, rama `feature/reports` (reportes en el servidor); 2026-11-20, ramas `feature/learning-lecciones-seed` ([ADR-0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md)) y `feature/games-minijuegos` ([ADR-0024](adr/0024-minijuegos-jugables-y-adaptaciones.md)); 2026-11-19, rama `feature/sprint-estabilizacion-cimientos` (cimientos, sesión con Firebase Auth, contenido desde Firestore, `POST /events` y firma de fotos).
+> **Última actualización:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
 
 ---
 
@@ -39,8 +39,8 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [x] **Debe:** tests de `home`, `auth` y `profile`
 - [x] **Debe:** `refId` por actividad en `game_completed`. *Hecho y probado ([ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md)); falta la aprobación de los tres.*
 - [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`. *Seeds y contenido de la app listos; **falta recargar `dev`**, que necesita credenciales y sigue con los datos anteriores. La recarga sube además los sectores y juegos con la forma de la app y `config/gamification` (ADR-0021): mientras tanto la app usa lo empaquetado y `POST /events` responde 503.*
-- [ ] **Debe:** iniciar Authentication en la consola de Firebase `dev` ("Comenzar"), activar los proveedores Anónimo y Correo/contraseña y crear las cuentas escolares de prueba. *Comprobado el 2026-11-21 en un Infinix por USB: `dev` responde `CONFIGURATION_NOT_FOUND` a todo inicio de sesión, porque Authentication nunca se inició. Sin eso, el modo servidor solo se puede probar contra el Emulator Suite. Desde ese día `FirebaseSessionRepository` escribe el código del error en la consola. **2026-11-23:** iniciado, con Correo/contraseña y Anónimo habilitados; `createAuthUri` ya no responde `CONFIGURATION_NOT_FOUND`. Faltan las cuentas escolares de prueba.*
-- [ ] **Debe:** decidir D3 y D10, con Cody
+- [x] **Debe:** iniciar Authentication en la consola de Firebase `dev` y activar los proveedores. *Hecho el 2026-11-23: Correo/contraseña, Anónimo y Google activos, y la SHA-1 del keystore de debug de Alberto registrada (Cody y Josué tienen que agregar la suya). Las "cuentas escolares de prueba" ya no aplican: con ADR-0026 cada persona crea su cuenta.*
+- [x] **Debe:** decidir D3 y D10, con Cody. *2026-11-23, con el grupo: D3 descartada y D10 = MVP completo al 31 de diciembre de 2026 ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md), plan §3 y §4).*
 
 ### Cody
 
@@ -265,7 +265,7 @@ el plan manda.
 
 **What:** En el modo servidor, la tarjeta "Versión de prueba" de la confirmación ("Por ahora tus reportes se guardan solo en tu teléfono") y el aviso de privacidad del formulario ("En esta versión de prueba el reporte se guarda en tu teléfono") son falsos: el reporte va a `POST /reports/new`. Mostrar esos textos solo en el modo local, o cambiarlos.
 
-**Why:** Un niño lee que su reporte no salió del teléfono cuando sí llegó al servidor. Visto en el emulador el 2026-11-23 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.7).
+**Why:** Quien reporta lee que su reporte no salió del teléfono cuando sí llegó al servidor. Con ADR-0026 también cambia "Estoy en un lugar seguro y con una persona adulta" por "Estoy en un lugar seguro"; las dos cosas entran en el PR de cuentas. Visto en el emulador el 2026-11-23 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.7).
 
 **Context:** `features/reports/presentation/` (Cody; los reportes son de Alberto según API_CONTRACTS §7). El ViewModel necesita saber el modo sin importar Firebase (regla 1): por ejemplo, un flag del repositorio de reportes.
 
@@ -290,11 +290,11 @@ el plan manda.
 
 **Why:** RF-07 la pide y DATA_MODEL la exige salvo en `smell`. El backend ya valida la carpeta `reports/{uid}` y la exige cuando está encendida (ADR-0025).
 
-**Context:** ADR-0023: sin invitados, apagado hasta D3 y la moderación. El tamaño necesita un *upload preset* de Cloudinary. Ojo con el envío sin conexión: la foto se sube antes que el reporte, así que un reporte "Por enviar" tiene que guardar también la foto pendiente.
+**Context:** ADR-0023: sin invitados y apagado hasta la moderación (D3 ya no aplica, ADR-0026). El tamaño necesita un *upload preset* de Cloudinary. Ojo con el envío sin conexión: la foto se sube antes que el reporte, así que un reporte "Por enviar" tiene que guardar también la foto pendiente.
 
 **Effort:** M
 **Priority:** P2
-**Depends on:** D3 y la moderación
+**Depends on:** la moderación
 
 ### Capa de reportes aprobados y `GET /reports`
 
@@ -464,15 +464,7 @@ el plan manda.
 
 ### Alinear el público objetivo en la documentación
 
-**What:** Reescribir el "Público" de `CLAUDE.md` y el §2 del plan según lo conversado (app para todo público), sin tocar las reglas de privacidad de menores (regla 7, LOPDP).
-
-**Why:** Las dos fuentes que todo agente y desarrollador lee primero dicen "se diseña primero para niños", así que cada diseño y revisión seguirá optimizando para niños.
-
-**Context:** Aclaración de Alberto en la revisión del plan del 2026-11-19 (decisión D14). Afecta el checklist infantil del plan §2.1 y quizás el estándar. Es una decisión de producto de los tres, con su ADR.
-
-**Effort:** S
-**Priority:** P2
-**Depends on:** acuerdo de los tres
+**Cerrado:** 2026-11-23, rama `docs/giro-publico-y-cuentas` ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md), D14). El grupo decidió jóvenes y público general, sin enfoque infantil: se reescribieron la línea "Público" y la regla 7 de CLAUDE.md, el §2 del plan (checklist de accesibilidad), SECURITY, RF-01 y la enmienda E-02 del estándar.
 
 ### Alinear las pantallas con las capturas aprobadas de Figma
 
@@ -526,18 +518,41 @@ el plan manda.
 
 ## Privacidad y cumplimiento
 
-### Registro, Google y vincular al invitado (D3)
+### Cuentas: registro con correo y Google, CRUD y acceso con cuenta (ADR-0026)
 
-**What:** Lo que la sesión de ADR-0020 dejó para D3: registro propio con alias y rango de edad, consentimiento del representante, entrar con Google y vincular la cuenta de invitado a una cuenta para conservar su avance.
+**What:** Registro con correo y contraseña (verificación y "Olvidé mi contraseña") y con Google; `POST/PATCH/DELETE /me` con alias regulado; "Eliminar mi cuenta" que borra todo; roles `user`/`moderator`/`admin` con `POST /admin/users/{uid}/role`; invitado solo para lo informativo (403 `account_required` en `POST /events` y `POST /reports/new`), y reportar con el correo verificado. Ocultar el ranking de muestra (D12).
 
-**Why:** Hoy un invitado que pasa a una cuenta escolar empieza de cero, y las cuentas escolares solo las crea un admin. El criterio de F0.3 pide que un usuario pueda registrarse.
+**Why:** Reemplaza a D3, descartada. Sin esto nadie puede crear su cuenta: hoy solo existen las creadas a mano en la consola.
 
-**Context:** `SessionRepository` (`core/domain/repositories/`) ya tiene `signInAsGuest`, `signInWithEmail` y `signOut`; `register` y `signInWithGoogle` siguen en API_CONTRACTS §2 como pendientes. Google exige la huella SHA-1 en la consola de Firebase y sus cuentas empiezan a los 13 años. La vinculación usa `linkWithCredential` y solo funciona si la cuenta de destino no existe todavía.
+**Context:** Plan aprobado el 2026-11-23 (PR 2, rama `feature/auth-cuentas`). `SessionRepository` ya tiene `signInAsGuest`, `signInWithEmail` y `signOut`. Google ya está activo en `dev` con la SHA-1 de Alberto, y `GOOGLE_SERVER_CLIENT_ID` va en `.env` (`client_type: 3` de `google-services.json`). Registrarse desde un invitado vincula la credencial (`linkWithCredential`).
 
 **Effort:** L
-**Priority:** P1
-**Depends on:** D3
+**Priority:** P0
+**Depends on:** este PR de documentos
 
+### Gotas XP por actividad informativa (ADR-0027)
+
+**What:** Eventos `daily_login` (racha) y `content_viewed` (primera consulta de contenido marcado con `priority: high`: historias de ríos, informes ambientales, lecturas de sensores), en los dos motores y en `progress_cases.json`, con su test de idempotencia.
+
+**Why:** D6 decidida por el grupo: con la app centrada en lo informativo, leer tiene que dar Gotas XP.
+
+**Context:** El motor ya lleva la racha (`streak` en `backend/app/services/points_engine.py`). Cambia el esquema de eventos: PR de los tres. Cody marca el contenido de alta prioridad en los seeds.
+
+**Effort:** M
+**Priority:** P1
+**Depends on:** las cuentas (un invitado no emite eventos)
+
+### D11: rediseño de los minijuegos (Josué)
+
+**What:** Propuesta y ADR para reorientar los minijuegos a la concientización ambiental de jóvenes y adultos: qué actividades quedan, cuáles se rehacen o salen, una o dos mecánicas nuevas y si la pestaña Jugar sigue en la barra.
+
+**Why:** Dirección del grupo del 2026-11-23 (ADR-0026). Las 11 actividades actuales se escribieron para niños.
+
+**Context:** Las mecánicas viven en `features/games/domain/entities/*_play.dart`; las adaptaciones, en `firebase/seeds/app/game_overlay.json` y `app_games.json`. Hasta el ADR, los juegos quedan como están, detrás de la cuenta.
+
+**Effort:** M
+**Priority:** P1
+**Depends on:** acuerdo del grupo
 
 ### La transcripción del periódico todavía nombra a una persona menor
 
