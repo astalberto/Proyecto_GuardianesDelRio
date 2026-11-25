@@ -22,6 +22,7 @@ Además de copiar, protege a los lectores:
 from __future__ import annotations
 
 import argparse
+import copy
 import itertools
 import json
 import math
@@ -53,11 +54,28 @@ GAME_TYPES = {
     "match_lines",
     "visual_challenge",
     "river_cleaner",
+    "myth_or_fact",
+    "report_check",
+    "estimate",
 }
-# Actividades que se juegan con una adaptación escrita en el overlay (`play`), porque en el
-# periódico dependen de una ilustración o de respuestas abiertas (ADR-0024).
-PLAY_TYPES = {"open_questions", "maze", "spot_the_errors", "match_lines", "visual_challenge", "river_cleaner"}
-ROUND_MODES = {"find", "color", "choose"}
+# Lo que la app sabe jugar (ADR-0028). Una actividad del periódico de otro tipo de GAME_TYPES
+# se marca con «retired» en app/game_overlay.json, o el contenido no se genera.
+APP_PLAYABLE_TYPES = {
+    "quiz",
+    "true_false",
+    "word_search",
+    "crossword",
+    "river_cleaner",
+    "myth_or_fact",
+    "report_check",
+    "estimate",
+}
+# Los retos que se juegan con los datos de `play` (ADR-0024 y ADR-0028).
+PLAY_TYPES = {"river_cleaner", "myth_or_fact", "report_check", "estimate"}
+# Clasificar tarjetas en categorías: "Mitos y datos" y "¿Esto se reporta?".
+CLASSIFY_TYPES = {"myth_or_fact", "report_check"}
+# Qué ofrece la app al terminar un reto de clasificar: "Hacer un reporte".
+FOLLOW_UPS = {"report"}
 DIFFICULTIES = {"easy", "medium"}
 READING_TYPES = {"comic", "story", "joke", "fun_fact"}
 MINOR_AGE_RANGES = {"child", "teen"}
@@ -82,8 +100,9 @@ Json = dict[str, Any]
 
 # Forma del contenido de la app (sectores, juegos y lecciones). Va en cada documento, en el
 # contenido empaquetado y en Firestore: la app solo confía en Firestore si coincide
-# con lo empaquetado (ADR-0021). Súbela cuando cambie la forma.
-SCHEMA_VERSION = 2
+# con lo empaquetado (ADR-0021). Súbela cuando cambie la forma. 3: los retos de ADR-0028
+# (tipos myth_or_fact, report_check y estimate, y el contrarreloj del Limpiador).
+SCHEMA_VERSION = 3
 
 
 class ContentError(Exception):
@@ -231,33 +250,64 @@ def build_activity(raw: Json, overlay: Json) -> Json:
     return activity
 
 
+def is_retired(activity_id: str, overlay: Json) -> bool:
+    """Una actividad del periódico que la app ya no ofrece (ADR-0028)."""
+    entry = overlay.get(activity_id)
+    return isinstance(entry, dict) and entry.get("retired") is True
+
+
 def build_game(raw: Json, overlay: Json) -> Json:
     game: Json = {
         "id": raw["id"],
         "schemaVersion": SCHEMA_VERSION,
         "zoneId": raw["zoneId"],
         "title": raw["title"],
-        "activities": [build_activity(activity, overlay) for activity in raw["activities"]],
+        # Las retiradas no llegan a la app ni a Firestore: el backend deja de aceptar su
+        # game_completed, porque `activity_exists` ya no las encuentra.
+        "activities": [
+            build_activity(activity, overlay) for activity in raw["activities"] if not is_retired(activity["id"], overlay)
+        ],
     }
     if raw.get("closingPhrase"):
         game["closingPhrase"] = raw["closingPhrase"]
     return game
 
 
-def build_app_game(raw: Json) -> Json:
-    """Juego propio de la app (`app/app_games.json`): sin zona y destacado en la Zona de juegos."""
+def build_app_game(raw: Json, library: Json) -> Json:
+    """Retos propios de la app (`app/app_games.json`): sin zona y destacados en los Retos.
+
+    Cada tarjeta y pregunta que cita al periódico (`source`) suma `sourceLabel`, el nombre
+    del sector o de la página, que la app muestra junto a la explicación (ADR-0028).
+    """
     fields = ("id", "type", "title", "description", "instructions", "difficulty", "play")
+    activities = []
+    for raw_activity in raw["activities"]:
+        activity = {k: copy.deepcopy(raw_activity[k]) for k in fields if raw_activity.get(k)}
+        for item in [*activity.get("play", {}).get("cards", []), *activity.get("play", {}).get("questions", [])]:
+            label = source_label(item.get("source"), library)
+            if label:
+                item["sourceLabel"] = label
+        activities.append(activity)
     return {
         "id": raw["id"],
         "schemaVersion": SCHEMA_VERSION,
         "title": raw["title"],
         "featured": True,
-        "activities": [{k: activity[k] for k in fields if activity.get(k)} for activity in raw["activities"]],
+        "activities": activities,
     }
 
 
-def content_library(raw_sectors: list[Json], home: Json, raw_games: list[Json]) -> Json:
-    """Lo que una lección puede citar del periódico: secciones, portada y actividades (ADR-0019)."""
+def content_library(
+    raw_sectors: list[Json],
+    home: Json,
+    raw_games: list[Json],
+    names: dict[str, str] | None = None,
+) -> Json:
+    """Lo que el contenido de la app puede citar del periódico: secciones, portada y actividades.
+
+    `names` lleva el nombre corto de cada sector, para la etiqueta de la fuente (ADR-0019 y
+    ADR-0028).
+    """
     return {
         "sections": {
             (sector["id"], section["id"]): section.get("paragraphs", [])
@@ -266,7 +316,19 @@ def content_library(raw_sectors: list[Json], home: Json, raw_games: list[Json]) 
         },
         "pages": {"home": home.get("paragraphs", [])},
         "activities": {activity["id"]: activity for game in raw_games for activity in game["activities"]},
+        "names": names or {},
     }
+
+
+def source_label(source: Any, library: Json) -> str | None:
+    """Cómo se nombra la fuente en la app: "Puerta de la Ciudad (B2)" o la portada."""
+    if _cited_paragraphs(source, library) is None:
+        return None
+    if "page" in source:
+        return "Portada del periódico"
+    sector_id = source["sectorId"]
+    name = library["names"].get(sector_id)
+    return f"{name} ({sector_id})" if name else sector_id
 
 
 def _cited_paragraphs(source: Any, library: Json) -> list[str] | None:
@@ -337,12 +399,17 @@ def build_all(seeds: Path | None = None) -> dict[str, Any]:
     app_games = load_json(app_games_path)["games"] if app_games_path.exists() else []
     raw_games = load_json(seeds / "games.json")
     home_path = seeds / "home.json"
-    library = content_library(raw_sectors, load_json(home_path) if home_path.exists() else {}, raw_games)
+    library = content_library(
+        raw_sectors,
+        load_json(home_path) if home_path.exists() else {},
+        raw_games,
+        names={sector["id"]: sector["shortName"] for sector in sectors},
+    )
     raw_lessons = [load_json(path) for path in sorted((seeds / "lessons").glob("*.json"))]
     return {
         "games.json": [
             *(build_game(game, game_overlay) for game in raw_games),
-            *(build_app_game(game) for game in app_games),
+            *(build_app_game(game, library) for game in app_games),
         ],
         "lessons.json": sorted(
             (build_lesson(raw, library) for raw in raw_lessons),
@@ -358,7 +425,9 @@ def validate_games(games: list[Json], seeds: Path | None = None) -> list[str]:
     errors: list[str] = []
     seeds = seeds or SEEDS
     zones = {zone["id"] for zone in load_json(seeds / "zones.json")}
-    overlay = {k for k in load_json(seeds / "app" / "game_overlay.json") if not k.startswith("_")}
+    overlay_doc = {k: v for k, v in load_json(seeds / "app" / "game_overlay.json").items() if not k.startswith("_")}
+    # Las retiradas no se exportan: que existan en el periódico lo revisa validate().
+    overlay = {k for k in overlay_doc if not is_retired(k, overlay_doc)}
     seen: set[str] = set()
     for game in games:
         game_id = game["id"]
@@ -378,6 +447,10 @@ def validate_games(games: list[Json], seeds: Path | None = None) -> list[str]:
                 errors.append(f"{activity_id}: debe empezar por «{game_id}-» (ADR-0017)")
             if kind not in GAME_TYPES | READING_TYPES:
                 errors.append(f"{activity_id}: tipo desconocido «{kind}»")
+            elif kind in GAME_TYPES and kind not in APP_PLAYABLE_TYPES:
+                errors.append(
+                    f"{activity_id}: la app ya no juega «{kind}»; márcala con «retired» en app/game_overlay.json (ADR-0028)"
+                )
             if kind in GAME_TYPES and not activity.get("description"):
                 errors.append(f"{activity_id}: falta su texto en app/game_overlay.json")
             if kind == "word_search" and len({len(row) for row in activity["grid"]}) != 1:
@@ -392,65 +465,109 @@ def validate_games(games: list[Json], seeds: Path | None = None) -> list[str]:
 
 
 def _play_problems(kind: str, play: Any) -> list[str]:
-    """Que la adaptación de una actividad se pueda jugar hasta el final (ADR-0024)."""
+    """Que un reto se pueda jugar hasta el final con sus datos (ADR-0024 y ADR-0028)."""
     if not isinstance(play, dict):
-        return ["falta su adaptación jugable («play») en app/game_overlay.json"]
-    if kind in {"open_questions", "spot_the_errors", "visual_challenge"}:
-        return _rounds_problems(play.get("rounds"))
-    if kind == "match_lines":
-        pairs = play.get("pairs") or []
-        lefts, rights = [p.get("left") for p in pairs], [p.get("right") for p in pairs]
-        if len(pairs) < 2 or not all(lefts) or not all(rights):
-            return ["«pairs» necesita al menos 2 parejas con «left» y «right»"]
-        if len(set(lefts)) != len(lefts) or len(set(rights)) != len(rights):
-            return ["«pairs» repite un texto"]
-        return []
-    if kind == "maze":
-        return _maze_problems(play.get("maze"))
+        return ["faltan sus datos para jugar («play»)"]
+    if kind in CLASSIFY_TYPES:
+        return _classify_problems(play)
+    if kind == "estimate":
+        return _estimate_problems(play)
     if kind == "river_cleaner":
-        items = play.get("items") or []
-        goal = play.get("goal")
-        if not isinstance(goal, int) or isinstance(goal, bool) or goal < 1:
-            return ["«goal» debe ser un número entero positivo"]
-        if not any(item.get("trash") for item in items) or all(item.get("trash") for item in items):
-            return ["«items» necesita basura y también algo que sea parte del río"]
-        return []
+        return _cleaner_problems(play)
     return []
 
 
-def _rounds_problems(rounds: Any) -> list[str]:
-    if not isinstance(rounds, list) or not rounds:
-        return ["«rounds» debe ser una lista con al menos una ronda"]
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _cleaner_problems(play: Json) -> list[str]:
+    items = play.get("items") or []
+    goal = play.get("goal")
+    limit = play.get("timeLimitSeconds")
+    penalty = play.get("penaltySeconds")
+    if not _is_int(goal) or goal < 1:
+        return ["«goal» debe ser un número entero positivo"]
+    if not any(item.get("trash") for item in items) or all(item.get("trash") for item in items):
+        return ["«items» necesita basura y también algo que sea parte del río"]
+    if limit is not None and (not _is_int(limit) or limit < 15):
+        return ["«timeLimitSeconds» debe ser un número entero de al menos 15"]
+    if penalty is not None and (limit is None or not _is_int(penalty) or not 0 <= penalty < limit):
+        return ["«penaltySeconds» necesita «timeLimitSeconds» y debe ser un entero menor que él"]
+    return []
+
+
+def _classify_problems(play: Json) -> list[str]:
+    categories = play.get("categories")
+    cards = play.get("cards")
+    if not isinstance(categories, list) or len(categories) < 2:
+        return ["«categories» necesita al menos 2 categorías"]
+    ids = [category.get("id") for category in categories]
+    if not all(ids) or not all(category.get("label") for category in categories) or len(set(ids)) != len(ids):
+        return ["cada categoría necesita un «id» propio y un «label»"]
+    if not isinstance(cards, list) or len(cards) < 3:
+        return ["«cards» necesita al menos 3 tarjetas"]
     problems: list[str] = []
-    for i, round_ in enumerate(rounds, start=1):
-        options = round_.get("options") or []
-        if round_.get("mode") not in ROUND_MODES:
-            problems.append(f"ronda {i}: «mode» debe ser uno de {sorted(ROUND_MODES)}")
-        if not round_.get("prompt") or len(options) < 2 or not all(o.get("text") for o in options):
-            problems.append(f"ronda {i}: necesita «prompt» y al menos 2 opciones con texto")
-        elif not any(o.get("correct") for o in options):
-            problems.append(f"ronda {i}: ninguna opción es correcta")
+    for i, card in enumerate(cards, start=1):
+        if not card.get("text") or not card.get("explanation"):
+            problems.append(f"tarjeta {i}: necesita «text» y «explanation»")
+        if card.get("answer") not in ids:
+            problems.append(f"tarjeta {i}: «answer» tiene que ser una de las categorías {ids}")
+    unused = [category_id for category_id in ids if all(card.get("answer") != category_id for card in cards)]
+    if unused and not problems:
+        problems.append(f"ninguna tarjeta es de la categoría {unused[0]}")
+    if play.get("followUp") not in (None, *FOLLOW_UPS):
+        problems.append(f"«followUp» desconocido «{play['followUp']}»")
     return problems
 
 
-def _maze_problems(rows: Any) -> list[str]:
-    if not isinstance(rows, list) or not rows or len({len(row) for row in rows}) != 1:
-        return ["«maze» debe ser una lista de filas del mismo largo"]
-    cells = {(r, c): ch for r, row in enumerate(rows) for c, ch in enumerate(row)}
-    if set(cells.values()) - set("SG#T."):
-        return ["«maze» solo admite S, G, #, T y ."]
-    starts = [p for p, ch in cells.items() if ch == "S"]
-    goals = [p for p, ch in cells.items() if ch == "G"]
-    if len(starts) != 1 or len(goals) != 1:
-        return ["«maze» necesita exactamente una S (inicio) y una G (meta)"]
-    seen, pending = {starts[0]}, [starts[0]]
-    while pending:
-        r, c = pending.pop()
-        for step in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
-            if cells.get(step, "#") != "#" and step not in seen:
-                seen.add(step)
-                pending.append(step)
-    return [] if goals[0] in seen else ["el laberinto no tiene salida de S a G"]
+def _estimate_problems(play: Json) -> list[str]:
+    questions = play.get("questions")
+    if not isinstance(questions, list) or len(questions) < 3:
+        return ["«questions» necesita al menos 3 preguntas"]
+    problems: list[str] = []
+    for i, question in enumerate(questions, start=1):
+        low, high, step, answer = (question.get(key) for key in ("min", "max", "step", "answer"))
+        if not question.get("prompt") or not question.get("unit") or not question.get("explanation"):
+            problems.append(f"pregunta {i}: necesita «prompt», «unit» y «explanation»")
+        elif not all(_is_number(value) for value in (low, high, step, answer)):
+            problems.append(f"pregunta {i}: «min», «max», «step» y «answer» deben ser números")
+        elif not (low < high and step > 0 and low <= answer <= high):
+            problems.append(f"pregunta {i}: hace falta min < max, step > 0 y la respuesta dentro del rango")
+        elif (high - low) / step > 1000:
+            problems.append(f"pregunta {i}: el deslizador tendría más de 1000 pasos")
+    return problems
+
+
+def validate_retired(overlay: Json, raw_games: list[Json]) -> list[str]:
+    """Lo que el overlay retira tiene que existir en el periódico (ADR-0028)."""
+    newspaper = {activity["id"] for game in raw_games for activity in game["activities"]}
+    return [
+        f"app/game_overlay.json: la actividad retirada {activity_id} no existe en el periódico"
+        for activity_id in sorted(overlay)
+        if is_retired(activity_id, overlay) and activity_id not in newspaper
+    ]
+
+
+def validate_game_sources(games: list[Json], library: Json) -> list[str]:
+    """Cada tarjeta y pregunta de un reto cita una sección o una página del periódico (ADR-0028)."""
+    errors: list[str] = []
+    for game in games:
+        for activity in game["activities"]:
+            play = activity.get("play") or {}
+            kind = activity["type"]
+            items = play.get("cards") if kind in CLASSIFY_TYPES else play.get("questions") if kind == "estimate" else None
+            noun = "tarjeta" if kind in CLASSIFY_TYPES else "pregunta"
+            for i, item in enumerate(items or [], start=1):
+                if _cited_paragraphs(item.get("source"), library) is None:
+                    errors.append(
+                        f"{activity['id']}: {noun} {i}: su «source» no cita una sección ni una página del periódico que exista"
+                    )
+    return errors
 
 
 def validate_lessons(
@@ -599,10 +716,13 @@ def validate_minors(raw_sectors: list[Json]) -> list[str]:
 def validate(content: dict[str, Any], seeds: Path | None = None) -> list[str]:
     seeds = seeds or SEEDS
     raw_sectors = [load_json(path) for path in sorted((seeds / "sectors").glob("*.json"))]
-    library = content_library(raw_sectors, load_json(seeds / "home.json"), load_json(seeds / "games.json"))
+    raw_games = load_json(seeds / "games.json")
+    library = content_library(raw_sectors, load_json(seeds / "home.json"), raw_games)
     rivers = content["rivers.json"]["rivers"]
     errors: list[str] = [
         *validate_games(content["games.json"], seeds),
+        *validate_retired(load_json(seeds / "app" / "game_overlay.json"), raw_games),
+        *validate_game_sources(content["games.json"], library),
         *validate_minors(raw_sectors),
         *validate_lessons(
             content["lessons.json"],

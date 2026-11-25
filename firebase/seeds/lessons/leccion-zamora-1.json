@@ -21,7 +21,7 @@
       "text": "Las plantas de la orilla protegen al río. Tú también puedes ayudar: no botes basura y cuida los árboles.",
       "source": { "sectorId": "C2", "sectionId": "horizontes-verdes", "paragraphs": [0] }
     },
-    { "type": "question_block", "questionIds": ["q-jipiro-llega", "q-rio-cuidado", "q-vegetacion", "q-responsables"] }
+    { "type": "question_block", "questionIds": ["q-jipiro-llega", "q-vegetacion", "q-laguna-jipiro", "q-nativas-jipiro"] }
   ],
   "questions": [
     {
@@ -30,23 +30,11 @@
       "text": "¿A qué río llega el río Jipiro?",
       "options": ["Al río Malacatos", "Al río Zamora", "Al río Catamayo"],
       "correctIndex": 1,
-      "feedbackCorrect": "¡Muy bien! El Jipiro llega al Zamora, el más grande.",
-      "feedbackWrong": "¡Casi! Es el río más grande del valle de Loja.",
+      "feedbackCorrect": "¡Muy bien! El Jipiro es afluente del Zamora, el río más caudaloso del valle.",
+      "feedbackWrong": "¡Casi! Es el río más caudaloso del valle de Loja.",
       "difficulty": "easy",
       "tags": ["zamora", "jipiro", "C1"],
       "source": { "sectorId": "C1", "sectionId": "riesgo-inundacion", "paragraphs": [0] }
-    },
-    {
-      "id": "q-rio-cuidado",
-      "type": "true_false",
-      "text": "El río no necesita cuidado humano.",
-      "options": ["Verdadero", "Falso"],
-      "correctIndex": 1,
-      "feedbackCorrect": "¡Exacto! El río necesita que todos lo cuidemos.",
-      "feedbackWrong": "¡Casi! El río sí necesita nuestro cuidado.",
-      "difficulty": "easy",
-      "tags": ["zamora"],
-      "source": { "activityId": "C7-true-false" }
     },
     {
       "id": "q-vegetacion",
@@ -61,16 +49,28 @@
       "source": { "activityId": "C7-true-false" }
     },
     {
-      "id": "q-responsables",
+      "id": "q-laguna-jipiro",
       "type": "true_false",
-      "text": "Todos somos responsables de cuidar el río.",
+      "text": "En época de lluvias, la laguna del Parque Jipiro acumula residuos y agua contaminada.",
       "options": ["Verdadero", "Falso"],
       "correctIndex": 0,
-      "feedbackCorrect": "¡Exacto! Tú también eres guardián del río.",
-      "feedbackWrong": "¡Casi! Cuidar el río es tarea de todos, también tuya.",
+      "feedbackCorrect": "¡Exacto! Cuando crece el Zamora, la laguna, que también es refugio de aves, sufre las consecuencias.",
+      "feedbackWrong": "Es verdadero: con las crecidas del Zamora, la laguna acumula residuos y agua contaminada.",
       "difficulty": "easy",
-      "tags": ["zamora"],
-      "source": { "activityId": "C7-true-false" }
+      "tags": ["zamora", "C1"],
+      "source": { "sectorId": "C1", "sectionId": "riesgo-inundacion", "paragraphs": [1] }
+    },
+    {
+      "id": "q-nativas-jipiro",
+      "type": "multiple_choice",
+      "text": "¿Cuál de estas especies NO está entre las nativas del Parque Jipiro?",
+      "options": ["El guayacán", "El aliso", "El eucalipto"],
+      "correctIndex": 2,
+      "feedbackCorrect": "¡Bien! Las nativas del parque son el guayacán, el cedro, el aliso y la sangre de drago.",
+      "feedbackWrong": "¡Casi! El eucalipto no está entre ellas: son el guayacán, el cedro, el aliso y la sangre de drago.",
+      "difficulty": "medium",
+      "tags": ["zamora", "C1"],
+      "source": { "sectorId": "C1", "sectionId": "entorno-vivo" }
     }
   ]
 }
