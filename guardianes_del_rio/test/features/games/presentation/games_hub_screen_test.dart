@@ -9,47 +9,56 @@ import '../../../helpers/fake_game_repository.dart';
 import '../../../helpers/pump_app.dart';
 
 void main() {
-  testWidgets('destaca el Limpiador de Ríos y lo abre', (tester) async {
+  testWidgets('destaca «¿Esto se reporta?» y lo abre', (tester) async {
     final app = await pumpGuardianesApp(tester, location: AppRoutes.play);
 
+    expect(find.text('Retos'), findsWidgets);
     final hero = find.byType(FeaturedGameCard);
     expect(hero, findsOneWidget);
-    expect(
-      find.descendant(of: hero, matching: find.text('Limpiador de Ríos')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: hero, matching: find.text('+30 Gotas XP')),
-      findsOneWidget,
-    );
+    for (final text in [
+      'RETO DESTACADO',
+      '¿Esto se reporta?',
+      '+30 Gotas XP',
+    ]) {
+      expect(
+        find.descendant(of: hero, matching: find.text(text)),
+        findsOneWidget,
+        reason: text,
+      );
+    }
 
     await scrollAndTap(
       tester,
       find.descendant(of: hero, matching: find.byType(GdrButton)),
     );
-    expect(app.location, AppRoutes.game('GDR-limpiador'));
+    expect(app.location, AppRoutes.game('GDR-reportar'));
   });
 
   testWidgets('muestra las métricas del jugador', (tester) async {
     await pumpGuardianesApp(tester, location: AppRoutes.play);
 
-    expect(find.text('juegos terminados'), findsOneWidget);
+    expect(find.text('retos terminados'), findsOneWidget);
     expect(find.text('Gotas XP'), findsWidgets);
   });
 
-  testWidgets('muestra las actividades por zona, sin zonas vacías', (
+  testWidgets('los retos del río van antes que los del periódico', (
     tester,
   ) async {
     await pumpGuardianesApp(tester, location: AppRoutes.play);
 
-    await scrollTo(tester, find.text('Zona Sur'));
-    expect(find.text('Zona Centro'), findsNothing);
-    expect(find.text('4 juegos'), findsWidgets);
-    await scrollTo(tester, find.text('Zona Norte'));
-    expect(find.text('Zona Norte'), findsOneWidget);
+    await scrollTo(tester, find.text('Retos del río'));
+    expect(find.text('3 retos'), findsOneWidget);
+    await scrollTo(tester, find.text('Del periódico: Zona Sur'));
+    expect(find.text('Del periódico: Zona Centro'), findsNothing);
+    await scrollTo(tester, find.text('Del periódico: Zona Norte'));
+    expect(find.text('2 retos'), findsWidgets);
+    expect(
+      tester.getTopLeft(find.text('Retos del río')).dy,
+      lessThan(tester.getTopLeft(find.text('Del periódico: Zona Norte')).dy),
+    );
   });
 
-  testWidgets('no ofrece las piezas de lectura ni los temas sensibles', (
+  testWidgets('no ofrece lectura, temas sensibles ni lo que no se juega', (
     tester,
   ) async {
     await pumpGuardianesApp(tester, location: AppRoutes.play);
@@ -57,6 +66,8 @@ void main() {
     expect(find.text('Chiste'), findsNothing);
     expect(find.text('Relatos nocturnos'), findsNothing);
     expect(find.text('Lo que el río se llevó'), findsNothing);
+    expect(find.text('Palabras del río Zamora.'), findsNothing);
+    expect(find.text('Próximamente'), findsNothing);
   });
 
   testWidgets('cada tarjeta dice su dificultad y su recompensa', (
@@ -88,26 +99,13 @@ void main() {
     );
   });
 
-  testWidgets('lo que no tiene adaptación dice "Próximamente"', (tester) async {
-    await pumpGuardianesApp(tester, location: AppRoutes.play);
-
-    await scrollTo(tester, find.text('Reto visual'));
-
-    final cards = find.byType(ComingSoonGameCard);
-    expect(cards, findsOneWidget);
-    expect(
-      find.descendant(of: cards, matching: find.text('Próximamente')),
-      findsOneWidget,
+  testWidgets('los retos se muestran de dos en dos', (tester) async {
+    GameActivity crossword(String id) => GameActivity(
+      id: 'A5-$id',
+      type: GameActivityType.crossword,
+      title: id,
+      config: sampleCrossword(),
     );
-    expect(
-      find.descendant(of: cards, matching: find.text('Jugar →')),
-      findsNothing,
-    );
-  });
-
-  testWidgets('los juegos se muestran de dos en dos', (tester) async {
-    GameActivity minigame(String id) =>
-        GameActivity(id: 'A5-$id', type: GameActivityType.maze, title: id);
     await pumpGuardianesApp(
       tester,
       location: AppRoutes.play,
@@ -116,7 +114,7 @@ void main() {
           id: 'A5',
           zone: Zone.south,
           title: 'Zona Sur',
-          activities: [minigame('uno'), minigame('dos'), minigame('tres')],
+          activities: [crossword('uno'), crossword('dos'), crossword('tres')],
         ),
       ]),
     );
@@ -128,25 +126,25 @@ void main() {
     expect(top('tres'), greaterThan(top('uno')));
   });
 
-  testWidgets('la trivia abre su ruta y el minijuego la suya', (tester) async {
+  testWidgets('la trivia abre su ruta y el reto la suya', (tester) async {
     final app = await pumpGuardianesApp(tester, location: AppRoutes.play);
 
     await scrollAndTap(tester, find.text('Trivia del río Malacatos'));
     expect(app.location, AppRoutes.trivia('leccion-malacatos-1'));
 
-    await tester.tap(find.text('← Zona de juegos'));
+    await tester.tap(find.text('← Retos'));
     await tester.pumpAndSettle();
     await scrollAndTap(tester, find.text('Crucigrama ecológico'));
     expect(app.location, AppRoutes.game('C7-crossword'));
   });
 
-  testWidgets('sin juegos invita a volver más tarde', (tester) async {
+  testWidgets('sin retos invita a volver más tarde', (tester) async {
     await pumpGuardianesApp(
       tester,
       location: AppRoutes.play,
       games: FakeGameRepository([sampleGames()[1]]),
     );
 
-    expect(find.text('Pronto habrá juegos nuevos'), findsOneWidget);
+    expect(find.text('Pronto habrá retos nuevos'), findsOneWidget);
   });
 }

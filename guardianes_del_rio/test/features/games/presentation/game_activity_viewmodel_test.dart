@@ -17,7 +17,7 @@ class _MockEvents extends Mock implements ProgressEventRepository {}
 void main() {
   late _MockEvents events;
   late ProviderContainer container;
-  const id = 'A5-maze';
+  const id = 'A5-wordsearch';
 
   setUpAll(() {
     registerFallbackValue(
@@ -106,10 +106,10 @@ void main() {
   });
 
   test('una actividad que no se puede jugar es un error', () async {
-    container.listen(gameActivityViewModelProvider('C7-visual'), (_, _) {});
+    container.listen(gameActivityViewModelProvider('C7-wordsearch'), (_, _) {});
 
     await expectLater(
-      container.read(gameActivityViewModelProvider('C7-visual').future),
+      container.read(gameActivityViewModelProvider('C7-wordsearch').future),
       throwsA(isA<NotFoundFailure>()),
     );
   });

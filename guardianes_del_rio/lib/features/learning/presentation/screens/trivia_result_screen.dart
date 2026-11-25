@@ -30,7 +30,7 @@ class TriviaResultScreen extends ConsumerWidget {
       return GdrScreen(
         children: [
           const ScreenHeader(
-            backLabel: 'Zona de juegos',
+            backLabel: 'Retos',
             backLocation: AppRoutes.play,
             overline: 'Resultado',
             title: 'Resultado de trivia',
@@ -49,7 +49,7 @@ class TriviaResultScreen extends ConsumerWidget {
     return GdrScreen(
       children: [
         ScreenHeader(
-          backLabel: 'Zona de juegos',
+          backLabel: 'Retos',
           backLocation: AppRoutes.play,
           overline: 'Resultado de trivia',
           title: outcome.quiz.title,

@@ -12,21 +12,19 @@ import '../../../../core/widgets/gdr_common.dart';
 import '../../../../core/widgets/gdr_progress_bar.dart';
 import '../../domain/entities/game.dart';
 
-// Piezas comunes de los minijuegos (patrón Pregunta / Juego, estándar §9):
-// chips de progreso y recompensa, barra de progreso, retroalimentación y
-// cierre con "Ver mi resultado".
+// Piezas comunes de los retos (patrón Pregunta / Juego, estándar §9): chips de
+// progreso y recompensa, barra de progreso, retroalimentación, la fuente del
+// dato y el cierre con "Ver mi resultado".
 
-/// Ícono de cada tipo de actividad (tarjetas de la Zona de juegos).
+/// Ícono de cada tipo de actividad (tarjetas de los Retos).
 IconData activityTypeIcon(GameActivityType type) => switch (type) {
   GameActivityType.quiz || GameActivityType.trueFalse => AppIcons.help,
   GameActivityType.wordSearch => AppIcons.wordSearch,
   GameActivityType.crossword => AppIcons.crossword,
-  GameActivityType.openQuestions => AppIcons.detective,
-  GameActivityType.maze => AppIcons.route,
-  GameActivityType.spotTheErrors => AppIcons.spotErrors,
-  GameActivityType.matchLines => AppIcons.matchLines,
-  GameActivityType.visualChallenge => AppIcons.visualChallenge,
   GameActivityType.riverCleaner => AppIcons.riverCleaner,
+  GameActivityType.reportCheck => AppIcons.report,
+  GameActivityType.mythOrFact => AppIcons.mythOrFact,
+  GameActivityType.estimate => AppIcons.estimate,
   GameActivityType.comic ||
   GameActivityType.story ||
   GameActivityType.joke ||
@@ -197,7 +195,29 @@ class GameSolvedPanel extends StatelessWidget {
   }
 }
 
-/// Recordatorio de que no hay tiempo ni vidas (checklist §2.1, "sin presión").
+/// Fuente del dato en el periódico, debajo de la explicación (ADR-0028).
+class SourceNote extends StatelessWidget {
+  const SourceNote(this.sourceLabel, {super.key});
+
+  final String sourceLabel;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Icon(AppIcons.book, size: 16, color: AppColors.textMuted),
+      const SizedBox(width: AppSpace.xs),
+      Expanded(
+        child: Text(
+          'Fuente: periódico del taller · $sourceLabel',
+          style: AppText.helper.copyWith(color: AppColors.textMuted),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Recordatorio de que el reto no tiene tiempo ni vidas.
 class NoRushBox extends StatelessWidget {
   const NoRushBox({super.key});
 

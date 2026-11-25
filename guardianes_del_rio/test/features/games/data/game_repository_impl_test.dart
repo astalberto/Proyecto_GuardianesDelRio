@@ -45,7 +45,8 @@ void main() {
 
       expect(games.map((game) => game.id), ['A5', 'B4', 'C7', 'GDR']);
       expect(games.map((game) => game.zone), [...Zone.values, null]);
-      expect(games.map((game) => game.activities.length), [6, 2, 6, 1]);
+      // Sin las 5 retiradas (ADR-0028) y con los 4 retos de la app.
+      expect(games.map((game) => game.activities.length), [3, 2, 4, 4]);
       expect(games.last.featured, isTrue);
     });
 
@@ -80,11 +81,12 @@ void main() {
       }
     });
 
-    test('la Zona de juegos ofrece solo juegos con su descripción', () async {
+    test('los Retos ofrecen solo juegos con su descripción', () async {
       final games = await repository.getGames();
       final hub = [for (final game in games) ...game.hubActivities];
 
-      expect(hub, hasLength(11));
+      // 6 del periódico y de la app que quedan, y 3 retos nuevos (ADR-0028).
+      expect(hub, hasLength(9));
       expect(hub.every((activity) => activity.isPlayable), isTrue);
       for (final activity in hub) {
         expect(activity.type.isGame, isTrue, reason: activity.id);
@@ -153,28 +155,64 @@ void main() {
       expect((activity.config! as TriviaConfig).lessonId, 'leccion-1');
     });
 
-    test(
-      'la adaptación (play) vuelve jugable una actividad con ilustración',
-      () {
-        final activity = gameFromJson(
-          doc({
-            'type': 'maze',
-            'requiresImage': true,
-            'difficulty': 'easy',
-            'play': {
-              'maze': ['S.G'],
-              'startLabel': 'Lluvia',
-              'goalLabel': 'Río',
-              'blockLabel': 'Basura',
-            },
-          }),
-        ).activities.single;
+    test('un reto de clasificar lee sus categorías, tarjetas y fuente', () {
+      final activity = gameFromJson(
+        doc({
+          'type': 'report_check',
+          'difficulty': 'easy',
+          'play': {
+            'categories': [
+              {'id': 'report', 'label': 'Repórtalo', 'icon': 'report'},
+              {'id': 'no_need', 'label': 'No hace falta'},
+            ],
+            'followUp': 'report',
+            'cards': [
+              {
+                'text': 'Una tubería descarga agua sucia.',
+                'answer': 'report',
+                'explanation': 'Repórtalo como «Aguas sucias».',
+                'sourceLabel': 'Comil (C4)',
+              },
+            ],
+          },
+        }),
+      ).activities.single;
 
-        expect(activity.isPlayable, isTrue);
-        expect(activity.difficulty, GameDifficulty.easy);
-        expect((activity.config! as MazeConfig).rows, ['S.G']);
-      },
-    );
+      final config = activity.config! as ClassifyConfig;
+      expect(activity.difficulty, GameDifficulty.easy);
+      expect(config.categories.map((category) => category.id), [
+        'report',
+        'no_need',
+      ]);
+      expect(config.followUp, ClassifyFollowUp.report);
+      expect(config.cards.single.sourceLabel, 'Comil (C4)');
+    });
+
+    test('un reto de estimar lee los números como decimales', () {
+      final activity = gameFromJson(
+        doc({
+          'type': 'estimate',
+          'play': {
+            'questions': [
+              {
+                'prompt': '¿Cuánta lluvia cayó?',
+                'unit': 'l/m²',
+                'min': 0,
+                'max': 150,
+                'step': 1,
+                'answer': 76.6,
+                'explanation': 'Cayeron 76,6 l/m².',
+              },
+            ],
+          },
+        }),
+      ).activities.single;
+
+      final question = (activity.config! as EstimateConfig).questions.single;
+      expect(question.answer, 76.6);
+      expect(question.max, 150.0);
+      expect(question.sourceLabel, isNull);
+    });
 
     test('un juego sin zona se lee como destacado', () {
       final game = gameFromJson({
@@ -188,6 +226,8 @@ void main() {
             'title': 'Limpiador',
             'play': {
               'goal': 2,
+              'timeLimitSeconds': 60,
+              'penaltySeconds': 3,
               'items': [
                 {'name': 'Botella', 'icon': 'bottle', 'trash': true},
                 {'name': 'Pez', 'icon': 'fish', 'trash': false},
@@ -201,20 +241,22 @@ void main() {
       expect(game.featured, isTrue);
       final config = game.activities.single.config! as RiverCleanerConfig;
       expect(config.items.map((item) => item.isTrash), [true, false]);
+      expect(config.timeLimit, const Duration(seconds: 60));
+      expect(config.penalty, const Duration(seconds: 3));
     });
 
     test('una actividad sin datos propios no se puede jugar', () {
-      final activity = gameFromJson(
-        doc({'type': 'maze', 'requiresImage': true}),
-      ).activities.single;
+      final activity = gameFromJson(doc({'type': 'river_cleaner'}))
+          .activities
+          .single;
 
       expect(activity.config, isNull);
       expect(activity.isPlayable, isFalse);
-      expect(activity.requiresImage, isTrue);
     });
 
-    test('rechaza un tipo desconocido', () {
+    test('rechaza un tipo desconocido o retirado (ADR-0028)', () {
       expect(() => gameFromJson(doc({'type': 'ajedrez'})), throwsArgumentError);
+      expect(() => gameFromJson(doc({'type': 'maze'})), throwsArgumentError);
     });
   });
 

@@ -1,9 +1,9 @@
 import '../../../../core/domain/entities/zone.dart';
 
 /// Página de juegos: la de una zona del periódico (`A5`, `B4`, `C7`) o la de
-/// los juegos propios de la app (`GDR`), con varias actividades (ADR-0018,
-/// ADR-0024). La mecánica vive en el código de la app y los datos en el
-/// contenido, así que se agregan niveles sin republicar (RNF-09).
+/// los retos propios de la app (`GDR`), con varias actividades (ADR-0018,
+/// ADR-0024, ADR-0028). La mecánica vive en el código de la app y los datos en
+/// el contenido, así que se agregan niveles sin republicar (RNF-09).
 ///
 /// Las reglas de puntos no llegan al cliente: las aplica el backend al procesar
 /// `game_completed`.
@@ -26,18 +26,16 @@ final class Game {
   final String title;
   final List<GameActivity> activities;
 
-  /// Va arriba en la Zona de juegos, en la tarjeta héroe (estándar §9).
+  /// Va arriba en los Retos, en la tarjeta héroe (estándar §9).
   final bool featured;
   final String? closingPhrase;
 
-  /// Lo que se ofrece en la Zona de juegos: primero lo que ya se puede jugar.
-  List<GameActivity> get hubActivities {
-    final listed = activities.where((activity) => activity.showsInHub);
-    return [
-      ...listed.where((activity) => activity.isPlayable),
-      ...listed.where((activity) => !activity.isPlayable),
-    ];
-  }
+  /// Lo que se ofrece en los Retos: los juegos que se pueden jugar. El
+  /// exportador rechaza una actividad que la app no sabe jugar (ADR-0028).
+  List<GameActivity> get hubActivities => [
+    for (final activity in activities)
+      if (activity.showsInHub && activity.isPlayable) activity,
+  ];
 
   /// La actividad [activityId] de esta página, o `null` si no existe.
   GameActivity? activity(String activityId) {
@@ -56,15 +54,13 @@ final class Game {
 /// ofrecen como juegos.
 enum GameActivityType {
   quiz('quiz', 'Trivia'),
-  trueFalse('true_false', 'Verdadero o falso'),
+  trueFalse('true_false', 'Trivia'),
   wordSearch('word_search', 'Sopa de letras'),
   crossword('crossword', 'Crucigrama'),
-  openQuestions('open_questions', 'Detective'),
-  maze('maze', 'Laberinto'),
-  spotTheErrors('spot_the_errors', 'Encuentra los errores'),
-  matchLines('match_lines', 'Une con líneas'),
-  visualChallenge('visual_challenge', 'Reto visual'),
   riverCleaner('river_cleaner', 'Minijuego'),
+  reportCheck('report_check', 'Situaciones'),
+  mythOrFact('myth_or_fact', 'Mitos'),
+  estimate('estimate', 'Estimación'),
   comic('comic', 'Historieta', isGame: false),
   story('story', 'Relato', isGame: false),
   joke('joke', 'Chiste', isGame: false),
@@ -114,7 +110,6 @@ final class GameActivity {
     this.subtitle,
     this.instructions,
     this.difficulty,
-    this.requiresImage = false,
     this.sensitive = false,
     this.config,
   });
@@ -128,10 +123,6 @@ final class GameActivity {
   final String? subtitle;
   final String? instructions;
   final GameDifficulty? difficulty;
-
-  /// En el periódico depende de una ilustración. Se juega con la adaptación
-  /// del contenido (ADR-0024); sin ella, sigue como "Próximamente".
-  final bool requiresImage;
 
   /// Tema delicado: no se muestra en el nivel 1 de lectura (plan §2.2).
   final bool sensitive;
@@ -199,116 +190,6 @@ final class CrosswordConfig extends GameConfig {
   final List<CrosswordClue> clues;
 }
 
-/// Cómo se juega una ronda de [ChoiceRoundsConfig].
-enum ChoiceMode {
-  /// Encontrar todas las opciones correctas; las otras dan una pista amable.
-  find('find'),
-
-  /// Tocar cada opción para darle color: todas valen.
-  color('color'),
-
-  /// Elegir una opción: todas valen (reflexión, sin respuesta incorrecta).
-  choose('choose');
-
-  const ChoiceMode(this.id);
-
-  final String id;
-
-  static ChoiceMode fromId(String id) => values.firstWhere(
-    (mode) => mode.id == id,
-    orElse: () => throw ArgumentError.value(id, 'id', 'Modo desconocido'),
-  );
-}
-
-final class ChoiceOption {
-  const ChoiceOption({
-    required this.text,
-    required this.correct,
-    this.iconName,
-  });
-
-  final String text;
-  final bool correct;
-
-  /// Nombre del ícono en el contenido (`trash`, `tree`…); la UI lo traduce.
-  final String? iconName;
-}
-
-final class ChoiceRound {
-  ChoiceRound({
-    required this.prompt,
-    required this.mode,
-    required List<ChoiceOption> options,
-    this.title,
-    this.explanation,
-  }) : options = List.unmodifiable(options),
-       assert(options.length >= 2),
-       assert(options.any((option) => option.correct));
-
-  final String? title;
-  final String prompt;
-  final ChoiceMode mode;
-  final List<ChoiceOption> options;
-
-  /// Se muestra al terminar la ronda: el dato del periódico detrás del reto.
-  final String? explanation;
-
-  /// Cuántas opciones hay que tocar para terminar la ronda.
-  int get target => switch (mode) {
-    ChoiceMode.find => options.where((option) => option.correct).length,
-    ChoiceMode.color => options.length,
-    ChoiceMode.choose => 1,
-  };
-}
-
-/// Rondas de elegir: el detective del río, encuentra los errores y el reto
-/// visual, adaptados sin la ilustración del periódico (ADR-0024).
-final class ChoiceRoundsConfig extends GameConfig {
-  ChoiceRoundsConfig(List<ChoiceRound> rounds)
-    : rounds = List.unmodifiable(rounds),
-      assert(rounds.isNotEmpty);
-
-  final List<ChoiceRound> rounds;
-}
-
-final class MatchPair {
-  const MatchPair({required this.left, required this.right, this.iconName});
-
-  final String left;
-  final String right;
-  final String? iconName;
-}
-
-/// Une con líneas: cada concepto con su descripción.
-final class MatchConfig extends GameConfig {
-  MatchConfig(List<MatchPair> pairs, {this.explanation})
-    : pairs = List.unmodifiable(pairs),
-      assert(pairs.length >= 2);
-
-  final List<MatchPair> pairs;
-  final String? explanation;
-}
-
-/// Laberinto del agua: filas con `S` (inicio), `G` (meta), `#` (muro), `T`
-/// (alcantarilla tapada con basura, que hay que limpiar para pasar) y `.`.
-final class MazeConfig extends GameConfig {
-  MazeConfig({
-    required List<String> rows,
-    required this.startLabel,
-    required this.goalLabel,
-    required this.blockLabel,
-    this.explanation,
-  }) : rows = List.unmodifiable(rows),
-       assert(rows.isNotEmpty),
-       assert(rows.every((row) => row.length == rows.first.length));
-
-  final List<String> rows;
-  final String startLabel;
-  final String goalLabel;
-  final String blockLabel;
-  final String? explanation;
-}
-
 final class RiverItem {
   const RiverItem({required this.name, required this.isTrash, this.iconName});
 
@@ -318,21 +199,156 @@ final class RiverItem {
 }
 
 /// Limpiador de Ríos (wireframe, estándar §13): la basura baja por el río y
-/// se toca para sacarla; los animales y las hojas se dejan pasar.
+/// se toca para sacarla; los animales y las hojas se dejan pasar. Con
+/// [timeLimit] también se juega contra reloj (ADR-0028).
 final class RiverCleanerConfig extends GameConfig {
   RiverCleanerConfig({
     required this.goal,
     required List<RiverItem> items,
+    this.timeLimit,
+    this.penalty = Duration.zero,
     this.explanation,
   }) : items = List.unmodifiable(items),
        assert(goal > 0),
        assert(items.any((item) => item.isTrash)),
-       assert(items.any((item) => !item.isTrash));
+       assert(items.any((item) => !item.isTrash)),
+       assert(timeLimit == null || penalty < timeLimit);
 
-  /// Basura que hay que sacar para terminar.
+  /// Basura que hay que sacar para completar el reto.
   final int goal;
 
   /// Lo que baja por el río, en el orden en que aparece (se repite).
   final List<RiverItem> items;
+
+  /// Duración del contrarreloj; sin ella solo hay modo sin tiempo.
+  final Duration? timeLimit;
+
+  /// Lo que se pierde en el contrarreloj al tocar un ser vivo.
+  final Duration penalty;
+  final String? explanation;
+}
+
+/// Una de las respuestas posibles de un reto de clasificar: "Mito", "Dato",
+/// "Repórtalo"…
+final class ClassifyCategory {
+  const ClassifyCategory({
+    required this.id,
+    required this.label,
+    this.iconName,
+  });
+
+  final String id;
+  final String label;
+
+  /// Nombre del ícono en el contenido (`report`, `check`…); la UI lo traduce.
+  final String? iconName;
+}
+
+/// Una tarjeta: lo que se clasifica y lo que la app explica al responder.
+final class ClassifyCard {
+  const ClassifyCard({
+    required this.text,
+    required this.answer,
+    required this.explanation,
+    this.sourceLabel,
+  });
+
+  final String text;
+
+  /// `id` de la [ClassifyCategory] correcta.
+  final String answer;
+  final String explanation;
+
+  /// De dónde sale el dato en el periódico ("Puerta de la Ciudad (B2)").
+  final String? sourceLabel;
+}
+
+/// Qué ofrece la app al terminar un reto de clasificar.
+enum ClassifyFollowUp {
+  /// "Hacer un reporte" (¿Esto se reporta?).
+  report('report');
+
+  const ClassifyFollowUp(this.id);
+
+  final String id;
+
+  /// `null` si el contenido no lo trae o no se reconoce.
+  static ClassifyFollowUp? fromId(String? id) {
+    for (final followUp in values) {
+      if (followUp.id == id) return followUp;
+    }
+    return null;
+  }
+}
+
+/// Clasificar tarjetas en categorías: "Mitos y datos" y "¿Esto se reporta?"
+/// (ADR-0028). Cada tarjeta cita su fuente en el periódico.
+final class ClassifyConfig extends GameConfig {
+  ClassifyConfig({
+    required List<ClassifyCategory> categories,
+    required List<ClassifyCard> cards,
+    this.followUp,
+    this.explanation,
+  }) : categories = List.unmodifiable(categories),
+       cards = List.unmodifiable(cards),
+       assert(categories.length >= 2),
+       assert(cards.isNotEmpty),
+       assert(
+         cards.every(
+           (card) => categories.any((category) => category.id == card.answer),
+         ),
+         'Cada tarjeta responde con una de las categorías',
+       );
+
+  final List<ClassifyCategory> categories;
+  final List<ClassifyCard> cards;
+  final ClassifyFollowUp? followUp;
+
+  /// Se muestra al terminar: la idea que se lleva quien juega.
+  final String? explanation;
+
+  /// La categoría [id]; `null` si no existe.
+  ClassifyCategory? category(String id) {
+    for (final category in categories) {
+      if (category.id == id) return category;
+    }
+    return null;
+  }
+}
+
+/// Una pregunta de "¿Cuánto crees?": un dato del periódico entre [min] y
+/// [max], que se estima con un deslizador de paso [step].
+final class EstimateQuestion {
+  EstimateQuestion({
+    required this.prompt,
+    required this.unit,
+    required this.min,
+    required this.max,
+    required this.step,
+    required this.answer,
+    required this.explanation,
+    this.sourceLabel,
+  }) : assert(min < max && step > 0),
+       assert(answer >= min && answer <= max);
+
+  final String prompt;
+
+  /// "l/m²", "cm", "%".
+  final String unit;
+  final double min;
+  final double max;
+  final double step;
+  final double answer;
+  final String explanation;
+  final String? sourceLabel;
+}
+
+/// ¿Cuánto crees? (ADR-0028): estimar datos reales del periódico.
+final class EstimateConfig extends GameConfig {
+  EstimateConfig(List<EstimateQuestion> questions, {this.explanation})
+    : questions = List.unmodifiable(questions),
+      assert(questions.isNotEmpty);
+
+  final List<EstimateQuestion> questions;
   final String? explanation;
 }

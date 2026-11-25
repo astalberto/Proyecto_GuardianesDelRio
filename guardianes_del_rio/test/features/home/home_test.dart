@@ -92,7 +92,7 @@ void main() {
       );
       expect(find.text('¡Hola, Inti!'), findsOneWidget);
 
-      await _scrollAndTap(tester, find.text('Ir a jugar →'));
+      await _scrollAndTap(tester, find.text('Ir a los retos →'));
       expect(app.location, AppRoutes.play);
 
       app.router.go(AppRoutes.home);

@@ -59,13 +59,22 @@ Future<void> _playWholeTrivia(WidgetTester tester) async {
   expect(find.text('¡Correcto!'), findsOneWidget);
   await scrollAndTap(tester, find.text('Siguiente pregunta →'));
 
-  expect(find.text('Pregunta 2 de 3'), findsOneWidget);
-  await _answer(tester, 'Verdadero');
+  expect(find.text('Pregunta 2 de 4'), findsOneWidget);
+  await _answer(tester, 'La parte alta, donde están los juegos');
   // Error amable: dice cuál era, sin regañar.
-  expect(find.text('Era la B: Falso'), findsOneWidget);
+  expect(
+    find.text('Era la A: Las zonas bajas, junto al cauce'),
+    findsOneWidget,
+  );
   await scrollAndTap(tester, find.text('Siguiente pregunta →'));
 
-  await _answer(tester, 'El sauce');
+  await _answer(
+    tester,
+    'Ayuda a regular el caudal, pero no controla las crecidas fuertes',
+  );
+  await scrollAndTap(tester, find.text('Siguiente pregunta →'));
+
+  await _answer(tester, 'El eucalipto');
   await scrollAndTap(tester, find.text('Ver mi resultado →'));
 }
 
@@ -78,23 +87,23 @@ void main() {
         location: AppRoutes.trivia(_lessonId),
         rules: mvpProgressRules(),
       );
-      expect(find.text('Pregunta 1 de 3'), findsOneWidget);
+      expect(find.text('Pregunta 1 de 4'), findsOneWidget);
       expect(find.text('+20 Gotas XP al terminar'), findsOneWidget);
 
       await _playWholeTrivia(tester);
 
       expect(app.location, AppRoutes.triviaResult(_lessonId));
       expect(find.text('¡Tu conocimiento suma!'), findsOneWidget);
-      expect(find.text('Acertaste 2 de 3 preguntas.'), findsOneWidget);
-      // 3 respuestas × 2 + reto diario 50 + trivia 20 = 76.
-      expect(find.textContaining('+76'), findsOneWidget);
+      expect(find.text('Acertaste 3 de 4 preguntas.'), findsOneWidget);
+      // 4 respuestas × 2 + reto diario 50 + trivia 20 = 78.
+      expect(find.textContaining('+78'), findsOneWidget);
       await scrollTo(tester, find.text('Nueva insignia: Primera trivia'));
       expect(find.text('Nueva insignia: Primera trivia'), findsOneWidget);
       expect(
         find.text('Misión cumplida: Responde 3 preguntas'),
         findsOneWidget,
       );
-      expect(_headerPoints('76 XP'), findsOneWidget, reason: 'Cabecera al día');
+      expect(_headerPoints('78 XP'), findsOneWidget, reason: 'Cabecera al día');
     },
   );
 
@@ -111,7 +120,7 @@ void main() {
 
     await _playWholeTrivia(tester);
 
-    expect(find.text('Acertaste 2 de 3 preguntas.'), findsOneWidget);
+    expect(find.text('Acertaste 3 de 4 preguntas.'), findsOneWidget);
     expect(
       find.text('Tus Gotas XP se suman cuando vuelva el internet.'),
       findsOneWidget,
@@ -119,7 +128,7 @@ void main() {
     expect(find.textContaining('Vuelve mañana'), findsNothing);
     await scrollTo(tester, find.text('Sin internet'));
     expect(find.text('Sin internet'), findsOneWidget);
-    expect(progress.pendingCount('u1'), 4, reason: '3 respuestas y la trivia');
+    expect(progress.pendingCount('u1'), 5, reason: '4 respuestas y la trivia');
   });
 
   testWidgets('repetir la trivia el mismo día no suma y lo explica', (
@@ -140,7 +149,7 @@ void main() {
       find.textContaining('Hoy ya sumaste Gotas XP con esta trivia'),
       findsOneWidget,
     );
-    expect(_headerPoints('76 XP'), findsOneWidget);
+    expect(_headerPoints('78 XP'), findsOneWidget);
   });
 
   testWidgets('el resultado sin haber jugado invita a jugar', (tester) async {

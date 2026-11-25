@@ -10,7 +10,9 @@ abstract final class AppIcons {
   static const home = LucideIcons.house;
   static const map = LucideIcons.map;
   static const scan = LucideIcons.scanLine;
-  static const play = LucideIcons.gamepad2;
+
+  /// La pestaña Retos (ADR-0028) y lo que lleva a ella.
+  static const play = LucideIcons.puzzle;
   static const profile = LucideIcons.userRound;
   static const chevronRight = LucideIcons.chevronRight;
   static const chevronDown = LucideIcons.chevronDown;
@@ -68,17 +70,14 @@ abstract final class AppIcons {
   static const recycle = LucideIcons.recycle;
 
   /// Ícono de un dato que llega por nombre (insignias en `gamification.json`).
-  // Juegos (ADR-0024): tipos de actividad, controles y lo que aparece en ellos.
+  // Retos (ADR-0024 y ADR-0028): tipos de actividad, controles y lo que
+  // aparece en ellos.
   static const wordSearch = LucideIcons.textSearch;
   static const crossword = LucideIcons.grid3x3;
-  static const detective = LucideIcons.scanSearch;
-  static const spotErrors = LucideIcons.eye;
-  static const matchLines = LucideIcons.link;
-  static const visualChallenge = LucideIcons.palette;
   static const riverCleaner = LucideIcons.recycle;
-  static const arrowUp = LucideIcons.arrowUp;
+  static const mythOrFact = LucideIcons.scale;
+  static const estimate = LucideIcons.gauge;
   static const arrowDown = LucideIcons.arrowDown;
-  static const arrowLeft = LucideIcons.arrowLeft;
   static const arrowRight = LucideIcons.arrowRight;
   static const restart = LucideIcons.rotateCcw;
   static const fish = LucideIcons.fish;
@@ -86,11 +85,6 @@ abstract final class AppIcons {
   static const bag = LucideIcons.shoppingBag;
   static const tire = LucideIcons.lifeBuoy;
   static const can = LucideIcons.cupSoda;
-  static const axe = LucideIcons.axe;
-  static const wall = LucideIcons.brickWall;
-  static const sewer = LucideIcons.circleDot;
-  static const sun = LucideIcons.sun;
-  static const heart = LucideIcons.heart;
 
   /// Ícono por el nombre que trae el contenido (insignias y juegos). Si el
   /// nombre no se conoce, una estrella: el texto siempre acompaña al ícono.
@@ -119,11 +113,10 @@ abstract final class AppIcons {
     'bag' => bag,
     'tire' => tire,
     'can' => can,
-    'axe' => axe,
-    'wall' => wall,
-    'sewer' => sewer,
-    'sun' => sun,
-    'heart' => heart,
+    'report' => report,
+    'warning' => warning,
+    'check' => checkCircle,
+    'cross' => wrongCircle,
     _ => star,
   };
 }

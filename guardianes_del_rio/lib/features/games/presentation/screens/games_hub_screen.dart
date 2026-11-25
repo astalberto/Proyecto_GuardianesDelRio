@@ -15,9 +15,9 @@ import '../../domain/entities/game.dart';
 import '../viewmodels/games_hub_viewmodel.dart';
 import '../widgets/game_card.dart';
 
-/// Zona de juegos: raíz de la pestaña Jugar (patrón Listado / Hub, §9):
-/// métricas, juego destacado, secciones por zona con su retícula y nota al
-/// pie.
+/// Retos: raíz de la pestaña Retos (patrón Listado / Hub, §9; ADR-0028):
+/// métricas, el reto destacado, los retos del río y los juegos del periódico
+/// por zona, con su retícula y nota al pie.
 class GamesHubScreen extends ConsumerWidget {
   const GamesHubScreen({super.key});
 
@@ -34,11 +34,11 @@ class GamesHubScreen extends ConsumerWidget {
     return GdrScreen(
       children: [
         const ScreenHeader(
-          overline: 'Aprende jugando',
-          title: 'Zona de juegos',
+          overline: 'Aprende y actúa',
+          title: 'Retos',
           description:
-              'Juegos sobre los ríos de Loja. Cada juego terminado te da '
-              'Gotas XP, sin tiempo límite.',
+              'Retos cortos con datos reales de los ríos de Loja. Cada reto '
+              'terminado te da Gotas XP.',
         ),
         const _ProgressMetrics(),
         AsyncValueView(
@@ -48,7 +48,7 @@ class GamesHubScreen extends ConsumerWidget {
           exitLocation: AppRoutes.home,
           data: (hub) => hub.isEmpty
               ? const EmptyView(
-                  title: 'Pronto habrá juegos nuevos',
+                  title: 'Pronto habrá retos nuevos',
                   message: 'Estamos preparando más retos sobre el río.',
                   actionLabel: 'Volver a Inicio',
                   actionLocation: AppRoutes.home,
@@ -56,26 +56,38 @@ class GamesHubScreen extends ConsumerWidget {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final activity in hub.featured) ...[
+                    if (hub.highlight case final highlight?) ...[
                       FeaturedGameCard(
-                        activity: activity,
-                        rewardPoints: rewards.of(activity),
+                        activity: highlight,
+                        rewardPoints: rewards.of(highlight),
                         onPlay: () =>
-                            context.go(gameActivityLocation(activity)),
+                            context.go(gameActivityLocation(highlight)),
+                      ),
+                      const SizedBox(height: AppSpace.block),
+                    ],
+                    if (hub.challenges.isNotEmpty) ...[
+                      _Section(
+                        title: 'Retos del río',
+                        activities: hub.challenges,
+                        rewards: rewards,
                       ),
                       const SizedBox(height: AppSpace.block),
                     ],
                     for (final (index, section) in hub.sections.indexed) ...[
                       if (index > 0) const SizedBox(height: AppSpace.block),
-                      _Section(section, rewards: rewards),
+                      _Section(
+                        title: 'Del periódico: ${section.zone.label}',
+                        activities: section.activities,
+                        rewards: rewards,
+                      ),
                     ],
                   ],
                 ),
         ),
         const GdrFootnote(
-          'Los juegos de cada zona vienen del periódico del Taller Urbano I '
-          '(2025); los que usaban una ilustración se adaptaron para jugarlos '
-          'en el teléfono. Sus textos esperan revisión docente.',
+          'Los retos del río usan datos del periódico del Taller Urbano I '
+          '(2025) y dicen de dónde sale cada uno; los juegos de cada zona son '
+          'los del propio periódico. Sus textos esperan revisión docente.',
         ),
       ],
     );
@@ -106,7 +118,7 @@ class _ProgressMetrics extends ConsumerWidget {
       children: [
         GdrMetric(
           value: formatThousands(played),
-          label: played == 1 ? 'juego terminado' : 'juegos terminados',
+          label: played == 1 ? 'reto terminado' : 'retos terminados',
         ),
         GdrMetric(
           value: formatThousands(progress.totalPoints),
@@ -119,35 +131,32 @@ class _ProgressMetrics extends ConsumerWidget {
 }
 
 class _Section extends StatelessWidget {
-  const _Section(this.section, {required this.rewards});
+  const _Section({
+    required this.title,
+    required this.activities,
+    required this.rewards,
+  });
 
-  final GameSection section;
+  final String title;
+  final List<GameActivity> activities;
   final _Rewards rewards;
 
   @override
   Widget build(BuildContext context) {
-    final count = section.activities.length;
-    // Retícula de tarjetas compactas (estándar §9): lo jugable primero.
+    final count = activities.length;
+    // Retícula de tarjetas compactas (estándar §9).
     final cards = [
-      for (final activity in section.playable)
+      for (final activity in activities)
         PlayableGameCard(
           activity: activity,
           rewardPoints: rewards.of(activity),
-          onTap: () => context.go(gameActivityLocation(activity)),
-        ),
-      for (final activity in section.comingSoon)
-        ComingSoonGameCard(
-          activity: activity,
           onTap: () => context.go(gameActivityLocation(activity)),
         ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionTitle(
-          section.zone.label,
-          count: count == 1 ? '1 juego' : '$count juegos',
-        ),
+        SectionTitle(title, count: count == 1 ? '1 reto' : '$count retos'),
         for (var index = 0; index < cards.length; index += 2) ...[
           if (index > 0) const SizedBox(height: AppSpace.sm),
           GdrRow(

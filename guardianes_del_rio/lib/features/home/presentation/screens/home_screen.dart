@@ -260,7 +260,7 @@ class _DailyChallengeCard extends StatelessWidget {
           const SizedBox(height: AppSpace.md),
           if (!mission.completed) ...[
             GdrButton(
-              label: 'Ir a jugar',
+              label: 'Ir a los retos',
               arrow: true,
               onPressed: () => context.go(AppRoutes.play),
             ),
