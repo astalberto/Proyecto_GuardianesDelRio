@@ -56,6 +56,50 @@ void main() {
     expect(jsonDecode(request.body), {'id': 'e1'});
   });
 
+  test(
+    'PATCH envía el cuerpo y DELETE con 204 devuelve un mapa vacío',
+    () async {
+      final client = clientFor(
+        (request) async => request.method == 'DELETE'
+            ? http.Response('', 204)
+            : json({'alias': 'Nube'}, 200),
+      );
+
+      final patched = await client.patch('/me', body: {'alias': 'Nube'});
+      final deleted = await client.delete('/me');
+
+      expect(patched, {'alias': 'Nube'});
+      expect(deleted, isEmpty);
+      expect(requests.map((request) => request.method), ['PATCH', 'DELETE']);
+      expect(jsonDecode(requests.first.body), {'alias': 'Nube'});
+      expect(requests.last.body, isEmpty);
+      expect(requests.last.headers['Authorization'], 'Bearer token-1');
+    },
+  );
+
+  test('un 403 de cuenta llega como AccountRequiredFailure (ADR-0026)', () {
+    expect(
+      const ApiException(403, 'account_required', 'm').toFailure(),
+      isA<AccountRequiredFailure>().having(
+        (failure) => failure.emailNotVerified,
+        'emailNotVerified',
+        isFalse,
+      ),
+    );
+    expect(
+      const ApiException(403, 'email_not_verified', 'm').toFailure(),
+      isA<AccountRequiredFailure>().having(
+        (failure) => failure.emailNotVerified,
+        'emailNotVerified',
+        isTrue,
+      ),
+    );
+    expect(
+      const ApiException(403, 'forbidden', 'm').toFailure(),
+      isA<AuthFailure>(),
+    );
+  });
+
   test('con 401 pide un token nuevo y reintenta una sola vez', () async {
     final client = clientFor(
       (request) async => request.headers['Authorization'] == 'Bearer token-1'

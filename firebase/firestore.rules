@@ -16,6 +16,13 @@ service cloud.firestore {
       match /questions/{questionId} { allow read: if request.auth != null; allow write: if false; }
     }
 
+    // Perfil de la propia cuenta (ADR-0026): {alias, role, provider, createdAt}, sin
+    // correo. Solo su dueño lo lee; lo crean, editan y borran POST/PATCH/DELETE /me.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
     // Progreso de Gotas XP (ADR-0022): cada usuario lee solo el suyo y solo lo
     // escribe el backend. Los eventos (progress_events) caen en el deny de abajo.
     match /progress/{uid} {

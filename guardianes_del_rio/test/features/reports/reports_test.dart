@@ -73,10 +73,7 @@ void main() {
         reason: 'Sin la casilla no se puede enviar',
       );
 
-      await scrollAndTap(
-        tester,
-        find.text('Estoy en un lugar seguro y con una persona adulta.'),
-      );
+      await scrollAndTap(tester, find.text('Estoy en un lugar seguro.'));
       await scrollAndTap(tester, find.text('Enviar reporte'));
 
       expect(app.location, AppRoutes.reportConfirmation);

@@ -107,7 +107,8 @@ abstract interface class NotificationRepository {
 | `QuizRepository` | `QuizRepositoryImpl`: emite `quiz_completed` por `ProgressEventRepository` | `features/learning/data/repositories/quiz_repository_impl.dart` |
 | `GameRepository` | `GameRepositoryImpl`: lee `assets/content/games.json` (ADR-0018) | `features/games/data/repositories/` |
 | `ProgressEventRepository` | `SimulatedProgressRepository` en el modo local (ADR-0015); *propuesta (ADR-0022):* `ApiProgressEventRepository`, que envía por `POST /events` y escucha `progress/{uid}` cuando hay API | `core/data/progress/` |
-| `SessionRepository` *(propuesta, ADR-0020)* | `LocalSessionRepository` en el modo local; `FirebaseSessionRepository` con Firebase Auth: invitado anónimo y cuenta escolar por correo. Reemplaza al `AuthRepository` de §2; `register` y `signInWithGoogle` quedan pendientes de D3 | `core/data/session/` · `core/data/firebase/` |
+| `SessionRepository` *(propuesta, ADR-0020; ampliada por ADR-0026)* | `LocalSessionRepository` en el modo local (sin cuentas); `FirebaseSessionRepository` con Firebase Auth: invitado anónimo (solo lectura), `signInWithEmail`, `registerWithEmail` (envía la verificación), `signInWithGoogle` (`GoogleSignInSource` en el teléfono, `signInWithPopup` en la web de desarrollo), `sendPasswordReset({email?})` (sin correo, al de la cuenta), `sendEmailVerification`, `refreshUser` (relee la cuenta y renueva el token), `watchUser` y `supportsGoogleSignIn`. Registrarse o entrar con Google desde un invitado vincula la credencial (`linkWithCredential`); si esa cuenta ya existía, se entra en ella. Un correo ya registrado es `AccountExistsFailure` y cerrar la ventana de Google, `CancelledFailure`. `AppUser` suma `isEmailVerified`, `hasPassword` y `photoUrl?` (solo Google); el alias sale de `users/{uid}`, nunca de `displayName` ni del correo. Eliminar la cuenta es de `AccountRepository`. Reemplaza al `AuthRepository` de §2 | `core/data/session/` · `core/data/firebase/` |
+| `AccountRepository` *(propuesta, ADR-0026)* | Perfil de la propia cuenta: `watchAccount` (lee `users/{uid}`; si no existe, pide `POST /me` una vez por ejecución), `updateAlias` (`PATCH /me`; un alias no permitido es `ValidationFailure`) y `deleteAccount` (`DELETE /me`). `NoAccountRepository` en el modo local. Vive en `core/` porque lo usan la Bienvenida, Inicio y Perfil (regla 4). Use cases en `core/domain/usecases/account_usecases.dart`: `CheckAccountAccessUseCase` (allowed · guest · unverified; en el modo local, siempre allowed), `WatchAccountUseCase`, `UpdateAliasUseCase` y `DeleteAccountUseCase` (borra y cierra la sesión) | `core/domain/repositories/` · `core/data/account/` |
 | `ReportRepository` | `LocalReportRepository` en el modo local: guarda en el teléfono, en "Recibido". *Propuesta:* `ApiReportRepository` en el modo servidor: guarda el reporte en el teléfono como pendiente ("Por enviar") con un ID generado por la app y lo envía con `POST /reports/new`; sin conexión se reintenta con espera creciente y al abrir "Mis reportes". `watchMyReports` escucha `reports where uid == yo` en Firestore y le suma los pendientes (ADR-0025) | `features/reports/data/repositories/` |
 | `RankingRepository` | `SampleRankingRepository`: guardianes de muestra y los puntos reales del jugador | `features/gamification/data/repositories/` |
 
@@ -118,7 +119,7 @@ abstract interface class NotificationRepository {
 | `Question` | Como en DATA_MODEL; `isCorrect(selectedIndex)` solo da la retroalimentación inmediata | `features/learning/domain/entities/question.dart` |
 | `Quiz` | `lessonId` (es el `refId` de `quiz_completed`), `title`, `questions` | `features/learning/domain/entities/quiz.dart` |
 | `QuizSubmission` | `lessonId`, `answers[{questionId, selectedIndex}]`; sin puntaje | `features/learning/domain/entities/quiz.dart` |
-| `EventStatus` *(propuesta, ADR-0022)* | `processed` · `duplicate` · `pending` (el evento quedó en la cola sin conexión y se enviará después) | `core/domain/events/event_result.dart` |
+| `EventStatus` *(propuesta, ADR-0022)* | `processed` · `duplicate` · `pending` (el evento quedó en la cola sin conexión y se enviará después) · `notCounted` (*ADR-0026:* un invitado en el modo servidor; no se guarda ni se envía) | `core/domain/events/event_result.dart` |
 | `QuizResult` | `status` (`processed` · `duplicate` · `pending` si quedó en la cola offline), `pointsAwarded`, `totalPoints`, `newBadgeIds`, `completedMissionIds` (respuesta de §3.4) | `features/learning/domain/entities/quiz.dart` |
 | `Zone` | `south` (`sur`) · `center` (`centro`) · `north` (`norte`) | `core/domain/entities/zone.dart` |
 | `Game` | Página de una zona: `id`, `zone`, `title`, `activities`, `closingPhrase?` | `features/games/domain/entities/game.dart` |
@@ -150,6 +151,8 @@ abstract interface class NotificationRepository {
 | PreguntaRespondida | `question_answered` | learning (J) | `{uid}_{questionId}_question_answered_{yyyymmdd}` |
 | QuizCompletado | `quiz_completed` | learning (J) | `{uid}_{lessonId}_quiz_completed_{yyyymmdd}` |
 | MinijuegoCompletado | `game_completed` | games (J) | `{uid}_{gameId}-{activityId}_game_completed_{yyyymmdd}` |
+| IngresoDiario *(propuesta, ADR-0027)* | `daily_login` | home (A) | `{uid}_app_daily_login_{yyyymmdd}` |
+| ContenidoConsultado *(propuesta, ADR-0027)* | `content_viewed` | rivers, water_quality (C) | `{uid}_{contentId}_content_viewed` |
 | MisionCompletada | `mission_completed` | backend (derivado) | `{uid}_{missionId}_mission_completed` |
 | ReporteAprobado | `report_approved` | backend (moderación) | `{uid}_{reportId}_report_approved` |
 | TótemEscaneado *(propuesta, ADR-0009; D1 sin aprobar)* | `totem_scanned` | escáner | `{uid}_{totemId}_totem_scanned` |
@@ -159,6 +162,8 @@ abstract interface class NotificationRepository {
 Reglas:
 - Eventos únicos por vida (`lesson_completed`) no llevan fecha → repetir la lección no vuelve a puntuar.
 - Eventos repetibles llevan `_{yyyymmdd}` → máximo 1 puntuación por día (anti-farming).
+- *(ADR-0026)* Un invitado no emite eventos: la app no los envía y `POST /events` responde 403 `account_required` a una sesión anónima.
+- *(ADR-0027)* `daily_login` alimenta la racha que ya lleva el motor; `content_viewed` lleva `payload.contentType` ∈ `river_story`, `eco_report`, `sensor_reading` y solo se emite para contenido con `priority: high`.
 - `MisionCompletada`, `PuntosOtorgados` e `InsigniaDesbloqueada` **no los emite el cliente**: el backend los deriva al procesar eventos de entrada.
 - `game_completed` se registra **por actividad** (ADR-0017): su `refId` es `{gameId}-{activityId}`, que coincide con el `id` de la actividad en `games/{gameId}.activities[]` (por ejemplo, `A5-wordsearch`). Dos actividades del mismo juego no chocan, y cada una puntúa como máximo una vez al día.
 - En la app, `ProgressEvent.create` y `ProgressEvent.buildId` (`lib/core/domain/events/progress_event.dart`) arman estos IDs con la fecha local del dispositivo y rechazan los tipos que solo emite el backend. `ProgressEvent.gameActivityCompleted` arma el de `game_completed`. Pruebas: `test/core/domain/events/progress_event_test.dart`.
@@ -205,17 +210,20 @@ Base: `{API_BASE_URL}` (por flavor). Auth: header `Authorization: Bearer <Fireba
 | Método y ruta | Auth | Descripción |
 |---|---|---|
 | `GET /healthz` | pública | Liveness (y warm-up del cron) |
-| `POST /events` | usuario | Envía un ProgressEvent (ver §3) |
-| `POST /progress/refresh` *(propuesta, ADR-0022)* | usuario | Recalcula `progress/{uid}` con la hora actual, para que las misiones cambien de ventana aunque no lleguen eventos |
-| `POST /reports/upload-signature` | usuario con cuenta (un invitado recibe 403) | Firma de subida a Cloudinary (carpeta `reports/{uid}`, formatos permitidos). *Propuesta (ADR-0023):* responde 503 mientras `PHOTO_UPLOADS_ENABLED` esté apagado o Cloudinary no esté configurado |
-| `POST /reports/new` | usuario (o invitado: anónimo) | Crea reporte `received`. *Propuesta:* ruta `/reports/new` para dejar `GET /reports` al listado. Cuerpo `{id, clientCreatedAt?, category, sectorId, description?, photoUrl?}` (un campo de más es 422); `id` lo genera la app (`[A-Za-z0-9_-]{8,64}`) y el documento es `reports/{uid}_{id}`, creado una sola vez: 201 si se creó, 200 con el mismo reporte si es un reenvío. 422 `unknown_sector`, `photo_required` (fotos encendidas, salvo `smell`), `photo_uploads_disabled` o `invalid_photo` (fuera de `reports/{uid}` en Cloudinary) |
+| `POST /events` | usuario con cuenta (un invitado recibe 403 `account_required`, ADR-0026) | Envía un ProgressEvent (ver §3) |
+| `POST /progress/refresh` *(propuesta, ADR-0022)* | usuario con cuenta (un invitado recibe 403 `account_required`, ADR-0026) | Recalcula `progress/{uid}` con la hora actual, para que las misiones cambien de ventana aunque no lleguen eventos |
+| `POST /reports/upload-signature` | usuario con cuenta y correo verificado (un invitado recibe 403 `account_required` y una cuenta sin verificar, `email_not_verified`) | Firma de subida a Cloudinary (carpeta `reports/{uid}`, formatos permitidos). *Propuesta (ADR-0023):* responde 503 mientras `PHOTO_UPLOADS_ENABLED` esté apagado o Cloudinary no esté configurado |
+| `POST /reports/new` | usuario con cuenta y correo verificado (*propuesta, ADR-0026:* 403 `account_required` a un invitado y `email_not_verified` sin verificar) | Crea reporte `received`. *Propuesta:* ruta `/reports/new` para dejar `GET /reports` al listado. Cuerpo `{id, clientCreatedAt?, category, sectorId, description?, photoUrl?}` (un campo de más es 422); `id` lo genera la app (`[A-Za-z0-9_-]{8,64}`) y el documento es `reports/{uid}_{id}`, creado una sola vez: 201 si se creó, 200 con el mismo reporte si es un reenvío. 422 `unknown_sector`, `photo_required` (fotos encendidas, salvo `smell`), `photo_uploads_disabled` o `invalid_photo` (fuera de `reports/{uid}` en Cloudinary) |
 | `GET /rankings/{scope}` | usuario | Ranking seudonimizado (también legible como doc Firestore) |
 | `GET /water-quality/{riverId}` | usuario | Estado actual (proxy+caché de la API externa) |
 | `POST /notify/register` | usuario | Registra token FCM del dispositivo |
 | `POST /notify/daily-reminders` | **secret del cron** (header `X-Cron-Key`) | Dispara recordatorios (GitHub Actions schedule) |
 | `POST /admin/water-quality/refresh` | admin o cron | Refresca caché desde la API externa |
-| `PATCH /admin/reports/{id}` | admin/teacher | Moderación: cambia estado; si `approved` → evento `report_approved` |
-| `POST /admin/users/{uid}/role` | admin | Asigna custom claim de rol |
+| `PATCH /admin/reports/{id}` | `moderator`/`admin` | Moderación: cambia estado; si `approved` → evento `report_approved` |
+| `POST /admin/users/{uid}/role` | admin (el claim del token; si no, 403 `forbidden`) | `{role}` ∈ `user`, `moderator`, `admin` (ADR-0026): pone el custom claim, conservando los demás, y lo copia en `users/{uid}.role` si el perfil existe. 404 `user_not_found` si la cuenta no existe. Llega a la app al renovar el token |
+| `POST /me` *(propuesta, ADR-0026)* | usuario con cuenta | Crea `users/{uid}` si no existe, con un alias que propone el servidor (fauna de Loja y cuatro cifras, como `Colibrí 4821`), el rol del token y `provider`; idempotente: 201 al crear, 200 con el guardado si ya existía. Sin cuerpo. Devuelve `{alias, role, provider}` |
+| `PATCH /me` *(propuesta, ADR-0026)* | usuario con cuenta | `{alias}` (un campo de más es 422 `invalid_request`): de 3 a 20 caracteres (letras, números, espacio, `_`, `-`), sin correos, teléfonos (más de 6 cifras) ni URLs y fuera de la lista de `backend/app/data/blocked_words.txt`; si no, 422 `invalid_alias`. Sin perfil, 404 `profile_not_found` |
+| `DELETE /me` *(propuesta, ADR-0026)* | usuario con cuenta | Borra `users/{uid}`, `progress/{uid}`, sus `progress_events` y sus `reports`, y después el usuario de Auth. 204; repetirlo también es 204. Después, el token de esa cuenta es 401 `invalid_token` |
 | `POST /admin/content/*` | admin | Carga de ríos/lecciones/misiones (F1.5, sustituye panel en v1) |
 
 Errores: `401` token inválido · `403` rol insuficiente · `404` recurso · `409` conflicto · `422` validación · `5xx` con `requestId`. Cuerpo estándar: `{ "error": {"code": "...", "message": "...", "requestId": "..."} }`.
@@ -238,7 +246,7 @@ Mientras no exista proveedor confirmado: `FakeWaterQualityProvider` en el backen
 |---|---|---|---|
 | `rivers`, `species`, `lessons`, `games`, `missions`, `badges` | ✅ (publicado) | ❌ | escribe (admin/content) |
 | `water_quality/**` | ✅ | ❌ | escribe (caché) |
-| `users/{uid}` | solo el propio | solo campos `displayName`, `avatarId`, `neighborhoodId` | escribe rol |
+| `users/{uid}` | solo el propio | ❌ (`PATCH /me`, ADR-0026) | crea, edita alias, asigna rol y borra |
 | `progress/{uid}/**`, `user_points/{uid}`, `user_badges/{uid}/**`, `quiz_attempts` | solo el propio (docente: su aula) | ❌ | escribe (motor) |
 | `progress_events` | ❌ | ❌ | create-only |
 | `config/{docId}` *(propuesta, ADR-0021)* | ❌ | ❌ | escribe el seed; lo lee el backend (`config/gamification`) |

@@ -23,6 +23,9 @@ import 'simulated_progress_repository.dart';
 ///   reintenta con espera creciente; un 403 o un 422 se descartan (D6).
 /// - Solo se envían los eventos del usuario con la sesión abierta: los de otra
 ///   cuenta esperan a que esa cuenta vuelva a entrar.
+/// - Un invitado no suma (ADR-0026): sus eventos no se guardan ni se envían
+///   (así la cola no reintenta un 403 para siempre) y vuelven como
+///   [EventStatus.notCounted].
 /// - El progreso se lee de `progress/{uid}`. Mientras no existe, se muestra el
 ///   de alguien sin eventos, con las reglas locales (D11).
 final class ApiProgressEventRepository implements ProgressEventRepository {
@@ -32,6 +35,7 @@ final class ApiProgressEventRepository implements ProgressEventRepository {
     required this._queue,
     required this._loadRules,
     required this._signedInUid,
+    required this._isGuest,
     DateTime Function()? clock,
     Duration Function(int attempt)? retryDelay,
   }) : _clock = clock ?? DateTime.now,
@@ -42,6 +46,7 @@ final class ApiProgressEventRepository implements ProgressEventRepository {
   final EventQueue _queue;
   final Future<ProgressRules> Function() _loadRules;
   final String? Function() _signedInUid;
+  final bool Function() _isGuest;
   final DateTime Function() _clock;
   final Duration Function(int attempt) _retryDelay;
 
@@ -61,6 +66,14 @@ final class ApiProgressEventRepository implements ProgressEventRepository {
 
   @override
   Future<EventResult> submit(ProgressEvent event) async {
+    if (_isGuest()) {
+      return EventResult(
+        status: EventStatus.notCounted,
+        pointsAwarded: 0,
+        totalPoints: 0,
+        level: 1,
+      );
+    }
     // Primero se guarda: si la app se cierra a mitad del envío, no se pierde.
     await _queue.add(QueuedEvent.of(event));
     final outcome = await _flush(event.uid);
@@ -114,7 +127,8 @@ final class ApiProgressEventRepository implements ProgressEventRepository {
 
   Future<void> _open(String uid) async {
     await sendPending(uid);
-    if (_signedInUid() != uid || !_refreshed.add(uid)) return;
+    // Un invitado no tiene resumen: la API le respondería 403.
+    if (_signedInUid() != uid || _isGuest() || !_refreshed.add(uid)) return;
     try {
       await _api.refresh();
     } on ApiException catch (error) {
@@ -131,7 +145,7 @@ final class ApiProgressEventRepository implements ProgressEventRepository {
 
   Future<_FlushOutcome> _sendQueued(String uid) async {
     final outcome = _FlushOutcome();
-    if (_disposed || _signedInUid() != uid) return outcome;
+    if (_disposed || _signedInUid() != uid || _isGuest()) return outcome;
     for (final event in _queue.pending(uid)) {
       try {
         final result = await _api.submit(event);

@@ -12,7 +12,7 @@ void main() {
     final app = await pumpGuardianesApp(tester);
     expect(find.byType(GdrBottomBar), findsNothing);
 
-    await scrollAndTap(tester, find.text('¡Empezar aventura! →'));
+    await scrollAndTap(tester, find.text('Explorar sin cuenta'));
 
     expect(app.location, AppRoutes.home);
     expect(selectedTab(tester), 0);
