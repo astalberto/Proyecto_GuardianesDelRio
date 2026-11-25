@@ -35,6 +35,7 @@ void main() {
   late List<String> calls;
   late _Answer answer;
   late String? signedIn;
+  late bool guest;
   late ApiProgressEventRepository repository;
 
   http.Response processed(Map<String, dynamic> event, {int total = 35}) =>
@@ -68,6 +69,7 @@ void main() {
     calls = [];
     answer = (event) async => processed(event);
     signedIn = 'u1';
+    guest = false;
     final client = ApiClient(
       baseUrl: 'http://api.test',
       idToken: ({required refresh}) async => 'token-$signedIn',
@@ -85,6 +87,7 @@ void main() {
       queue: queue,
       loadRules: () async => rules,
       signedInUid: () => signedIn,
+      isGuest: () => guest,
       clock: () => now,
       retryDelay: (_) => const Duration(milliseconds: 5),
     );
@@ -227,6 +230,30 @@ void main() {
       expect(calls.where((path) => path == '/progress/refresh'), hasLength(1));
     },
   );
+
+  test(
+    'un invitado no suma: no se guarda ni se envía nada (ADR-0026)',
+    () async {
+      guest = true;
+
+      final result = await repository.submit(quiz('u1'));
+
+      expect(result.status, EventStatus.notCounted);
+      expect(result.pointsAwarded, 0);
+      expect(calls, isEmpty);
+      expect(repository.pendingCount('u1'), 0);
+    },
+  );
+
+  test('a un invitado no se le pide el resumen', () async {
+    guest = true;
+
+    final progress = repository.watchProgress('u1').listen((_) {});
+    addTearDown(progress.cancel);
+    await pumpEventQueue();
+
+    expect(calls, isEmpty);
+  });
 }
 
 /// `progress/{uid}` como lo escribe el backend (el ejemplo compartido), con

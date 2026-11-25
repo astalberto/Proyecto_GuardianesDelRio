@@ -44,4 +44,10 @@ abstract final class Env {
   /// Token público de Mapbox (Sprint 4). Opcional mientras no haya mapa.
   @EnviedField(optional: true)
   static final String? mapboxToken = _Env.mapboxToken;
+
+  /// ID de cliente web del proyecto (`client_type: 3` de
+  /// `google-services.json`), para Google Sign-In (ADR-0026). Sin él la app
+  /// no ofrece entrar con Google en el teléfono.
+  @EnviedField(optional: true)
+  static final String? googleServerClientId = _Env.googleServerClientId;
 }

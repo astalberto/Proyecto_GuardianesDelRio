@@ -1,0 +1,76 @@
+# Palabras que no pueden ir en un alias (ADR-0026, decisión 5). Una por línea.
+# Se comparan sin tildes, en minúsculas y con los reemplazos de números más comunes
+# (0→o, 1→i, 3→e, 4→a, 5→s). Las de menos de 5 letras solo cuentan como palabra suelta;
+# las de 5 o más, también dentro de otra palabra. Para agregar una, una línea nueva.
+
+# Suplantación del equipo o de la moderación
+admin
+administrador
+moderador
+moderadora
+soporte
+guardianes del rio
+oficial
+
+# Groserías e insultos
+puta
+puto
+putas
+putos
+mierda
+verga
+vergas
+pendejo
+pendeja
+cabron
+cabrona
+carajo
+coño
+culo
+culero
+joder
+jodido
+malparido
+hijueputa
+hijodeputa
+gonorrea
+marica
+maricon
+pinche
+chingar
+chingada
+estupido
+estupida
+idiota
+imbecil
+huevon
+cojudo
+cojuda
+mamaverga
+pija
+polla
+zorra
+perra
+
+# Contenido sexual
+sexo
+porno
+pornografia
+xxx
+desnuda
+desnudo
+pene
+vagina
+tetas
+violar
+violador
+pedofilo
+
+# Odio y violencia
+nazi
+hitler
+matar
+asesino
+suicidio
+terrorista
+racista

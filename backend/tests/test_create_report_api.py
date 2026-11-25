@@ -16,8 +16,9 @@ from app.main import app as api
 from app.services.reports import ReportService
 
 NOW = datetime(2026, 11, 22, 10, 0, tzinfo=UTC)
-ACCOUNT = CurrentUser(uid="cuenta-1", role="child", is_anonymous=False)
-GUEST = CurrentUser(uid="invitado-1", role="child", is_anonymous=True)
+ACCOUNT = CurrentUser(uid="cuenta-1", role="user", is_anonymous=False, email_verified=True, provider="password")
+UNVERIFIED = CurrentUser(uid="cuenta-2", role="user", is_anonymous=False, provider="password")
+GUEST = CurrentUser(uid="invitado-1", role="user", is_anonymous=True, provider="anonymous")
 PHOTO = "https://res.cloudinary.com/nube-prueba/image/upload/v1/reports/cuenta-1/foto.jpg"
 
 
@@ -76,12 +77,20 @@ def test_creates_a_received_report(post: Callable[..., Any], store: MemoryReport
     assert store.reports["cuenta-1_cliente-0001"]["status"] == "received"
 
 
-def test_a_guest_can_report(post: Callable[..., Any]) -> None:
+def test_a_guest_cannot_report(post: Callable[..., Any], store: MemoryReportStore) -> None:
+    # ADR-0026: un invitado solo lee contenido.
     response = post({"category": "smell", "sectorId": "B2"}, user=GUEST)
 
-    assert response.status_code == 201
-    assert response.json()["uid"] == "invitado-1"
-    assert response.json()["anonymous"] is True
+    assert (response.status_code, error_code(response)) == (403, "account_required")
+    assert store.reports == {}
+
+
+def test_an_unverified_account_cannot_report(post: Callable[..., Any], store: MemoryReportStore) -> None:
+    # Reportar exige el correo verificado, para frenar el spam (ADR-0026, decisión 4).
+    response = post({"category": "smell", "sectorId": "B2"}, user=UNVERIFIED)
+
+    assert (response.status_code, error_code(response)) == (403, "email_not_verified")
+    assert store.reports == {}
 
 
 def test_requires_a_session(post: Callable[..., Any], store: MemoryReportStore) -> None:
@@ -148,10 +157,11 @@ def test_the_same_client_id_from_two_users_does_not_collide(
     post: Callable[..., Any], store: MemoryReportStore
 ) -> None:
     post({"category": "trash", "sectorId": "A1"})
-    response = post({"category": "smell", "sectorId": "B2"}, user=GUEST)
+    other = CurrentUser(uid="cuenta-3", role="user", is_anonymous=False, email_verified=True)
+    response = post({"category": "smell", "sectorId": "B2"}, user=other)
 
     assert response.status_code == 201
-    assert response.json()["id"] == "invitado-1_cliente-0001"
+    assert response.json()["id"] == "cuenta-3_cliente-0001"
     assert len(store.reports) == 2
 
 

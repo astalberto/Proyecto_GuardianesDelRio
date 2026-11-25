@@ -5,6 +5,9 @@ import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config/app_config.dart';
+import 'data/account/account_repository_impl.dart';
+import 'data/account/no_account_repository.dart';
+import 'data/api/account_api.dart';
 import 'data/api/api_client.dart';
 import 'data/api/progress_api.dart';
 import 'data/content/content_assets.dart';
@@ -12,19 +15,24 @@ import 'data/content/content_source.dart';
 import 'data/content/river_repository_impl.dart';
 import 'data/firebase/firebase_providers.dart';
 import 'data/firebase/firebase_session_repository.dart';
+import 'data/firebase/firestore_account_source.dart';
 import 'data/firebase/firestore_content_source.dart';
 import 'data/firebase/firestore_progress_source.dart';
+import 'data/firebase/google_sign_in_source.dart';
 import 'data/local/event_queue.dart';
 import 'data/map/mapbox_river_map.dart';
 import 'data/progress/api_progress_event_repository.dart';
 import 'data/progress/progress_rules.dart';
 import 'data/progress/simulated_progress_repository.dart';
 import 'data/session/local_session_repository.dart';
+import 'domain/entities/account.dart';
 import 'domain/entities/app_user.dart';
 import 'domain/entities/player_progress.dart';
+import 'domain/repositories/account_repository.dart';
 import 'domain/repositories/progress_event_repository.dart';
 import 'domain/repositories/river_repository.dart';
 import 'domain/repositories/session_repository.dart';
+import 'domain/usecases/account_usecases.dart';
 import 'domain/usecases/session_usecases.dart';
 import 'widgets/map/river_map.dart';
 import 'widgets/map/schematic_river_map.dart';
@@ -53,6 +61,13 @@ final riverRepositoryProvider = Provider<RiverRepository>(
   (ref) => RiverRepositoryImpl(ref.watch(contentSourceProvider)),
 );
 
+/// Google Sign-In en el teléfono si `.env` trae `GOOGLE_SERVER_CLIENT_ID`. En
+/// la web de desarrollo Firebase abre su propia ventana y no hace falta.
+final googleSignInSourceProvider = Provider<GoogleSignInSource?>((ref) {
+  final clientId = AppConfig.googleServerClientId;
+  return kIsWeb || clientId.isEmpty ? null : GoogleSignInSource(clientId);
+});
+
 /// Firebase Auth si Firebase está configurado; si no (web de desarrollo y
 /// pruebas), el invitado local (ADR-0020).
 final sessionRepositoryProvider = Provider<SessionRepository>((ref) {
@@ -61,6 +76,7 @@ final sessionRepositoryProvider = Provider<SessionRepository>((ref) {
     final repository = FirebaseSessionRepository(
       ref.watch(firebaseAuthProvider),
       preferences,
+      google: ref.watch(googleSignInSourceProvider),
     );
     ref.onDispose(repository.dispose);
     return repository;
@@ -76,9 +92,77 @@ final sessionStatusProvider = StreamProvider<SessionStatus>(
   (ref) => ref.watch(sessionRepositoryProvider).watchSession(),
 );
 
+/// Cada cambio del usuario de la sesión, también al vincular un invitado o
+/// verificar el correo (ADR-0026).
+final sessionUserProvider = StreamProvider<AppUser>(
+  (ref) => ref.watch(sessionRepositoryProvider).watchUser(),
+);
+
+/// El usuario de la sesión con el alias de su perfil (`users/{uid}`), si ya
+/// llegó.
 final currentUserProvider = Provider<AppUser>((ref) {
   ref.watch(sessionStatusProvider);
-  return ref.watch(sessionRepositoryProvider).currentUser;
+  ref.watch(sessionUserProvider);
+  final user = ref.watch(sessionRepositoryProvider).currentUser;
+  final alias = ref.watch(myAccountProvider).value?.alias;
+  return alias == null || alias.isEmpty ? user : user.copyWith(alias: alias);
+});
+
+/// La propia cuenta: `users/{uid}` y `/me` en el modo servidor; nada en el
+/// modo local, que no tiene cuentas (ADR-0026).
+final accountRepositoryProvider = Provider<AccountRepository>((ref) {
+  if (!ref.watch(serverProgressProvider)) return const NoAccountRepository();
+  return AccountRepositoryImpl(
+    AccountApi(ref.watch(apiClientProvider)),
+    FirestoreAccountSource(ref.watch(firestoreProvider)),
+  );
+});
+
+final watchAccountUseCaseProvider = Provider<WatchAccountUseCase>(
+  (ref) => WatchAccountUseCase(
+    ref.watch(accountRepositoryProvider),
+    ref.watch(sessionRepositoryProvider),
+  ),
+);
+
+/// Perfil de la cuenta abierta; `null` para un invitado o mientras se crea.
+final myAccountProvider = StreamProvider<Account?>((ref) {
+  // Se vuelve a escuchar al entrar, salir o vincular un invitado.
+  ref.watch(sessionStatusProvider);
+  ref.watch(
+    sessionUserProvider.select(
+      (user) => (user.value?.uid, user.value?.isGuest),
+    ),
+  );
+  return ref.watch(watchAccountUseCaseProvider)();
+});
+
+final updateAliasUseCaseProvider = Provider<UpdateAliasUseCase>(
+  (ref) => UpdateAliasUseCase(ref.watch(accountRepositoryProvider)),
+);
+
+final deleteAccountUseCaseProvider = Provider<DeleteAccountUseCase>(
+  (ref) => DeleteAccountUseCase(
+    ref.watch(accountRepositoryProvider),
+    ref.watch(sessionRepositoryProvider),
+  ),
+);
+
+final checkAccountAccessUseCaseProvider = Provider<CheckAccountAccessUseCase>(
+  (ref) => CheckAccountAccessUseCase(ref.watch(sessionRepositoryProvider)),
+);
+
+/// Qué le falta a la sesión para reportar (`true`: con el correo verificado)
+/// o para jugar, ver misiones e insignias (`false`). Cambia al entrar, al
+/// vincular un invitado y al verificar el correo.
+final accountAccessProvider = Provider.family<AccountAccess, bool>((
+  ref,
+  needsVerifiedEmail,
+) {
+  ref.watch(currentUserProvider);
+  return ref.watch(checkAccountAccessUseCaseProvider)(
+    needsVerifiedEmail: needsVerifiedEmail,
+  );
 });
 
 final signInAsGuestUseCaseProvider = Provider<SignInAsGuestUseCase>(
@@ -87,6 +171,22 @@ final signInAsGuestUseCaseProvider = Provider<SignInAsGuestUseCase>(
 
 final signInWithEmailUseCaseProvider = Provider<SignInWithEmailUseCase>(
   (ref) => SignInWithEmailUseCase(ref.watch(sessionRepositoryProvider)),
+);
+
+final registerWithEmailUseCaseProvider = Provider<RegisterWithEmailUseCase>(
+  (ref) => RegisterWithEmailUseCase(ref.watch(sessionRepositoryProvider)),
+);
+
+final signInWithGoogleUseCaseProvider = Provider<SignInWithGoogleUseCase>(
+  (ref) => SignInWithGoogleUseCase(ref.watch(sessionRepositoryProvider)),
+);
+
+final sendPasswordResetUseCaseProvider = Provider<SendPasswordResetUseCase>(
+  (ref) => SendPasswordResetUseCase(ref.watch(sessionRepositoryProvider)),
+);
+
+final verifyEmailUseCaseProvider = Provider<VerifyEmailUseCase>(
+  (ref) => VerifyEmailUseCase(ref.watch(sessionRepositoryProvider)),
 );
 
 final signOutUseCaseProvider = Provider<SignOutUseCase>(
@@ -139,6 +239,7 @@ final progressEventRepositoryProvider = Provider<ProgressEventRepository>((
       signedInUid: () => session.status == SessionStatus.signedIn
           ? session.currentUser.uid
           : null,
+      isGuest: () => session.currentUser.isGuest,
     );
     ref.onDispose(repository.dispose);
     return repository;
@@ -153,7 +254,7 @@ final progressEventRepositoryProvider = Provider<ProgressEventRepository>((
 
 /// Progreso del jugador, para la cabecera y cualquier pantalla.
 final playerProgressProvider = StreamProvider<PlayerProgress>((ref) {
-  final uid = ref.watch(currentUserProvider).uid;
+  final uid = ref.watch(currentUserProvider.select((user) => user.uid));
   return ref.watch(progressEventRepositoryProvider).watchProgress(uid);
 });
 

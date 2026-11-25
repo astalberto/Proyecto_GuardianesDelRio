@@ -25,6 +25,7 @@ import '../../features/rivers/presentation/screens/sector_detail_screen.dart';
 import '../../features/water_quality/presentation/screens/eco_data_screen.dart';
 import '../core_providers.dart';
 import '../domain/repositories/session_repository.dart';
+import '../widgets/account_gate.dart';
 import '../widgets/coming_soon_screen.dart';
 import '../widgets/design_system_screen.dart';
 import '../widgets/gdr_common.dart';
@@ -42,8 +43,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation:
         sessionRedirect(session.status, AppRoutes.loading) ?? AppRoutes.loading,
     refreshListenable: refresh,
-    redirect: (context, state) =>
-        sessionRedirect(session.status, state.matchedLocation),
+    redirect: (context, state) => sessionRedirect(
+      session.status,
+      state.matchedLocation,
+      isGuest: session.currentUser.isGuest,
+    ),
     routes: [
       GoRoute(
         path: AppRoutes.loading,
@@ -60,8 +64,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const WelcomeScreen(),
         routes: [
           GoRoute(
-            path: 'cuenta-escolar',
-            builder: (context, state) => const LoginScreen(),
+            path: 'cuenta',
+            builder: (context, state) => LoginScreen(
+              startRegistering: state.uri.queryParameters['modo'] == 'crear',
+            ),
           ),
         ],
       ),
@@ -105,20 +111,37 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 ///
 /// Mientras la sesión es desconocida (Firebase la está restaurando) se espera
 /// en la ruta de carga: así quien vuelve no termina en la Bienvenida creando
-/// un invitado nuevo. Sin sesión, solo la Bienvenida y el ingreso con cuenta
-/// escolar. Con sesión, la Bienvenida pasa a Inicio.
-String? sessionRedirect(SessionStatus status, String location) {
+/// un invitado nuevo. Sin sesión, solo la Bienvenida y la pantalla de
+/// cuenta. Con sesión, la Bienvenida pasa a Inicio; un invitado sí puede
+/// abrir la pantalla de cuenta, para registrarse (ADR-0026).
+String? sessionRedirect(
+  SessionStatus status,
+  String location, {
+  bool isGuest = false,
+}) {
   if (location == AppRoutes.designSystem) return null;
   final atLoading = location == AppRoutes.loading;
   final atWelcome =
       location == AppRoutes.welcome ||
       location.startsWith('${AppRoutes.welcome}/');
+  final guestToAccount = isGuest && location == AppRoutes.account;
   return switch (status) {
     SessionStatus.unknown => atLoading ? null : AppRoutes.loading,
     SessionStatus.signedOut => atWelcome ? null : AppRoutes.welcome,
+    SessionStatus.signedIn when guestToAccount => null,
     SessionStatus.signedIn => atLoading || atWelcome ? AppRoutes.home : null,
   };
 }
+
+// Para qué pide cuenta cada sección (ADR-0026), en el aviso "Necesitas una
+// cuenta". Reportar exige además el correo verificado.
+const _toReport = 'reportar lo que ves en el río';
+const _toPlay = 'jugar y ganar Gotas XP';
+const _toMissions = 'hacer misiones y ganar Gotas XP';
+const _toCollect = 'coleccionar insignias';
+
+Widget _gated(String purpose, Widget child, {bool verified = false}) =>
+    AccountGate(purpose: purpose, needsVerifiedEmail: verified, child: child);
 
 /// Avisa al router cada vez que cambia la sesión.
 final class _SessionRefresh extends ChangeNotifier {
@@ -177,7 +200,7 @@ GoRoute _homeRoutes() => GoRoute(
     ),
     GoRoute(
       path: 'misiones',
-      builder: (context, state) => const MissionsScreen(),
+      builder: (context, state) => _gated(_toMissions, const MissionsScreen()),
       routes: [
         _soon(
           ':missionId/recorrido',
@@ -223,45 +246,62 @@ GoRoute _mapRoutes() => GoRoute(
     // `nuevo` y `confirmacion` van antes de `:reportId` para que no los capture.
     GoRoute(
       path: 'reportes',
-      builder: (context, state) => const ReportsScreen(),
+      builder: (context, state) =>
+          _gated(_toReport, const ReportsScreen(), verified: true),
     ),
     GoRoute(
       path: 'reportes/nuevo',
-      builder: (context, state) =>
-          NewReportScreen(initialSectorId: state.uri.queryParameters['sector']),
+      builder: (context, state) => _gated(
+        _toReport,
+        NewReportScreen(initialSectorId: state.uri.queryParameters['sector']),
+        verified: true,
+      ),
     ),
     GoRoute(
       path: 'reportes/confirmacion',
-      builder: (context, state) => ReportConfirmationScreen(
-        reportId: state.uri.queryParameters['reporte'],
+      builder: (context, state) => _gated(
+        _toReport,
+        ReportConfirmationScreen(
+          reportId: state.uri.queryParameters['reporte'],
+        ),
+        verified: true,
       ),
     ),
     GoRoute(
       path: 'reportes/:reportId',
-      builder: (context, state) =>
-          ReportDetailScreen(reportId: state.pathParameters['reportId']!),
+      builder: (context, state) => _gated(
+        _toReport,
+        ReportDetailScreen(reportId: state.pathParameters['reportId']!),
+        verified: true,
+      ),
     ),
   ],
 );
 
 GoRoute _playRoutes() => GoRoute(
   path: AppRoutes.play,
-  builder: (context, state) => const GamesHubScreen(),
+  builder: (context, state) => _gated(_toPlay, const GamesHubScreen()),
   routes: [
     GoRoute(
       path: 'trivia/:quizId',
-      builder: (context, state) =>
-          TriviaScreen(lessonId: state.pathParameters['quizId']!),
+      builder: (context, state) => _gated(
+        _toPlay,
+        TriviaScreen(lessonId: state.pathParameters['quizId']!),
+      ),
     ),
     GoRoute(
       path: 'resultado/:quizId',
-      builder: (context, state) =>
-          TriviaResultScreen(lessonId: state.pathParameters['quizId']!),
+      builder: (context, state) => _gated(
+        _toPlay,
+        TriviaResultScreen(lessonId: state.pathParameters['quizId']!),
+      ),
     ),
     GoRoute(
       path: 'minijuego/:activityId',
-      builder: (context, state) =>
-          GamePlayScreen(activityId: state.pathParameters['activityId']!),
+      builder: (context, state) => _gated(
+        _toPlay,
+        GamePlayScreen(activityId: state.pathParameters['activityId']!),
+      ),
     ),
   ],
 );
@@ -272,8 +312,9 @@ GoRoute _profileRoutes() => GoRoute(
   routes: [
     GoRoute(
       path: 'insignias',
-      builder: (context, state) => const BadgesScreen(),
+      builder: (context, state) => _gated(_toCollect, const BadgesScreen()),
     ),
+    // Ranking de muestra: nada lo enlaza hasta decidir D12 (ADR-0026).
     GoRoute(
       path: 'ranking',
       builder: (context, state) => const RankingScreen(),

@@ -9,9 +9,10 @@ import '../theme/app_typography.dart';
 import 'gdr_button.dart';
 import 'mascot.dart';
 
-// Estados de carga, vacío y error de toda la app. Cumplen el "error amable" del
-// checklist infantil (plan §2.1): nunca hay pantallas técnicas; siempre
-// aparecen la mascota, un mensaje en lenguaje de niño y una acción para salir.
+// Estados de carga, vacío, error y "necesitas una cuenta" de toda la app.
+// Cumplen el "error amable" del checklist (plan §2.1): nunca hay pantallas
+// técnicas; siempre aparecen la mascota, un mensaje en lenguaje claro y una
+// acción para salir.
 
 /// Pinta un [AsyncValue] de un ViewModel: carga, error con reintento o datos.
 ///
@@ -148,6 +149,18 @@ class ErrorView extends StatelessWidget {
     title: 'Parece que no hay conexión',
     message: 'Revisa el wifi o los datos y vuelve a intentarlo.',
   ),
+  AccountRequiredFailure(emailNotVerified: true) => (
+    title: 'Verifica tu correo',
+    message: 'Abre el enlace que te enviamos y vuelve a intentarlo.',
+  ),
+  AccountRequiredFailure() => (
+    title: 'Necesitas una cuenta',
+    message: 'Crea tu cuenta con tu correo o con Google para seguir.',
+  ),
+  AccountExistsFailure() => (
+    title: 'Ese correo ya tiene cuenta',
+    message: 'Entra con tu contraseña o con Google.',
+  ),
   AuthFailure() => (
     title: 'Tienes que entrar otra vez',
     message: 'Tu sesión terminó. Vuelve a entrar para seguir explorando.',
@@ -161,6 +174,89 @@ class ErrorView extends StatelessWidget {
     message: 'No es tu culpa. Inténtalo otra vez en un momento.',
   ),
 };
+
+/// "Necesitas una cuenta" (ADR-0026): lo que ve un invitado al reportar,
+/// jugar o abrir misiones e insignias, o una cuenta sin el correo verificado
+/// al reportar. Lo arma `AccountGate`; aquí solo se pinta.
+class AccountRequiredView extends StatelessWidget {
+  const AccountRequiredView.guest({
+    super.key,
+    required this.purpose,
+    required VoidCallback onCreateAccount,
+    required VoidCallback onSignIn,
+    VoidCallback? onGoogle,
+    this.busy = false,
+    this.notice,
+  }) : _primary = onCreateAccount,
+       _secondary = onSignIn,
+       _google = onGoogle,
+       _unverified = false;
+
+  const AccountRequiredView.unverified({
+    super.key,
+    required this.purpose,
+    required VoidCallback onCheck,
+    required VoidCallback onResend,
+    this.busy = false,
+    this.notice,
+  }) : _primary = onCheck,
+       _secondary = onResend,
+       _google = null,
+       _unverified = true;
+
+  /// Para qué hace falta, en minúscula: "reportar lo que ves en el río".
+  final String purpose;
+
+  /// Mientras se comprueba o se envía algo, los botones se desactivan.
+  final bool busy;
+
+  /// Resultado de la última acción ("Te lo enviamos otra vez…").
+  final String? notice;
+
+  final VoidCallback _primary;
+  final VoidCallback _secondary;
+  final VoidCallback? _google;
+  final bool _unverified;
+
+  @override
+  Widget build(BuildContext context) {
+    final (notice, google) = (this.notice, _google);
+    return _StateLayout(
+      title: _unverified ? 'Verifica tu correo' : 'Necesitas una cuenta',
+      message: _unverified
+          ? 'Para $purpose necesitas tu correo verificado. Abre el enlace '
+                'que te enviamos y vuelve aquí.'
+          : 'Para $purpose crea tu cuenta gratis con tu correo o con Google. '
+                'Sin cuenta puedes seguir explorando los ríos, el mapa y las '
+                'lecciones.',
+      actions: [
+        if (notice != null)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              notice,
+              textAlign: TextAlign.center,
+              style: AppText.body,
+            ),
+          ),
+        GdrButton(
+          label: _unverified ? 'Ya lo verifiqué' : 'Crear cuenta',
+          arrow: !_unverified,
+          onPressed: busy ? null : _primary,
+        ),
+        if (google != null)
+          GdrButton.secondary(
+            label: 'Continuar con Google',
+            onPressed: busy ? null : google,
+          ),
+        GdrButton.secondary(
+          label: _unverified ? 'Reenviar el correo' : 'Ya tengo cuenta',
+          onPressed: busy ? null : _secondary,
+        ),
+      ],
+    );
+  }
+}
 
 class _StateLayout extends StatelessWidget {
   const _StateLayout({

@@ -39,3 +39,26 @@ final class NotFoundFailure extends Failure {
 final class ServerFailure extends Failure {
   const ServerFailure([super.message = 'Error del servidor']);
 }
+
+/// La acción pide una cuenta (ADR-0026): la sesión es de invitado
+/// (`account_required`) o, para reportar, el correo no está verificado
+/// (`email_not_verified`, con [emailNotVerified]).
+final class AccountRequiredFailure extends Failure {
+  const AccountRequiredFailure([
+    super.message = 'Necesitas una cuenta',
+    this.emailNotVerified = false,
+  ]);
+
+  final bool emailNotVerified;
+}
+
+/// Ya existe una cuenta con ese correo: hay que entrar, no registrarse.
+final class AccountExistsFailure extends Failure {
+  const AccountExistsFailure([super.message = 'La cuenta ya existe']);
+}
+
+/// La persona cerró la ventana de Google sin elegir cuenta. No es un error
+/// que haya que mostrar.
+final class CancelledFailure extends Failure {
+  const CancelledFailure([super.message = 'Cancelado']);
+}

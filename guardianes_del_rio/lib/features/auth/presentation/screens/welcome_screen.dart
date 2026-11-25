@@ -15,26 +15,39 @@ import '../../../../core/widgets/state_views.dart';
 import '../viewmodels/welcome_viewmodel.dart';
 
 /// Bienvenida (patrón Onboarding, estándar §9): ilustración a sangre y panel
-/// navy con una sola acción principal.
+/// navy con una sola acción principal, "Crear cuenta" (ADR-0026). También se
+/// entra con Google, con una cuenta que ya existe o sin cuenta, solo para
+/// explorar.
 class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
   /// Si falla (sin conexión la primera vez no se puede crear el invitado), el
-  /// panel lo explica y el botón pasa a "Intentar otra vez" (plan §2.1).
+  /// panel lo explica y se puede reintentar (plan §2.1).
   Future<void> _enter(BuildContext context, WidgetRef ref) async {
     final entered = await ref.read(welcomeViewModelProvider.notifier).enter();
     if (entered && context.mounted) context.go(AppRoutes.home);
   }
 
-  void _openSchoolAccount(BuildContext context, WidgetRef ref) {
-    if (ref.read(welcomeViewModelProvider.notifier).schoolAccountsAvailable) {
-      context.go(AppRoutes.schoolAccount);
+  Future<void> _google(BuildContext context, WidgetRef ref) async {
+    final entered = await ref.read(welcomeViewModelProvider.notifier).google();
+    if (entered && context.mounted) context.go(AppRoutes.home);
+  }
+
+  void _openAccount(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool create,
+  }) {
+    if (ref.read(welcomeViewModelProvider.notifier).accountsAvailable) {
+      context.go(create ? AppRoutes.accountRegister : AppRoutes.account);
     } else {
-      _explainSchoolAccount(context, ref);
+      _explainNoAccounts(context, ref);
     }
   }
 
-  void _explainSchoolAccount(BuildContext context, WidgetRef ref) {
+  /// El modo local no tiene cuentas (ADR-0020): se explica en vez de abrir un
+  /// formulario que no puede funcionar.
+  void _explainNoAccounts(BuildContext context, WidgetRef ref) {
     showModalBottomSheet<void>(
       context: context,
       // Con texto grande la hoja crece y se desplaza: el botón siempre se alcanza.
@@ -51,19 +64,17 @@ class WelcomeScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Las cuentas escolares llegan pronto',
-                style: AppText.titleCard,
-              ),
+              Text('Esta versión no tiene cuentas', style: AppText.titleCard),
               const SizedBox(height: AppSpace.xs),
               Text(
-                'Por ahora puedes entrar como invitado. Tu avance se guarda '
-                'solo en este teléfono y no te pedimos datos personales.',
+                'Funciona sin servidor, así que puedes usarla sin cuenta. Tu '
+                'avance se guarda solo en este teléfono y no te pedimos datos '
+                'personales.',
                 style: AppText.bodyLead,
               ),
               const SizedBox(height: AppSpace.xxl),
               GdrButton(
-                label: 'Entrar como invitado',
+                label: 'Explorar sin cuenta',
                 arrow: true,
                 onPressed: () {
                   Navigator.of(sheetContext).pop();
@@ -80,6 +91,7 @@ class WelcomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final welcome = ref.watch(welcomeViewModelProvider);
+    final viewModel = ref.read(welcomeViewModelProvider.notifier);
     final entering = welcome.isLoading;
     final error = welcome.hasError ? welcome.error : null;
     final height = MediaQuery.sizeOf(context).height;
@@ -115,8 +127,8 @@ class WelcomeScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpace.md),
                       Text(
                         'Somos Guardianes del Río. Explora las cuencas de '
-                        'Loja, aprende jugando y ayuda a cuidar el agua desde '
-                        'un lugar seguro.',
+                        'Loja, aprende jugando y reporta lo que ves para '
+                        'cuidar el agua, desde un lugar seguro.',
                         style: AppText.bodyLead.copyWith(
                           fontSize: 15,
                           color: AppColors.onDarkMuted,
@@ -127,10 +139,7 @@ class WelcomeScreen extends ConsumerWidget {
                         children: [
                           _Pillar(icon: AppIcons.map, label: 'Explora'),
                           _Pillar(icon: AppIcons.play, label: 'Aprende'),
-                          _Pillar(
-                            icon: AppIcons.shield,
-                            label: 'Juega y salva',
-                          ),
+                          _Pillar(icon: AppIcons.report, label: 'Reporta'),
                         ],
                       ),
                       const SizedBox(height: AppSpace.xxl),
@@ -146,25 +155,46 @@ class WelcomeScreen extends ConsumerWidget {
                         const SizedBox(height: AppSpace.md),
                       ],
                       GdrButton(
+                        label: 'Crear cuenta',
+                        arrow: true,
+                        onPressed: entering
+                            ? null
+                            : () => _openAccount(context, ref, create: true),
+                      ),
+                      if (viewModel.googleAvailable) ...[
+                        const SizedBox(height: AppSpace.sm),
+                        GdrButton(
+                          label: 'Continuar con Google',
+                          variant: GdrButtonVariant.onDark,
+                          onPressed: entering
+                              ? null
+                              : () => _google(context, ref),
+                        ),
+                      ],
+                      const SizedBox(height: AppSpace.xxs),
+                      GdrTextLink(
+                        label: 'Ya tengo cuenta',
+                        color: AppColors.onDark,
+                        alignment: MainAxisAlignment.center,
+                        onPressed: entering
+                            ? null
+                            : () => _openAccount(context, ref, create: false),
+                      ),
+                      GdrTextLink(
                         label: entering
                             ? 'Entrando…'
                             : error != null
-                            ? 'Intentar otra vez'
-                            : '¡Empezar aventura!',
-                        arrow: !entering,
-                        onPressed: entering ? null : () => _enter(context, ref),
-                      ),
-                      const SizedBox(height: AppSpace.xxs),
-                      GdrTextLink(
-                        label: 'Ya tengo cuenta escolar',
-                        color: AppColors.onDark,
+                            ? 'Intentar otra vez sin cuenta'
+                            : 'Explorar sin cuenta',
+                        color: AppColors.lime,
                         alignment: MainAxisAlignment.center,
-                        onPressed: () => _openSchoolAccount(context, ref),
+                        onPressed: entering ? null : () => _enter(context, ref),
                       ),
                       const SizedBox(height: AppSpace.xs),
                       Text(
-                        'Aprende y protege las cuencas vivas de Loja, sin '
-                        'entrar al río ni exponerte a riesgos.',
+                        'Sin cuenta puedes leer sobre los ríos y ver el '
+                        'mapa. Para reportar, jugar y ganar Gotas XP, crea '
+                        'tu cuenta.',
                         textAlign: TextAlign.center,
                         style: AppText.helper.copyWith(
                           color: AppColors.onDarkMuted,

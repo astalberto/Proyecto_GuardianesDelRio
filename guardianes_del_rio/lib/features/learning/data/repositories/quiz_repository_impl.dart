@@ -44,6 +44,9 @@ final class QuizRepositoryImpl implements QuizRepository {
         EventStatus.processed => QuizSubmissionStatus.processed,
         EventStatus.duplicate => QuizSubmissionStatus.duplicate,
         EventStatus.pending => QuizSubmissionStatus.pending,
+        // La trivia pide cuenta (ADR-0026): un invitado no llega aquí. Si
+        // llegara, no suma, como un repetido.
+        EventStatus.notCounted => QuizSubmissionStatus.duplicate,
       },
       pointsAwarded: result.pointsAwarded,
       totalPoints: result.totalPoints,

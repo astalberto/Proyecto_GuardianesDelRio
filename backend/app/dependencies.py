@@ -9,6 +9,8 @@ from app.config import get_settings
 from app.firebase import get_firestore
 from app.repositories.firestore_repo import FirestoreProgressStore
 from app.repositories.firestore_reports import FirestoreReportStore
+from app.repositories.firestore_users import FirebaseAccountAuth, FirestoreAccountStore
+from app.services.accounts import AccountService
 from app.services.progress import ProgressService
 from app.services.reports import ReportService
 
@@ -24,6 +26,11 @@ def get_progress_service() -> ProgressService:
 @lru_cache
 def get_report_service() -> ReportService:
     return ReportService(FirestoreReportStore(get_firestore()))
+
+
+@lru_cache
+def get_account_service() -> AccountService:
+    return AccountService(FirestoreAccountStore(get_firestore()), FirebaseAccountAuth())
 
 
 def get_now() -> datetime:

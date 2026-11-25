@@ -81,12 +81,14 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 
 **Verificado al 2026-11-23, sobre `main` después de integrar #13, #14 y #15 (rama `fix/main-post-merge`):** `dart format` sin cambios, `flutter analyze` sin observaciones, 309 tests de Flutter, 221 del backend más 4 contra los emuladores (`emulators:exec`), 29 de reglas, `ruff`, `export_app_content.py --check` y `seed_firestore.py --dry-run` en verde. El merge no rompió nada. `test_concurrent_events_of_one_user_add_up` pasó esta vez. **Sin probar:** la API desplegada, `dev` recargado, la imagen de Docker e iOS.
 
+**Verificado al 2026-11-24, rama `feature/auth-cuentas` (cuentas, ADR-0026):** `dart format` sin cambios, `flutter analyze` sin observaciones, 366 tests de Flutter, 286 del backend más 7 contra los emuladores, 34 de reglas y `ruff` en verde. `test_concurrent_events_of_one_user_add_up` falló una de dos veces. Recorrido en el AVD contra el Emulator Suite (TRAZABILIDAD §8.8). **Sin probar:** Google real en un teléfono.
+
 ### Por sprint
 
 | Sprint | Hecho | Falta |
 |---|---|---|
 | **1** | 🟡 F0.2 completa: tokens en `core/theme/`, Plus Jakarta Sans, íconos, componentes, formulario e insignias, y `DesignSystemScreen` en `/sistema-de-diseno` · F0.1: fuera `windows/`, `linux/`, `macos/`; orientación vertical · FastAPI con `/healthz`, `pytest` y `ruff` (rama de cimientos) | CI, `CODEOWNERS`, flavors · construir la imagen de Docker |
-| **2** | 🟡 F0.5: navegación completa, sin pantallas en blanco · Bienvenida y entrada como invitado local · F0.3 en la rama de cimientos: Firebase Auth (invitado anónimo, cuenta escolar por correo y cerrar sesión), `ApiClient` y textos del sistema en español | F0.3: alias, registro y consentimiento (D3), Google |
+| **2** | 🟡 F0.5: navegación completa, sin pantallas en blanco · Bienvenida y entrada como invitado local · F0.3 en la rama de cimientos: Firebase Auth (invitado anónimo, cuenta escolar por correo y cerrar sesión), `ApiClient` y textos del sistema en español | ~~F0.3: alias, registro y Google~~ en `feature/auth-cuentas` (2026-11-24, ADR-0026; D3 descartada); falta el recorrido manual |
 | **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F1.4: motor de lecciones con pasos, preguntas y cierre que suma Gotas XP · F2.3: Perfil · sectores y juegos desde Firestore con respaldo empaquetado (rama de cimientos, ADR-0021) · lecciones sembradas desde el periódico, en `assets/content/` y en Firestore (rama de lecciones, ADR-0019) | Revisión docente de las lecciones · recargar `dev` |
 | **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector · F2.1 y F2.2: trivia y lección emiten eventos reales · `POST /events` real con el motor en el backend y la cola sin conexión (rama de cimientos, ADR-0022) | Confirmar Mapbox en un Android de gama básica · desplegar la API y probar contra `dev` |
 | **5** | 🟡 F2.4: trivia jugable con retroalimentación y resultado · Eco-Datos editorial (sin proveedor, D5) | Proveedor de calidad del agua · mediciones reales |
@@ -124,6 +126,7 @@ Lo inmediato está en el sprint de estabilización, arriba. Cuando se apruebe la
 - **Contenido:** después de tocar `firebase/seeds/`, correr `python backend/scripts/export_app_content.py`. Los textos de nivel 1 de `firebase/seeds/app/` esperan revisión docente (plan §2.2).
 - **Pendiente de un asset:** `img_welcome_rio.webp` sale de una captura a 1x; conviene exportarla de Figma a 3x.
 - **Rama `feature/sprint-estabilizacion-cimientos`:** la app suma `firebase_auth`, `http` y `flutter_localizations` (y `fake_cloud_firestore` en las pruebas); el backend, `fastapi`, `firebase-admin`, `pydantic-settings` y `cloudinary`. Con `--dart-define=API_BASE_URL=...` y Firebase configurado, la app entra en el modo servidor; sin eso sigue el modo local de siempre (ADR-0020).
+- **Rama `feature/auth-cuentas` ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)):** la app suma `google_sign_in` 7.2 y lee `GOOGLE_SERVER_CLIENT_ID` (opcional) de `.env`: después de agregarlo, `build_runner`. La pantalla de cuenta pasó de `/bienvenida/cuenta-escolar` a `/bienvenida/cuenta`. En el backend no hay dependencias nuevas; la lista de palabras bloqueadas del alias está en `backend/app/data/blocked_words.txt`. Para asignar un rol hace falta un primer `admin`: su claim se pone a mano con el Admin SDK (por ejemplo, un script con `auth.set_custom_user_claims`), y desde ahí, con `POST /admin/users/{uid}/role`.
 - **Rama `feature/reports` ([ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)):** sin dependencias nuevas. `ApiClient` pasó a `apiClientProvider` en `core/core_providers.dart`, compartido por progreso y reportes. Para probarla en un teléfono por USB contra los emuladores: `adb reverse` de los puertos 8000, 8080 y 9099, `--dart-define=API_BASE_URL=http://127.0.0.1:8000` y `--dart-define=FIREBASE_EMULATOR_HOST=127.0.0.2`. Con `127.0.0.1` o `localhost`, el plugin de Firebase en Android lo cambia solo por `10.0.2.2` ("Mapping Auth Emulator host…"), que solo existe en el emulador de Android, y el inicio de sesión falla con `network-request-failed`; `127.0.0.2` también es el propio teléfono y la redirección lo atiende. El backend se arranca con `uvicorn app.main:app --reload`, no con `fastapi dev`, y necesita los sectores sembrados o responde `unknown_sector`.
 
 ---
@@ -261,17 +264,6 @@ el plan manda.
 **Priority:** P1
 **Depends on:** cuenta de Render y recargar `dev`
 
-### Textos de reportes que no distinguen el modo servidor
-
-**What:** En el modo servidor, la tarjeta "Versión de prueba" de la confirmación ("Por ahora tus reportes se guardan solo en tu teléfono") y el aviso de privacidad del formulario ("En esta versión de prueba el reporte se guarda en tu teléfono") son falsos: el reporte va a `POST /reports/new`. Mostrar esos textos solo en el modo local, o cambiarlos.
-
-**Why:** Quien reporta lee que su reporte no salió del teléfono cuando sí llegó al servidor. Con ADR-0026 también cambia "Estoy en un lugar seguro y con una persona adulta" por "Estoy en un lugar seguro"; las dos cosas entran en el PR de cuentas. Visto en el emulador el 2026-11-23 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.7).
-
-**Context:** `features/reports/presentation/` (Cody; los reportes son de Alberto según API_CONTRACTS §7). El ViewModel necesita saber el modo sin importar Firebase (regla 1): por ejemplo, un flag del repositorio de reportes.
-
-**Priority:** P2
-**Depends on:** nada
-
 ### Moderación de reportes
 
 **What:** `PATCH /admin/reports/{id}` para que un admin o docente cambie el estado (`in_review`, `approved`, `resolved`, `rejected`), con `moderatedBy` y `moderatedAt`, y emitir `report_approved` al aprobar.
@@ -336,7 +328,7 @@ el plan manda.
 
 **What:** Que `test_concurrent_events_of_one_user_add_up` (`backend/tests/test_emulator.py`) pase siempre, o explicar por qué no puede.
 
-**Why:** El 2026-11-22 falló una de dos veces, también corrido solo y sin los cambios de reportes: `ValueError: Failed to commit transaction in 5 attempts`. Una prueba que falla al azar deja de creerse, y esta es la que cuida que dos eventos simultáneos no se pisen.
+**Why:** El 2026-11-22 falló una de dos veces, también corrido solo y sin los cambios de reportes: `ValueError: Failed to commit transaction in 5 attempts`. Volvió a fallar una de dos veces el 2026-11-24, en la rama de cuentas. Una prueba que falla al azar deja de creerse, y esta es la que cuida que dos eventos simultáneos no se pisen.
 
 **Context:** Varios eventos del mismo usuario en paralelo compiten por `progress/{uid}` en una transacción. El cliente de Python reintenta 5 veces por defecto; con muchos hilos contra el emulador, puede no alcanzar. Opciones: subir `max_attempts` en `FirestoreProgressStore.submit`, o bajar la concurrencia de la prueba a lo que la app hace de verdad (la cola envía de a uno).
 
@@ -518,17 +510,53 @@ el plan manda.
 
 ## Privacidad y cumplimiento
 
-### Cuentas: registro con correo y Google, CRUD y acceso con cuenta (ADR-0026)
+### Recorrido de las cuentas en un teléfono con Google
 
-**What:** Registro con correo y contraseña (verificación y "Olvidé mi contraseña") y con Google; `POST/PATCH/DELETE /me` con alias regulado; "Eliminar mi cuenta" que borra todo; roles `user`/`moderator`/`admin` con `POST /admin/users/{uid}/role`; invitado solo para lo informativo (403 `account_required` en `POST /events` y `POST /reports/new`), y reportar con el correo verificado. Ocultar el ranking de muestra (D12).
+**What:** Con la SHA-1 registrada, hacer el recorrido del plan de ADR-0026 en un teléfono físico contra `dev`, con una cuenta de Google real. El del AVD contra el Emulator Suite ya se hizo el 2026-11-24 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.8), salvo Google.
 
-**Why:** Reemplaza a D3, descartada. Sin esto nadie puede crear su cuenta: hoy solo existen las creadas a mano en la consola.
+**Why:** El AVD no tiene una cuenta de Google y el emulador de Auth no prueba el Google real: "Continuar con Google" solo se probó con dobles y cancelando la ventana. Tampoco se vio el correo real de verificación ni el de restablecimiento.
 
-**Context:** Plan aprobado el 2026-11-23 (PR 2, rama `feature/auth-cuentas`). `SessionRepository` ya tiene `signInAsGuest`, `signInWithEmail` y `signOut`. Google ya está activo en `dev` con la SHA-1 de Alberto, y `GOOGLE_SERVER_CLIENT_ID` va en `.env` (`client_type: 3` de `google-services.json`). Registrarse desde un invitado vincula la credencial (`linkWithCredential`).
+**Context:** Rama `feature/auth-cuentas`. Antes, en la consola de `dev`: revisar en español las plantillas de verificación y de restablecimiento (Authentication → Plantillas), confirmar el proveedor Google y la SHA-1 de cada keystore de debug, y poner `GOOGLE_SERVER_CLIENT_ID` en `.env` (después, `build_runner`). En iOS, `google_sign_in` además necesita el `REVERSED_CLIENT_ID` como esquema de URL en `Info.plist` (y `GoogleService-Info.plist`); sin eso, "Continuar con Google" falla, y no hay Mac para probarlo. Anotar el resultado en [TRAZABILIDAD](TRAZABILIDAD.md) §8, como en §8.7.
 
-**Effort:** L
+**Effort:** M
 **Priority:** P0
-**Depends on:** este PR de documentos
+**Depends on:** la regla de `users/{uid}` desplegada en `dev` (para el teléfono) y la API alcanzable (Render o `adb reverse`)
+
+### Pedir el resumen de progreso al vincular un invitado
+
+**What:** Que `POST /progress/refresh` se pida al convertir un invitado en cuenta, sin esperar a volver a entrar.
+
+**Why:** En el recorrido del 2026-11-24 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.8), la cuenta recién vinculada no pidió el resumen: el `uid` no cambia, así que `playerProgressProvider` no vuelve a escuchar, y `ApiProgressEventRepository._open` ya había saltado el resumen por ser invitado. Las misiones del día y de la semana no cambian de vigencia hasta el próximo arranque o la próxima entrada.
+
+**Context:** `core/core_providers.dart` (`playerProgressProvider` escucha solo el `uid`) y `core/data/progress/api_progress_event_repository.dart`. Basta con que el progreso dependa también de `isGuest`.
+
+**Effort:** S
+**Priority:** P3
+**Depends on:** nada
+
+### Borrar del teléfono lo que deja una cuenta eliminada
+
+**What:** Al eliminar la cuenta, vaciar también su cola de eventos (`EventQueue`) y sus reportes "Por enviar" (`LocalReportRepository`) en el teléfono.
+
+**Why:** `DELETE /me` borra todo en el servidor, pero lo que esperaba conexión queda en `SharedPreferences` con ese `uid`. Nunca se envía (la cuenta ya no existe), aunque sigue ocupando lugar en el teléfono.
+
+**Context:** `DeleteAccountUseCase` (`core/domain/usecases/account_usecases.dart`) hoy borra en el servidor y cierra la sesión. Los eventos son de `core/` (un método nuevo en `ProgressEventRepository`); los reportes, de `features/reports` (Cody), así que hace falta un contrato en `core/` o que la feature escuche la eliminación.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** nada
+
+### Invitados anónimos huérfanos en Firebase Auth
+
+**What:** Decidir qué hacer con los usuarios anónimos que quedan en Auth cuando un invitado entra con una cuenta de correo existente, o con una de Google que ya existía.
+
+**Why:** Vincular solo sirve al crear la cuenta; al entrar en una existente, el anónimo queda sin uso. No tiene datos (ADR-0026: un invitado no guarda nada), pero se acumulan.
+
+**Context:** `FirebaseSessionRepository._linkOrSignIn` y `signInWithEmail`. Opciones: borrar el anónimo antes de entrar (si la entrada falla, la persona queda sin sesión) o activar la limpieza automática de usuarios anónimos de Identity Platform, si el plan Spark la permite.
+
+**Effort:** S
+**Priority:** P3
+**Depends on:** nada
 
 ### Gotas XP por actividad informativa (ADR-0027)
 
@@ -571,6 +599,40 @@ el plan manda.
 ## Completed
 
 _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregando la fecha y el commit o PR que lo cerró._
+
+### Cuentas: registro con correo y Google, CRUD y acceso con cuenta (ADR-0026)
+
+**What:** Registro con correo y contraseña (verificación y "Olvidé mi contraseña") y con Google; `POST/PATCH/DELETE /me` con alias regulado; "Eliminar mi cuenta" que borra todo; roles `user`/`moderator`/`admin` con `POST /admin/users/{uid}/role`; invitado solo para lo informativo (403 `account_required` en `POST /events` y `POST /reports/new`), y reportar con el correo verificado. Ocultar el ranking de muestra (D12).
+
+**Why:** Reemplaza a D3, descartada. Sin esto nadie puede crear su cuenta: hoy solo existen las creadas a mano en la consola.
+
+**Context:** Plan aprobado el 2026-11-23 (PR 2, rama `feature/auth-cuentas`). `SessionRepository` ya tiene `signInAsGuest`, `signInWithEmail` y `signOut`. Google ya está activo en `dev` con la SHA-1 de Alberto, y `GOOGLE_SERVER_CLIENT_ID` va en `.env` (`client_type: 3` de `google-services.json`). Registrarse desde un invitado vincula la credencial (`linkWithCredential`).
+
+**Effort:** L
+**Priority:** P0
+**Depends on:** este PR de documentos
+
+**Cerrado:** 2026-11-24, rama `feature/auth-cuentas`, sin integrar.
+- **App:** `SessionRepository` con `registerWithEmail`, `signInWithGoogle` (`GoogleSignInSource` con `google_sign_in` 7.2), `sendPasswordReset`, `sendEmailVerification`, `refreshUser` y `watchUser`; desde un invitado se vincula. `AccountRepository` en `core/` (`users/{uid}` y `/me`). Bienvenida con cuatro caminos, "Entrar / Crear cuenta" en `/bienvenida/cuenta`, Perfil con alias, verificación, contraseña y "Eliminar mi cuenta" con dos confirmaciones, `AccountGate` en reportes (con el correo verificado), Jugar, Misiones e Insignias. Un invitado no envía eventos (`EventStatus.notCounted`). El ranking sale de Perfil.
+- **Backend:** `POST/PATCH/DELETE /me`, `POST /admin/users/{uid}/role`, alias regulado (`services/alias.py` y `app/data/blocked_words.txt`), rol por defecto `user`, y 403 `account_required` y `email_not_verified` donde corresponde.
+- **Reglas:** `users/{uid}`: solo su dueño lo lee y nadie lo escribe (5 pruebas).
+- **Pruebas:** 366 de Flutter, 286 del backend más 7 contra los emuladores y 34 de reglas.
+- **Desviaciones:** TRAZABILIDAD §7, filas 41 a 47.
+- **Recorrido en el AVD (2026-11-24):** TRAZABILIDAD §8.8; encontró que eliminar la cuenta volvía a crear el perfil, ya corregido.
+- **Falta:** Google real en un teléfono (ítem "Recorrido de las cuentas en un teléfono con Google").
+
+### Textos de reportes que no distinguen el modo servidor
+
+**What:** En el modo servidor, la tarjeta "Versión de prueba" de la confirmación ("Por ahora tus reportes se guardan solo en tu teléfono") y el aviso de privacidad del formulario ("En esta versión de prueba el reporte se guarda en tu teléfono") son falsos: el reporte va a `POST /reports/new`. Mostrar esos textos solo en el modo local, o cambiarlos.
+
+**Why:** Quien reporta lee que su reporte no salió del teléfono cuando sí llegó al servidor. Con ADR-0026 también cambia "Estoy en un lugar seguro y con una persona adulta" por "Estoy en un lugar seguro"; las dos cosas entran en el PR de cuentas. Visto en el emulador el 2026-11-23 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.7).
+
+**Context:** `features/reports/presentation/` (Cody; los reportes son de Alberto según API_CONTRACTS §7). El ViewModel necesita saber el modo sin importar Firebase (regla 1): por ejemplo, un flag del repositorio de reportes.
+
+**Priority:** P2
+**Depends on:** nada
+
+**Cerrado:** 2026-11-24, rama `feature/auth-cuentas`. La confirmación y el detalle muestran "Qué pasa con tu reporte" en el modo servidor y "Versión sin servidor" en el local, y el aviso de privacidad del formulario también cambia según el modo (`serverProgressProvider`, de `core/`). La casilla dice "Estoy en un lugar seguro" y donde decía "un docente" ahora dice "la moderación".
 
 ### `POST /reports`: enviar los reportes al backend
 

@@ -1,44 +1,123 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/core_providers.dart';
+import '../../../../core/domain/repositories/session_repository.dart';
+import '../../../../core/domain/usecases/session_usecases.dart';
 import '../../../../core/error/failure.dart';
 import '../../auth_providers.dart';
 
-/// Estado del ingreso con cuenta escolar.
-final class LoginState {
-  const LoginState({this.submitting = false, this.error});
+/// Entrar con una cuenta que ya existe o crear una nueva.
+enum AccountMode { signIn, register }
 
+/// Estado de la pantalla de cuenta (ADR-0026).
+final class LoginState {
+  const LoginState({
+    this.mode = AccountMode.signIn,
+    this.submitting = false,
+    this.error,
+    this.resetSent = false,
+  });
+
+  final AccountMode mode;
   final bool submitting;
 
-  /// Por qué no se pudo entrar; `null` si no hubo error.
+  /// Por qué no se pudo entrar o registrar; `null` si no hubo error.
   final Failure? error;
+
+  /// Ya se envió el correo de "Olvidé mi contraseña".
+  final bool resetSent;
+
+  /// El mismo modo con un resultado nuevo: lo que no se pasa vuelve a su
+  /// valor inicial (sin enviar, sin error).
+  LoginState next({
+    bool submitting = false,
+    Failure? error,
+    bool resetSent = false,
+  }) => LoginState(
+    mode: mode,
+    submitting: submitting,
+    error: error,
+    resetSent: resetSent,
+  );
 }
 
-/// ViewModel del ingreso con cuenta escolar (correo y contraseña que crea un
-/// admin; ADR-0020).
+/// ViewModel de "Entrar / Crear cuenta": correo y contraseña, Google y
+/// "Olvidé mi contraseña". Desde un invitado, registrarse vincula su sesión.
 class LoginViewModel extends Notifier<LoginState> {
-  @override
-  LoginState build() => const LoginState();
+  LoginViewModel(this.initialMode);
 
-  /// Devuelve `true` si entró.
-  Future<bool> submit({required String email, required String password}) async {
-    if (state.submitting) return false;
-    state = const LoginState(submitting: true);
-    try {
-      await ref.read(signInWithEmailUseCaseProvider)(
-        email: email,
-        password: password,
+  /// Con qué pestaña se abre: "Crear cuenta" llega con `?modo=crear`.
+  final AccountMode initialMode;
+
+  @override
+  LoginState build() => LoginState(mode: initialMode);
+
+  /// Lo que pide Firebase Auth, para la ayuda del campo.
+  static const minPasswordLength = RegisterWithEmailUseCase.minPasswordLength;
+
+  bool get googleAvailable =>
+      ref.read(signInWithGoogleUseCaseProvider).isAvailable;
+
+  /// Quien llega desde "Necesitas una cuenta" ya tiene una sesión de
+  /// invitado: el botón de volver lleva a Inicio, no a la Bienvenida.
+  bool get hasGuestSession =>
+      ref.read(sessionRepositoryProvider).status == SessionStatus.signedIn;
+
+  void setMode(AccountMode mode) {
+    if (state.submitting || state.mode == mode) return;
+    state = LoginState(mode: mode);
+  }
+
+  /// Entra o crea la cuenta, según el modo. Devuelve `true` si entró.
+  Future<bool> submit({required String email, required String password}) =>
+      _enter(
+        () => state.mode == AccountMode.register
+            ? ref.read(registerWithEmailUseCaseProvider)(
+                email: email,
+                password: password,
+              )
+            : ref.read(signInWithEmailUseCaseProvider)(
+                email: email,
+                password: password,
+              ),
       );
-      await ref.read(completeWelcomeUseCaseProvider)();
-      state = const LoginState();
-      return true;
+
+  /// Devuelve `true` si entró. Cerrar la ventana de Google no es un error.
+  Future<bool> google() =>
+      _enter(() => ref.read(signInWithGoogleUseCaseProvider)());
+
+  /// "Olvidé mi contraseña" con el correo escrito.
+  Future<void> resetPassword(String email) async {
+    if (state.submitting) return;
+    state = state.next(submitting: true);
+    try {
+      await ref.read(sendPasswordResetUseCaseProvider)(email: email);
+      if (ref.mounted) state = state.next(resetSent: true);
     } on Failure catch (failure) {
-      state = LoginState(error: failure);
+      if (ref.mounted) state = state.next(error: failure);
+    }
+  }
+
+  Future<bool> _enter(Future<Object?> Function() action) async {
+    if (state.submitting) return false;
+    state = state.next(submitting: true);
+    // Se lee antes: al entrar, el router puede cerrar esta pantalla (y este
+    // ViewModel) antes de que termine.
+    final completeWelcome = ref.read(completeWelcomeUseCaseProvider);
+    try {
+      await action();
+      await completeWelcome();
+      if (ref.mounted) state = state.next();
+      return true;
+    } on CancelledFailure {
+      if (ref.mounted) state = state.next();
+      return false;
+    } on Failure catch (failure) {
+      if (ref.mounted) state = state.next(error: failure);
       return false;
     }
   }
 }
 
-final loginViewModelProvider = NotifierProvider<LoginViewModel, LoginState>(
-  LoginViewModel.new,
-);
+final loginViewModelProvider = NotifierProvider.autoDispose
+    .family<LoginViewModel, LoginState, AccountMode>(LoginViewModel.new);

@@ -52,15 +52,16 @@ void main() {
     );
   });
 
-  testWidgets('entrar por "Ya tengo cuenta escolar" lleva a Inicio', (
+  testWidgets('en el modo local, "Ya tengo cuenta" explica y deja explorar', (
     tester,
   ) async {
     final app = await pumpGuardianesApp(tester);
     expect(app.read(sessionRepositoryProvider).hasSeenWelcome, isFalse);
+    expect(find.text('Continuar con Google'), findsNothing);
 
-    await scrollAndTap(tester, find.text('Ya tengo cuenta escolar'));
-    expect(find.text('Las cuentas escolares llegan pronto'), findsOneWidget);
-    await tester.tap(find.text('Entrar como invitado →'));
+    await scrollAndTap(tester, find.text('Ya tengo cuenta'));
+    expect(find.text('Esta versión no tiene cuentas'), findsOneWidget);
+    await tester.tap(find.text('Explorar sin cuenta →'));
     await tester.pumpAndSettle();
 
     expect(app.location, AppRoutes.home);

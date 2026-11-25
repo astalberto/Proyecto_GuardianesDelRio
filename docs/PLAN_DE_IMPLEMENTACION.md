@@ -132,7 +132,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 | Sprint | Fechas | Qué cierra |
 |---|---|---|
 | Estabilización | 19 nov – 2 dic | `main` coherente (#16), el giro de producto en los documentos (ADR-0026 y ADR-0027), CI mínimo, recargar `dev` y desplegar las reglas |
-| Cuentas | 3 – 16 dic | Registro con correo y Google, CRUD de la cuenta, acceso con cuenta (ADR-0026), API en Render, recorrido en un teléfono físico. Josué: propuesta y ADR de D11 |
+| Cuentas | 3 – 16 dic | Registro con correo y Google, CRUD de la cuenta, acceso con cuenta (ADR-0026), API en Render, recorrido en un teléfono físico. Josué: propuesta y ADR de D11. *(2026-11-24: el código de las cuentas está en `feature/auth-cuentas`, con sus pruebas; faltan integrarlo, el recorrido en el AVD y en un teléfono, y la API en Render.)* |
 | Cierre del MVP | 17 – 31 dic | Gotas XP por actividad informativa (ADR-0027), moderación de reportes, foto en reportes, capa de reportes aprobados en el mapa, prueba en un Android de gama básica |
 
 **Tabla original (referencia):**

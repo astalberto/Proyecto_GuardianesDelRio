@@ -33,6 +33,10 @@ abstract final class AppConfig {
   /// vacío mientras no haya mapa.
   static String get mapboxToken => (Env.mapboxToken ?? '').trim();
 
+  /// ID de cliente web para Google Sign-In; vacío si no está en `.env`.
+  static String get googleServerClientId =>
+      (Env.googleServerClientId ?? '').trim();
+
   /// Un token público tiene tres partes: `pk.<carga>.<firma>`. Sirve para avisar
   /// de un `.env` mal copiado, porque Mapbox lo rechaza sin decir por qué y la
   /// app solo muestra el mapa esquemático.

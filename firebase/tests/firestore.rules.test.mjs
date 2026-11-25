@@ -7,7 +7,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { collection, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore';
 
 const PROJECT_ID = 'demo-guardianes-rules';
 let env;
@@ -41,6 +41,7 @@ beforeEach(async () => {
     for (const { collection, id, data } of EDITORIAL) {
       await setDoc(doc(ctx.firestore(), `${collection}/${id}`), data);
     }
+    await setDoc(doc(ctx.firestore(), 'users/kid-1'), { alias: 'Nube', role: 'user', provider: 'password' });
     await setDoc(doc(ctx.firestore(), 'progress/kid-1'), { totalPoints: 35 });
     await setDoc(doc(ctx.firestore(), 'progress_events/kid-1_leccion-a_lesson_completed'), {
       uid: 'kid-1',
@@ -88,6 +89,43 @@ for (const { collection, id } of EDITORIAL) {
     });
   });
 }
+
+// Perfil (ADR-0026): solo su dueño lo lee; lo escribe solo el backend (POST/PATCH/DELETE /me).
+describe('users', () => {
+  test('un usuario lee su propio perfil', async () => {
+    const db = env.authenticatedContext('kid-1').firestore();
+    await assertSucceeds(getDoc(doc(db, 'users/kid-1')));
+  });
+
+  test('nadie lee el perfil de otro, ni un admin', async () => {
+    const kid = env.authenticatedContext('kid-2').firestore();
+    const admin = env.authenticatedContext('admin-1', { role: 'admin' }).firestore();
+    for (const db of [kid, admin]) {
+      await assertFails(getDoc(doc(db, 'users/kid-1')));
+    }
+  });
+
+  test('no se listan los perfiles', async () => {
+    const db = env.authenticatedContext('kid-1').firestore();
+    await assertFails(getDocs(collection(db, 'users')));
+  });
+
+  test('sin sesión no se lee ningún perfil', async () => {
+    const db = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(db, 'users/kid-1')));
+  });
+
+  test('nadie escribe perfiles desde la app: ni el alias, ni el rol, ni el dueño', async () => {
+    const kid = env.authenticatedContext('kid-1').firestore();
+    const admin = env.authenticatedContext('admin-1', { role: 'admin' }).firestore();
+    for (const db of [kid, admin]) {
+      await assertFails(setDoc(doc(db, 'users/kid-1'), { alias: 'Otro' }, { merge: true }));
+      await assertFails(setDoc(doc(db, 'users/kid-1'), { role: 'admin' }, { merge: true }));
+      await assertFails(setDoc(doc(db, 'users/kid-9'), { alias: 'Nuevo', role: 'user' }));
+    }
+    await assertFails(deleteDoc(doc(kid, 'users/kid-1')));
+  });
+});
 
 // Progreso de Gotas XP (ADR-0022): lo escribe solo el backend con el Admin SDK.
 describe('progress', () => {

@@ -22,7 +22,7 @@ final class NewReportState {
   final String? sectorId;
   final String description;
 
-  /// "Estoy en un lugar seguro y con una persona adulta" (estándar §10).
+  /// "Estoy en un lugar seguro" (estándar §10 y E-02).
   final bool safetyConfirmed;
   final bool submitting;
 

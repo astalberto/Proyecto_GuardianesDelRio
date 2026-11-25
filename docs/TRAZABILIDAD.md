@@ -3,6 +3,7 @@
 > Une cada requerimiento con su historia, su diseño, su código y sus pruebas: qué está hecho, dónde y cómo se verificó. Complementa a [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) (cuándo), [Reparto.md](Reparto.md) (quién), [requerimientos_app_guardianes_del_rio.md](requerimientos_app_guardianes_del_rio.md) (qué) y [TODOS.md](TODOS.md) (qué quedó pendiente y por qué).
 >
 > **Cuándo se actualiza:** al cerrar cada trabajo (Definición de Hecho, [CONTRIBUTING.md](../CONTRIBUTING.md) §9) y al cerrar cada sprint (plan §9).
+> **2026-11-24 · rama `feature/auth-cuentas` (PR 2 del plan de ADR-0026, sin integrar):** cuentas propias. Registro con correo (verificación y "Olvidé mi contraseña") y con Google, que vinculan al invitado; `POST/PATCH/DELETE /me` con alias regulado y borrado en cascada; `POST /admin/users/{uid}/role` con los roles `user`, `moderator` y `admin`; la regla de `users/{uid}`; un invitado solo lee (403 `account_required` en `POST /events`, `POST /progress/refresh`, `POST /reports/new` y la firma de fotos) y reportar exige el correo verificado (403 `email_not_verified`); el ranking de muestra sale de Perfil (D12). Verificado: 366 pruebas de Flutter, 286 del backend más 7 contra los emuladores y 34 de reglas, con `flutter analyze` y `ruff` sin observaciones. Recorrido en el AVD contra el Emulator Suite el 2026-11-24 (§8.8), que encontró y corrigió un perfil que se volvía a crear después de eliminar la cuenta. **Falta** Google real en un teléfono.
 > **2026-11-23 · rama `docs/giro-publico-y-cuentas`:** giro de producto ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)): plataforma de reportes para jóvenes y público general, con cuentas propias y Google; D3 descartada, D10 = MVP al 31 de diciembre de 2026 y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)). Solo documentos: el código llega con el PR de cuentas.
 > **Última actualización:** 2026-11-23 · rama `fix/main-post-merge`, sobre `main` con #13, #14 y #15 integrados. El ADR de reportes pasó a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md) (había dos ADR-0024). Verificado: 309 pruebas de Flutter, 221 del backend más 4 contra los emuladores y 29 de reglas, y el recorrido de reportes en el emulador de Android (§8.7). Sin cuenta ni backend, la app sigue funcionando como el MVP local: contenido empaquetado, progreso simulado y reportes en el teléfono ([ADR-0015](adr/0015-mvp-local-con-contenido-empaquetado.md), [ADR-0016](adr/0016-cierre-del-mvp-local.md)). Con API y Firebase entra en el modo servidor: sesión con Firebase Auth, contenido de Firestore, `POST /events` con cola sin conexión y reportes con `POST /reports/new` ([ADR-0020](adr/0020-sesion-con-firebase-auth-y-modos-local-y-servidor.md) a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)).
 > **2026-11-22 · rama `feature/reports`:** en el modo servidor los reportes van al backend con `POST /reports/new`, se guardan como "Por enviar" si no hay conexión y "Mis reportes" los sigue desde Firestore ([ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)). Verificado: 247 pruebas de Flutter, 187 del backend más 4 contra el emulador y 23 de reglas; sin recorrido manual en el teléfono todavía.
@@ -16,7 +17,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 
 | Requerimiento | Historias (dueño) | Diseño | Estado |
 |---|---|---|---|
-| RF-01 Onboarding y cuenta | F0.3 (Cody + Alberto) | Estándar §9 Onboarding y E-02 · [SECURITY.md](architecture/SECURITY.md) · ADR-0020 · ADR-0026 | 🟡 Invitado con Firebase Auth (anónimo), ingreso por correo con cuentas creadas en la consola y cierre de sesión en Perfil; en el modo local, invitado local. Faltan (ADR-0026): registro con correo y Google, CRUD de la cuenta, alias regulado y acceso con cuenta |
+| RF-01 Onboarding y cuenta | F0.3 (Cody + Alberto) | Estándar §9 Onboarding y E-02 · [SECURITY.md](architecture/SECURITY.md) · ADR-0020 · ADR-0026 | 🟡 Bienvenida con cuatro caminos (crear cuenta, Google, ya tengo cuenta, explorar sin cuenta); registro con correo con verificación y "Olvidé mi contraseña"; Google; registrarse desde un invitado vincula su sesión; alias regulado por la API; Perfil con alias, verificación, cambio de contraseña y "Eliminar mi cuenta"; acceso con cuenta para reportar, jugar, misiones e insignias. En el modo local, sin cuentas. Falta el recorrido en el AVD y en un teléfono con Google real |
 | RF-02 Pantalla de inicio | F0.5 (Josué) · F1.1 (Cody) · F3.4 (Cody + Josué) | Estándar §9 Dashboard | ✅ Dashboard con avance, río destacado, mapa, reto diario con "Ir a jugar", accesos rápidos y reporte (datos locales) |
 | RF-03 Contenido educativo por río y sector | F1.1, F1.3 (Cody) · F1.4 (Josué) | [DATA_MODEL](architecture/DATA_MODEL.md) · plan §2.2 (dos niveles) · ADR-0015 | 🟡 Fichas de río y de sector con pestañas; motor de lecciones completo. Las 3 lecciones salen de `firebase/seeds/lessons/`, citan al periódico en cada paso y esperan revisión docente (ADR-0019). Con Firebase, sectores, juegos y lecciones se leen de Firestore, con lo empaquetado como respaldo (ADR-0021) |
 | RF-04 Mapa interactivo | F1.2 (Cody) | ADR-0005 · Estándar §7.3 | 🟡 Mapbox con trazado real, hitos, filtros y respaldo esquemático, probado en un Pixel 8 y en el emulador (§8.1), con la telemetría apagada en Android. Falta la geolocalización |
@@ -53,7 +54,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 |---|---|---|---|
 | F0.1 Repositorio (Cody) | 🟡 | Firebase `dev` con claves en `.env` (ADR-0013); reglas y seeds en `firebase/`; sin carpetas de escritorio · `backend/`: FastAPI con `GET /healthz`, `Dockerfile` para Render y configuración de `pytest` y `ruff` (`pyproject.toml`) | `firebase/tests/` (`zones`, `sectors`, `games`, `content`) · `backend/tests/test_health.py` · `backend/tests/test_seed_validation.py` · falta CI, `CODEOWNERS`, flavors, construir la imagen de Docker (no se verificó: el daemon estaba apagado) y el despliegue en Render |
 | F0.2 Sistema de diseño (Alberto) | ✅ | `lib/core/theme/` · `lib/core/widgets/` (botones, tarjetas, chips, progreso, filtros, formulario, insignias, estados) · `DesignSystemScreen` | Recorrido de rutas (`app_router_test.dart`) |
-| F0.3 Sesión (Cody + Alberto) | 🟡 | `SessionRepository` en `core/` con `FirebaseSessionRepository` y `LocalSessionRepository` · ruta de carga y redirección en `app_router.dart` · `WelcomeScreen`, `LoginScreen` · cerrar sesión en Perfil (ADR-0020) | `session_usecases_test.dart` · `session_repositories_test.dart` · `session_redirect_test.dart` · `login_test.dart` · `sign_out_test.dart` · `welcome_test.dart` · `app_router_test.dart` · falta registro y consentimiento (D3) |
+| F0.3 Sesión y cuentas (Cody + Alberto) | 🟡 | `SessionRepository` en `core/` con `FirebaseSessionRepository` (correo, Google con `GoogleSignInSource`, vínculo del invitado, verificación) y `LocalSessionRepository` · `AccountRepository` en `core/` con `AccountRepositoryImpl` (`users/{uid}` y `/me`) · `CheckAccountAccessUseCase` y `AccountGate` · ruta de carga y redirección en `app_router.dart` · `WelcomeScreen`, `LoginScreen` (Entrar / Crear cuenta) · Perfil con la cuenta (ADR-0020, ADR-0026) · backend: `routers/me.py`, `routers/admin.py`, `services/accounts.py`, `services/alias.py`, `repositories/firestore_users.py` | `session_usecases_test.dart` · `account_usecases_test.dart` · `session_repositories_test.dart` · `account_repository_impl_test.dart` · `api_client_test.dart` · `session_redirect_test.dart` · `login_test.dart` · `account_gate_test.dart` · `account_test.dart` · `sign_out_test.dart` · `welcome_test.dart` · `backend/tests/test_me_api.py` (POST idempotente, borrado en cascada) · `test_alias.py` · `test_admin_api.py` · `test_auth.py` · `test_emulator_accounts.py` · `firebase/tests/` (`users`) · falta el recorrido manual |
 | F0.4 Contratos (todos) | 🟡 | [API_CONTRACTS.md §2.1](architecture/API_CONTRACTS.md) · `lib/core/domain/` | Tests de cada repositorio · falta la aprobación de los tres |
 | F0.5 Navegación (Josué) | ✅ | `lib/core/navigation/` · `lib/core/widgets/state_views.dart` | `app_router_test.dart` (recorre las 24 rutas) · `state_views_test.dart` |
 
@@ -88,7 +89,7 @@ Implementación: `lib/core/navigation/app_routes.dart` y `app_router.dart`. "Pr�
 |---|---|---|---|---|
 | Carga de la sesión | `/cargando` | Fuera de la barra | core (ADR-0020) | ✅ Solo mientras Firebase restaura la sesión |
 | Bienvenida | `/bienvenida` | Fuera de la barra | auth (Alberto) | ✅ |
-| Ingreso con cuenta escolar | `/bienvenida/cuenta-escolar` | Fuera de la barra | auth (Alberto) | ✅ Solo con Firebase; en el modo local se explica que llegan pronto |
+| Entrar / Crear cuenta | `/bienvenida/cuenta` (`?modo=crear`) | Fuera de la barra | auth (Alberto) | ✅ Solo con Firebase; un invitado también la abre desde "Necesitas una cuenta". En el modo local la Bienvenida explica que no hay cuentas |
 | Inicio (Dashboard) | `/inicio` | Inicio | home | ✅ |
 | Sensores y calidad del agua (Eco-Datos) | `/inicio/calidad-agua` | Inicio | water_quality (Cody) | ✅ Editorial |
 | Explora (Historia y Eco-Datos) | `/inicio/explora` | Inicio | learning (Josué) | ✅ |
@@ -110,7 +111,7 @@ Implementación: `lib/core/navigation/app_routes.dart` y `app_router.dart`. "Pr�
 | Minijuego | `/jugar/minijuego/:activityId` | Jugar | games (Josué) | ✅ 9 juegos (las trivias usan su propia ruta) |
 | Perfil y progreso | `/perfil` | Perfil | profile (Alberto) | ✅ |
 | Premios e insignias | `/perfil/insignias` | Perfil | gamification (Alberto) | ✅ |
-| Ranking ³ | `/perfil/ranking` | Perfil | gamification (Alberto) | ✅ De muestra |
+| Ranking ³ | `/perfil/ranking` | Perfil | gamification (Alberto) | 🟡 De muestra y sin enlace desde Perfil hasta decidir D12 (ADR-0026) |
 | Sistema de diseño | `/sistema-de-diseno` | Fuera de la barra | core (Alberto) | ✅ Herramienta del equipo |
 
 ¹ El §13 no ubica las lecciones (F0.5 sí las pide): viven en Explora, el hub de aprendizaje.
@@ -135,7 +136,7 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 | D7 | Plan §3 | Sin impacto en el código todavía | ⏳ |
 | D10 Duración | Plan §3 y §4 | MVP completo al 31 de diciembre de 2026 | ✅ |
 | D11 Minijuegos | Plan §3 · ADR-0026 | Juegos actuales congelados, detrás de la cuenta | ⏳ Josué |
-| D12 Ranking | Plan §3 · ADR-0026 | Ranking de muestra, que se oculta con el PR de cuentas | ⏳ Solo si hace falta |
+| D12 Ranking | Plan §3 · ADR-0026 | Ranking de muestra sin enlace desde Perfil (rama `feature/auth-cuentas`); la ruta y el código siguen | ⏳ Solo si hace falta |
 | ADR-0002 Riverpod | [adr/](adr/) | `flutter_riverpod` 3.5; ViewModels como `AsyncNotifier`/`StreamNotifier` | ✅ |
 | ADR-0006 Eventos idempotentes | adr/ | `ProgressEvent.buildId`; el backend simulado descarta duplicados | 🟡 Falta `POST /events` |
 | ADR-0011 Reintentos acotados | [adr/0011](adr/0011-reintentos-acotados-en-riverpod.md) | `appRetryPolicy` | Propuesta |
@@ -152,7 +153,7 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 | ADR-0023 Fotos de reportes con firma de Cloudinary | [adr/0023](adr/0023-fotos-de-reportes-con-firma-de-cloudinary.md) | `POST /reports/upload-signature`, apagado por defecto | Propuesta |
 | ADR-0024 Minijuegos jugables y adaptaciones | [adr/0024](adr/0024-minijuegos-jugables-y-adaptaciones.md) | `features/games/domain/entities/*_play.dart` · `play` en `app/game_overlay.json` · página `GDR` en `app/app_games.json` | Propuesta; falta la revisión docente |
 | ADR-0025 Reportes en el servidor, sin conexión y seguidos desde Firestore | [adr/0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md) | `POST /reports/new` · `ApiReportRepository` · regla de `reports` | Propuesta |
-| ADR-0026 Plataforma de reportes para jóvenes, con cuentas propias y Google | [adr/0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md) | Plan §2, CLAUDE.md, SECURITY, API_CONTRACTS, DATA_MODEL, estándar E-02. Código pendiente (PR de cuentas) | Aceptada por el grupo; contratos en propuesta |
+| ADR-0026 Plataforma de reportes para jóvenes, con cuentas propias y Google | [adr/0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md) | Plan §2, CLAUDE.md, SECURITY, API_CONTRACTS, DATA_MODEL, estándar E-02. Código en `feature/auth-cuentas`: sesión y cuenta en `core/`, Bienvenida y cuenta en `auth`, Perfil, `AccountGate`, `/me`, `/admin/users/{uid}/role` y la regla de `users/{uid}` | Aceptada por el grupo; contratos en propuesta hasta aprobar el PR |
 | ADR-0027 Gotas XP por actividad informativa | [adr/0027](adr/0027-gotas-xp-por-actividad-informativa.md) | API_CONTRACTS §3 (`daily_login`, `content_viewed`). Código pendiente | Aceptada por el grupo; esquema en propuesta |
 | ADR-0009 Tótems QR (D1) | [adr/0009](adr/0009-totems-qr.md) | Sin código: el escáner sigue en "Próximamente" | Propuesta |
 
@@ -222,9 +223,16 @@ ADR-0010 queda reservada para D3 (plan §3) y ADR-0014, para la cirugía de los 
 | 35 | El "Saber más" de cada lección es el texto del periódico que cita el paso, de 33 a 95 palabras, y ya no un resumen escrito a mano | Así el periódico no se copia a mano y cada paso tiene su fuente (ADR-0019) | ADR-0019 · DATA_MODEL LessonStep | Propuesta; revisar con docentes si es largo para el nivel 2 |
 | 36 | El `source` de una lección puede citar la portada (`home`) y, en las preguntas, una actividad de juego, además de una sección de sector | Las seis causas de las inundaciones están en la portada, y cuatro preguntas salen del quiz de A5 y del verdadero o falso de C7 | ADR-0019 (Implementación) · DATA_MODEL · `firebase/seeds/README.md` | Propuesta |
 | 37 | El público pasa a jóvenes y público general; sale el enfoque infantil (checklist infantil, contenido en dos niveles, rango de edad, vista docente y familia) | Decisión del grupo | ADR-0026 · plan §2 · estándar E-02 | Aceptada |
-| 38 | Las cuentas las crea cada persona (correo con verificación o Google); se quita la cuenta escolar creada por un admin | Sin enfoque infantil no hay consentimiento del representante (D3 descartada) | ADR-0026 · ADR-0020 · SECURITY §1 | Aceptada; código pendiente |
-| 39 | Un invitado solo lee; reportar, jugar y ganar Gotas XP piden cuenta, y reportar, el correo verificado | Antes un invitado podía reportar (ADR-0025) y sumar puntos | ADR-0026 · API_CONTRACTS §3 y §4 | Aceptada; código pendiente |
-| 40 | Roles `user`, `moderator` y `admin`, en vez de `child`, `teacher`, `parent` y `admin` | Sin enfoque infantil | ADR-0026 · SECURITY §2 | Aceptada; código pendiente |
+| 38 | Las cuentas las crea cada persona (correo con verificación o Google); se quita la cuenta escolar creada por un admin | Sin enfoque infantil no hay consentimiento del representante (D3 descartada) | ADR-0026 · ADR-0020 · SECURITY §1 | Aceptada; código en `feature/auth-cuentas` |
+| 39 | Un invitado solo lee; reportar, jugar y ganar Gotas XP piden cuenta, y reportar, el correo verificado | Antes un invitado podía reportar (ADR-0025) y sumar puntos | ADR-0026 · API_CONTRACTS §3 y §4 | Aceptada; código en `feature/auth-cuentas` |
+| 40 | Roles `user`, `moderator` y `admin`, en vez de `child`, `teacher`, `parent` y `admin` | Sin enfoque infantil | ADR-0026 · SECURITY §2 | Aceptada; código en `feature/auth-cuentas` |
+| 41 | `AccountRepository` y sus use cases viven en `core/`, no en `features/profile/` como decía el plan | Los usan la Bienvenida (al registrarse), Inicio (el alias) y Perfil, y una feature no importa a otra (regla 4) | API_CONTRACTS §2.1 · `core/README.md` | Propuesta |
+| 42 | El alias inicial lo propone el servidor en `POST /me` (fauna de Loja y cuatro cifras, como `Colibrí 4821`), no la app | Así la regla del alias vive en un solo lugar (regla 8) y la app no envía nada | API_CONTRACTS §4 · `backend/app/services/alias.py` | Propuesta |
+| 43 | "Eliminar mi cuenta" está en `AccountRepository.deleteAccount` (`DELETE /me`) y luego cierra la sesión; `SessionRepository` no tiene `deleteAccount`. Suma `watchUser`, `refreshUser` y `supportsGoogleSignIn` | El borrado lo hace la API con el Admin SDK, sin pedir que la persona vuelva a entrar; la app solo necesita saber cuándo cambia la verificación | API_CONTRACTS §2.1 | Propuesta |
+| 44 | El correo verificado solo se pide para reportar; jugar, misiones e insignias piden una cuenta | Es lo que exige el backend (ADR-0026, decisión 4): `POST /events` acepta una cuenta sin verificar | ADR-0026 · `core/navigation/app_router.dart` | Propuesta |
+| 45 | En el modo local no se pide cuenta para nada | No hay cuentas sin Firebase y el progreso se queda en el teléfono (ADR-0015) | `CheckAccountAccessUseCase` | Propuesta |
+| 46 | Un invitado en el modo servidor recibe `EventStatus.notCounted`: la app no guarda ni envía su evento, y `POST /progress/refresh` también le responde 403 | Sin cuenta no hay progreso, y la cola no debe reintentar un 403 para siempre | API_CONTRACTS §3 y §4 | Propuesta |
+| 47 | Entrar con correo desde un invitado, o con una cuenta de Google que ya existía, deja huérfano al usuario anónimo en Auth | Vincular solo sirve al crear la cuenta; el invitado no tiene datos | TODOS.md | Temporal |
 
 ---
 
@@ -360,3 +368,26 @@ AVD `Pixel_7`, sobre `main` con #13, #14 y #15 (rama `fix/main-post-merge`). Emu
 | Seguimiento | Se cambió `status` a `in_review` en el emulador y "Mis reportes" mostró "En revisión" sin recargar | ✅ |
 
 **Observado:** en el modo servidor, la tarjeta "Versión de prueba" de la confirmación y el aviso de privacidad del formulario todavía dicen que el reporte se guarda solo en el teléfono (TODOS). **Sin probar:** contra `dev` (falta recargarlo y desplegar la regla de `reports`) y en un teléfono físico.
+
+### 8.8 Cuentas en el modo servidor, en el emulador de Android (2026-11-24)
+
+AVD `Pixel_7`, rama `feature/auth-cuentas`. Emulator Suite (`auth`, `firestore`) con `--project guardianes-del-rio-dev`, sembrado con `seed_firestore.py --emulator`, y la API local con `uvicorn` apuntando a los emuladores. App con `--dart-define=API_BASE_URL=http://10.0.2.2:8000 --dart-define=FIREBASE_EMULATOR_HOST=10.0.2.2`. Se manejó con `adb` (capturas y `uiautomator`).
+
+| Paso | Qué se vio | Resultado |
+|---|---|---|
+| 1. Bienvenida | Los cuatro caminos: "Crear cuenta", "Continuar con Google", "Ya tengo cuenta" y "Explorar sin cuenta" | ✅ |
+| 1. Invitado | Entra a Inicio con 0 Gotas XP; la API no recibe ninguna llamada (ni `POST /events` ni `POST /progress/refresh`) | ✅ |
+| 2. Invitado en Jugar y en "Generar reporte" | "Necesitas una cuenta" con el motivo de cada sección y los tres botones | ✅ |
+| 3. Crear cuenta desde el aviso | `nube@ejemplo.com`: el `uid` del invitado se conserva y el proveedor pasa a `password`; `POST /me` 201 con el alias "Pava de Monte 2062"; `users/{uid}` = `{alias, role: user, provider, createdAt}`, sin correo; Inicio saluda con el alias | ✅ |
+| 4. Reportar sin verificar | "Verifica tu correo"; "Ya lo verifiqué" antes de abrir el enlace dice "Todavía no aparece verificado"; después de abrir el enlace del emulador de Auth, abre el formulario | ✅ |
+| 5. Reportar | Textos nuevos ("Estoy en un lugar seguro.", privacidad del modo servidor); `POST /reports/new` 201 con `anonymous: false`; la confirmación dice "Qué pasa con tu reporte" | ✅ |
+| Jugar con cuenta | Detective del río completo: `POST /events` 200 y +30 Gotas XP del backend | ✅ |
+| 7. Alias | `nube@correo.ec`: `PATCH /me` 422 y "Ese alias no está permitido…"; "Nube Azul": 200 y Perfil e Inicio lo muestran | ✅ |
+| 7. Contraseña | "Cambiar contraseña" envía el correo de restablecimiento (`PASSWORD_RESET` en el emulador) | ✅ |
+| 6. Salir y entrar con correo | Vuelve "Nube Azul" con sus 30 Gotas XP | ✅ |
+| 6. Google | El AVD no tiene cuenta de Google: se abre el alta de cuenta de Google y no se siguió. Al cancelar, vuelve a la Bienvenida sin mostrar error | ⏳ Falta con una cuenta real en un teléfono |
+| 8. Eliminar la cuenta | Dos confirmaciones; `DELETE /me` 204 y vuelve a la Bienvenida. **Bug:** la app seguía escuchando `users/{uid}`, lo vio desaparecer y pidió `POST /me`, que creó otro perfil ("Garza 5145"). Corregido en `AccountRepositoryImpl.watchAccount`: solo se pide `POST /me` si el perfil falta desde el primer dato (prueba en `account_repository_impl_test.dart`) | ✅ después de corregir |
+| 8. Eliminar, otra vez | Cuenta nueva `borrar@ejemplo.com` creada desde la Bienvenida y eliminada: sin `POST /me` después; no quedan `users`, `progress`, `progress_events`, `reports` ni el usuario de Auth | ✅ |
+
+**Observado:** después de vincular al invitado, `POST /progress/refresh` no se pide hasta volver a entrar (el `uid` no cambia y el progreso no se vuelve a escuchar; TODOS). Las hojas inferiores de Perfil (alias, cerrar sesión, eliminar) se abren dentro de la sección y dejan la barra inferior sin oscurecer, como ya pasaba con "Cerrar sesión". **Sin probar:** Google real, iOS y contra `dev`.
+

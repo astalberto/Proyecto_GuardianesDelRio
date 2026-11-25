@@ -15,33 +15,96 @@ final class SignInAsGuestUseCase {
   Future<AppUser> call() => _session.signInAsGuest();
 }
 
-/// Entra con una cuenta escolar (correo y contraseña que entrega el docente).
+/// Entra con una cuenta de correo y contraseña (ADR-0026).
 final class SignInWithEmailUseCase {
   const SignInWithEmailUseCase(this._session);
 
   final SessionRepository _session;
 
-  /// En el modo local no hay cuentas escolares: la app lo explica en vez de
-  /// mostrar el formulario.
+  /// En el modo local no hay cuentas: la app lo explica en vez de mostrar el
+  /// formulario.
   bool get isAvailable => _session.supportsEmailSignIn;
 
   Future<AppUser> call({
     required String email,
     required String password,
   }) async {
-    final cleanEmail = email.trim();
-    if (cleanEmail.isEmpty || password.isEmpty) {
-      throw const ValidationFailure('Faltan el correo o la contraseña');
-    }
-    if (!cleanEmail.contains('@')) {
-      throw const ValidationFailure('El correo no tiene @');
+    final cleanEmail = _checkEmail(email);
+    if (password.isEmpty) {
+      throw const ValidationFailure('Falta la contraseña');
     }
     return _session.signInWithEmail(email: cleanEmail, password: password);
   }
 }
 
+/// Crea una cuenta con correo y contraseña y envía el correo de verificación.
+/// Desde un invitado vincula la credencial: el `uid` no cambia (ADR-0026).
+final class RegisterWithEmailUseCase {
+  const RegisterWithEmailUseCase(this._session);
+
+  /// El mínimo de Firebase Auth.
+  static const minPasswordLength = 6;
+
+  final SessionRepository _session;
+
+  Future<AppUser> call({
+    required String email,
+    required String password,
+  }) async {
+    final cleanEmail = _checkEmail(email);
+    if (password.length < minPasswordLength) {
+      throw const ValidationFailure('La contraseña es muy corta');
+    }
+    return _session.registerWithEmail(email: cleanEmail, password: password);
+  }
+}
+
+/// Entra o crea la cuenta con Google (ADR-0026).
+final class SignInWithGoogleUseCase {
+  const SignInWithGoogleUseCase(this._session);
+
+  final SessionRepository _session;
+
+  bool get isAvailable => _session.supportsGoogleSignIn;
+
+  Future<AppUser> call() => _session.signInWithGoogle();
+}
+
+/// "Olvidé mi contraseña" (con el correo escrito) y "Cambiar contraseña"
+/// (sin correo: al de la cuenta abierta).
+final class SendPasswordResetUseCase {
+  const SendPasswordResetUseCase(this._session);
+
+  final SessionRepository _session;
+
+  Future<void> call({String? email}) async => _session.sendPasswordReset(
+    email: email == null ? null : _checkEmail(email),
+  );
+}
+
+/// Reenvía el correo de verificación, o comprueba si ya se verificó.
+final class VerifyEmailUseCase {
+  const VerifyEmailUseCase(this._session);
+
+  final SessionRepository _session;
+
+  Future<void> resend() => _session.sendEmailVerification();
+
+  /// `true` si el correo ya está verificado.
+  Future<bool> check() async => (await _session.refreshUser()).isEmailVerified;
+}
+
+String _checkEmail(String email) {
+  final clean = email.trim();
+  if (clean.isEmpty) throw const ValidationFailure('Falta el correo');
+  if (!clean.contains('@')) {
+    throw const ValidationFailure('El correo no tiene @');
+  }
+  return clean;
+}
+
 /// Cierra la sesión. A un invitado se le advierte antes en la pantalla: su
-/// avance queda en esa cuenta de invitado y no se puede recuperar.
+/// sesión no se puede recuperar.
 final class SignOutUseCase {
   const SignOutUseCase(this._session, this._events);
 

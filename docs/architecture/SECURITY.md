@@ -9,7 +9,7 @@
 - El modo invitado puede explorar contenido y jugar; para ranking, misiones con recompensa y reportes no anónimos se pide crear cuenta (linking de la cuenta anónima, conserva el progreso).
 - La API verifica el **ID token** en cada request con Admin SDK (firma, expiración, revocación) y deriva `uid` + rol. Nunca se confía en un `uid` enviado en el body. Con el emulador de Auth no se comprueba la revocación, que el emulador no admite.
 - *Propuesta (ADR-0023):* un invitado (cuenta anónima) no puede pedir firmas para subir fotos, y las subidas están apagadas por defecto (`PHOTO_UPLOADS_ENABLED`).
-- *Propuesta (ADR-0026):* cuentas por correo (con verificación) o Google. Un invitado solo lee contenido: `POST /events`, `POST /reports/new`, `POST /me` y la firma de fotos le responden 403 `account_required`. Reportar exige además el correo verificado (claim `email_verified`; si no, 403 `email_not_verified`).
+- *Propuesta (ADR-0026):* cuentas por correo (con verificación) o Google. Un invitado solo lee contenido: `POST /events`, `POST /progress/refresh`, `POST /reports/new`, `/me` y la firma de fotos le responden 403 `account_required`. Reportar y pedir la firma de fotos exigen además el correo verificado (claim `email_verified`; si no, 403 `email_not_verified`). Lo aplican las dependencias `account_user` y `verified_user` de `backend/app/auth/firebase_auth.py`; la app solo lo explica (`AccountGate`). Un token de una cuenta ya eliminada es 401.
 
 ## 2. Autorización y roles
 

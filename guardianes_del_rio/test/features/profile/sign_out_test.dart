@@ -42,10 +42,7 @@ void main() {
       final app = await pumpGuardianesApp(tester, location: AppRoutes.profile);
 
       await scrollAndTap(tester, find.text('Cerrar sesión'));
-      expect(
-        find.textContaining('este avance no se puede recuperar'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('no se puede recuperar'), findsOneWidget);
       await tester.tap(find.text('Quedarme'));
       await tester.pumpAndSettle();
       expect(app.location, AppRoutes.profile);
@@ -75,15 +72,13 @@ void main() {
       find.textContaining('Tienes 2 avances que todavía no se enviaron'),
       findsOneWidget,
     );
-    expect(find.textContaining('invitado, se pierden.'), findsOneWidget);
+    expect(find.textContaining('sin cuenta, se pierden.'), findsOneWidget);
     await tester.tap(find.text('Quedarme'));
     await tester.pumpAndSettle();
     expect(app.location, AppRoutes.profile);
   });
 
-  testWidgets('una cuenta escolar sabe que puede volver a entrar', (
-    tester,
-  ) async {
+  testWidgets('una cuenta sabe que puede volver a entrar', (tester) async {
     final session = TestSession(status: SessionStatus.signedIn);
     await session.signInWithEmail(
       email: 'nube@escuela.edu.ec',
@@ -94,11 +89,11 @@ void main() {
       location: AppRoutes.profile,
       session: session,
     );
-    expect(find.text('Cuenta escolar'), findsOneWidget);
+    expect(find.text('Tu cuenta').first, findsOneWidget);
 
     await scrollAndTap(tester, find.text('Cerrar sesión'));
     expect(
-      find.textContaining('volver a entrar con tu cuenta escolar'),
+      find.textContaining('volver a entrar con tu cuenta cuando quieras'),
       findsOneWidget,
     );
     await tester.tap(find.text('Cerrar sesión').last);

@@ -4,11 +4,11 @@ import '../entities/app_user.dart';
 /// restaurar la sesión guardada al abrir la app (ADR-0020).
 enum SessionStatus { unknown, signedOut, signedIn }
 
-/// Sesión del usuario: el único contrato de sesión de la app (ADR-0020,
-/// API_CONTRACTS.md §2). Lo implementan `FirebaseSessionRepository` y, en el
-/// modo local, `LocalSessionRepository`.
+/// Sesión del usuario: el único contrato de sesión de la app (ADR-0020 y
+/// ADR-0026, API_CONTRACTS.md §2). Lo implementan `FirebaseSessionRepository`
+/// y, en el modo local, `LocalSessionRepository`.
 ///
-/// Entrar y salir lanzan un `Failure` si algo falla.
+/// Entrar, registrarse y salir lanzan un `Failure` si algo falla.
 abstract interface class SessionRepository {
   SessionStatus get status;
 
@@ -19,8 +19,16 @@ abstract interface class SessionRepository {
   /// Estado actual y cada cambio posterior.
   Stream<SessionStatus> watchSession();
 
-  /// Si se puede entrar con una cuenta escolar (correo y contraseña).
+  /// Usuario actual y cada cambio, también los que no cambian el estado:
+  /// vincular un invitado o verificar el correo.
+  Stream<AppUser> watchUser();
+
+  /// Si hay cuentas (correo y contraseña). En el modo local no: todo queda en
+  /// el teléfono, sin cuenta.
   bool get supportsEmailSignIn;
+
+  /// Si se puede entrar con Google.
+  bool get supportsGoogleSignIn;
 
   /// Entra como invitado. Si ya hay sesión, la conserva.
   Future<AppUser> signInAsGuest();
@@ -29,6 +37,28 @@ abstract interface class SessionRepository {
     required String email,
     required String password,
   });
+
+  /// Crea una cuenta con correo y contraseña y envía el correo de
+  /// verificación. Desde un invitado, vincula la credencial: el `uid` no
+  /// cambia. Si el correo ya tiene cuenta, `AccountExistsFailure`.
+  Future<AppUser> registerWithEmail({
+    required String email,
+    required String password,
+  });
+
+  /// Entra o crea la cuenta con Google; desde un invitado, la vincula. Si la
+  /// persona cierra la ventana, `CancelledFailure`.
+  Future<AppUser> signInWithGoogle();
+
+  /// Envía el correo para elegir una contraseña nueva. Sin [email], al de la
+  /// cuenta abierta.
+  Future<void> sendPasswordReset({String? email});
+
+  Future<void> sendEmailVerification();
+
+  /// Vuelve a leer la cuenta (por ejemplo, después de abrir el enlace de
+  /// verificación) y renueva el token para que la API lo vea.
+  Future<AppUser> refreshUser();
 
   Future<void> signOut();
 
