@@ -456,3 +456,13 @@ La app deja el enfoque infantil y pasa a ser una plataforma informativa y de rep
 - **§10, seguridad:** el recordatorio de seguridad sigue en toda acción que involucre el entorno ("desde un lugar seguro", "sin acercarte al agua"), pero se quita "con una persona adulta".
 - **Checklist:** el "checklist infantil" del plan pasa a ser el checklist de accesibilidad (plan §2.1). Se mantienen 44×44, el texto al 130 %, TalkBack, el color y 360 de ancho. Salen las reglas propias de niños: 48×48 en juegos, temporizadores apagados para `child` y la mascota obligatoria en los errores, que queda opcional (E-01 sigue igual).
 - **Cuentas (§9, onboarding):** la Bienvenida ofrece "Explorar sin cuenta", "Crear cuenta", "Ya tengo cuenta" y "Continuar con Google". Las pantallas que piden cuenta usan un estado de "Necesitas una cuenta" con el mismo patrón de E-01: mascota, título, mensaje y acciones.
+
+### E-03 · La pestaña Jugar pasa a llamarse Retos — *propuesta (2026-11-25, [ADR-0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md))*
+
+D11 reorienta los juegos hacia la concientización ambiental para jóvenes y adultos. **La barra sigue teniendo cinco destinos en el mismo orden; solo cambia el cuarto.**
+
+- **§8.2, barra inferior:** Inicio · Mapa · [Escanear] · **Retos** · Perfil. El ícono es una pieza de rompecabezas (`AppIcons.play`, Lucide `puzzle`). Las rutas no cambian (`/jugar`).
+- **§13, árbol:** "Zona de juegos" pasa a llamarse "Retos": arriba va el reto destacado, después los retos del río y al final los juegos del periódico por zona. "Minijuego" es la pantalla de cada reto.
+- **§8.14, HUD de juego:** con contrarreloj, el HUD muestra el tiempo, lo logrado y el récord. Un objetivo que se toca dentro del panel de juego sigue teniendo al menos 44×44 (los objetos del Limpiador miden 64).
+- **§9, patrón Pregunta / Juego:** al responder, la retroalimentación dice cuál era la respuesta y por qué, sin rojo (§12), y debajo va la fuente del dato en el periódico ("Fuente: periódico del taller · Puerta de la Ciudad (B2)").
+- **Un solo botón primario por pantalla (plan §2.1):** en el resultado de "¿Esto se reporta?", "Hacer un reporte" va como secundario, junto al recordatorio de seguridad.
