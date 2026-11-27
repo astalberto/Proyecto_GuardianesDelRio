@@ -108,4 +108,23 @@ void main() {
     await scrollAndTap(tester, find.text('Conoce el río Malacatos'));
     expect(app.location, AppRoutes.lesson('leccion-malacatos-1'));
   });
+
+  testWidgets('el aviso de seguridad no pide ir con una persona adulta', (
+    tester,
+  ) async {
+    await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.missions,
+      rules: mvpProgressRules(),
+    );
+
+    // Enmienda E-02 del estándar: el público ya no es infantil, pero la
+    // seguridad física sigue visible (plan §2.1).
+    await scrollTo(tester, find.text('Misiones seguras'));
+    expect(
+      find.textContaining('desde un lugar seguro, sin acercarte al agua'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('persona adulta'), findsNothing);
+  });
 }

@@ -28,8 +28,8 @@ class MissionsScreen extends ConsumerWidget {
           overline: 'Misiones',
           title: 'Misiones ambientales',
           description:
-              'Retos para conocer y cuidar los ríos. Cada misión cumplida te '
-              'da Gotas XP.',
+              'Objetivos para conocer y cuidar los ríos. Cada misión cumplida '
+              'te da Gotas XP.',
         ),
         AsyncValueView(
           value: missions,
@@ -39,7 +39,7 @@ class MissionsScreen extends ConsumerWidget {
           data: (missions) => missions.isEmpty
               ? const EmptyView(
                   title: 'No hay misiones por ahora',
-                  message: 'Vuelve pronto para descubrir nuevos retos.',
+                  message: 'Vuelve pronto para descubrir misiones nuevas.',
                   actionLabel: 'Volver a Inicio',
                   actionLocation: AppRoutes.home,
                 )
@@ -50,8 +50,8 @@ class MissionsScreen extends ConsumerWidget {
           title: 'Misiones seguras',
           message:
               'Todas las misiones se cumplen desde la app. Si alguna vez una '
-              'te lleva al río, ve con una persona adulta y mira desde un '
-              'lugar seguro.',
+              'te lleva al río, míralo desde un lugar seguro, sin acercarte '
+              'al agua.',
         ),
       ],
     );
