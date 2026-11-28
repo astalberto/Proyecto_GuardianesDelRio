@@ -7,7 +7,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response
 
-from app.auth.firebase_auth import CurrentUser, current_user
+from app.auth.firebase_auth import CurrentUser, current_user, verified_user
 from app.config import Settings, get_settings
 from app.dependencies import get_now, get_report_service
 from app.errors import ApiError
@@ -17,6 +17,8 @@ from app.services.upload_signature import sign_report_upload
 
 router = APIRouter(tags=["reportes"])
 User = Annotated[CurrentUser, Depends(current_user)]
+#: Reportar exige una cuenta con el correo verificado (ADR-0026, decisión 4).
+VerifiedUser = Annotated[CurrentUser, Depends(verified_user)]
 Config = Annotated[Settings, Depends(get_settings)]
 Service = Annotated[ReportService, Depends(get_report_service)]
 Now = Annotated[datetime, Depends(get_now)]
@@ -24,12 +26,14 @@ Now = Annotated[datetime, Depends(get_now)]
 @router.post("/reports/upload-signature", response_model=UploadSignatureOut)
 def upload_signature(user: User, settings: Config, now: Now) -> UploadSignatureOut:
     # Apagado por defecto (D9): ni con las claves puestas se firma hasta que existan
-    # el consentimiento (D3), la moderación y POST /reports.
+    # la moderación y la foto en la app.
     if not settings.photo_uploads_enabled:
         raise ApiError(503, "photo_uploads_disabled", "Las fotos de reportes todavía no están habilitadas")
     # Un invitado se crea con un toque: firmarle sería abrir la subida a cualquiera (D8).
     if user.is_anonymous:
         raise ApiError(403, "account_required", "Para enviar fotos necesitas una cuenta")
+    if not user.email_verified:
+        raise ApiError(403, "email_not_verified", "Verifica tu correo para enviar fotos")
     if not (settings.cloudinary_cloud_name and settings.cloudinary_api_key and settings.cloudinary_api_secret):
         raise ApiError(503, "photo_uploads_unconfigured", "Cloudinary no está configurado")
     return UploadSignatureOut(
@@ -45,9 +49,10 @@ def upload_signature(user: User, settings: Config, now: Now) -> UploadSignatureO
 
 @router.post("/reports/new", response_model=Report, status_code=201)
 def create_report(
-    draft: ReportIn, user: User, settings: Config, service: Service, now: Now, response: Response
+    draft: ReportIn, user: VerifiedUser, settings: Config, service: Service, now: Now, response: Response
 ) -> Report:
-    """Crea un reporte `received`. También lo puede enviar un invitado.
+    """Crea un reporte `received`. Un invitado recibe 403 `account_required` y una cuenta
+    sin verificar, 403 `email_not_verified` (ADR-0026).
 
     201 si lo creó; 200 con el mismo reporte si era un reenvío del teléfono.
     """

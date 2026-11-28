@@ -16,7 +16,7 @@ void main() {
       expect(sessionRedirect(SessionStatus.unknown, AppRoutes.loading), isNull);
     });
 
-    test('sin sesión, solo la Bienvenida y la cuenta escolar', () {
+    test('sin sesión, solo la Bienvenida y la pantalla de cuenta', () {
       for (final location in [
         AppRoutes.loading,
         AppRoutes.home,
@@ -33,7 +33,7 @@ void main() {
         isNull,
       );
       expect(
-        sessionRedirect(SessionStatus.signedOut, AppRoutes.schoolAccount),
+        sessionRedirect(SessionStatus.signedOut, AppRoutes.account),
         isNull,
       );
     });
@@ -41,7 +41,7 @@ void main() {
     test('con sesión, la Bienvenida y la carga pasan a Inicio', () {
       for (final location in [
         AppRoutes.welcome,
-        AppRoutes.schoolAccount,
+        AppRoutes.account,
         AppRoutes.loading,
       ]) {
         expect(

@@ -17,6 +17,7 @@ from app.services.progress import ProgressService
 
 RULES = golden_cases()["rules"]
 NOW = datetime(2026, 11, 18, 15, 0, tzinfo=UTC)  # miércoles 18, 10:00 en Ecuador
+ACCOUNT = CurrentUser(uid="u1", role="user", is_anonymous=False, email_verified=True, provider="password")
 QUIZ = {"id": "u1_leccion-a_quiz_completed_20261118", "type": "quiz_completed", "refId": "leccion-a"}
 
 
@@ -28,7 +29,7 @@ def store() -> MemoryProgressStore:
 @pytest.fixture
 def client(store: MemoryProgressStore) -> Iterator[TestClient]:
     api.dependency_overrides[get_progress_service] = lambda: ProgressService(store)
-    api.dependency_overrides[current_user] = lambda: CurrentUser(uid="u1", role="child", is_anonymous=True)
+    api.dependency_overrides[current_user] = lambda: ACCOUNT
     api.dependency_overrides[get_now] = lambda: NOW
     try:
         yield TestClient(api)
@@ -53,6 +54,23 @@ def test_without_a_token_the_api_answers_401(store: MemoryProgressStore) -> None
     assert (events.status_code, error_code(events)) == (401, "missing_token")
     assert (refresh.status_code, error_code(refresh)) == (401, "missing_token")
     assert store.events == {}
+
+
+def test_a_guest_gets_403_and_nothing_is_saved(store: MemoryProgressStore) -> None:
+    # ADR-0026: un invitado no acumula progreso.
+    guest = CurrentUser(uid="u1", role="user", is_anonymous=True, provider="anonymous")
+    api.dependency_overrides[get_progress_service] = lambda: ProgressService(store)
+    api.dependency_overrides[current_user] = lambda: guest
+    try:
+        events = TestClient(api).post("/events", json=QUIZ)
+        refresh = TestClient(api).post("/progress/refresh")
+    finally:
+        api.dependency_overrides.clear()
+
+    assert (events.status_code, error_code(events)) == (403, "account_required")
+    assert (refresh.status_code, error_code(refresh)) == (403, "account_required")
+    assert store.events == {}
+    assert store.progress == {}
 
 
 def test_a_new_event_is_processed(client: TestClient, store: MemoryProgressStore) -> None:

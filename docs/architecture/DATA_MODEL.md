@@ -6,13 +6,13 @@
 ## 0. Mapa de colecciones Firestore
 
 ```
-users/{uid}                          # Perfil (datos mínimos)
+users/{uid}                          # Perfil (datos mínimos: alias, rol, proveedor; ADR-0026)
 rivers/{riverId}                     # Catálogo de ríos
 rivers/{riverId}/sectors/{sectorId}  # Sectores/puntos por río (Zona → Sector)
 species/{speciesId}                  # Atlas de flora y fauna (referenciado por sector)
 water_quality/{riverId}              # Último estado por río (caché del backend)
 water_quality/{riverId}/history/{measurementId}
-lessons/{lessonId}                   # Lección con steps embebidos
+lessons/{lessonId}                   # Lección con steps embebidos, sembrada desde el periódico (ADR-0019)
 lessons/{lessonId}/questions/{questionId}
 games/{gameId}                       # Metadatos de minijuegos
 missions/{missionId}                 # Misiones diarias/semanales/especiales
@@ -33,12 +33,12 @@ notifications/{uid}/items/{notifId}  # Bandeja de notificaciones del usuario
 Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · Validaciones**.
 
 ### User
-- **Responsabilidad:** identidad y datos mínimos del usuario (principio de minimización: es una app de menores).
-- **Atributos:** `uid`, `displayName` (alias, no nombre legal), `avatarId`, `ageRange` (`child`/`teen`/`adult`, nunca fecha de nacimiento), `role` (`child`|`teacher`|`parent`|`admin`), `neighborhoodId?` (opcional), `classroomId?`, `createdAt`.
+- **Responsabilidad:** identidad y datos mínimos del usuario (principio de minimización: hay adolescentes de 13 a 17).
+- **Atributos** *(desde ADR-0026)*: `uid`, `alias` (regulado, nunca el nombre legal ni el de Google), `role` (`user`|`moderator`|`admin`), `provider` (`password`|`google.com`), `createdAt`. Sin correo (vive solo en Firebase Auth), sin `ageRange`, `classroomId` ni `neighborhoodId`.
 - **ID:** `uid` de Firebase Auth.
-- **Relaciones:** 1–1 con `UserPoints` y `Progress`; 1–N con `UserBadge`, `Report`, `Notification`.
-- **Persistencia:** `users/{uid}`. El rol vive en custom claims (fuente de verdad para autorización) y se copia aquí solo para UI.
-- **Validaciones:** `displayName` 3–20 caracteres sin apellidos sugeridos; `avatarId` debe existir en el catálogo; el cliente solo puede modificar `displayName`, `avatarId`, `neighborhoodId`.
+- **Relaciones:** 1–1 con `Progress`; 1–N con `Report`, `Notification`.
+- **Persistencia:** `users/{uid}`, lo crea `POST /me` al registrarse. El rol vive en custom claims (fuente de verdad para autorización) y se copia aquí solo para UI. Solo su dueño lo lee y nadie lo escribe desde el cliente.
+- **Validaciones:** `alias` de 3 a 20 caracteres (letras, números, espacio, `_`, `-`), sin correos, teléfonos ni URLs y fuera de la lista de palabras bloqueadas; solo lo cambia `PATCH /me`. `DELETE /me` borra el usuario y todos sus datos.
 
 ### River
 - **Responsabilidad:** ficha de un río (Malacatos, Zamora, Jipiro…).
@@ -74,23 +74,26 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 ### Lesson
 - **Responsabilidad:** unidad de contenido educativo.
 - **Atributos:** `id`, `title`, `riverId?`, `sectorId?`, `coverImageUrl`, `steps[]` (lista ordenada de `LessonStep` embebidos), `difficulty`, `published`, `order`.
-- **ID:** autogenerado.
+- **ID:** slug fijo del seed (`leccion-malacatos-1`), sin «/»: es el `refId` de `lesson_completed` y `quiz_completed`.
+- **Origen (ADR-0019):** `firebase/seeds/lessons/`, un archivo por lección con sus preguntas. `export_app_content.py` genera `assets/content/lessons.json` y `seed_firestore.py` lo sube con `schemaVersion`. `published` no existe en el seed: lo sembrado está publicado, y un docente revisa el nivel 1 y las preguntas antes de cargarlo a `prod`.
 - **Relaciones:** 1–N `Question` (subcolección); opcional N–1 `River`/`Sector`; referenciada por `Mission` y `Progress`.
 - **Persistencia:** `lessons/{lessonId}` con steps **embebidos** (se leen siempre juntos; 1 lectura por lección). Preguntas en subcolección para poder reutilizarlas en trivias sin cargar la lección.
-- **Validaciones:** no publicable sin ≥1 step; solo admin/panel escribe.
+- **Validaciones:** no publicable sin ≥1 step; solo el seed escribe. El exportador comprueba además que el río y el sector existan, que el `order` no se repita y que existan las lecciones que piden las trivias (`app/game_overlay.json`, con preguntas) y los ríos (`app/rivers.json`).
 - **En el cliente:** `Lesson` y su proyección para listas `LessonSummary` (`features/learning/domain/entities/lesson.dart`). `published` no llega a la entidad: el DataSource solo trae lecciones publicadas.
 
 ### LessonStep (objeto embebido, no colección)
-- **Atributos:** `order`, `type` (`text`|`image`|`question_block`), `text?` (nivel 1 de lectura), `moreInfo?` (nivel 2, "Saber más"; plan §2.2), `imageUrl?`, `altText?` (descripción para el lector de pantalla; obligatoria si `type` es `image`), `questionIds?`.
-- **Validaciones:** `order` consecutivo; tipo determina campos requeridos.
+- **Atributos:** `type` (`text`|`image`|`question_block`), `text?` (nivel 1 de lectura), `source?`, `moreInfo?` (nivel 2, "Saber más"; plan §2.2), `imageUrl?`, `altText?` (descripción para el lector de pantalla; obligatoria si `type` es `image`), `questionIds?`. El orden es la posición en `steps[]`.
+- **`source` (ADR-0019):** lo que respalda el paso en el periódico: `{sectorId, sectionId, paragraphs?}` o `{page: "home", paragraphs?}`. `moreInfo` no se escribe a mano: el exportador lo arma con esos párrafos.
+- **Validaciones:** el tipo determina los campos requeridos. El nivel 1 lleva de 2 a 4 frases de hasta 16 palabras, y su `source` tiene que existir. Cada `questionIds` apunta a preguntas de la lección, y cada pregunta aparece en algún bloque.
 
 ### Question
 - **Responsabilidad:** pregunta reutilizable (en lección, trivia o misión).
 - **Atributos:** `id`, `text`, `type` (`multiple_choice`|`true_false`), `options[]`, `correctIndex`, `feedbackCorrect`, `feedbackWrong`, `difficulty`, `tags[]` (río/sector).
-- **ID:** autogenerado.
-- **Persistencia:** `lessons/{lessonId}/questions/{questionId}`. ⚠️ `correctIndex` es legible por el cliente en v1 (feedback inmediato offline); mitigación: el backend recalcula el puntaje con las respuestas enviadas, no acepta "aciertos" del cliente. Ver SECURITY.md §5.
+- **ID:** slug fijo del seed (`q-sauce`), único dentro de su lección.
+- **`source` (ADR-0019):** una sección o página como en `LessonStep`, o la actividad del periódico de la que sale: `{activityId, questionId?}` (por ejemplo `A5-quiz`).
+- **Persistencia:** `lessons/{lessonId}/questions/{questionId}`. En `assets/content/lessons.json` van dentro de su lección, en `questions[]`, y `FirestoreContentSource` las vuelve a juntar al leer Firestore. ⚠️ `correctIndex` es legible por el cliente en v1 (feedback inmediato offline); mitigación: el backend recalcula el puntaje con las respuestas enviadas, no acepta "aciertos" del cliente. Ver SECURITY.md §5.
 - **Validaciones:** 2–4 opciones; `correctIndex` en rango.
-- **En el cliente:** `features/learning/domain/entities/question.dart`; las validaciones (2 a 4 opciones, 2 en verdadero o falso, `correctIndex` en rango) son `assert`, y el DataSource real deberá rechazar los datos inválidos.
+- **En el cliente:** `features/learning/domain/entities/question.dart`; las validaciones (2 a 4 opciones, 2 en verdadero o falso, `correctIndex` en rango) son `assert`. Los datos inválidos los rechaza antes `export_app_content.py`, que además exige las dos retroalimentaciones y un `source` que exista.
 
 ### QuizAttempt
 - **Responsabilidad:** resultado de un intento de quiz/trivia.
@@ -105,7 +108,7 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **Atributos:** `id`, `name`, `type` (`trivia`|`word_search`|`maze`|`crossword`|`detective`|`catch_trash`), `zone?`, `configJson` (datos del juego: palabras, grilla…), `pointsRule`, `published`.
 - **ID:** slug (`sopa-letras-sur`).
 - **Persistencia:** `games/{gameId}`; el `configJson` permite agregar niveles sin republicar la app (RNF-09).
-- **En el cliente (ADR-0018):** `Game` es la página de una zona y contiene `GameActivity[]`, cada una con su `type` y, si la app usa sus datos, un `GameConfig`: `TriviaConfig(lessonId)` usa las preguntas de esa lección y emite `quiz_completed` con `refId` = `lessonId`; `WordSearchConfig(words, grid)`; `CrosswordConfig(clues)`. `pointsRule` y `published` no llegan al cliente. Código: `features/games/domain/entities/game.dart`.
+- **En el cliente (ADR-0018):** `Game` es la página de una zona y contiene `GameActivity[]`, cada una con su `type` y, si la app usa sus datos, un `GameConfig`: `TriviaConfig(lessonId)` usa las preguntas de esa lección y emite `quiz_completed` con `refId` = `lessonId`; `WordSearchConfig(words, grid)`; `CrosswordConfig(clues)`. Con ADR-0024 se suman `ChoiceRoundsConfig` (detective, encuentra los errores, reto visual), `MatchConfig`, `MazeConfig` y `RiverCleanerConfig`, que salen de `play`. Una actividad sin configuración se muestra como "Próximamente". `GameActivity.difficulty` es `easy` o `medium`. `Game.zone` es opcional solo para las páginas propias de la app (`featured`). `pointsRule` y `published` no llegan al cliente. Código: `features/games/domain/entities/game.dart`; la partida de cada mecánica, en `*_play.dart` de esa carpeta.
 
 ### Progress
 - **Responsabilidad:** estado de avance del usuario.
@@ -165,14 +168,14 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **Persistencia:** `reports/{reportId}`; **crea y modera el backend**. Cliente lee: los suyos (`uid == token.uid`) y los `approved` (capa del mapa).
 - **Validaciones:** foto obligatoria salvo categoría `smell`; descripción ≤ 500 chars; moderación solo rol admin/teacher.
 - **En el cliente (MVP local, ADR-0016):** `features/reports/domain/entities/report.dart`. La ubicación es el sector elegido (`sectorId`), no coordenadas: no se guarda dónde está el niño. Todavía sin foto (falta la firma de Cloudinary, ADR-0008), así que la regla de foto obligatoria se aplicará con la API. Se guarda en el teléfono en `received`.
-- **En el backend (propuesta, [ADR-0024](../adr/0024-reportes-en-el-servidor-con-envio-sin-conexion.md)):** `backend/app/schemas/reports.py`.
+- **En el backend (propuesta, [ADR-0025](../adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)):** `backend/app/schemas/reports.py`.
   - `ReportIn` es el cuerpo de `POST /reports/new`: `id` (lo genera la app), `clientCreatedAt?`, `category`, `sectorId`, `description?` y `photoUrl?`. Rechaza con 422 cualquier campo de más (`uid`, `status`, `createdAt`).
   - `Report` es el documento: `id`, `uid`, `anonymous`, `category`, `sectorId`, `description?`, `photoUrl?`, `status`, `createdAt` (llegada al servidor), `clientCreatedAt?` (cuándo lo hizo el usuario), `moderatedBy?` y `moderatedAt?`.
   - **ID:** `{uid}_{id}`, no autogenerado. Se crea una sola vez, así que reenviar el mismo reporte no lo duplica.
   - **Diferencias con los atributos de arriba:** `location` pasa a ser `sectorId`, como en el cliente, y el `uid` se guarda siempre, también el del invitado, junto con `anonymous: true`, para que pueda leer los suyos.
   - **Foto:** opcional mientras `PHOTO_UPLOADS_ENABLED` esté apagado; con las fotos encendidas el servicio la exige salvo en `smell` (`ReportIn.needs_photo()`).
   - **Lectura:** cada usuario lee solo los suyos. Los `approved` todavía no se abren a todos, porque el documento trae el `uid` (regla 7): la capa del mapa necesita un modelo público sin él.
-- **En el cliente, modo servidor (ADR-0024):** `Report` suma `pending` ("Por enviar"), mientras el reporte espera conexión en el teléfono. En la app el `id` es el del teléfono, sin el prefijo `{uid}_`.
+- **En el cliente, modo servidor (ADR-0025):** `Report` suma `pending` ("Por enviar"), mientras el reporte espera conexión en el teléfono. En la app el `id` es el del teléfono, sin el prefijo `{uid}_`.
 
 ### Notification
 - **Responsabilidad:** notificación persistida en la bandeja del usuario (además del push FCM).
@@ -227,8 +230,9 @@ Cualquier otra duplicación requiere justificarse aquí vía PR.
 |---|---|---|---|---|
 | `zones/{zoneId}` | `sur`, `centro`, `norte` | `order`, `code`, `name`, `title`, `rivers[]`, `sectorIds[]`, `gameId` | Solo backend/seed | Usuario autenticado |
 | `sectors/{sectorId}` | `A1`…`A4`, `B1`…`B3`, `C1`…`C6` | `zoneId`, `order`, `name`, `headline`, `rivers[]`, `sections[]`, `news[]`, `services` (`coverage`, `proximity[]`, `landmarks[]`), `species[]` (embebidas), `testimonies[]`, `source.pages[]` + campos opcionales por sector | Solo backend/seed | Usuario autenticado |
-| `games/{gameId}` | `A5`, `B4`, `C7` | `zoneId`, `title`, `activities[]` (`type` ∈ quiz, word_search, crossword, true_false, open_questions, maze, spot_the_errors, match_lines, visual_challenge, comic, story, joke, fun_fact; `requiresImage`), `closingPhrase?` | Solo backend/seed | Usuario autenticado |
+| `games/{gameId}` | `A5`, `B4`, `C7` y `GDR` (propio de la app, ADR-0024) | `zoneId` (falta solo si `featured`), `title`, `activities[]` (`type` ∈ quiz, word_search, crossword, true_false, open_questions, maze, spot_the_errors, match_lines, visual_challenge, river_cleaner, comic, story, joke, fun_fact; `requiresImage`), `closingPhrase?` | Solo backend/seed | Usuario autenticado |
 | `content/{docId}` | `home`, `about` | Textos de inicio y créditos del periódico | Solo backend/seed | Usuario autenticado |
+| `lessons/{lessonId}` y `lessons/{lessonId}/questions/{questionId}` | `leccion-malacatos-1`… · `q-sauce`… | La forma de §1 (`Lesson`, `LessonStep` y `Question`), con `source` y `schemaVersion`; sale de `firebase/seeds/lessons/` (ADR-0019) | Solo backend/seed | Usuario autenticado |
 
 Todos los documentos llevan `updatedAt` (timestamp del servidor). `dataQuality` (notas internas de revisión) **nunca se sube**.
 
@@ -249,7 +253,7 @@ Todos los documentos llevan `updatedAt` (timestamp del servidor). `dataQuality` 
 | Colección | Qué cambia |
 |---|---|
 | `sectors/{sectorId}` | Se sube el mismo documento que genera `export_app_content.build_all()`: textos de nivel 1 y ubicación del overlay, testimonios sin edades y con solo el nombre de pila de los adultos, sin `dataQuality`. Lleva `schemaVersion`. |
-| `games/{gameId}` | Igual: actividades con el texto del overlay y la lección de cada trivia, sin las respuestas de los quizzes del periódico. Lleva `schemaVersion`. |
+| `games/{gameId}` | Igual: actividades con el texto del overlay y la lección de cada trivia, sin las respuestas de los quizzes del periódico. Lleva `schemaVersion` (2 desde ADR-0024). Del overlay se suman `difficulty` (`easy` o `medium`), `play` (los datos jugables de las adaptaciones: `rounds[]` con `prompt`, `mode` ∈ find, color o choose y `options[]` de `text`, `icon` y `correct`; `pairs[]`; `maze[]` con `S`, `G`, `#`, `T` y `.`; o `goal` e `items[]` del Limpiador) e `instructions` cuando reemplaza la del periódico. La página `GDR` (de `app/app_games.json`) va sin `zoneId` y con `featured: true`. |
 | `config/gamification` | Reglas provisionales de Gotas XP (D6): puntos por tipo, niveles, insignias y misiones. Solo lo escribe el seed y solo lo lee el backend. |
 
 La app usa el contenido empaquetado si algún documento no trae el `schemaVersion` esperado. La constante vive en `export_app_content.py`.

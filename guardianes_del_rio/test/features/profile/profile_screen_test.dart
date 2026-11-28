@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/core_providers.dart';
+import 'package:guardianes_del_rio/core/data/account/no_account_repository.dart';
 import 'package:guardianes_del_rio/core/domain/entities/player_progress.dart';
 import 'package:guardianes_del_rio/core/domain/events/progress_event.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
@@ -94,6 +95,9 @@ void main() {
         const ProfileScreen(),
         overrides: [
           serverProgressProvider.overrideWithValue(true),
+          accountRepositoryProvider.overrideWithValue(
+            const NoAccountRepository(),
+          ),
           playerProgressProvider.overrideWith(
             (ref) => Stream.value(_progress()),
           ),
@@ -102,9 +106,9 @@ void main() {
 
       await scrollTo(tester, find.text('Tu privacidad'));
 
-      expect(find.textContaining('se guarda con tu sesión'), findsOneWidget);
+      expect(find.textContaining('se guarda con tu cuenta'), findsOneWidget);
       expect(find.textContaining('solo en este teléfono'), findsNothing);
-      expect(find.textContaining('No pedimos tu nombre'), findsOneWidget);
+      expect(find.textContaining('Nunca mostramos tu correo'), findsOneWidget);
     },
   );
 
@@ -135,7 +139,7 @@ void main() {
     await scrollTo(tester, find.text('1 de 2'));
   });
 
-  testWidgets('sus botones abren insignias, ranking y misiones', (
+  testWidgets('sus botones abren insignias y misiones, no el ranking (D12)', (
     tester,
   ) async {
     final app = await pumpGuardianesApp(
@@ -145,10 +149,10 @@ void main() {
     );
     final destinations = {
       'Ver todas las insignias →': AppRoutes.badges,
-      'Ver el ranking →': AppRoutes.ranking,
       'Ver misiones →': AppRoutes.missions,
     };
 
+    expect(find.text('Ver el ranking →'), findsNothing);
     for (final MapEntry(key: label, value: location) in destinations.entries) {
       await _scrollAndTap(tester, find.text(label));
       expect(app.location, location);

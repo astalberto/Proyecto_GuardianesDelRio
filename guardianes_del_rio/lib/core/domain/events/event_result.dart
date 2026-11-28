@@ -8,6 +8,10 @@ enum EventStatus {
   /// Sin conexión con la API: el evento quedó en la cola del teléfono y se
   /// enviará después. Todavía no otorgó nada (API_CONTRACTS.md §3.5).
   pending,
+
+  /// Sin cuenta (invitado en el modo servidor): no se envía ni suma
+  /// (ADR-0026, decisión 3).
+  notCounted,
 }
 
 /// Respuesta a `POST /events` (API_CONTRACTS.md §3.4).

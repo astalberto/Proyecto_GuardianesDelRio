@@ -1,6 +1,6 @@
 # SECURITY.md — Seguridad y privacidad
 
-> Entregable 6. La app está dirigida a menores de edad: la seguridad y la minimización de datos son requisitos de diseño, no un añadido. Principio rector: **ocultar algo en la interfaz no lo protege; todo se protege en servidor (reglas Firestore + API)**.
+> Entregable 6. La app es para jóvenes y público general ([ADR-0026](../adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)); como incluye a adolescentes de 13 a 17, que son menores para la LOPDP, la seguridad y la minimización de datos son requisitos de diseño, no un añadido. Principio rector: **ocultar algo en la interfaz no lo protege; todo se protege en servidor (reglas Firestore + API)**.
 
 ## 1. Autenticación
 
@@ -9,12 +9,13 @@
 - El modo invitado puede explorar contenido y jugar; para ranking, misiones con recompensa y reportes no anónimos se pide crear cuenta (linking de la cuenta anónima, conserva el progreso).
 - La API verifica el **ID token** en cada request con Admin SDK (firma, expiración, revocación) y deriva `uid` + rol. Nunca se confía en un `uid` enviado en el body. Con el emulador de Auth no se comprueba la revocación, que el emulador no admite.
 - *Propuesta (ADR-0023):* un invitado (cuenta anónima) no puede pedir firmas para subir fotos, y las subidas están apagadas por defecto (`PHOTO_UPLOADS_ENABLED`).
+- *Propuesta (ADR-0026):* cuentas por correo (con verificación) o Google. Un invitado solo lee contenido: `POST /events`, `POST /progress/refresh`, `POST /reports/new`, `/me` y la firma de fotos le responden 403 `account_required`. Reportar y pedir la firma de fotos exigen además el correo verificado (claim `email_verified`; si no, 403 `email_not_verified`). Lo aplican las dependencias `account_user` y `verified_user` de `backend/app/auth/firebase_auth.py`; la app solo lo explica (`AccountGate`). Un token de una cuenta ya eliminada es 401.
 
 ## 2. Autorización y roles
 
-- Roles: `child` (por defecto), `teacher`, `parent`, `admin` — almacenados como **custom claims** (fuente de verdad). La copia en `users/{uid}.role` es solo informativa para UI.
-- Asignación: solo vía `POST /admin/users/{uid}/role` por un admin. Los roles `teacher`/`parent` requieren verificación fuera de banda (proceso manual del equipo en v1 — ej. código de aula entregado al docente).
-- Vinculación padre/docente ↔ niño (F4.3): lista explícita (`classroomId` / `guardianOf[]` escrita por backend). Un docente solo lee el progreso de su aula; un padre solo el de sus hijos vinculados. Se valida en reglas y en la API, nunca solo en UI.
+- Roles *(desde ADR-0026)*: `user` (por defecto), `moderator` (modera reportes) y `admin`, almacenados como **custom claims** (fuente de verdad). La copia en `users/{uid}.role` es solo informativa para UI. Se quitaron `child`, `teacher` y `parent`.
+- Asignación: solo vía `POST /admin/users/{uid}/role` por un admin.
+- *(Fuera de la v1 desde ADR-0026: la vinculación docente/familia de F4.3.)*
 
 ## 3. Reglas de Firestore (esqueleto normativo)
 
@@ -28,7 +29,7 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
-    function role() { return signedIn() ? request.auth.token.get('role', 'child') : ''; }
+    function role() { return signedIn() ? request.auth.token.get('role', 'user') : ''; }
 
     // Contenido publicado: lectura pública autenticada, escritura solo backend (Admin SDK bypasea)
     match /rivers/{r} { allow read: if signedIn() && resource.data.published == true; allow write: if false;
@@ -37,13 +38,11 @@ service cloud.firestore {
       match /questions/{q} { allow read: if signedIn(); allow write: if false; } }
     // ... species, games, missions, badges, water_quality, rankings: read signedIn, write false
 
-    // Perfil: solo el propio, y solo campos permitidos
+    // Perfil (ADR-0026): solo el propio lo lee; lo crean, editan (alias validado)
+    // y borran POST/PATCH/DELETE /me, nunca el cliente.
     match /users/{uid} {
-      allow read: if isSelf(uid) || role() == 'admin';
-      allow update: if isSelf(uid)
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['displayName', 'avatarId', 'neighborhoodId']);
-      allow create, delete: if false;   // los crea el backend/el flujo de registro
+      allow read: if isSelf(uid);
+      allow write: if false;
     }
 
     // Estado derivado: solo lectura propia (docente: su aula vía claim classroomIds)
@@ -55,7 +54,7 @@ service cloud.firestore {
     // Eventos: nadie desde el cliente
     match /progress_events/{e} { allow read, write: if false; }
 
-    // Reportes: solo los propios (ADR-0024, ya en firestore.rules con sus tests).
+    // Reportes: solo los propios (ADR-0025, ya en firestore.rules con sus tests).
     // Los aprobados NO se abren aquí: el documento trae el uid (regla 7); la capa
     // del mapa leerá un modelo público sin uid.
     match /reports/{id} {
@@ -75,13 +74,14 @@ service cloud.firestore {
 
 Las reglas se **prueban** con el Emulator Suite (tests de reglas en CI, ver TESTING_DEPLOYMENT.md) y se despliegan solo desde `main` con `firebase deploy --only firestore:rules`.
 
-## 4. Privacidad de menores (minimización de datos)
+## 4. Privacidad y datos de adolescentes (minimización de datos)
 
-- **No se recolecta**: nombre legal, fecha de nacimiento exacta (solo rango de edad), dirección, teléfono, ni geolocalización continua.
-- **Geolocalización**: solo on-demand (centrar mapa, adjuntar a un reporte) y con consentimiento explícito del sistema operativo + explicación en lenguaje de niños. Los reportes pueden ser anónimos (RNF-07).
+- **No se recolecta en Firestore**: nombre legal, fecha de nacimiento, rango de edad, dirección, teléfono ni geolocalización continua. El correo vive solo en Firebase Auth (para entrar y verificar) y nunca se copia a `users/{uid}` ni a nada que vean otros (ADR-0026).
+- **Alias regulado**: lo valida la API (`PATCH /me`): de 3 a 20 caracteres, sin correos, teléfonos ni URLs y contra una lista de palabras bloqueadas.
+- **Geolocalización**: solo on-demand (centrar mapa, adjuntar a un reporte) y con consentimiento explícito del sistema operativo + explicación en lenguaje claro. Los reportes pueden ser anónimos (RNF-07).
 - **Fotos**: solo en reportes; se instruye no fotografiar personas; la moderación rechaza fotos con menores identificables antes de publicarlas en el mapa.
-- **Ranking**: solo `alias` + `avatarId` + puntos (F3.3). El documento agregado jamás contiene `uid` ni permite correlacionar con `users` (que no es legible por terceros).
-- **Marco legal**: LOPDP de Ecuador (Ley Orgánica de Protección de Datos Personales, 2021) — base de licitud, consentimiento del representante para menores, derechos ARCO (acceso/rectificación/cancelación: el usuario puede borrar su cuenta → la API elimina `users`, `progress*`, `user_points`, `user_badges`, `notifications` y anonimiza sus reportes). Además, políticas de Google Play Familias / App Store Kids si se publica para niños: sin anuncios ni tracking de terceros; ligar la política de privacidad (F5.3).
+- **Ranking** (D12, solo si se decide necesario): solo `alias` + `avatarId` + puntos (F3.3). El documento agregado jamás contiene `uid` ni permite correlacionar con `users` (que no es legible por terceros).
+- **Marco legal**: LOPDP de Ecuador (Ley Orgánica de Protección de Datos Personales, 2021) — base de licitud, derechos ARCO (acceso/rectificación/cancelación: "Eliminar mi cuenta" llama a `DELETE /me`, que borra `users/{uid}`, `progress/{uid}`, sus `events` y sus `reports`, y después el usuario de Auth; ADR-0026). Sin anuncios ni tracking de terceros; la ficha de Google Play declara público de 13 años o más y liga la política de privacidad (F5.3).
 
 ## 5. Integridad del juego (anti-trampa)
 
@@ -115,4 +115,4 @@ Toda operación de esta lista pasa por la API con token verificado y validación
 
 ## 9. Moderación de contenido de usuarios
 
-Único contenido generado por usuarios en v1: reportes (foto + texto) y alias. Flujo: nada es público sin pasar por `approved` (RF-07); filtro de palabras para alias y descripciones; los moderadores son admin/teacher; auditoría con `moderatedBy`/`moderatedAt`.
+Único contenido generado por usuarios en v1: reportes (foto + texto) y alias. Flujo: nada es público sin pasar por `approved` (RF-07); filtro de palabras para alias y descripciones; los moderadores son `moderator` o `admin`; auditoría con `moderatedBy`/`moderatedAt`.

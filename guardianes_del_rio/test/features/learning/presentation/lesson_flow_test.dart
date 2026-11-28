@@ -15,10 +15,11 @@ void main() {
       );
       expect(find.text('Paso 1 de 3'), findsOneWidget);
 
-      // Nivel 2 de lectura plegado (plan §2.2).
-      expect(find.textContaining('seis causas'), findsNothing);
+      // Nivel 2 de lectura plegado (plan §2.2): el texto de la portada del
+      // periódico que cita el paso (ADR-0019).
+      expect(find.textContaining('crecimiento poblacional'), findsNothing);
       await scrollAndTap(tester, find.text('Saber más'));
-      expect(find.textContaining('seis causas'), findsOneWidget);
+      expect(find.textContaining('crecimiento poblacional'), findsOneWidget);
 
       await scrollAndTap(tester, find.text('Siguiente →'));
       await scrollAndTap(tester, find.text('Siguiente →'));

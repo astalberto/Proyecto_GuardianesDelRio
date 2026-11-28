@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/core_providers.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_icons.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/gdr_card.dart';
-import '../../../../core/widgets/gdr_common.dart';
-import '../../domain/entities/reward_summary.dart';
+import '../core_providers.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_icons.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_typography.dart';
+import '../utils/formatters.dart';
+import 'gdr_card.dart';
+import 'gdr_common.dart';
+import '../domain/events/reward_summary.dart';
 
 /// Tarjeta héroe del patrón Resultado / Confirmación (estándar §9): medallón
 /// lima, las Gotas XP ganadas en lima y el resumen. Si no se ganó nada (todo

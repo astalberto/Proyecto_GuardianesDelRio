@@ -5,7 +5,7 @@
 | Capa | Piezas |
 |---|---|
 | `domain/` | `Report`, `NewReport`, `ReportCategory`, `ReportStatus` (`Report.pending`: "Por enviar") · contrato `ReportRepository` · `CreateReportUseCase` (descripción opcional de hasta 500 caracteres), `WatchMyReportsUseCase`, `GetReportSectorsUseCase` |
-| `data/` | **Modo local:** `LocalReportRepository` guarda en el teléfono con `shared_preferences`, por jugador; cada reporte queda en "Recibido" (ADR-0016) · **Modo servidor (ADR-0024):** `ApiReportRepository` guarda el reporte como pendiente con un ID generado por la app, lo envía con `ReportApiDataSource` (`POST /reports/new`) y lo reintenta sin conexión; "Mis reportes" junta `ReportFirestoreDataSource` (`reports where uid == yo`) con los pendientes |
+| `data/` | **Modo local:** `LocalReportRepository` guarda en el teléfono con `shared_preferences`, por jugador; cada reporte queda en "Recibido" (ADR-0016) · **Modo servidor (ADR-0025):** `ApiReportRepository` guarda el reporte como pendiente con un ID generado por la app, lo envía con `ReportApiDataSource` (`POST /reports/new`) y lo reintenta sin conexión; "Mis reportes" junta `ReportFirestoreDataSource` (`reports where uid == yo`) con los pendientes |
 | `presentation/` | `NewReportScreen` + `NewReportViewModel` (seguridad primero, categoría, sector, descripción, foto deshabilitada y casilla de seguridad) · `ReportConfirmationScreen`, `ReportsScreen` ("Mis reportes") y `ReportDetailScreen` con `ReportTimeline` |
 | Composición | `reports_providers.dart` (ADR-0012) |
 

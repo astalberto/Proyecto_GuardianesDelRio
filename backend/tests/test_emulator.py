@@ -128,14 +128,34 @@ def test_concurrent_events_of_one_user_add_up(db: firestore.Client, uid: str) ->
     assert missions == [f"{uid}_tres-preguntas_20261116_mission_completed"]
 
 
-def test_a_guest_token_from_the_emulator_scores_through_the_api(db: firestore.Client, emulator_admin: None) -> None:
+def _emulator_token(body: dict[str, object]) -> tuple[str, str]:
+    """Crea una cuenta en el emulador de Auth y devuelve su uid y su ID token."""
     host = os.environ["FIREBASE_AUTH_EMULATOR_HOST"]
     signup = httpx.post(
         f"http://{host}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key",
-        json={"returnSecureToken": True},
+        json={"returnSecureToken": True, **body},
     )
     signup.raise_for_status()
-    uid, token = signup.json()["localId"], signup.json()["idToken"]
+    return signup.json()["localId"], signup.json()["idToken"]
+
+
+def test_a_guest_token_from_the_emulator_is_rejected(db: firestore.Client, emulator_admin: None) -> None:
+    # ADR-0026: un invitado no acumula progreso.
+    uid, token = _emulator_token({})
+    event = {"id": f"{uid}_leccion-a_quiz_completed_20261118", "type": "quiz_completed", "refId": "leccion-a"}
+    api.dependency_overrides[get_progress_service] = lambda: _service(db)
+    api.dependency_overrides[get_now] = lambda: NOW
+    try:
+        response = TestClient(api).post("/events", json=event, headers={"Authorization": f"Bearer {token}"})
+    finally:
+        api.dependency_overrides.clear()
+
+    assert (response.status_code, response.json()["error"]["code"]) == (403, "account_required")
+    assert not db.document(f"progress/{uid}").get().exists
+
+
+def test_an_account_token_from_the_emulator_scores_through_the_api(db: firestore.Client, emulator_admin: None) -> None:
+    uid, token = _emulator_token({"email": f"{uuid.uuid4().hex[:8]}@ejemplo.com", "password": "secreta123"})
     event = {"id": f"{uid}_leccion-a_quiz_completed_20261118", "type": "quiz_completed", "refId": "leccion-a"}
     api.dependency_overrides[get_progress_service] = lambda: _service(db)
     api.dependency_overrides[get_now] = lambda: NOW

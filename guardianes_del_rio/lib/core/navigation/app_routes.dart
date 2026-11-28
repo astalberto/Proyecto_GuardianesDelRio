@@ -8,10 +8,17 @@
 /// - **Inicio:** dashboard, Eco-Datos, Explora y lecciones, misiones, escáner.
 /// - **Mapa:** mapa de cuencas, detalle de cuenca, ficha de sector, reportes.
 /// - **Jugar:** zona de juegos, trivia, resultado, minijuegos.
-/// - **Perfil:** perfil y progreso, insignias, ranking.
+/// - **Perfil:** perfil y progreso, insignias. El ranking de muestra no se
+///   enlaza mientras se decide si hace falta (D12, ADR-0026).
 abstract final class AppRoutes {
   static const welcome = '/bienvenida';
-  static const schoolAccount = '/bienvenida/cuenta-escolar';
+
+  /// Entrar o crear una cuenta (ADR-0026). Un invitado también llega aquí
+  /// desde "Necesitas una cuenta".
+  static const account = '/bienvenida/cuenta';
+
+  /// La misma pantalla, abierta en "Crear cuenta".
+  static const accountRegister = '$account?modo=crear';
 
   /// Mientras Firebase restaura la sesión guardada (ADR-0020).
   static const loading = '/cargando';

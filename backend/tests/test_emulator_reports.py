@@ -1,4 +1,4 @@
-"""Contra el emulador de Firestore: `reports/{uid}_{id}` se crea una sola vez (ADR-0024).
+"""Contra el emulador de Firestore: `reports/{uid}_{id}` se crea una sola vez (ADR-0025).
 
 Se salta sin el emulador. Desde `firebase/` (en Windows, con barras invertidas):
 
@@ -41,7 +41,7 @@ def db() -> firestore.Client:
 
 def test_a_resend_does_not_duplicate_the_report(db: firestore.Client) -> None:
     user = CurrentUser(
-        uid=f"e2e-{uuid.uuid4().hex[:12]}", role="child", is_anonymous=True
+        uid=f"e2e-{uuid.uuid4().hex[:12]}", role="user", is_anonymous=False, email_verified=True
     )
     service = ReportService(FirestoreReportStore(db))
     draft = ReportIn(

@@ -17,8 +17,9 @@ from app.main import app as api
 
 SECRET = "secreto-de-prueba"
 NOW = datetime(2026, 11, 18, 15, 0, tzinfo=UTC)
-ACCOUNT = CurrentUser(uid="cuenta-1", role="child", is_anonymous=False)
-GUEST = CurrentUser(uid="invitado-1", role="child", is_anonymous=True)
+ACCOUNT = CurrentUser(uid="cuenta-1", role="user", is_anonymous=False, email_verified=True, provider="password")
+UNVERIFIED = CurrentUser(uid="cuenta-2", role="user", is_anonymous=False, provider="password")
+GUEST = CurrentUser(uid="invitado-1", role="user", is_anonymous=True, provider="anonymous")
 
 
 def settings(**overrides: Any) -> Settings:
@@ -90,6 +91,12 @@ def test_a_guest_cannot_get_a_signature(ask: Callable[..., Any]) -> None:
     response = ask(user=GUEST)
 
     assert (response.status_code, error_code(response)) == (403, "account_required")
+
+
+def test_an_unverified_account_cannot_get_a_signature(ask: Callable[..., Any]) -> None:
+    response = ask(user=UNVERIFIED)
+
+    assert (response.status_code, error_code(response)) == (403, "email_not_verified")
 
 
 @pytest.mark.parametrize("missing", ["cloudinary_cloud_name", "cloudinary_api_key", "cloudinary_api_secret"])

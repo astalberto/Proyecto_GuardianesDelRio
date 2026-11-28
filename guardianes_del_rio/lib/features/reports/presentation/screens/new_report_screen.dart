@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/domain/entities/sector.dart';
 import '../../../../core/domain/entities/zone.dart';
+import '../../../../core/core_providers.dart';
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -38,7 +39,7 @@ class NewReportScreen extends ConsumerWidget {
           overline: 'Reportes',
           title: 'Nuevo reporte',
           description:
-              'Avisa de un problema en el río. Un docente lo revisa antes de '
+              'Avisa de un problema en el río. La moderación lo revisa antes de '
               'mostrarlo a otros.',
         ),
         AsyncValueView(
@@ -110,8 +111,8 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
           tone: InfoBoxTone.safety,
           title: 'Primero, tu seguridad',
           message:
-              'Reporta desde un lugar seguro y con una persona adulta. No '
-              'toques la basura ni te acerques al agua.',
+              'Reporta desde un lugar seguro. No toques la basura ni te '
+              'acerques al agua, y nunca fotografíes a personas.',
         ),
         const SizedBox(height: AppSpace.block),
         const GdrFieldLabel('¿Qué viste?'),
@@ -169,7 +170,7 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
         GdrCheckbox(
           value: state.safetyConfirmed,
           onChanged: _viewModel.setSafetyConfirmed,
-          label: 'Estoy en un lugar seguro y con una persona adulta.',
+          label: 'Estoy en un lugar seguro.',
         ),
         const SizedBox(height: AppSpace.md),
         GdrButton(
@@ -187,10 +188,14 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
           ),
         ],
         const SizedBox(height: AppSpace.block),
-        const GdrFootnote(
-          'Tu privacidad: no guardamos tu nombre, tu foto ni tu ubicación '
-          'exacta; solo el sector que elegiste. En esta versión de prueba el '
-          'reporte se guarda en tu teléfono.',
+        GdrFootnote(
+          ref.watch(serverProgressProvider)
+              ? 'Tu privacidad: no guardamos tu nombre, tu correo ni tu '
+                    'ubicación exacta; solo el sector que elegiste. Nadie más '
+                    've quién envió el reporte.'
+              : 'Tu privacidad: no guardamos tu nombre, tu foto ni tu '
+                    'ubicación exacta; solo el sector que elegiste. En esta '
+                    'versión sin servidor el reporte se guarda en tu teléfono.',
         ),
       ],
     );

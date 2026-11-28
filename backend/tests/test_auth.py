@@ -8,7 +8,12 @@ import pytest
 from firebase_admin import auth
 
 from app.auth import firebase_auth
-from app.auth.firebase_auth import current_user
+from app.auth.firebase_auth import (
+    CurrentUser,
+    account_user,
+    current_user,
+    verified_user,
+)
 from app.errors import ApiError
 
 
@@ -56,15 +61,41 @@ def test_the_auth_emulator_skips_the_revocation_check(
 def test_a_guest_token_is_anonymous_with_the_default_role(verifier: FakeVerifier) -> None:
     user = current_user("Bearer token-1")
 
-    assert (user.uid, user.role, user.is_anonymous) == ("u1", "child", True)
+    assert (user.uid, user.role, user.is_anonymous, user.email_verified) == ("u1", "user", True, False)
 
 
 def test_an_account_token_keeps_its_role(verifier: FakeVerifier) -> None:
-    verifier.claims = {"uid": "t1", "role": "teacher", "firebase": {"sign_in_provider": "password"}}
+    verifier.claims = {
+        "uid": "m1",
+        "role": "moderator",
+        "email_verified": True,
+        "firebase": {"sign_in_provider": "google.com"},
+    }
 
     user = current_user("Bearer token-2")
 
-    assert (user.uid, user.role, user.is_anonymous) == ("t1", "teacher", False)
+    assert (user.uid, user.role, user.is_anonymous) == ("m1", "moderator", False)
+    assert (user.email_verified, user.provider) == (True, "google.com")
+
+
+def test_a_guest_is_rejected_where_an_account_is_required() -> None:
+    guest = CurrentUser(uid="u1", role="user", is_anonymous=True)
+
+    with pytest.raises(ApiError) as raised:
+        account_user(guest)
+
+    assert (raised.value.status, raised.value.code) == (403, "account_required")
+
+
+def test_reporting_needs_a_verified_email() -> None:
+    unverified = CurrentUser(uid="c1", role="user", is_anonymous=False)
+    verified = CurrentUser(uid="c1", role="user", is_anonymous=False, email_verified=True)
+
+    with pytest.raises(ApiError) as raised:
+        verified_user(unverified)
+
+    assert (raised.value.status, raised.value.code) == (403, "email_not_verified")
+    assert verified_user(verified) == verified
 
 
 @pytest.mark.parametrize("header", [None, "", "Basic abc", "Bearer", "Bearer   "])
@@ -83,9 +114,10 @@ def test_a_missing_token_is_401(verifier: FakeVerifier, header: str | None) -> N
         auth.ExpiredIdTokenError("vencido", cause=None),
         auth.RevokedIdTokenError("revocado"),
         auth.UserDisabledError("deshabilitado"),
+        auth.UserNotFoundError("eliminada"),
         ValueError("no es un JWT"),
     ],
-    ids=["inválido", "vencido", "revocado", "deshabilitado", "mal formado"],
+    ids=["inválido", "vencido", "revocado", "deshabilitado", "cuenta eliminada", "mal formado"],
 )
 def test_a_rejected_token_is_401(verifier: FakeVerifier, error: Exception) -> None:
     verifier.error = error

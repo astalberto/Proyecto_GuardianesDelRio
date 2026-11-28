@@ -9,6 +9,8 @@ import 'session_stream.dart';
 
 /// Invitado local del modo local, la web de desarrollo y las pruebas
 /// (ADR-0020). "Inti" es un alias: la app no pide ni guarda datos personales.
+/// Sin Firebase no hay cuentas (ADR-0026): todo queda en el teléfono y la app
+/// explica que las cuentas necesitan el modo servidor.
 ///
 /// La sesión empieza al entrar desde la Bienvenida, así que es el mismo dato
 /// que [hasSeenWelcome]: para quien ya había entrado, nada cambia.
@@ -17,6 +19,7 @@ final class LocalSessionRepository implements SessionRepository {
 
   static const _welcomeKey = 'welcome_seen_v1';
   static const guest = AppUser(uid: 'invitado-local', alias: 'Inti');
+  static const _noAccounts = AuthFailure('Las cuentas necesitan Firebase');
 
   final SharedPreferences _preferences;
   final StreamController<SessionStatus> _changes =
@@ -34,7 +37,14 @@ final class LocalSessionRepository implements SessionRepository {
       currentThenChanges(() => status, _changes.stream);
 
   @override
+  Stream<AppUser> watchUser() =>
+      currentThenChanges(() => guest, const Stream<AppUser>.empty());
+
+  @override
   bool get supportsEmailSignIn => false;
+
+  @override
+  bool get supportsGoogleSignIn => false;
 
   @override
   Future<AppUser> signInAsGuest() async {
@@ -46,9 +56,25 @@ final class LocalSessionRepository implements SessionRepository {
   Future<AppUser> signInWithEmail({
     required String email,
     required String password,
-  }) => Future.error(
-    const AuthFailure('Las cuentas escolares necesitan Firebase'),
-  );
+  }) => Future.error(_noAccounts);
+
+  @override
+  Future<AppUser> registerWithEmail({
+    required String email,
+    required String password,
+  }) => Future.error(_noAccounts);
+
+  @override
+  Future<AppUser> signInWithGoogle() => Future.error(_noAccounts);
+
+  @override
+  Future<void> sendPasswordReset({String? email}) => Future.error(_noAccounts);
+
+  @override
+  Future<void> sendEmailVerification() => Future.error(_noAccounts);
+
+  @override
+  Future<AppUser> refreshUser() async => guest;
 
   @override
   Future<void> signOut() async {

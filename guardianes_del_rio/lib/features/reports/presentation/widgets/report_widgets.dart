@@ -100,7 +100,7 @@ class ReportTimeline extends StatelessWidget {
     (title: 'Recibido', detail: 'Tu reporte quedó guardado.'),
     (
       title: 'En revisión',
-      detail: 'Un docente lo revisa antes de mostrarlo en el mapa.',
+      detail: 'La moderación lo revisa antes de mostrarlo en el mapa.',
     ),
     (
       title: 'Atendido',
@@ -129,7 +129,7 @@ class ReportTimeline extends StatelessWidget {
       return const InfoBox(
         title: 'No se publicó',
         message:
-            'El docente revisó tu reporte y no lo mostró en el mapa. ¡Gracias '
+            'La moderación revisó tu reporte y no lo mostró en el mapa. ¡Gracias '
             'igual por estar atento al río!',
       );
     }

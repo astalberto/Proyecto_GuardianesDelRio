@@ -1,4 +1,4 @@
-"""POST /events y POST /progress/refresh (ADR-0022)."""
+"""POST /events y POST /progress/refresh (ADR-0022). Solo con cuenta: un invitado no suma progreso (ADR-0026)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 
-from app.auth.firebase_auth import CurrentUser, current_user
+from app.auth.firebase_auth import CurrentUser, account_user
 from app.dependencies import get_now, get_progress_service
 from app.errors import ApiError
 from app.schemas.events import EventIn, EventOut
@@ -15,7 +15,8 @@ from app.services.progress import ProgressService, RulesUnavailable
 
 router = APIRouter(tags=["progreso"])
 
-User = Annotated[CurrentUser, Depends(current_user)]
+#: Un invitado recibe 403 `account_required`.
+User = Annotated[CurrentUser, Depends(account_user)]
 Service = Annotated[ProgressService, Depends(get_progress_service)]
 Now = Annotated[datetime, Depends(get_now)]
 

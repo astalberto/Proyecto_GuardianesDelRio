@@ -7,6 +7,7 @@ import 'package:guardianes_del_rio/app.dart';
 import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/data/progress/progress_rules.dart';
 import 'package:guardianes_del_rio/core/data/progress/simulated_progress_repository.dart';
+import 'package:guardianes_del_rio/core/domain/repositories/account_repository.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/progress_event_repository.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/session_repository.dart';
 import 'package:guardianes_del_rio/core/navigation/app_router.dart';
@@ -14,31 +15,34 @@ import 'package:guardianes_del_rio/core/widgets/map/river_map.dart';
 import 'package:guardianes_del_rio/core/widgets/map/schematic_river_map.dart';
 import 'package:guardianes_del_rio/features/games/domain/repositories/game_repository.dart';
 import 'package:guardianes_del_rio/features/games/games_providers.dart';
-import 'package:guardianes_del_rio/features/learning/data/repositories/fake_lesson_repository.dart';
 import 'package:guardianes_del_rio/features/learning/domain/repositories/lesson_repository.dart';
 import 'package:guardianes_del_rio/features/learning/learning_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_game_repository.dart';
 import 'fixtures.dart';
+import 'packaged_lessons.dart';
 
 /// Monta la app completa en un Android económico (360 de ancho) con el texto
-/// del sistema al 130 %, como pide el checklist infantil (plan §2.1): si algo
+/// del sistema al 130 %, como pide el checklist (plan §2.1): si algo
 /// se desborda, el test falla.
 ///
-/// Cada repositorio usa su fake sin retardo salvo que el test pase el suyo,
-/// y no hay reintentos automáticos, para que los errores se vean al instante.
+/// Cada repositorio usa su fake sin retardo salvo que el test pase el suyo;
+/// las lecciones son las reales del contenido empaquetado
+/// (`packaged_lessons.dart`). No hay reintentos automáticos, para que los
+/// errores se vean al instante.
 /// Al agregar una feature con repositorio, se suma aquí su parámetro.
 ///
 /// Sin [location], la app arranca sin sesión, en la Bienvenida. Con
 /// [location], el invitado local ya entró: el router no deja ver pantallas
-/// sin sesión (ADR-0020). [session] reemplaza la sesión local y [progress],
-/// el progreso simulado.
+/// sin sesión (ADR-0020). [session] reemplaza la sesión local, [progress] el
+/// progreso simulado y [accounts] el perfil de la cuenta (ADR-0026).
 Future<ProviderContainer> pumpGuardianesApp(
   WidgetTester tester, {
   String? location,
   SessionRepository? session,
   ProgressEventRepository? progress,
+  AccountRepository? accounts,
   LessonRepository? lessons,
   GameRepository? games,
   ProgressRules? rules,
@@ -51,12 +55,13 @@ Future<ProviderContainer> pumpGuardianesApp(
   );
   final preferences = await SharedPreferences.getInstance();
 
-  const instant = Duration.zero;
   final container = ProviderContainer(
     retry: (_, _) => null,
     overrides: [
       sharedPreferencesProvider.overrideWithValue(preferences),
       if (session != null) sessionRepositoryProvider.overrideWithValue(session),
+      if (accounts != null)
+        accountRepositoryProvider.overrideWithValue(accounts),
       riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
       riverMapBuilderProvider.overrideWithValue(
         mapBuilder ?? (props) => SchematicRiverMap(props: props),
@@ -72,7 +77,7 @@ Future<ProviderContainer> pumpGuardianesApp(
             ),
       ),
       lessonRepositoryProvider.overrideWithValue(
-        lessons ?? FakeLessonRepository(latency: instant),
+        lessons ?? packagedLessonRepository(),
       ),
       gameRepositoryProvider.overrideWithValue(games ?? FakeGameRepository()),
     ],

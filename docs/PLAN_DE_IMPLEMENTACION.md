@@ -20,71 +20,69 @@
 
 ## 2. Para quién construimos
 
-La app es para todo público, pero **se diseña primero para niños y jóvenes**: si funciona para un niño de 8 años, funciona para un adulto; al revés, no.
+*(Reescrito el 2026-11-23 por [ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md): se descarta el enfoque infantil y D3.)*
+
+Guardianes del Río es una **plataforma informativa y de reportes ciudadanos** sobre los ríos de Loja, para **jóvenes y público general**. No hay apartado infantil ni control parental.
 
 | Público | Qué necesita | Cómo lo atiende la app |
 |---|---|---|
-| **Niños de 8 a 12 años** (foco principal) | Textos cortos, mucho apoyo visual, recompensa inmediata, acompañamiento adulto y seguridad física | Mascota guía, lectura en voz alta, alias generado, reportes guiados "con una persona adulta", juegos sin presión de tiempo |
-| **Jóvenes de 13 a 17 años** (foco principal) | Reto, autonomía, sentirse útiles, compararse con sus pares | Ranking por aula, misiones de acción real, reportes completos, circuito de tótems, trivias difíciles |
-| **Adultos** (familias, docentes, vecinos) | Datos con contexto, seguimiento y control | Capa "Saber más" con los datos del periódico, vista docente/familia, seguimiento de reportes |
+| **Jóvenes de 13 a 17 años** | Reto, autonomía, sentirse útiles | Reportes, misiones de acción real, Gotas XP por leer y participar, minijuegos de concientización (D11) |
+| **Jóvenes adultos y adultos** (vecinos, estudiantes, docentes) | Datos con contexto y seguimiento | Fichas de ríos y sectores con los datos del periódico, Eco-Datos, seguimiento de sus reportes |
 
-Los menores de 8 años no son usuarios autónomos: pueden usar la app acompañados, pero no se diseña un flujo específico para ellos.
+Los adolescentes siguen siendo menores para la LOPDP: la app minimiza los datos (alias, sin correo ni nombre real en nada que vean otros), no publica nada sin moderación y seudonimiza lo público (CLAUDE.md, regla 7).
 
-### 2.1 Checklist de experiencia infantil
+### 2.1 Checklist de accesibilidad
 
 Forma parte de la Definición de Hecho (CONTRIBUTING.md §9) y complementa los criterios de conformidad del estándar (§15). Toda pantalla, antes de mergear:
 
-- [ ] **Una idea, una acción.** Un solo botón primario visible; el objetivo de la pantalla se entiende sin leer el texto largo.
+- [ ] **Una idea, una acción.** Un solo botón primario visible.
 - [ ] **Máximo 3 toques** desde la barra inferior hasta cualquier contenido (RNF-04).
-- [ ] **Toque cómodo.** Mínimo 44×44 (estándar) y 48×48 en juegos, opciones de respuesta y controles que un niño usa con prisa.
+- [ ] **Toque cómodo.** Mínimo 44×44 (estándar).
 - [ ] **Texto escalable.** Se ve bien con el tamaño de texto del sistema al 130 %, sin cortes ni desbordes.
 - [ ] **Lector de pantalla.** Íconos y botones con etiqueta (`Semantics`), orden de lectura lógico, probado con TalkBack.
 - [ ] **Ningún estado se comunica solo con color** (estándar §12).
-- [ ] **Error amable.** Nunca regaña ni borra progreso ("¡Casi! Mira la pista e inténtalo otra vez"). No hay pantallas de error técnicas: los estados vacíos y de error llevan a la mascota y una acción para salir.
-- [ ] **Sin presión.** Temporizadores opcionales o desactivados para `child`; perder una racha no quita nada de lo ganado.
-- [ ] **Seguridad física visible** cuando la acción involucra el entorno: "desde un lugar seguro", "con una persona adulta" (estándar §10).
-- [ ] **Privacidad explícita** en formularios y rankings: se dice qué NO se recopila (estándar §2.5).
+- [ ] **Errores que ayudan.** Dicen qué pasó y qué hacer; nunca borran lo que la persona escribió.
+- [ ] **Seguridad física visible** cuando la acción involucra el entorno: reportar "desde un lugar seguro", sin acercarse al agua (estándar §10).
+- [ ] **Privacidad explícita** en formularios: se dice qué NO se recopila (estándar §2.5).
 - [ ] **Movimiento con moderación.** Animaciones de menos de 1 segundo que respetan la opción "reducir movimiento" del sistema.
 - [ ] **Probada en un Android de gama básica** si tiene mapa, animación o juego, y revisada a 360 de ancho (§2.5).
 
-### 2.2 Guía de contenido: dos niveles de lectura
+### 2.2 Guía de contenido: lenguaje claro con "Saber más"
 
 Todo el contenido (fichas, sectores, lecciones, especies) se escribe en dos capas:
 
-| Capa | Para quién | Regla |
-|---|---|---|
-| **Nivel 1**: lo que se ve primero | Niños, y por extensión todos | De 2 a 4 frases de 15 palabras o menos, en segunda persona, con una imagen y un dato curioso. Sin siglas ni jerga: no "PTAR", sino "la planta que limpia el agua". |
-| **Nivel 2**: "Saber más" (desplegable) | Jóvenes y adultos | Datos del periódico del taller: pendientes, fechas, nombres científicos, uso de suelo, cobertura de servicios. |
+| Capa | Regla |
+|---|---|
+| **Lo que se ve primero** | De 2 a 4 frases cortas, con una imagen o un dato. Sin siglas ni jerga sin explicar: no "PTAR" a secas, sino "la planta de tratamiento (PTAR)". |
+| **"Saber más"** (desplegable) | Datos del periódico del taller: pendientes, fechas, nombres científicos, uso de suelo, cobertura de servicios. |
 
-Encaja en el modelo de datos sin cambiar el esquema: `shortDescription`/`description` es el nivel 1 y `history`/detalle es el nivel 2.
+Encaja en el modelo de datos sin cambiar el esquema: `shortDescription`/`description` es la primera capa y `history`/detalle es "Saber más".
 
-**Temas sensibles del periódico** (inseguridad, delincuencia, "relatos nocturnos", contaminación fecal, inundaciones con daños):
-- Se cuentan como causa → solución → qué puedo hacer yo, en línea con el objetivo pedagógico de resaltar lo positivo.
-- En el nivel 1 no hay imágenes de daños graves ni testimonios que asusten. Los relatos de inseguridad nocturna van solo al nivel 2 o se reescriben como relatos de cuidado.
+**Temas sensibles del periódico** (inseguridad, delincuencia, contaminación fecal, inundaciones con daños):
+- Se cuentan como causa → solución → qué puedo hacer yo.
+- Los testimonios de inseguridad van en "Saber más" y sin datos que identifiquen a nadie.
 - Ningún contenido sugiere ir al río solo, de noche o durante una crecida.
 - Un docente del taller revisa el contenido antes de publicarlo (casilla obligatoria en el PR de contenido).
 
-### 2.3 Adaptaciones por rango de edad (propuesta a validar en el Sprint 2)
+### 2.3 Cuentas y acceso
 
-`AgeRange` ya existe en `core`. Las diferencias son mínimas y no duplican pantallas:
+Sin cuenta se explora lo informativo; para participar hace falta una cuenta (ADR-0026):
 
-| Comportamiento | `child` | `teen` / `adult` |
+| | Sin cuenta (invitado) | Con cuenta (correo verificado o Google) |
 |---|---|---|
-| Alias | Generado (por ejemplo, "Colibrí Veloz 23"); el niño elige entre 3 opciones | Libre, con filtro de palabras |
-| Cuenta | Invitado o cuenta escolar por código de aula, con consentimiento del representante | Email o Google |
-| Reporte de contaminación | Guiado "con una persona adulta", solo chips de categoría (sin texto libre) y foto opcional | Completo |
-| Juegos | Sin temporizador por defecto; las vidas se recargan | Temporizador y vidas según el juego |
-| Notificaciones | Solo con permiso del representante | Activación normal por el usuario |
+| Inicio, mapa, fichas, lecciones como lectura, Eco-Datos | ✅ | ✅ |
+| Reportar | — | ✅ (correo verificado) |
+| Jugar, trivias, misiones, Gotas XP, insignias | — | ✅ |
 
 Para todos: no se envían notificaciones entre las 20:00 y las 07:00.
 
 ### 2.4 Lo que la app nunca tendrá
 
 - Publicidad, compras dentro de la app, chat ni mensajes entre usuarios.
-- SDKs de rastreo o publicidad, ni recolección del ID de publicidad (requisito del programa Familias de Google Play). La analítica de uso que piden los requerimientos administrativos se calcula en el backend a partir de `progress_events`, sin herramientas de terceros.
+- SDKs de rastreo o publicidad, ni recolección del ID de publicidad. La analítica de uso que piden los requerimientos administrativos se calcula en el backend a partir de `progress_events`, sin herramientas de terceros.
 - Telemetría de Mapbox activa: se desactiva al iniciar el mapa (verificar la opción exacta del SDK en el Sprint 4). *(2026-11-18: en Android se apaga al abrir la app desde `MainActivity.kt`, con `TelemetryUtils.setEventsCollectionState(false)`. Mapbox conserva el evento de usuario activo con el que factura. Falta iOS.)*
-- Enlaces a sitios externos sin una "puerta para adultos" (por ejemplo, una suma sencilla).
-- Datos reales del niño: nombre, fecha de nacimiento, foto de su rostro o ubicación continua.
+- Datos de los usuarios para publicidad o perfiles comerciales.
+- Datos reales en lo público: correo, nombre real, fecha de nacimiento, foto del rostro o ubicación continua.
 
 ### 2.5 Una app 100 % móvil
 
@@ -101,9 +99,9 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 - **Datos móviles caros:** muchas familias usan planes prepago. Imágenes comprimidas (miniaturas de Cloudinary), descarga de lecciones y mapas solo con Wi-Fi por defecto y app bundle por arquitectura para que la descarga sea liviana.
 - **Batería:** GPS solo bajo demanda y nada en segundo plano salvo las notificaciones push.
 - **Comportamiento nativo:** el botón o gesto "atrás" de Android lleva al mismo destino que el enlace `← Padre`; se respetan las áreas seguras (notch y barra de gestos); el teclado nunca tapa el campo activo.
-- **Permisos en contexto:** cámara, ubicación y notificaciones (Android 13+) se piden solo al usar la función, tras una pantalla que explica en lenguaje de niño para qué sirven. Si el usuario dice que no, la app sigue funcionando.
+- **Permisos en contexto:** cámara, ubicación y notificaciones (Android 13+) se piden solo al usar la función, tras una pantalla que explica en lenguaje claro para qué sirven. Si el usuario dice que no, la app sigue funcionando.
 - **Interrupciones:** una llamada o un cambio de app en mitad de una trivia o un juego no hace perder el progreso.
-- **Teléfono compartido:** en familias y aulas varios niños usan el mismo dispositivo, así que cerrar sesión y cambiar de usuario tiene que ser fácil y visible en Perfil.
+- **Teléfono compartido:** en familias y aulas varias personas usan el mismo dispositivo, así que cerrar sesión y cambiar de usuario tiene que ser fácil y visible en Perfil.
 - **Tablets:** se admiten, pero sin diseño propio; la columna de contenido se centra con un ancho máximo.
 
 ---
@@ -114,18 +112,30 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 |---|---|---|---|---|
 | **D1** | **Tótems QR.** El estándar y el wireframe los incluyen (botón central "Escanear", álbum de sellos, +150 XP), pero no están en DATA_MODEL ni en API_CONTRACTS | Requiere una entidad `Totem`, un evento `totem_scanned` y validar el QR en el backend, es decir, un cambio de contrato (PR de los tres + ADR-0009). Además, alguien tiene que fabricar e instalar los tótems físicos | Sprint 1 (contrato) y Sprint 7 (implementación) | Cody + Alberto |
 | ~~D2~~ | ✅ **Decidida: barra inferior del estándar (§8.2): Inicio · Mapa · [Escanear] · Jugar · Perfil.** Misiones vive dentro de Inicio (reto diario y "Ver todas las misiones"). Reemplaza la barra de RF-09 | Escanear es el botón central lima; mientras no existan tótems (D1) abre la pantalla del escáner con un mensaje de "próximamente" | — | Josué implementa (Sprint 2) |
-| **D3** | **Cuentas y consentimiento de menores.** ¿Cuenta escolar por código de aula? ¿Cómo se registra el consentimiento del representante? Confirmar con el docente o asesor el umbral de edad del art. 21 de la LOPDP | Define el onboarding y las reglas de acceso | Sprint 2 | Alberto + Cody → ADR-0010 |
+| ~~D3~~ | ❌ **Descartada (2026-11-23, [ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)).** Sin enfoque infantil no hay cuenta escolar ni consentimiento del representante: cada persona crea su cuenta con correo o Google. ADR-0010 queda sin usar | — | — | — |
 | **D4** | **Tamaño del texto de lectura.** El estándar fija el cuerpo en 12–13; para lecciones y fichas largas que leen niños se propone un token `type.reading` de 16 | Legibilidad para niños de 8 a 10 años. Es una enmienda al estándar | Sprint 1 | Alberto |
 | **D5** | **Proveedor real de la API de calidad del agua** y sus índices (el wireframe muestra "Índice de crecida segura", "Confort microbiano", "Impacto urbano") | Sin proveedor se usa `FakeWaterQualityProvider` con fuente "editorial" | Sprint 5 | Cody |
-| **D6** | **Sistema de recompensas** (diferido a propósito): cuántas Gotas XP da cada acción, topes diarios, niveles y canjes en el mundo real ("Planta tu árbol nativo", "Pase al Bioparque") | Hasta entonces el motor usa **valores provisionales** en la tabla de reglas del backend y las insignias leen su regla desde Firestore, así que rebalancear no cambia código. Los canjes requieren aliados reales: fuera de la v1 salvo acuerdo firmado | Sprint 6 | Alberto |
+| **D6** | ✅ **Decidida (2026-11-23, [ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)): se mantiene la economía de Gotas XP** y suma fuentes nuevas: entrar cada día con racha y la primera consulta de contenido de alta prioridad (historias de ríos, informes ambientales, lecturas de sensores). Los valores, topes y niveles siguen provisionales en `config/gamification`; los canjes en el mundo real quedan fuera de la v1 salvo acuerdo firmado | Rebalancear no cambia código | Sprint de cierre (17–31 dic) | Alberto |
 | **D7** | **Río Punzara** (aparece en el wireframe, no en el periódico) | Contenido | Sprint 3 | Cody |
 | **D8** | **Librería de animación de la mascota** (`lottie`, `rive` o animaciones propias de Flutter) | Peso y rendimiento en gama básica | Sprint 7 | Alberto + Josué |
 | ~~D9~~ | ✅ **Decidida: la recompensa se llama Gotas XP** en app, backend y contenido (el wireframe aún mezcla "pts" y "XP"; se corrige en Figma). **Jugar y Misiones dan Gotas XP**: son fuentes distintas de la misma economía. Jugar premia cada partida (minijuegos y trivias, con tope diario) y Misiones premia cumplir un objetivo, que puede incluir jugar. Los valores concretos son parte de D6 | — | — | — |
-| **D10** | **Duración real del semestre** | Ajusta el número de sprints | Sprint 1 | Equipo |
+| ~~D10~~ | ✅ **Decidida (2026-11-23): el MVP completo se cierra el 31 de diciembre de 2026.** Se puede seguir trabajando después. Calendario en §4 | — | — | Equipo |
+| **D11** | **Rediseño de los minijuegos** para jóvenes y adultos: concientización ambiental, con posibles recortes y propuestas nuevas, creativas e interactivas (dirección del grupo, ADR-0026). Hasta decidir, los juegos actuales quedan como están, detrás de la cuenta | Define la pestaña Jugar y el peso de los juegos en la app | Sprint de cuentas (3–16 dic) | Josué → ADR propio |
+| **D12** | **Ranking.** Solo se implementa si hace falta para los objetivos de la app; mientras tanto se oculta el ranking de muestra. Si vuelve: alias regulado y sin `uid` | Privacidad de los adolescentes y foco de la app | Cuando se proponga | Equipo |
 
 ---
 
 ## 4. Vista general
+
+**Calendario vigente (D10, decidido el 2026-11-23):** el MVP completo se cierra el **31 de diciembre de 2026**. Lo que sigue reemplaza a los sprints 2 a 9 de la tabla original, que queda abajo como referencia.
+
+| Sprint | Fechas | Qué cierra |
+|---|---|---|
+| Estabilización | 19 nov – 2 dic | `main` coherente (#16), el giro de producto en los documentos (ADR-0026 y ADR-0027), CI mínimo, recargar `dev` y desplegar las reglas |
+| Cuentas | 3 – 16 dic | Registro con correo y Google, CRUD de la cuenta, acceso con cuenta (ADR-0026), API en Render, recorrido en un teléfono físico. Josué: propuesta y ADR de D11. *(2026-11-24: el código de las cuentas está en `feature/auth-cuentas`, con sus pruebas; faltan integrarlo, el recorrido en el AVD y en un teléfono, y la API en Render.)* |
+| Cierre del MVP | 17 – 31 dic | Gotas XP por actividad informativa (ADR-0027), moderación de reportes, foto en reportes, capa de reportes aprobados en el mapa, prueba en un Android de gama básica |
+
+**Tabla original (referencia):**
 
 | Sprint | Fase | Objetivo | Hito al cerrar |
 |---|---|---|---|
@@ -177,6 +187,8 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 
   Todo se probó contra el Emulator Suite ([TRAZABILIDAD.md](TRAZABILIDAD.md) §8.4).
 - **Pendiente:** rotar las claves, proteger `main`, CI y `CODEOWNERS`, recargar `dev`, D3 y D10.
+
+**Avance (2026-11-20):** Josué decidió el modelo de lecciones: aceptó ADR-0019 y quedó implementada en la rama `feature/learning-lecciones-seed`, encima de la de juegos. Falta la aprobación de Cody y Alberto. Repetir el recorrido en un Android de gama básica sigue pendiente.
 
 ### Sprint 1 — Cimientos: repositorio, diseño y contratos (F0.1 · F0.2 · F0.4)
 
@@ -233,6 +245,12 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 - **Seed:** sube los documentos con la forma de la app.
 - **Lecciones:** siguen en el fake (ADR-0019).
 
+**Avance (2026-11-20), rama `feature/learning-lecciones-seed` (ADR-0019):** F1.4 tiene sus lecciones en Firestore.
+- **Seed:** las 3 lecciones y sus 8 preguntas salen de `firebase/seeds/lessons/`, sin contenido en Dart.
+- **"Saber más":** cada paso cita la sección del periódico que lo respalda, y su texto es ese.
+- **Lectura:** la app las lee del contenido empaquetado o de Firestore, como los sectores y los juegos.
+- **Falta:** la revisión docente del nivel 1 y las preguntas, y recargar `dev`.
+
 ### Sprint 4 — Contenido II: mapa, fichas y puntos (F1.2 · F1.3 · F1.5 · F2.1 · F2.2)
 
 | Quién | Historia | Tareas |
@@ -250,6 +268,8 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
   - El motor es un pliegue: unas 2 lecturas por evento.
 - **F2.1:** la app envía los eventos por la API, con una `EventQueue` por usuario.
 - **Paridad:** los casos de `progress_cases.json` prueban que el motor del backend y el simulado coinciden.
+
+**Avance (2026-11-20), F1.5 parcial (ADR-0019):** las lecciones y sus preguntas se cargan desde JSON con el script (`export_app_content.py` y `seed_firestore.py`), que valida referencias y frases antes de subir. Falta `POST /admin/content/*`, y que el backend valide el `refId` de las lecciones.
 - **Falta:**
   - desplegar la API
   - validar el `refId` de las lecciones
@@ -277,8 +297,9 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 **Criterio de salida:** juego → progreso → puntos (F3.1) · la insignia aparece al cumplir su condición (F3.2) · el ranking no contiene uid ni datos personales, verificado con test de reglas (F3.3) · un reporte aprobado aparece en el mapa.
 **Dependencias nuevas:** `image_picker` en la app; `cloudinary` en el backend.
 **Avance (2026-11-18), parcial (ADR-0016):** insignias completas en pantalla · ranking con alias y guardianes de muestra · reporte con la seguridad primero, categoría, sector y seguimiento, guardado en el teléfono en "Recibido" (sin foto, sin ubicación GPS, sin moderación ni capa en el mapa) · minijuegos sin empezar · D6 sigue con valores provisionales en `gamification.json`.
+**Avance (2026-11-20), F3.1 hecha (ADR-0024):** el Limpiador de Ríos y las dos sopas de letras, como pedía el sprint, y además el crucigrama, el detective, el laberinto, encuentra los errores, une con líneas y el reto visual. Los cuatro últimos se adaptaron sin la ilustración del periódico. Ninguno tiene temporizador y todos emiten `game_completed` por actividad. La configuración no sale de `configJson` sino del contenido exportado (ADR-0018) y de `play` en el overlay. Faltan la revisión docente de las adaptaciones y los topes diarios de D6.
 **Avance (2026-11-19):** `POST /reports/upload-signature` firma subidas a Cloudinary; está apagado por defecto y no atiende a invitados (ADR-0023). La app todavía no sube fotos: faltan D3, la moderación y `POST /reports`.
-**Avance (2026-11-22, rama `feature/reports`):** en el modo servidor el reporte va al backend con `POST /reports/new` (también de invitados), se guarda como "Por enviar" sin conexión y se reenvía sin duplicarse; "Mis reportes" lee `reports/` de Firestore, con una regla que deja leer solo los propios (ADR-0024). Faltan la moderación (Alberto), la foto, la capa de aprobados en el mapa y desplegar la regla en `dev`.
+**Avance (2026-11-22, rama `feature/reports`):** en el modo servidor el reporte va al backend con `POST /reports/new` (también de invitados), se guarda como "Por enviar" sin conexión y se reenvía sin duplicarse; "Mis reportes" lee `reports/` de Firestore, con una regla que deja leer solo los propios (ADR-0025). Faltan la moderación (Alberto), la foto, la capa de aprobados en el mapa y desplegar la regla en `dev`.
 
 ### Sprint 7 — Misiones, mascota y tótems (F3.4 · F3.5 · D1)
 
@@ -310,38 +331,40 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 | Quién | Historia | Tareas |
 |---|---|---|
 | Alberto | F5.1 | **Prueba con usuarios n.º 3** y cierre de hallazgos |
-| Cody | F5.2, F5.3 | Bug bash, pruebas de integración y rendimiento · checklist de seguridad (TESTING_DEPLOYMENT §1.6) · ícono con `flutter_launcher_icons`, capturas y descripción · política de privacidad con el tratamiento de datos de menores · formulario de Seguridad de los datos y declaración de público objetivo (programa Familias) en Google Play |
+| Cody | F5.2, F5.3 | Bug bash, pruebas de integración y rendimiento · checklist de seguridad (TESTING_DEPLOYMENT §1.6) · ícono con `flutter_launcher_icons`, capturas y descripción · política de privacidad (incluye a adolescentes de 13 a 17) · formulario de Seguridad de los datos y declaración de público objetivo (13 años o más) en Google Play |
 | Josué | — | Pulido de juegos y textos con docentes · revisión del microcopy contra el estándar (§10) |
 
 **Criterio de salida:** cero errores críticos abiertos (F5.2) · APK en Firebase App Distribution para docentes · app lista para revisión en Google Play (F5.3).
 
 ---
 
-## 6. Pruebas con niños y jóvenes (F5.1, continuo)
+## 6. Pruebas con usuarios (F5.1, continuo)
 
-Hay tres sesiones planificadas (sprints 4, 7 y 9), más pruebas de pasillo cuando hagan falta.
+Al menos una sesión antes del 31 de diciembre, más pruebas de pasillo cuando hagan falta.
 
-- **Permisos primero.** Autorización de la institución y consentimiento escrito de los representantes, pedidos en el Sprint 2. Docente presente, sin grabar rostros ni guardar nombres, con cuentas de prueba en `dev`.
-- **Formato.** 20 minutos por grupo pequeño con 3 a 5 tareas concretas ("encuentra el río Zamora en el mapa", "gana tus primeras Gotas XP"). Se observa sin ayudar y se pregunta "¿qué crees que pasa si tocas aquí?".
-- **Qué se mide.** Tareas completadas sin ayuda, toques hasta el objetivo, momentos de confusión, palabras que no entienden y si quieren seguir jugando.
-- **Quiénes.** Al menos un grupo de 8 a 12 años y otro de 13 a 17; en la tercera sesión, también docentes y familias.
-- **Registro.** `docs/user-testing/sesion-N.md`, del que salen issues priorizados para el sprint siguiente.
+- **Permisos.** Si participan menores de 18, con autorización escrita de su representante. Sin grabar rostros ni guardar nombres, con cuentas de prueba en `dev`.
+- **Formato.** 20 minutos por persona o grupo pequeño con 3 a 5 tareas concretas ("encuentra el río Zamora en el mapa", "reporta basura en tu sector"). Se observa sin ayudar.
+- **Qué se mide.** Tareas completadas sin ayuda, toques hasta el objetivo, momentos de confusión y palabras que no se entienden.
+- **Quiénes.** Jóvenes de 13 a 17 y adultos.
+- **Registro.** `docs/user-testing/sesion-N.md`, del que salen issues priorizados.
 
 ---
 
-## 7. Línea de corte del MVP (si falta tiempo)
+## 7. Línea de corte del MVP (31 de diciembre de 2026)
 
-**No se recorta**, porque es la promesa de la v1 y lo que protege a los niños: F0 completo · ríos, mapa y fichas · lecciones y trivia · eventos y puntos seguros · calidad del agua (aunque sea con datos editoriales) · reportes con moderación · insignias básicas · offline básico (persistencia de Firestore) · checklist infantil §2.1 · toda la fase F5.
+**No se recorta:** ríos, mapa y fichas · lecciones · cuentas con correo y Google, y explorar sin cuenta (ADR-0026) · eventos y Gotas XP seguros, con las fuentes de ADR-0027 · Eco-Datos (aunque sea editorial) · reportes con moderación · insignias básicas · offline básico · checklist de accesibilidad §2.1.
 
 **Se recorta en este orden** si el calendario aprieta:
 
 1. Canjes en el mundo real (D6).
-2. Tercer minijuego y relatos interactivos.
-3. Vista docente y familia (F4.3), que se reemplaza por una exportación CSV desde el backend.
+2. Rediseño de los minijuegos (D11): se mantienen los actuales.
+3. Foto en los reportes.
 4. Notificaciones push (F4.1; RF-10 ya las marcaba como fase 2).
-5. Tótems QR (D1); el botón central abriría el reto diario.
-6. Mascota animada (F3.5), que queda como mascota estática.
-7. Segundo minijuego.
+5. Tótems QR (D1).
+6. Mascota animada (F3.5), que queda estática.
+7. Ranking (D12), salvo que se decida necesario.
+
+**Fuera de la v1:** vista docente y familia (F4.3) y el rango de edad, por ADR-0026.
 
 ---
 
@@ -349,8 +372,8 @@ Hay tres sesiones planificadas (sprints 4, 7 y 9), más pruebas de pasillo cuand
 
 | Riesgo | Mitigación |
 |---|---|
-| Escribir contenido en dos niveles para 12 sectores es mucho trabajo y no es código | Carril de contenido en todos los sprints: cada dueño carga el contenido de su módulo; se pide apoyo a estudiantes del taller y revisión docente |
-| Los permisos para probar con menores llegan tarde | Pedirlos en el Sprint 2 para la sesión del Sprint 4 |
+| Escribir el contenido con "Saber más" para 12 sectores es mucho trabajo y no es código | Carril de contenido en todos los sprints: cada dueño carga el contenido de su módulo; se pide apoyo a estudiantes del taller y revisión docente |
+| Los permisos para probar con menores llegan tarde | Probar primero con mayores de 18; pedir los permisos de menores con tiempo |
 | Los tótems físicos dependen de terceros | Probar con QR impresos en la universidad; la app no depende de que los tótems existan |
 | Mapbox y las animaciones pesan en teléfonos de gama básica | Conseguir un dispositivo de referencia en el Sprint 1 y medir desde el Sprint 4 |
 | Arranque lento del backend gratuito (Render) | Cola de eventos con interfaz optimista (ADR-0004) |
@@ -361,6 +384,6 @@ Hay tres sesiones planificadas (sprints 4, 7 y 9), más pruebas de pasillo cuand
 
 ## 9. Mantenimiento de este plan
 
-- Se actualiza al cerrar cada sprint: marcar lo hecho, mover lo pendiente y registrar las decisiones D1–D10 a medida que se cierran.
-- Las decisiones de arquitectura se registran como ADR en `docs/adr/`; las visuales, como enmienda a `ESTANDAR_DE_DISENO.md`. ADR-0009 y ADR-0010 quedan reservadas para D1 y D3.
+- Se actualiza al cerrar cada sprint: marcar lo hecho, mover lo pendiente y registrar las decisiones D1–D12 a medida que se cierran.
+- Las decisiones de arquitectura se registran como ADR en `docs/adr/`; las visuales, como enmienda a `ESTANDAR_DE_DISENO.md`. ADR-0009 es la propuesta de D1; ADR-0010 queda sin usar porque D3 se descartó (ADR-0026).
 - Al cerrar cada trabajo, no solo cada sprint, se actualiza [TRAZABILIDAD.md](TRAZABILIDAD.md): el estado de cada historia, sus archivos de código y pruebas, y las desviaciones respecto a estos documentos.

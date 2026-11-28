@@ -131,9 +131,22 @@ def test_validate_accepts_a_minor_with_alias_and_age_range() -> None:
 # --- export_app_content: juegos y menores -------------------------------------
 
 
+MAZE_PLAY = {"maze": ["S.#", "#.#", "#.G"]}
+
+
 def maze(**fields: Any) -> dict[str, Any]:
-    activity = {"id": "A5-maze", "type": "maze", "title": "Laberinto", "description": "Encuentra la salida."}
+    activity = {
+        "id": "A5-maze",
+        "type": "maze",
+        "title": "Laberinto",
+        "description": "Encuentra la salida.",
+        "play": MAZE_PLAY,
+    }
     return {**activity, **fields}
+
+
+def rounds(*options: dict[str, Any], mode: str = "find") -> dict[str, Any]:
+    return {"rounds": [{"prompt": "Toca las causas.", "mode": mode, "options": list(options)}]}
 
 
 def joke(activity_id: str = "A5-chiste") -> dict[str, Any]:
@@ -164,6 +177,25 @@ def test_real_content_is_valid() -> None:
 
 def test_minimal_games_are_valid(content_seed) -> None:
     assert export.validate_games([game(maze(), joke())]) == []
+
+
+def test_featured_app_game_goes_without_zone(content_seed) -> None:
+    content_seed({})
+    cleaner = {
+        "id": "GDR-limpiador",
+        "type": "river_cleaner",
+        "title": "Limpiador",
+        "description": "Saca la basura.",
+        "play": {"goal": 3, "items": [{"name": "Botella", "trash": True}, {"name": "Pez", "trash": False}]},
+    }
+    assert export.validate_games([{"id": "GDR", "title": "Propios", "featured": True, "activities": [cleaner]}]) == []
+
+
+def test_every_offered_game_has_a_playable_adaptation() -> None:
+    games = export.build_all()["games.json"]
+    offered = [a for g in games for a in g["activities"] if a["type"] in export.PLAY_TYPES]
+    assert {a["id"] for a in offered} >= {"A5-detective", "A5-maze", "A5-spot", "C7-match", "C7-visual", "GDR-limpiador"}
+    assert all("play" in a for a in offered)
 
 
 @pytest.mark.parametrize(
@@ -203,6 +235,39 @@ def test_minimal_games_are_valid(content_seed) -> None:
             "app/game_overlay.json: la actividad A5-fantasma no existe",
             id="overlay-for-missing-activity",
         ),
+        pytest.param([game(maze(play=None))], None, "A5-maze: falta su adaptación jugable", id="missing-play"),
+        pytest.param(
+            [game(maze(play={"maze": ["S#", "#G"]}))], None, "A5-maze: el laberinto no tiene salida", id="maze-without-exit"
+        ),
+        pytest.param(
+            [game(maze(play={"maze": ["S.", ".."]}))], None, "A5-maze: «maze» necesita exactamente una S", id="maze-without-goal"
+        ),
+        pytest.param(
+            [
+                game(
+                    maze(
+                        type="spot_the_errors",
+                        play=rounds({"text": "Sembrar", "correct": False}, {"text": "Caminar", "correct": False}),
+                    )
+                )
+            ],
+            None,
+            "A5-maze: ronda 1: ninguna opción es correcta",
+            id="round-without-answer",
+        ),
+        pytest.param(
+            [game(maze(type="match_lines", play={"pairs": [{"left": "Río", "right": "Agua"}]}))],
+            None,
+            "A5-maze: «pairs» necesita al menos 2 parejas",
+            id="match-with-one-pair",
+        ),
+        pytest.param([game(maze(difficulty="extrema"))], None, "A5-maze: dificultad desconocida", id="unknown-difficulty"),
+        pytest.param(
+            [{"id": "GDR", "title": "Propios", "activities": [joke("GDR-chiste")]}],
+            {},
+            "GDR: falta zoneId",
+            id="zone-only-optional-when-featured",
+        ),
     ],
 )
 def test_validate_games_reports_each_check(
@@ -236,6 +301,192 @@ def test_validate_minors_accepts(testimony: dict[str, Any]) -> None:
 
 
 # --- El script del seed, de punta a punta --------------------------------------
+
+
+# --- export_app_content: lecciones (ADR-0019) ---------------------------------
+
+
+LIBRARY = export.content_library(
+    [{"id": "A3", "sections": [{"id": "parque", "paragraphs": ["Primer párrafo.", "Segundo párrafo."]}]}],
+    {"paragraphs": ["Portada."]},
+    [{"id": "A5", "activities": [{"id": "A5-quiz", "type": "quiz", "questions": [{"id": "q4"}]}]}],
+)
+LEVEL_ONE = "El río pasa por el parque. Allí juegan las familias."
+TEXT_STEP = {"type": "text", "text": LEVEL_ONE, "source": {"sectorId": "A3", "sectionId": "parque"}}
+QUESTIONS_STEP = {"type": "question_block", "questionIds": ["q-1"]}
+
+
+def question(**fields: Any) -> dict[str, Any]:
+    base = {
+        "id": "q-1",
+        "type": "multiple_choice",
+        "text": "¿Por qué visitan el parque?",
+        "options": ["Por la pesca", "Por el juego"],
+        "correctIndex": 1,
+        "feedbackCorrect": "¡Muy bien!",
+        "feedbackWrong": "¡Casi!",
+        "difficulty": "easy",
+        "source": {"activityId": "A5-quiz", "questionId": "q4"},
+    }
+    return {**base, **fields}
+
+
+def raw_lesson(**fields: Any) -> dict[str, Any]:
+    base = {
+        "id": "leccion-a",
+        "title": "El parque",
+        "riverId": "malacatos",
+        "sectorId": "A3",
+        "difficulty": "easy",
+        "order": 1,
+        "steps": [TEXT_STEP, QUESTIONS_STEP],
+        "questions": [question()],
+    }
+    return {**base, **fields}
+
+
+def text_step(**fields: Any) -> dict[str, Any]:
+    return {**TEXT_STEP, **fields}
+
+
+def lesson_errors(
+    *raw_lessons: dict[str, Any],
+    trivia: dict[str, str] | None = None,
+    rivers: dict[str, str] | None = None,
+) -> list[str]:
+    return export.validate_lessons(
+        [export.build_lesson(raw, LIBRARY) for raw in raw_lessons],
+        LIBRARY,
+        river_ids={"malacatos"},
+        trivia_lessons=trivia or {},
+        river_lessons=rivers or {},
+    )
+
+
+def test_minimal_lesson_is_valid() -> None:
+    assert lesson_errors(raw_lesson(), trivia={"A5-trivia": "leccion-a"}, rivers={"malacatos": "leccion-a"}) == []
+
+
+@pytest.mark.parametrize(
+    ("source", "more_info"),
+    [
+        pytest.param({"sectorId": "A3", "sectionId": "parque"}, "Primer párrafo.\n\nSegundo párrafo.", id="whole-section"),
+        pytest.param({"sectorId": "A3", "sectionId": "parque", "paragraphs": [1]}, "Segundo párrafo.", id="one-paragraph"),
+        pytest.param({"page": "home"}, "Portada.", id="front-page"),
+    ],
+)
+def test_level_two_is_the_cited_newspaper_text(source: dict[str, Any], more_info: str) -> None:
+    # Un «moreInfo» escrito a mano en el seed no llega a la app: el periódico no se copia.
+    step = export.build_step(text_step(source=source, moreInfo="Escrito a mano."), LIBRARY)
+
+    assert step["moreInfo"] == more_info
+
+
+@pytest.mark.parametrize(
+    ("lesson", "fragment"),
+    [
+        pytest.param(
+            raw_lesson(steps=[text_step(source={"sectorId": "A3", "sectionId": "no-existe"}), QUESTIONS_STEP]),
+            "leccion-a: paso 1: su «source» no cita una sección ni una página",
+            id="unknown-section",
+        ),
+        pytest.param(
+            raw_lesson(steps=[text_step(source={"sectorId": "A3", "sectionId": "parque", "paragraphs": [5]}), QUESTIONS_STEP]),
+            "leccion-a: paso 1: su «source» no cita",
+            id="paragraph-out-of-range",
+        ),
+        pytest.param(
+            raw_lesson(steps=[text_step(text="Una sola frase."), QUESTIONS_STEP]),
+            "leccion-a: paso 1: el nivel 1 lleva de 2 a 4 frases, no 1",
+            id="one-sentence",
+        ),
+        pytest.param(
+            raw_lesson(
+                steps=[
+                    text_step(text="El río largo y verde pasa cada día por el parque de la ciudad de Loja junto a las casas. Hola."),
+                    QUESTIONS_STEP,
+                ]
+            ),
+            "leccion-a: paso 1: frase de nivel 1 demasiado larga",
+            id="long-sentence",
+        ),
+        pytest.param(
+            raw_lesson(steps=[TEXT_STEP, {"type": "video"}, QUESTIONS_STEP]),
+            "leccion-a: paso 2: tipo desconocido «video»",
+            id="unknown-step-type",
+        ),
+        pytest.param(
+            raw_lesson(steps=[TEXT_STEP, {"type": "question_block", "questionIds": ["q-1", "q-9"]}]),
+            "leccion-a: paso 2: la pregunta q-9 no existe en la lección",
+            id="block-asks-a-missing-question",
+        ),
+        pytest.param(
+            raw_lesson(questions=[question(), question(id="q-2")]),
+            "leccion-a: la pregunta q-2 no aparece en ningún paso",
+            id="unused-question",
+        ),
+        pytest.param(
+            raw_lesson(questions=[question(correctIndex=2)]),
+            "leccion-a: q-1: «correctIndex» no señala ninguna opción",
+            id="correct-index-out-of-range",
+        ),
+        pytest.param(
+            raw_lesson(questions=[question(type="true_false", options=["Verdadero", "Falso", "No sé"])]),
+            "leccion-a: q-1: un verdadero o falso lleva exactamente 2 opciones",
+            id="true-false-with-three-options",
+        ),
+        pytest.param(
+            raw_lesson(questions=[question(type="open")]),
+            "leccion-a: q-1: tipo desconocido «open»",
+            id="unknown-question-type",
+        ),
+        pytest.param(
+            raw_lesson(questions=[question(feedbackWrong="")]),
+            "leccion-a: q-1: necesita «feedbackCorrect» y «feedbackWrong»",
+            id="missing-feedback",
+        ),
+        pytest.param(
+            raw_lesson(questions=[question(source={"activityId": "Z9-quiz"})]),
+            "leccion-a: q-1: su «source» no cita",
+            id="unknown-activity",
+        ),
+        pytest.param(
+            raw_lesson(questions=[question(source={"activityId": "A5-quiz", "questionId": "q9"})]),
+            "leccion-a: q-1: su «source» no cita",
+            id="unknown-question-of-the-newspaper-quiz",
+        ),
+        pytest.param(raw_lesson(difficulty="expert"), "leccion-a: dificultad desconocida «expert»", id="unknown-difficulty"),
+        pytest.param(raw_lesson(order="1"), "leccion-a: «order» debe ser un número entero", id="order-not-an-integer"),
+        pytest.param(raw_lesson(riverId="catamayo"), "leccion-a: el río catamayo no existe", id="unknown-river"),
+        pytest.param(raw_lesson(sectorId="Z9"), "leccion-a: el sector Z9 no existe", id="unknown-sector"),
+        pytest.param(raw_lesson(id="leccion/a"), "no puede estar vacío ni llevar «/»", id="id-with-slash"),
+    ],
+)
+def test_validate_lessons_reports_each_check(lesson: dict[str, Any], fragment: str) -> None:
+    assert_single_error(lesson_errors(lesson), fragment)
+
+
+def test_two_lessons_cannot_share_their_id_or_order() -> None:
+    assert_single_error(lesson_errors(raw_lesson(), raw_lesson(order=2)), "leccion-a: ID de lección repetido")
+    assert_single_error(
+        lesson_errors(raw_lesson(), raw_lesson(id="leccion-b")),
+        "leccion-b: otra lección ya tiene el orden 1",
+    )
+
+
+def test_trivias_and_rivers_point_to_lessons_that_exist() -> None:
+    assert_single_error(
+        lesson_errors(raw_lesson(), trivia={"A5-trivia": "leccion-z"}),
+        "la trivia A5-trivia pide la lección leccion-z, que no existe",
+    )
+    assert_single_error(
+        lesson_errors(raw_lesson(steps=[TEXT_STEP], questions=[]), trivia={"A5-trivia": "leccion-a"}),
+        "la trivia A5-trivia pide la lección leccion-a, que no tiene preguntas",
+    )
+    assert_single_error(
+        lesson_errors(raw_lesson(), rivers={"zamora": "leccion-z"}),
+        "el río zamora pide la lección leccion-z, que no existe",
+    )
 
 
 def test_dry_run_exits_zero_without_credentials() -> None:
@@ -383,8 +634,29 @@ def test_upload_is_valid_and_complete() -> None:
     assert seed.validate(docs) == []
     counts: dict[str, int] = {}
     for collection, _, _ in docs:
-        counts[collection] = counts.get(collection, 0) + 1
-    assert counts == {"zones": 3, "content": 2, "sectors": 13, "games": 3, "config": 1}
+        key = "lessons/*/questions" if collection.endswith("/questions") else collection
+        counts[key] = counts.get(key, 0) + 1
+    assert counts == {
+        "zones": 3,
+        "content": 2,
+        "sectors": 13,
+        "games": 4,
+        "lessons": 3,
+        "lessons/*/questions": 8,
+        "config": 1,
+    }
+
+
+def test_lessons_are_uploaded_with_their_questions_apart() -> None:
+    docs = {(collection, doc_id): data for collection, doc_id, data in upload_documents()}
+
+    for lesson in export.build_all()["lessons.json"]:
+        uploaded = docs[("lessons", lesson["id"])]
+        assert "questions" not in uploaded
+        assert uploaded == {k: v for k, v in lesson.items() if k != "questions"}
+        assert uploaded["schemaVersion"] == export.SCHEMA_VERSION
+        for question in lesson["questions"]:
+            assert docs[(f"lessons/{lesson['id']}/questions", question["id"])] == question
 
 
 def test_sectors_and_games_are_uploaded_with_the_app_shape() -> None:

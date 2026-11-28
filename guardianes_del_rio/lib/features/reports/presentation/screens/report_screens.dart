@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/core_providers.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -19,13 +20,28 @@ import '../../domain/entities/report.dart';
 import '../viewmodels/report_viewmodels.dart';
 import '../widgets/report_widgets.dart';
 
-const _moderationNote = InfoBox(
-  title: 'Versión de prueba',
-  message:
-      'Por ahora tus reportes se guardan solo en tu teléfono. Cuando la app '
-      'tenga servidor, un docente los revisará y los aprobados aparecerán en '
-      'el mapa.',
-);
+/// Qué pasa con el reporte: en el modo servidor lo revisa la moderación; en
+/// el modo local se queda en el teléfono (ADR-0016, ADR-0025).
+class _ModerationNote extends ConsumerWidget {
+  const _ModerationNote();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ref.watch(serverProgressProvider)
+      ? const InfoBox(
+          title: 'Qué pasa con tu reporte',
+          message:
+              'El equipo de moderación revisa cada reporte antes de mostrarlo '
+              'en el mapa. En el mapa nunca aparece quién lo envió.',
+        )
+      : const InfoBox(
+          title: 'Versión sin servidor',
+          message:
+              'En esta versión tus reportes se guardan solo en tu teléfono. '
+              'Con el servidor, la moderación los revisa y los aprobados '
+              'aparecen en el mapa.',
+        );
+}
 
 /// Confirmación de envío (patrón Resultado / Confirmación, estándar §9).
 class ReportConfirmationScreen extends ConsumerWidget {
@@ -114,7 +130,7 @@ class _Confirmation extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpace.block),
-        _moderationNote,
+        const _ModerationNote(),
         const SizedBox(height: AppSpace.block),
         GdrButton(
           label: 'Ver mis reportes',
@@ -291,7 +307,7 @@ class _Detail extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpace.block),
-        _moderationNote,
+        const _ModerationNote(),
         const SizedBox(height: AppSpace.block),
         GdrButton.secondary(
           label: 'Ver el sector',

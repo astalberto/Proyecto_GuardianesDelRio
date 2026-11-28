@@ -88,3 +88,55 @@ class MemoryProgressStore:
     def _save(self, uid: str, commit: Commit) -> None:
         # JSON de ida y vuelta: lo guardado no comparte objetos con el motor, como en Firestore.
         self.progress[uid] = json.loads(json.dumps({"state": commit.state.to_json(), **commit.summary}))
+
+
+class MemoryAccountStore:
+    """`AccountStore` en memoria: las colecciones que toca una cuenta, como `id -> documento`."""
+
+    def __init__(self) -> None:
+        self.users: dict[str, dict[str, Any]] = {}
+        self.progress: dict[str, dict[str, Any]] = {}
+        self.events: dict[str, dict[str, Any]] = {}
+        self.reports: dict[str, dict[str, Any]] = {}
+
+    def create_once(self, uid: str, data: dict[str, Any]) -> dict[str, Any] | None:
+        if uid in self.users:
+            return dict(self.users[uid])
+        self.users[uid] = dict(data)
+        return None
+
+    def update_alias(self, uid: str, alias: str) -> dict[str, Any] | None:
+        if uid not in self.users:
+            return None
+        self.users[uid]["alias"] = alias
+        return dict(self.users[uid])
+
+    def copy_role(self, uid: str, role: str) -> None:
+        if uid in self.users:
+            self.users[uid]["role"] = role
+
+    def delete_all(self, uid: str) -> None:
+        self.users.pop(uid, None)
+        self.progress.pop(uid, None)
+        for collection in (self.events, self.reports):
+            for key in [key for key, doc in collection.items() if doc["uid"] == uid]:
+                del collection[key]
+
+
+class MemoryAccountAuth:
+    """`AccountAuth` en memoria: las cuentas de Auth que existen y sus roles."""
+
+    def __init__(self, uids: set[str]) -> None:
+        self.uids = uids
+        self.roles: dict[str, str] = {}
+        self.calls: list[str] = []
+
+    def delete_user(self, uid: str) -> None:
+        self.calls.append(f"delete:{uid}")
+        self.uids.discard(uid)
+
+    def set_role(self, uid: str, role: str) -> bool:
+        if uid not in self.uids:
+            return False
+        self.roles[uid] = role
+        return True

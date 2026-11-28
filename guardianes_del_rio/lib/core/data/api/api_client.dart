@@ -25,12 +25,16 @@ final class ApiException implements Exception {
     final status => status >= 500 || status == 429 || status == 401,
   };
 
-  Failure toFailure() => switch (statusCode) {
-    null => NetworkFailure(message),
-    401 || 403 => AuthFailure(message),
-    404 => NotFoundFailure(message),
-    400 || 422 => ValidationFailure(message),
-    _ => ServerFailure(message),
+  Failure toFailure() => switch ((statusCode, code)) {
+    (null, _) => NetworkFailure(message),
+    (403, 'account_required') => AccountRequiredFailure(message),
+    (403, 'email_not_verified') => AccountRequiredFailure(message, true),
+    (final status, _) => switch (status) {
+      401 || 403 => AuthFailure(message),
+      404 => NotFoundFailure(message),
+      400 || 422 => ValidationFailure(message),
+      _ => ServerFailure(message),
+    },
   };
 
   @override
@@ -65,16 +69,32 @@ final class ApiClient {
   Future<Map<String, dynamic>> post(
     String path, {
     Map<String, Object?> body = const {},
-  }) async {
-    var response = await _send(path, body, refresh: false);
+  }) => _request('POST', path, body);
+
+  Future<Map<String, dynamic>> patch(
+    String path, {
+    Map<String, Object?> body = const {},
+  }) => _request('PATCH', path, body);
+
+  /// Un `204` sin cuerpo devuelve un mapa vacío.
+  Future<Map<String, dynamic>> delete(String path) =>
+      _request('DELETE', path, null);
+
+  Future<Map<String, dynamic>> _request(
+    String method,
+    String path,
+    Map<String, Object?>? body,
+  ) async {
+    var response = await _send(method, path, body, refresh: false);
     if (response.statusCode == 401) {
       // El token pudo vencer: se pide uno nuevo una sola vez (decisión D6).
-      response = await _send(path, body, refresh: true);
+      response = await _send(method, path, body, refresh: true);
     }
     final json = _decode(response.body);
     final status = response.statusCode;
     if (status >= 200 && status < 300) {
       if (json is Map<String, dynamic>) return json;
+      if (json == null && status == 204) return {};
       throw ApiException(status, 'bad_response', 'Respuesta inesperada');
     }
     final error = json is Map<String, dynamic> ? json['error'] : null;
@@ -88,8 +108,9 @@ final class ApiClient {
   }
 
   Future<http.Response> _send(
+    String method,
     String path,
-    Map<String, Object?> body, {
+    Map<String, Object?>? body, {
     required bool refresh,
   }) async {
     final String? token;
@@ -103,16 +124,15 @@ final class ApiClient {
       throw const ApiException(401, 'missing_token', 'Sin sesión');
     }
     try {
-      return await _client
-          .post(
-            Uri.parse('$_baseUrl$path'),
-            headers: {
-              'Authorization': 'Bearer $token',
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode(body),
-          )
-          .timeout(timeout);
+      final request = http.Request(method, Uri.parse('$_baseUrl$path'))
+        ..headers['Authorization'] = 'Bearer $token';
+      if (body != null) {
+        request
+          ..headers['Content-Type'] = 'application/json'
+          ..body = jsonEncode(body);
+      }
+      final streamed = await _client.send(request).timeout(timeout);
+      return await http.Response.fromStream(streamed).timeout(timeout);
     } on TimeoutException {
       throw const ApiException(null, 'timeout', 'La API no respondió a tiempo');
     } on http.ClientException catch (error) {

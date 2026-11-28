@@ -5,8 +5,10 @@ import 'package:flutter/foundation.dart';
 
 import '../content/content_source.dart';
 
-/// Sectores y juegos desde Firestore, con lo empaquetado como respaldo
-/// (ADR-0021). Firestore guarda la misma forma que el contenido empaquetado.
+/// Sectores, juegos y lecciones desde Firestore, con lo empaquetado como
+/// respaldo (ADR-0021). Firestore guarda la misma forma que el contenido
+/// empaquetado, salvo las preguntas de cada lección, que viven en
+/// `lessons/{id}/questions` (ADR-0019) y aquí se vuelven a juntar con ella.
 ///
 /// Usa Firestore para una colección solo si **todos** sus documentos traen el
 /// `schemaVersion` del contenido empaquetado: un documento con la forma vieja
@@ -22,7 +24,7 @@ final class FirestoreContentSource implements ContentSource {
 
   /// Lo que se lee de Firestore. El resto (ríos, trazado, reglas) siempre es
   /// el contenido empaquetado.
-  static const collections = {'sectors', 'games'};
+  static const collections = {'sectors', 'games', 'lessons'};
 
   final FirebaseFirestore _firestore;
   final ContentSource _bundled;
@@ -40,7 +42,9 @@ final class FirestoreContentSource implements ContentSource {
       if (documents.isEmpty) {
         _report(name, 'la colección está vacía');
       } else if (documents.every((doc) => doc['schemaVersion'] == expected)) {
-        return documents;
+        return name == 'lessons'
+            ? await _withQuestions(snapshot.docs)
+            : documents;
       } else {
         _report(name, 'no todos los documentos traen schemaVersion $expected');
       }
@@ -51,6 +55,23 @@ final class FirestoreContentSource implements ContentSource {
     }
     return bundled;
   }
+
+  /// Cada lección con sus preguntas, como en el contenido empaquetado.
+  Future<List<Map<String, Object?>>> _withQuestions(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> lessons,
+  ) => Future.wait([
+    for (final lesson in lessons)
+      lesson.reference
+          .collection('questions')
+          .get()
+          .timeout(timeout)
+          .then(
+            (questions) => {
+              ...lesson.data(),
+              'questions': [for (final doc in questions.docs) doc.data()],
+            },
+          ),
+  ]);
 
   static Object? _versionOf(List<Object?> documents) =>
       documents.isEmpty ? null : (documents.first as Map)['schemaVersion'];
