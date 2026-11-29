@@ -4,6 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/admin/presentation/screens/admin_games_screen.dart';
+import '../../features/admin/presentation/screens/admin_home_screen.dart';
+import '../../features/admin/presentation/screens/admin_question_edit_screen.dart';
+import '../../features/admin/presentation/screens/admin_quizzes_screen.dart';
+import '../../features/admin/presentation/screens/admin_reports_screen.dart';
+import '../../features/admin/presentation/screens/admin_users_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/gamification/presentation/screens/badges_screen.dart';
@@ -318,6 +324,38 @@ GoRoute _profileRoutes() => GoRoute(
     GoRoute(
       path: 'ranking',
       builder: (context, state) => const RankingScreen(),
+    ),
+    // Administración (ADR-0028): cada pantalla deja pasar solo a un admin.
+    GoRoute(
+      path: 'admin',
+      builder: (context, state) => const AdminHomeScreen(),
+      routes: [
+        GoRoute(
+          path: 'reportes',
+          builder: (context, state) => const AdminReportsScreen(),
+        ),
+        GoRoute(
+          path: 'usuarios',
+          builder: (context, state) => const AdminUsersScreen(),
+        ),
+        GoRoute(
+          path: 'juegos',
+          builder: (context, state) => const AdminGamesScreen(),
+        ),
+        GoRoute(
+          path: 'quizzes',
+          builder: (context, state) => const AdminQuizzesScreen(),
+          routes: [
+            GoRoute(
+              path: ':lessonId/:questionId',
+              builder: (context, state) => AdminQuestionEditScreen(
+                lessonId: state.pathParameters['lessonId']!,
+                questionId: state.pathParameters['questionId']!,
+              ),
+            ),
+          ],
+        ),
+      ],
     ),
   ],
 );

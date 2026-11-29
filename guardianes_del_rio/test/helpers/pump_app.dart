@@ -13,6 +13,8 @@ import 'package:guardianes_del_rio/core/domain/repositories/session_repository.d
 import 'package:guardianes_del_rio/core/navigation/app_router.dart';
 import 'package:guardianes_del_rio/core/widgets/map/river_map.dart';
 import 'package:guardianes_del_rio/core/widgets/map/schematic_river_map.dart';
+import 'package:guardianes_del_rio/features/admin/admin_providers.dart';
+import 'package:guardianes_del_rio/features/admin/domain/repositories/admin_repository.dart';
 import 'package:guardianes_del_rio/features/games/domain/repositories/game_repository.dart';
 import 'package:guardianes_del_rio/features/games/games_providers.dart';
 import 'package:guardianes_del_rio/features/learning/domain/repositories/lesson_repository.dart';
@@ -36,13 +38,15 @@ import 'packaged_lessons.dart';
 /// Sin [location], la app arranca sin sesión, en la Bienvenida. Con
 /// [location], el invitado local ya entró: el router no deja ver pantallas
 /// sin sesión (ADR-0020). [session] reemplaza la sesión local, [progress] el
-/// progreso simulado y [accounts] el perfil de la cuenta (ADR-0026).
+/// progreso simulado, [accounts] el perfil de la cuenta (ADR-0026) y [admin]
+/// la administración (ADR-0028).
 Future<ProviderContainer> pumpGuardianesApp(
   WidgetTester tester, {
   String? location,
   SessionRepository? session,
   ProgressEventRepository? progress,
   AccountRepository? accounts,
+  AdminRepository? admin,
   LessonRepository? lessons,
   GameRepository? games,
   ProgressRules? rules,
@@ -62,6 +66,7 @@ Future<ProviderContainer> pumpGuardianesApp(
       if (session != null) sessionRepositoryProvider.overrideWithValue(session),
       if (accounts != null)
         accountRepositoryProvider.overrideWithValue(accounts),
+      if (admin != null) adminRepositoryProvider.overrideWithValue(admin),
       riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
       riverMapBuilderProvider.overrideWithValue(
         mapBuilder ?? (props) => SchematicRiverMap(props: props),

@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -15,7 +16,6 @@ class Role(StrEnum):
     """Roles por custom claims (SECURITY.md §2). La copia en `users/{uid}.role` es solo para la UI."""
 
     USER = "user"
-    MODERATOR = "moderator"
     ADMIN = "admin"
 
 
@@ -46,3 +46,18 @@ class RoleIn(BaseModel):
 class RoleOut(BaseModel):
     uid: str
     role: Role
+
+
+class AdminAccount(BaseModel):
+    """Una cuenta tal como la ve el admin en `GET /admin/users`: sin correo ni nombre real
+    (regla 7); el correo vive solo en Firebase Auth."""
+
+    uid: str
+    alias: str
+    role: str
+    provider: str
+    createdAt: datetime | None = None
+
+
+class AdminAccountList(BaseModel):
+    users: list[AdminAccount]

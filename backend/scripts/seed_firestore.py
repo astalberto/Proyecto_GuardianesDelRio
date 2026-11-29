@@ -216,6 +216,40 @@ def get_client(project: str, emulator: bool):
     return admin_firestore.client(app)
 
 
+#: Cuenta de prueba que el seed crea en el emulador de Auth, ya verificada, para entrar
+#: directo (Postman, la app): solo existe en el emulador, nunca en un proyecto real.
+TEST_ACCOUNT = {"email": "prueba@guardianes.test", "password": "prueba123"}
+DEFAULT_AUTH_EMULATOR_HOST = "127.0.0.1:9099"
+
+
+def seed_test_account(project: str) -> str:
+    """Crea la cuenta de prueba en el emulador de Auth y devuelve qué pasó, para mostrarlo.
+
+    Usa la llave de administrador del emulador (`Bearer owner`), que permite crearla con el
+    correo ya verificado. Si ya existe no hace nada; si el emulador no responde, lo dice
+    sin cortar el seed del contenido.
+    """
+    import urllib.error
+    import urllib.request
+
+    host = os.environ.get("FIREBASE_AUTH_EMULATOR_HOST", DEFAULT_AUTH_EMULATOR_HOST)
+    request = urllib.request.Request(
+        f"http://{host}/identitytoolkit.googleapis.com/v1/projects/{project}/accounts",
+        data=json.dumps({**TEST_ACCOUNT, "emailVerified": True}).encode(),
+        headers={"Content-Type": "application/json", "Authorization": "Bearer owner"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=5):
+            return f"✅ creada: {TEST_ACCOUNT['email']} / {TEST_ACCOUNT['password']}"
+    except urllib.error.HTTPError as exc:
+        if "EMAIL_EXISTS" in exc.read().decode(errors="replace"):
+            return f"✅ ya existía: {TEST_ACCOUNT['email']} / {TEST_ACCOUNT['password']}"
+        return f"⚠️ no se pudo crear (HTTP {exc.code})"
+    except OSError:
+        return f"⚠️ el emulador de Auth no responde en {host}: no se creó"
+
+
 def _fail(errors: list[str]) -> NoReturn:
     print("❌ El seed tiene errores, no se subió nada:")
     for e in errors:

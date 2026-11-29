@@ -122,6 +122,9 @@ class MemoryAccountStore:
             for key in [key for key, doc in collection.items() if doc["uid"] == uid]:
                 del collection[key]
 
+    def list_profiles(self, *, max_docs: int) -> list[tuple[str, dict[str, Any]]]:
+        return [(uid, dict(doc)) for uid, doc in self.users.items()][:max_docs]
+
 
 class MemoryAccountAuth:
     """`AccountAuth` en memoria: las cuentas de Auth que existen y sus roles."""
@@ -134,6 +137,9 @@ class MemoryAccountAuth:
     def delete_user(self, uid: str) -> None:
         self.calls.append(f"delete:{uid}")
         self.uids.discard(uid)
+
+    def exists(self, uid: str) -> bool:
+        return uid in self.uids
 
     def set_role(self, uid: str, role: str) -> bool:
         if uid not in self.uids:

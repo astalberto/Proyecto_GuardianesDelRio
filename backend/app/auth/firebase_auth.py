@@ -14,6 +14,7 @@ from typing import Annotated
 
 from fastapi import Depends, Header
 from firebase_admin import auth
+from google.auth.exceptions import DefaultCredentialsError
 
 from app.errors import ApiError
 from app.firebase import auth_emulator, get_app
@@ -44,6 +45,15 @@ def current_user(authorization: Annotated[str | None, Header()] = None) -> Curre
         claims = auth.verify_id_token(token, app=get_app(), check_revoked=not auth_emulator())
     except auth.CertificateFetchError as error:
         raise ApiError(503, "auth_unavailable", "No se pudo verificar la sesión; intenta otra vez") from error
+    except DefaultCredentialsError as error:
+        # Sin emulador de Auth y sin service account: es la configuración del servidor, no
+        # la sesión de quien llama. Pasa al arrancar uvicorn sin FIREBASE_AUTH_EMULATOR_HOST.
+        raise ApiError(
+            503,
+            "auth_not_configured",
+            "El servidor no puede verificar sesiones: define FIREBASE_AUTH_EMULATOR_HOST "
+            "(emuladores) o GOOGLE_APPLICATION_CREDENTIALS (Firebase real) y reinicia la API",
+        ) from error
     except (ValueError, auth.InvalidIdTokenError, auth.UserDisabledError, auth.UserNotFoundError) as error:
         # Inválido, vencido, revocado o de una cuenta ya eliminada (Expired y Revoked son
         # InvalidIdTokenError; UserNotFound llega al comprobar la revocación tras DELETE /me).

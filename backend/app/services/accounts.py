@@ -10,13 +10,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Protocol
 
 from app.auth.firebase_auth import CurrentUser
 from app.errors import ApiError
-from app.schemas.accounts import Profile, Role
+from app.schemas.accounts import AdminAccount, Profile, Role
 from app.services import alias as aliases
+
+#: Cuántos perfiles lee como máximo `GET /admin/users` (Firestore cobra por documento leído).
+MAX_USERS_SCAN = 1000
 
 
 class AccountStore(Protocol):
@@ -38,6 +41,10 @@ class AccountStore(Protocol):
         """Borra `users/{uid}`, `progress/{uid}` y los `progress_events` y `reports` del usuario."""
         ...
 
+    def list_profiles(self, *, max_docs: int) -> list[tuple[str, dict[str, Any]]]:
+        """Hasta `max_docs` documentos de `users/`, como `(uid, datos)`."""
+        ...
+
 
 class AccountAuth(Protocol):
     """Las cuentas de Firebase Auth (Admin SDK)."""
@@ -48,6 +55,10 @@ class AccountAuth(Protocol):
 
     def set_role(self, uid: str, role: str) -> bool:
         """Pone el claim `role`; `False` si la cuenta no existe."""
+        ...
+
+    def exists(self, uid: str) -> bool:
+        """`True` si la cuenta existe en Firebase Auth."""
         ...
 
 
@@ -90,6 +101,27 @@ class AccountService:
         # no se podría repetir la llamada para terminar.
         self._store.delete_all(user.uid)
         self._auth.delete_user(user.uid)
+
+    def list_accounts(self, *, limit: int) -> list[AdminAccount]:
+        """Para el admin: las cuentas con perfil (`users/{uid}`), de la más nueva a la más
+        vieja. Un invitado no tiene perfil, así que no aparece."""
+        accounts: list[AdminAccount] = []
+        for uid, data in self._store.list_profiles(max_docs=MAX_USERS_SCAN):
+            try:
+                accounts.append(AdminAccount(uid=uid, **data))
+            except ValueError:
+                continue  # un perfil que no se entiende no tumba el listado
+        oldest = datetime.min.replace(tzinfo=UTC)
+        accounts.sort(key=lambda account: account.createdAt or oldest, reverse=True)
+        return accounts[:limit]
+
+    def delete_account(self, *, uid: str, admin: CurrentUser) -> None:
+        """Lo mismo que "Eliminar mi cuenta", hecho por un admin: datos y cuenta de Auth."""
+        if uid == admin.uid:
+            raise ApiError(400, "cannot_delete_self", "Para borrar tu propia cuenta usa DELETE /me")
+        if not self._auth.exists(uid):
+            raise ApiError(404, "user_not_found", "Esa cuenta no existe")
+        self.delete(user=CurrentUser(uid=uid, role=Role.USER, is_anonymous=False))
 
     def set_role(self, *, uid: str, role: Role) -> None:
         if not self._auth.set_role(uid, role.value):

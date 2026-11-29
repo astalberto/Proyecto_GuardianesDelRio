@@ -34,7 +34,7 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 
 ### User
 - **Responsabilidad:** identidad y datos mínimos del usuario (principio de minimización: hay adolescentes de 13 a 17).
-- **Atributos** *(desde ADR-0026)*: `uid`, `alias` (regulado, nunca el nombre legal ni el de Google), `role` (`user`|`moderator`|`admin`), `provider` (`password`|`google.com`), `createdAt`. Sin correo (vive solo en Firebase Auth), sin `ageRange`, `classroomId` ni `neighborhoodId`.
+- **Atributos** *(desde ADR-0026)*: `uid`, `alias` (regulado, nunca el nombre legal ni el de Google), `role` (`user`|`admin`, ADR-0028), `provider` (`password`|`google.com`), `createdAt`. Sin correo (vive solo en Firebase Auth), sin `ageRange`, `classroomId` ni `neighborhoodId`.
 - **ID:** `uid` de Firebase Auth.
 - **Relaciones:** 1–1 con `Progress`; 1–N con `Report`, `Notification`.
 - **Persistencia:** `users/{uid}`, lo crea `POST /me` al registrarse. El rol vive en custom claims (fuente de verdad para autorización) y se copia aquí solo para UI. Solo su dueño lo lee y nadie lo escribe desde el cliente.
@@ -230,7 +230,7 @@ Cualquier otra duplicación requiere justificarse aquí vía PR.
 |---|---|---|---|---|
 | `zones/{zoneId}` | `sur`, `centro`, `norte` | `order`, `code`, `name`, `title`, `rivers[]`, `sectorIds[]`, `gameId` | Solo backend/seed | Usuario autenticado |
 | `sectors/{sectorId}` | `A1`…`A4`, `B1`…`B3`, `C1`…`C6` | `zoneId`, `order`, `name`, `headline`, `rivers[]`, `sections[]`, `news[]`, `services` (`coverage`, `proximity[]`, `landmarks[]`), `species[]` (embebidas), `testimonies[]`, `source.pages[]` + campos opcionales por sector | Solo backend/seed | Usuario autenticado |
-| `games/{gameId}` | `A5`, `B4`, `C7` y `GDR` (propio de la app, ADR-0024) | `zoneId` (falta solo si `featured`), `title`, `activities[]` (`type` ∈ quiz, word_search, crossword, true_false, open_questions, maze, spot_the_errors, match_lines, visual_challenge, river_cleaner, comic, story, joke, fun_fact; `requiresImage`), `closingPhrase?` | Solo backend/seed | Usuario autenticado |
+| `games/{gameId}` | `A5`, `B4`, `C7` y `GDR` (propio de la app, ADR-0024) | `zoneId` (falta solo si `featured`), `title`, `activities[]` (`type` ∈ quiz, word_search, crossword, true_false, open_questions, maze, spot_the_errors, match_lines, visual_challenge, river_cleaner, comic, story, joke, fun_fact; `requiresImage`; `enabled?`, que escribe solo `PATCH /admin/games/activities/{id}` y vale `true` si falta, ADR-0028), `closingPhrase?` | Solo backend/seed | Usuario autenticado |
 | `content/{docId}` | `home`, `about` | Textos de inicio y créditos del periódico | Solo backend/seed | Usuario autenticado |
 | `lessons/{lessonId}` y `lessons/{lessonId}/questions/{questionId}` | `leccion-malacatos-1`… · `q-sauce`… | La forma de §1 (`Lesson`, `LessonStep` y `Question`), con `source` y `schemaVersion`; sale de `firebase/seeds/lessons/` (ADR-0019) | Solo backend/seed | Usuario autenticado |
 

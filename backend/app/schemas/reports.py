@@ -19,8 +19,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 #: DATA_MODEL `Report.validations`: descripción de hasta 500 caracteres.
 MAX_DESCRIPTION = 500
 
+
 class ReportCategory(StrEnum):
     """Qué se vio. La etiqueta en español la pone la app."""
+
     TRASH = "trash"
     SEWAGE = "sewage"
     DEBRIS = "debris"
@@ -31,6 +33,7 @@ class ReportCategory(StrEnum):
 
 class ReportStatus(StrEnum):
     """Lo cambia solo la moderación (`PATCH /admin/reports/{id}`)."""
+
     RECEIVED = "received"  # Recibido: así nace todo reporte
     IN_REVIEW = "in_review"  # En revisión
     APPROVED = "approved"  # Aprobado: visible en la capa del mapa
@@ -40,6 +43,7 @@ class ReportStatus(StrEnum):
 
 class ReportIn(BaseModel):
     """Cuerpo de `POST /reports/new`."""
+
     # Un campo de más (uid, status, createdAt…) es un 422: los pone el servidor.
     model_config = ConfigDict(extra="forbid")
     #: Lo genera el teléfono al crear el reporte, aunque no haya conexión. Si el
@@ -54,6 +58,7 @@ class ReportIn(BaseModel):
     #: Opcional mientras las fotos estén apagadas (ADR-0023); con ellas
     #: encendidas, el servicio la exige salvo en `smell`.
     photoUrl: str | None = Field(default=None, max_length=500)
+
     @field_validator("description")
     @classmethod
     def _blank_is_none(cls, value: str | None) -> str | None:
@@ -62,11 +67,14 @@ class ReportIn(BaseModel):
             return None
         value = value.strip()
         return value or None
+
     def needs_photo(self) -> bool:
         return self.category is not ReportCategory.SMELL
 
+
 class Report(BaseModel):
     """Documento `reports/{reportId}`; también la respuesta de la API."""
+
     id: str
     uid: str
     #: Lo creó un invitado (cuenta anónima). El `uid` se guarda igual, para que
@@ -82,8 +90,10 @@ class Report(BaseModel):
     moderatedBy: str | None = None
     moderatedAt: datetime | None = None
 
+
 class UploadSignatureOut(BaseModel):
     """Respuesta de `POST /reports/upload-signature` (ADR-0023)."""
+
     cloudName: str
     apiKey: str
     uploadUrl: str
@@ -91,3 +101,31 @@ class UploadSignatureOut(BaseModel):
     timestamp: int
     allowedFormats: str
     signature: str
+
+
+class PublicReport(BaseModel):
+    """Un reporte, con cualquier estado, tal como se ve en `GET /reports/all`.
+
+    No lleva nada que identifique a quien lo hizo: ni `uid`, ni `anonymous`, ni el ID
+    del documento (`{uid}_{id}` trae el uid), ni la foto (su URL lleva la carpeta
+    `reports/{uid}` de Cloudinary). `id` es opaco y estable.
+    """
+
+    id: str
+    category: ReportCategory
+    sectorId: str
+    description: str | None = None
+    status: ReportStatus
+    createdAt: datetime
+
+
+class AdminReportList(BaseModel):
+    """Respuesta de `GET /admin/reports`: del más nuevo al más viejo, con todos los campos."""
+
+    reports: list[Report]
+
+
+class PublicReportList(BaseModel):
+    """Respuesta de `GET /reports`: del más nuevo al más viejo."""
+
+    reports: list[PublicReport]
