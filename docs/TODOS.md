@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-25, rama `feature/games-retos-concientizacion`: la propuesta de D11, con la pestaña Retos, 6 actividades que quedan y 3 retos nuevos ([ADR-0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md)). **Antes:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
+> **Última actualización:** 2026-11-28, rama `features/soycody/superusuario`: perfil de administración con dos roles, `user` y `admin` ([ADR-0029](adr/0029-perfil-de-administracion-y-dos-roles.md)); sus pendientes están en "Administración". **Antes:** 2026-11-25, rama `feature/games-retos-concientizacion` (#19): la propuesta de D11, con la pestaña Retos, 6 actividades que quedan y 3 retos nuevos ([ADR-0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md)). **Antes:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
 
 ---
 
@@ -266,11 +266,11 @@ el plan manda.
 
 ### Moderación de reportes
 
-**What:** `PATCH /admin/reports/{id}` para que un admin o docente cambie el estado (`in_review`, `approved`, `resolved`, `rejected`), con `moderatedBy` y `moderatedAt`, y emitir `report_approved` al aprobar.
+**What:** `PATCH /admin/reports/{id}` para que un admin cambie el estado (`in_review`, `approved`, `resolved`, `rejected`), con `moderatedBy` y `moderatedAt`, y emitir `report_approved` al aprobar.
 
 **Why:** Desde ADR-0025 los reportes llegan al backend, pero nadie los revisa: todos se quedan en "Recibido". La app ya escucha el estado en Firestore, así que el cambio se verá solo en "Mis reportes".
 
-**Context:** Dueño: Alberto (plan, Sprint 6). API_CONTRACTS §4, SECURITY §9 (nada público sin moderación). El rol sale del custom claim (`CurrentUser.role`). El evento `report_approved` usa el ID determinista de §3.2 con el `refId` del reporte. Avisar del cambio por FCM es del Sprint 7.
+**Context:** Dueño: Alberto (plan, Sprint 6). API_CONTRACTS §4, SECURITY §9 (nada público sin moderación). El rol sale del custom claim (`CurrentUser.role`); desde ADR-0029 solo existe `admin`, y el guardián `admin_user` de `routers/admin.py` ya sirve. El panel de reportes (`/perfil/admin/reportes`) es donde iría el cambio de estado. El evento `report_approved` usa el ID determinista de §3.2 con el `refId` del reporte. Avisar del cambio por FCM es del Sprint 7.
 
 **Effort:** M
 **Priority:** P1
@@ -347,6 +347,58 @@ el plan manda.
 **Effort:** M
 **Priority:** P2
 **Depends on:** que la rama de cimientos esté en `main` y el CI de Cody
+
+---
+
+## Administración (ADR-0029)
+
+### Que Retos respete los juegos deshabilitados
+
+**What:** Que la feature `games` no muestre (o muestre como "No disponible") una actividad con `enabled: false`, y que `POST /events` no dé Gotas XP por ella.
+
+**Why:** El admin ya puede deshabilitar un juego desde `/perfil/admin/juegos`, pero hoy no pasa nada: Jugar lo sigue ofreciendo y el backend sigue sumando por él (TRAZABILIDAD, desviación 50).
+
+**Context:** Dueño: Josué. El campo vive en `games/{gameId}.activities[].enabled` y vale `true` si falta (DATA_MODEL). En la app, el mapeo de `FirestoreContentSource` y `GameActivity`; en el backend, `FirestoreProgressStore.activity_exists`, que guarda en caché las actividades por juego (5 min). El contenido empaquetado no trae el campo, así que en el modo local todo sigue habilitado.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** None
+
+### Cerrar o retirar `GET /reports/all`
+
+**What:** Dejar `GET /reports/all` solo para el rol `admin`, o quitarla ahora que existe `GET /admin/reports`.
+
+**Why:** Hoy cualquier sesión, también un invitado, lee todos los reportes, incluidos los sin moderar con su descripción en texto libre. Choca con "nada público sin moderación" (regla 7; TRAZABILIDAD, desviación 49). No expone el `uid`.
+
+**Context:** La pidió el equipo antes del panel. Si la capa del mapa la necesita, que liste solo `approved` y `resolved` (lo que hacía su primera versión) en vez de abrir todo.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** decisión del equipo
+
+### Que el seed no deshaga lo que cambió el admin
+
+**What:** Que `seed_firestore.py` conserve `activities[].enabled` y las preguntas editadas, o avise antes de pisarlas.
+
+**Why:** El seed escribe `lessons/` y `games/` con `set()`: recargarlo vuelve a habilitar todos los juegos y devuelve las preguntas a su texto original sin decir nada.
+
+**Context:** Opciones: leer `enabled` antes de escribir y conservarlo; o que las ediciones del admin vayan a `firebase/seeds/` por PR, para que el seed siga siendo la fuente de verdad del contenido revisado por un docente (plan §2.2). La segunda es más coherente con la revisión docente.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+### Recorrido del panel de administración en un teléfono
+
+**What:** Probar `/perfil/admin` en un Android por USB contra los emuladores y la API: entrar con un admin, eliminar un reporte y una cuenta, editar una pregunta y deshabilitar un juego; y comprobar que una cuenta normal no ve el acceso.
+
+**Why:** Hoy está probado con tests de widgets (360 de ancho, texto al 130 %) y contra los emuladores desde Python, pero no en un teléfono.
+
+**Context:** El primer admin se crea a mano (README de `features/admin`). En un teléfono por USB, `FIREBASE_EMULATOR_HOST=127.0.0.2` (ver la nota de `feature/reports` en "Decisiones y configuración nuevas"). Anotar el resultado en TRAZABILIDAD §8.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** None
 
 ---
 
@@ -589,6 +641,23 @@ el plan manda.
 ## Completed
 
 _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregando la fecha y el commit o PR que lo cerró._
+
+### Perfil de administración
+
+**What:** Que un admin pueda, desde la app: ver y eliminar reportes; ver y eliminar cuentas; ver las preguntas de los quizzes, editarlas y habilitar o deshabilitar juegos. Con solo dos roles.
+
+**Why:** Hacía falta revisar y limpiar lo que entra y ajustar los juegos sin tocar Firestore a mano.
+
+**Effort:** L
+**Priority:** P1
+**Depends on:** None
+
+**Cerrado:** 2026-11-28, rama `features/soycody/superusuario` ([ADR-0029](adr/0029-perfil-de-administracion-y-dos-roles.md)), sin integrar.
+- **Roles:** `user` y `admin`; se quitó `moderator`.
+- **Backend:** 8 rutas bajo `/admin` (reportes, cuentas, quizzes y juegos), todas con 403 `forbidden` sin el claim `admin`. También `GET /reports/all` y el 503 `auth_not_configured` cuando uvicorn arranca sin credenciales.
+- **App:** feature `admin` con el panel en `/perfil/admin`, `AdminGate` y el acceso en Perfil solo para un admin. `ApiClient` suma `get`.
+- **Pruebas:** 395 de Flutter y 344 del backend, más 14 contra los emuladores (transacciones, borrado y un token real de admin).
+- **Falta:** lo de la sección "Administración".
 
 ### D11: rediseño de los minijuegos (Josué)
 

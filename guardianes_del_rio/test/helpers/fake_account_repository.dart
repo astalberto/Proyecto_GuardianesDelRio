@@ -7,8 +7,11 @@ import 'package:guardianes_del_rio/core/error/failure.dart';
 /// Perfil en memoria, como lo dejaría la API (ADR-0026). Rechaza un alias
 /// con `@` como lo haría `PATCH /me`.
 final class FakeAccountRepository implements AccountRepository {
-  FakeAccountRepository({String alias = 'Colibrí 4821', this.deleteFailure})
-    : _account = Account(alias: alias, role: 'user', provider: 'password');
+  FakeAccountRepository({
+    String alias = 'Colibrí 4821',
+    String role = 'user',
+    this.deleteFailure,
+  }) : _account = Account(alias: alias, role: role, provider: 'password');
 
   Account _account;
   final StreamController<Account?> _changes =

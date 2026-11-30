@@ -13,7 +13,8 @@
 
 ## 2. Autorización y roles
 
-- Roles *(desde ADR-0026)*: `user` (por defecto), `moderator` (modera reportes) y `admin`, almacenados como **custom claims** (fuente de verdad). La copia en `users/{uid}.role` es solo informativa para UI. Se quitaron `child`, `teacher` y `parent`.
+- Roles *(desde ADR-0029)*: `user` (por defecto) y `admin`, almacenados como **custom claims** (fuente de verdad). La copia en `users/{uid}.role` es solo informativa para UI: decide si la app muestra el panel de administración, pero cada ruta `/admin` vuelve a comprobar el claim del token (403 `forbidden`). Se quitaron `child`, `teacher` y `parent` (ADR-0026) y `moderator` (ADR-0029); un token que todavía diga `moderator` no entra a `/admin`.
+- Un admin ve el `uid` de los reportes y borra reportes y cuentas (ADR-0029). Nunca ve el correo: `GET /admin/users` devuelve solo alias, rol, proveedor y fecha.
 - Asignación: solo vía `POST /admin/users/{uid}/role` por un admin.
 - *(Fuera de la v1 desde ADR-0026: la vinculación docente/familia de F4.3.)*
 
@@ -115,4 +116,4 @@ Toda operación de esta lista pasa por la API con token verificado y validación
 
 ## 9. Moderación de contenido de usuarios
 
-Único contenido generado por usuarios en v1: reportes (foto + texto) y alias. Flujo: nada es público sin pasar por `approved` (RF-07); filtro de palabras para alias y descripciones; los moderadores son `moderator` o `admin`; auditoría con `moderatedBy`/`moderatedAt`.
+Único contenido generado por usuarios en v1: reportes (foto + texto) y alias. Flujo: nada es público sin pasar por `approved` (RF-07); filtro de palabras para alias y descripciones; modera un `admin` (ADR-0029); auditoría con `moderatedBy`/`moderatedAt`.

@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 from firebase_admin import auth
+from google.auth.exceptions import DefaultCredentialsError
 
 from app.auth import firebase_auth
 from app.auth.firebase_auth import (
@@ -135,3 +136,19 @@ def test_when_google_keys_cannot_be_fetched_it_is_503(verifier: FakeVerifier) ->
         current_user("Bearer token-1")
 
     assert (raised.value.status, raised.value.code) == (503, "auth_unavailable")
+
+
+def test_missing_server_credentials_is_a_clear_503(monkeypatch: pytest.MonkeyPatch) -> None:
+    # uvicorn arrancado sin FIREBASE_AUTH_EMULATOR_HOST ni service account: no es culpa
+    # del token de quien llama, así que no es un 401 ni un 500 sin explicación.
+    def no_credentials(*_: Any, **__: Any) -> dict[str, Any]:
+        raise DefaultCredentialsError("Your default credentials were not found")
+
+    monkeypatch.setattr(firebase_auth.auth, "verify_id_token", no_credentials)
+    monkeypatch.setattr(firebase_auth, "get_app", lambda: None)
+
+    with pytest.raises(ApiError) as caught:
+        current_user("Bearer cualquier-token")
+
+    assert (caught.value.status, caught.value.code) == (503, "auth_not_configured")
+    assert "FIREBASE_AUTH_EMULATOR_HOST" in caught.value.message

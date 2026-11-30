@@ -173,6 +173,7 @@ class _ProfileBody extends StatelessWidget {
         if (!user.isGuest) ...[
           const SizedBox(height: AppSpace.block),
           _AccountSection(user: user),
+          const _AdminLink(),
         ],
         const SizedBox(height: AppSpace.block),
         InfoBox(
@@ -192,6 +193,32 @@ class _ProfileBody extends StatelessWidget {
           const _DeleteAccountButton(),
         ],
       ],
+    );
+  }
+}
+
+/// Acceso al panel de administración, solo para una cuenta con el rol `admin`
+/// (ADR-0029). Para las demás no ocupa lugar.
+class _AdminLink extends ConsumerWidget {
+  const _AdminLink();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isAdmin = ref.watch(myAccountProvider).value?.isAdmin ?? false;
+    if (!isAdmin) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.block),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SectionTitle('Administración'),
+          GdrButton.secondary(
+            label: 'Panel de administración',
+            arrow: true,
+            onPressed: () => context.go(AppRoutes.admin),
+          ),
+        ],
+      ),
     );
   }
 }

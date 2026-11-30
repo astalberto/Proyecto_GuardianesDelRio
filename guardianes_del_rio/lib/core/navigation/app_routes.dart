@@ -71,5 +71,14 @@ abstract final class AppRoutes {
   static const badges = '/perfil/insignias';
   static const ranking = '/perfil/ranking';
 
+  // Administración (ADR-0029): solo la ve una cuenta con el rol `admin`.
+  static const admin = '/perfil/admin';
+  static const adminReports = '/perfil/admin/reportes';
+  static const adminUsers = '/perfil/admin/usuarios';
+  static const adminGames = '/perfil/admin/juegos';
+  static const adminQuizzes = '/perfil/admin/quizzes';
+  static String adminQuestion(String lessonId, String questionId) =>
+      '$adminQuizzes/${_segment(lessonId)}/${_segment(questionId)}';
+
   static String _segment(String value) => Uri.encodeComponent(value);
 }

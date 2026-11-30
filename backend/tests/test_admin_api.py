@@ -50,19 +50,19 @@ def error_code(response: Any) -> str:
 def test_an_admin_assigns_a_role(
     assign: Callable[..., Any], store: MemoryAccountStore, auth: MemoryAccountAuth
 ) -> None:
-    response = assign("cuenta-1", {"role": "moderator"})
+    response = assign("cuenta-1", {"role": "admin"})
 
     assert response.status_code == 200
-    assert response.json() == {"uid": "cuenta-1", "role": "moderator"}
-    assert auth.roles == {"cuenta-1": "moderator"}  # el claim, fuente de verdad
-    assert store.users["cuenta-1"]["role"] == "moderator"  # la copia para la UI
+    assert response.json() == {"uid": "cuenta-1", "role": "admin"}
+    assert auth.roles == {"cuenta-1": "admin"}  # el claim, fuente de verdad
+    assert store.users["cuenta-1"]["role"] == "admin"  # la copia para la UI
 
 
 def test_an_account_without_profile_still_gets_the_claim(
     assign: Callable[..., Any], store: MemoryAccountStore, auth: MemoryAccountAuth
 ) -> None:
-    assert assign("sin-perfil", {"role": "moderator"}).status_code == 200
-    assert auth.roles == {"sin-perfil": "moderator"}
+    assert assign("sin-perfil", {"role": "admin"}).status_code == 200
+    assert auth.roles == {"sin-perfil": "admin"}
     assert "sin-perfil" not in store.users
 
 
@@ -70,6 +70,7 @@ def test_an_account_without_profile_still_gets_the_claim(
     "caller",
     [
         CurrentUser(uid="cuenta-1", role="user", is_anonymous=False, email_verified=True),
+        # Un token con el rol viejo `moderator` (ya no existe) no es admin.
         CurrentUser(uid="mod-1", role="moderator", is_anonymous=False, email_verified=True),
         CurrentUser(uid="invitado-1", role="user", is_anonymous=True),
     ],
@@ -83,16 +84,16 @@ def test_only_an_admin_can_assign(assign: Callable[..., Any], auth: MemoryAccoun
 
 
 def test_an_unknown_account_is_404(assign: Callable[..., Any]) -> None:
-    response = assign("no-existe", {"role": "moderator"})
+    response = assign("no-existe", {"role": "admin"})
 
     assert (response.status_code, error_code(response)) == (404, "user_not_found")
 
 
-@pytest.mark.parametrize("role", ["child", "teacher", "parent", "ADMIN", ""])
-def test_only_the_three_roles_exist(assign: Callable[..., Any], auth: MemoryAccountAuth, role: str) -> None:
+@pytest.mark.parametrize("role", ["moderator", "child", "teacher", "parent", "ADMIN", ""])
+def test_only_the_two_roles_exist(assign: Callable[..., Any], auth: MemoryAccountAuth, role: str) -> None:
     assert assign("cuenta-1", {"role": role}).status_code == 422
     assert auth.roles == {}
 
 
 def test_without_a_token_it_is_401(assign: Callable[..., Any]) -> None:
-    assert assign("cuenta-1", {"role": "moderator"}, user=None).status_code == 401
+    assert assign("cuenta-1", {"role": "admin"}, user=None).status_code == 401

@@ -55,6 +55,9 @@ class FirestoreAccountStore:
                 batch.delete(ref)  # borrar algo que no existe no es un error
             batch.commit()
 
+    def list_profiles(self, *, max_docs: int) -> list[tuple[str, dict[str, Any]]]:
+        return [(doc.id, doc.to_dict() or {}) for doc in self._db.collection("users").limit(max_docs).stream()]
+
 
 class FirebaseAccountAuth:
     def delete_user(self, uid: str) -> None:
@@ -62,6 +65,13 @@ class FirebaseAccountAuth:
             auth.delete_user(uid, app=get_app())
         except auth.UserNotFoundError:
             pass  # un DELETE /me repetido
+
+    def exists(self, uid: str) -> bool:
+        try:
+            auth.get_user(uid, app=get_app())
+        except auth.UserNotFoundError:
+            return False
+        return True
 
     def set_role(self, uid: str, role: str) -> bool:
         try:

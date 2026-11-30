@@ -64,6 +64,21 @@ final class ApiClient {
 
   void close() => _client.close();
 
+  /// `GET` sin cuerpo. [query] se agrega a la URL, codificado; los valores
+  /// `null` se omiten.
+  Future<Map<String, dynamic>> get(
+    String path, {
+    Map<String, String?> query = const {},
+  }) {
+    final params = {
+      for (final MapEntry(:key, :value) in query.entries) key: ?value,
+    };
+    final withQuery = params.isEmpty
+        ? path
+        : '$path?${Uri(queryParameters: params).query}';
+    return _request('GET', withQuery, null);
+  }
+
   /// `POST` con un cuerpo JSON. Devuelve el cuerpo de la respuesta o lanza
   /// [ApiException].
   Future<Map<String, dynamic>> post(
