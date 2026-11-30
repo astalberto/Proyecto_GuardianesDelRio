@@ -11,7 +11,7 @@ import '../../../../core/widgets/gdr_common.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../widgets/admin_widgets.dart';
 
-/// Panel de administración (ADR-0028): lo que puede hacer un admin.
+/// Panel de administración (ADR-0029): lo que puede hacer un admin.
 class AdminHomeScreen extends StatelessWidget {
   const AdminHomeScreen({super.key});
 

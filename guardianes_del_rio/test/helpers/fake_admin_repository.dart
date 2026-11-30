@@ -2,7 +2,7 @@ import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/features/admin/domain/entities/admin_entities.dart';
 import 'package:guardianes_del_rio/features/admin/domain/repositories/admin_repository.dart';
 
-/// Administración en memoria, como la dejaría la API (ADR-0028). [failure]
+/// Administración en memoria, como la dejaría la API (ADR-0029). [failure]
 /// hace fallar cualquier cambio (borrar, editar, habilitar).
 final class FakeAdminRepository implements AdminRepository {
   FakeAdminRepository({this.failure});

@@ -1,4 +1,4 @@
-# ADR-0028: Perfil de administración y dos roles
+# ADR-0029: Perfil de administración y dos roles
 
 - **Estado:** Propuesta (2026-11-28, rama `features/soycody/superusuario`).
   - Modifica la decisión 7 de ADR-0026: se quita el rol `moderator`.

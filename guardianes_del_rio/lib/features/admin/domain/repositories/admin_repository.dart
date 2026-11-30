@@ -1,6 +1,6 @@
 import '../entities/admin_entities.dart';
 
-/// Las rutas `/admin` de la API (ADR-0028). La API comprueba en cada llamada
+/// Las rutas `/admin` de la API (ADR-0029). La API comprueba en cada llamada
 /// que el token traiga el rol `admin`; si no, lanza `AuthFailure`.
 ///
 /// Lanza un `Failure` si algo falla (`NotFoundFailure` si lo pedido ya no

@@ -12,7 +12,7 @@ import '../../admin_providers.dart';
 
 /// Muestra [builder] solo a un admin; a cualquier otra cuenta le explica que
 /// la sección no es para ella. Es solo lo que se ve: la API vuelve a comprobar
-/// el rol en cada llamada (ADR-0028).
+/// el rol en cada llamada (ADR-0029).
 class AdminGate extends ConsumerWidget {
   const AdminGate({super.key, required this.builder});
 

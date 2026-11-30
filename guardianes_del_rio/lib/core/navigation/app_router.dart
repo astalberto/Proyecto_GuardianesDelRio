@@ -325,7 +325,7 @@ GoRoute _profileRoutes() => GoRoute(
       path: 'ranking',
       builder: (context, state) => const RankingScreen(),
     ),
-    // Administración (ADR-0028): cada pantalla deja pasar solo a un admin.
+    // Administración (ADR-0029): cada pantalla deja pasar solo a un admin.
     GoRoute(
       path: 'admin',
       builder: (context, state) => const AdminHomeScreen(),

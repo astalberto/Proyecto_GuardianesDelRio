@@ -10,11 +10,11 @@ final class Account {
   /// Regulado y validado por la API (`PATCH /me`).
   final String alias;
 
-  /// Copia para la UI del claim `role`: `user` o `admin` (ADR-0028). La API
+  /// Copia para la UI del claim `role`: `user` o `admin` (ADR-0029). La API
   /// comprueba el claim del token en cada llamada: esto solo decide qué se ve.
   final String role;
 
-  /// Ve el perfil de administración (ADR-0028).
+  /// Ve el perfil de administración (ADR-0029).
   bool get isAdmin => role == 'admin';
 
   /// `password` o `google.com`.

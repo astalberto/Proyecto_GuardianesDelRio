@@ -10,7 +10,7 @@ import '../../helpers/fake_admin_repository.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/test_session.dart';
 
-// Perfil de administración (ADR-0028), montado en la app completa a 360 de
+// Perfil de administración (ADR-0029), montado en la app completa a 360 de
 // ancho y con el texto al 130 %.
 
 TestSession _signedIn() =>

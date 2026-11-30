@@ -1,4 +1,4 @@
-/// Lo que ve y maneja el perfil de administración (ADR-0028). Solo existe en el
+/// Lo que ve y maneja el perfil de administración (ADR-0029). Solo existe en el
 /// modo servidor: todo sale de las rutas `/admin` de la API.
 library;
 

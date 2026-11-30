@@ -8,7 +8,7 @@ import 'domain/entities/admin_entities.dart';
 import 'domain/repositories/admin_repository.dart';
 import 'domain/usecases/admin_usecases.dart';
 
-// Composición de dependencias de admin (ADR-0012, ADR-0028). Solo hay
+// Composición de dependencias de admin (ADR-0012, ADR-0029). Solo hay
 // administración en el modo servidor: sin API no hay nada que administrar.
 
 final adminRepositoryProvider = Provider<AdminRepository>((ref) {

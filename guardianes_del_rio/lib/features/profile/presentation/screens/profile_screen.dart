@@ -198,7 +198,7 @@ class _ProfileBody extends StatelessWidget {
 }
 
 /// Acceso al panel de administración, solo para una cuenta con el rol `admin`
-/// (ADR-0028). Para las demás no ocupa lugar.
+/// (ADR-0029). Para las demás no ocupa lugar.
 class _AdminLink extends ConsumerWidget {
   const _AdminLink();
 

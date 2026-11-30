@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-28, rama `features/soycody/superusuario`: perfil de administración con dos roles, `user` y `admin` ([ADR-0028](adr/0028-perfil-de-administracion-y-dos-roles.md)); sus pendientes están en "Administración". **Antes:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
+> **Última actualización:** 2026-11-28, rama `features/soycody/superusuario`: perfil de administración con dos roles, `user` y `admin` ([ADR-0029](adr/0029-perfil-de-administracion-y-dos-roles.md)); sus pendientes están en "Administración". **Antes:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
 
 ---
 
@@ -270,7 +270,7 @@ el plan manda.
 
 **Why:** Desde ADR-0025 los reportes llegan al backend, pero nadie los revisa: todos se quedan en "Recibido". La app ya escucha el estado en Firestore, así que el cambio se verá solo en "Mis reportes".
 
-**Context:** Dueño: Alberto (plan, Sprint 6). API_CONTRACTS §4, SECURITY §9 (nada público sin moderación). El rol sale del custom claim (`CurrentUser.role`); desde ADR-0028 solo existe `admin`, y el guardián `admin_user` de `routers/admin.py` ya sirve. El panel de reportes (`/perfil/admin/reportes`) es donde iría el cambio de estado. El evento `report_approved` usa el ID determinista de §3.2 con el `refId` del reporte. Avisar del cambio por FCM es del Sprint 7.
+**Context:** Dueño: Alberto (plan, Sprint 6). API_CONTRACTS §4, SECURITY §9 (nada público sin moderación). El rol sale del custom claim (`CurrentUser.role`); desde ADR-0029 solo existe `admin`, y el guardián `admin_user` de `routers/admin.py` ya sirve. El panel de reportes (`/perfil/admin/reportes`) es donde iría el cambio de estado. El evento `report_approved` usa el ID determinista de §3.2 con el `refId` del reporte. Avisar del cambio por FCM es del Sprint 7.
 
 **Effort:** M
 **Priority:** P1
@@ -350,7 +350,7 @@ el plan manda.
 
 ---
 
-## Administración (ADR-0028)
+## Administración (ADR-0029)
 
 ### Que Jugar respete los juegos deshabilitados
 
@@ -662,7 +662,7 @@ _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregan
 **Priority:** P1
 **Depends on:** None
 
-**Cerrado:** 2026-11-28, rama `features/soycody/superusuario` ([ADR-0028](adr/0028-perfil-de-administracion-y-dos-roles.md)), sin integrar.
+**Cerrado:** 2026-11-28, rama `features/soycody/superusuario` ([ADR-0029](adr/0029-perfil-de-administracion-y-dos-roles.md)), sin integrar.
 - **Roles:** `user` y `admin`; se quitó `moderator`.
 - **Backend:** 8 rutas bajo `/admin` (reportes, cuentas, quizzes y juegos), todas con 403 `forbidden` sin el claim `admin`. También `GET /reports/all` y el 503 `auth_not_configured` cuando uvicorn arranca sin credenciales.
 - **App:** feature `admin` con el panel en `/perfil/admin`, `AdminGate` y el acceso en Perfil solo para un admin. `ApiClient` suma `get`.

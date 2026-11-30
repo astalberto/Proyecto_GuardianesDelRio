@@ -71,7 +71,7 @@ abstract final class AppRoutes {
   static const badges = '/perfil/insignias';
   static const ranking = '/perfil/ranking';
 
-  // Administración (ADR-0028): solo la ve una cuenta con el rol `admin`.
+  // Administración (ADR-0029): solo la ve una cuenta con el rol `admin`.
   static const admin = '/perfil/admin';
   static const adminReports = '/perfil/admin/reportes';
   static const adminUsers = '/perfil/admin/usuarios';

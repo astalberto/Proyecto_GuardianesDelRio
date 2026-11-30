@@ -39,7 +39,7 @@ import 'packaged_lessons.dart';
 /// [location], el invitado local ya entró: el router no deja ver pantallas
 /// sin sesión (ADR-0020). [session] reemplaza la sesión local, [progress] el
 /// progreso simulado, [accounts] el perfil de la cuenta (ADR-0026) y [admin]
-/// la administración (ADR-0028).
+/// la administración (ADR-0029).
 Future<ProviderContainer> pumpGuardianesApp(
   WidgetTester tester, {
   String? location,

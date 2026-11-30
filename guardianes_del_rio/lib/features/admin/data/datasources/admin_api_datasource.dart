@@ -1,6 +1,6 @@
 import '../../../../core/data/api/api_client.dart';
 
-/// Las rutas `/admin` de la API (API_CONTRACTS §4, ADR-0028). Lanza
+/// Las rutas `/admin` de la API (API_CONTRACTS §4, ADR-0029). Lanza
 /// [ApiException].
 final class AdminApiDataSource {
   const AdminApiDataSource(this._client);

@@ -1,6 +1,6 @@
 # admin — Perfil de administración
 
-**Dueño:** Cody · **Decisión:** [ADR-0028](../../../../docs/adr/0028-perfil-de-administracion-y-dos-roles.md) · Solo en el modo servidor.
+**Dueño:** Cody · **Decisión:** [ADR-0029](../../../../docs/adr/0029-perfil-de-administracion-y-dos-roles.md) · Solo en el modo servidor.
 
 | Capa | Piezas |
 |---|---|
