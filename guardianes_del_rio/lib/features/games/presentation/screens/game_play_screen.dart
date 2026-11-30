@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/core_providers.dart';
 import '../../../../core/domain/events/progress_event.dart';
 import '../../../../core/navigation/app_routes.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_common.dart';
@@ -15,15 +16,14 @@ import '../../domain/entities/game.dart';
 import '../../domain/usecases/game_activity_usecases.dart';
 import '../viewmodels/game_activity_viewmodel.dart';
 import '../viewmodels/game_play_viewmodels.dart';
-import '../widgets/choice_rounds_view.dart';
+import '../widgets/classify_view.dart';
 import '../widgets/crossword_view.dart';
-import '../widgets/match_view.dart';
-import '../widgets/maze_view.dart';
+import '../widgets/estimate_view.dart';
 import '../widgets/river_cleaner_view.dart';
 import '../widgets/word_search_view.dart';
 
-/// Minijuego (estándar §13, "Minijuego"): la mecánica de la actividad y, al
-/// terminar, su resultado con las Gotas XP que decidió el backend.
+/// Un reto (estándar §13, "Minijuego"; ADR-0028): la mecánica de la actividad
+/// y, al terminar, su resultado con las Gotas XP que decidió el backend.
 class GamePlayScreen extends ConsumerWidget {
   const GamePlayScreen({super.key, required this.activityId});
 
@@ -36,17 +36,17 @@ class GamePlayScreen extends ConsumerWidget {
     return GdrScreen(
       children: [
         ScreenHeader(
-          backLabel: 'Zona de juegos',
+          backLabel: 'Retos',
           backLocation: AppRoutes.play,
-          overline: content == null ? 'Minijuego' : _overline(content),
-          title: content?.activity.title ?? 'Minijuego',
+          overline: content == null ? 'Reto' : _overline(content),
+          title: content?.activity.title ?? 'Reto',
           description: content?.activity.instructions,
         ),
         AsyncValueView(
           value: activity,
           onRetry: () =>
               ref.invalidate(gameActivityViewModelProvider(activityId)),
-          exitLabel: 'Volver a la Zona de juegos',
+          exitLabel: 'Volver a los Retos',
           exitLocation: AppRoutes.play,
           data: (state) => state.isFinished
               ? _GameResult(activityId: activityId, state: state)
@@ -105,43 +105,38 @@ class _GameBoard extends ConsumerWidget {
         onSolved: onSolved,
         saving: saving,
       ),
-      final ChoiceRoundsConfig config => ChoiceRoundsView(
+      final ClassifyConfig config => ClassifyView(
         config: config,
         reward: reward,
         onSolved: onSolved,
         saving: saving,
       ),
-      final MatchConfig config => MatchView(
-        config: config,
-        reward: reward,
-        onSolved: onSolved,
-        saving: saving,
-      ),
-      final MazeConfig config => MazeView(
+      final EstimateConfig config => EstimateView(
         config: config,
         reward: reward,
         onSolved: onSolved,
         saving: saving,
       ),
       final RiverCleanerConfig config => RiverCleanerView(
+        activityId: state.content.activity.id,
         config: config,
         reward: reward,
         onSolved: onSolved,
         saving: saving,
       ),
-      // Las trivias tienen su propia pantalla (learning) y la Zona de juegos
-      // las abre por su ruta; si alguien llega aquí, se lo lleva.
+      // Las trivias tienen su propia pantalla (learning) y los Retos las abren
+      // por su ruta; si alguien llega aquí, se lo lleva.
       TriviaConfig() || null => const EmptyView(
-        title: 'Este juego se abre desde la Zona de juegos',
+        title: 'Este reto se abre desde los Retos',
         message: 'Vuelve y elígelo de la lista.',
-        actionLabel: 'Ir a la Zona de juegos',
+        actionLabel: 'Ir a los Retos',
         actionLocation: AppRoutes.play,
       ),
     };
   }
 }
 
-/// Resultado del minijuego (patrón Resultado / Confirmación, estándar §9).
+/// Resultado del reto (patrón Resultado / Confirmación, estándar §9).
 class _GameResult extends ConsumerWidget {
   const _GameResult({required this.activityId, required this.state});
 
@@ -153,18 +148,41 @@ class _GameResult extends ConsumerWidget {
     final outcome = state.outcome!;
     final content = state.content;
     final closing = content.game.closingPhrase;
+    final reportNext = switch (content.activity.config) {
+      ClassifyConfig(followUp: ClassifyFollowUp.report) => true,
+      _ => false,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         RewardHeroCard(
           rewards: outcome.rewards,
-          headline: '¡Juego completado!',
+          headline: '¡Reto completado!',
           detail: content.activity.title,
           noPointsMessage: outcome.pending
               ? 'Tus Gotas XP se suman cuando vuelva el internet.'
-              : 'Hoy ya sumaste Gotas XP con este juego. Vuelve mañana para '
-                    'sumar más, o prueba otro juego.',
+              : 'Hoy ya sumaste Gotas XP con este reto. Vuelve mañana para '
+                    'sumar más, o prueba otro reto.',
         ),
+        // ¿Esto se reporta? lleva a reportar de verdad (ADR-0028).
+        if (reportNext) ...[
+          const SizedBox(height: AppSpace.block),
+          const InfoBox(
+            tone: InfoBoxTone.safety,
+            title: '¿Viste algo así en el río?',
+            message:
+                'Repórtalo desde un lugar seguro, sin acercarte al agua. '
+                'Así llega a quien lo puede resolver.',
+          ),
+          const SizedBox(height: AppSpace.md),
+          // Secundario: "Otro reto" sigue siendo la única acción primaria
+          // (checklist §2.1).
+          GdrButton.secondary(
+            label: 'Hacer un reporte',
+            icon: AppIcons.report,
+            onPressed: () => context.go(AppRoutes.newReport),
+          ),
+        ],
         if (outcome.pending) ...[
           const SizedBox(height: AppSpace.block),
           const InfoBox(
@@ -184,7 +202,7 @@ class _GameResult extends ConsumerWidget {
         ],
         const SizedBox(height: AppSpace.block),
         GdrButton(
-          label: 'Jugar otro juego',
+          label: 'Otro reto',
           arrow: true,
           onPressed: () => context.go(AppRoutes.play),
         ),

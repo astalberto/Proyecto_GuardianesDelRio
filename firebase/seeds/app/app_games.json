@@ -1,29 +1,226 @@
 {
-  "_nota": "Juegos propios de la app, que no vienen del periódico (ADR-0024). Van aparte de firebase/seeds/games.json para no atribuirlos a una página del taller. Sin zoneId: son de todo el río y la Zona de juegos los destaca arriba. Esperan revisión docente.",
+  "_nota": "Retos propios de la app, que no vienen de una página del periódico (ADR-0024 y ADR-0028). Van aparte de firebase/seeds/games.json para no atribuirlos al taller, pero cada tarjeta y pregunta cita la sección del periódico que la respalda (source, como las lecciones de ADR-0019). Sin zoneId: son de todo el río y los Retos los destacan arriba. Esperan revisión docente.",
   "games": [
     {
       "id": "GDR",
-      "title": "Juegos de Guardianes del Río",
+      "title": "Retos de Guardianes del Río",
       "featured": true,
       "activities": [
+        {
+          "id": "GDR-reportar",
+          "type": "report_check",
+          "title": "¿Esto se reporta?",
+          "description": "8 situaciones reales del río: decide qué hacer.",
+          "instructions": "Lee cada situación y elige: repórtalo, aléjate y luego repórtalo, o no hace falta.",
+          "difficulty": "easy",
+          "play": {
+            "categories": [
+              { "id": "report", "label": "Repórtalo", "icon": "report" },
+              { "id": "safe_first", "label": "Aléjate y luego repórtalo", "icon": "warning" },
+              { "id": "no_need", "label": "No hace falta", "icon": "leaf" }
+            ],
+            "followUp": "report",
+            "cards": [
+              {
+                "text": "Una tubería descarga agua sucia directamente al río.",
+                "answer": "report",
+                "explanation": "Repórtalo como «Aguas sucias». En La Banda se registran descargas directas de aguas residuales que contaminan el cauce.",
+                "source": { "sectorId": "C4", "sectionId": "servicios-limitados" }
+              },
+              {
+                "text": "Hay escombros de una obra botados en la orilla.",
+                "answer": "report",
+                "explanation": "Repórtalo como «Escombros». En Capulí I, los residuos y escombros que obstruyen el río ya causaron desbordamientos.",
+                "source": { "sectorId": "A2", "sectionId": "topografia" }
+              },
+              {
+                "text": "La basura se atoró bajo un puente y forma un tapón.",
+                "answer": "report",
+                "explanation": "Repórtalo como «Basura». Esos tapones actúan como represas: en una tormenta, el río se desborda justo antes de ellos.",
+                "source": { "sectorId": "B2", "sectionId": "efecto-represa" }
+              },
+              {
+                "text": "Sale un olor fuerte y constante de las tuberías junto al río.",
+                "answer": "report",
+                "explanation": "Repórtalo como «Mal olor». En La Paz, el mal olor de las tuberías hace que pocas personas recorran el río.",
+                "source": { "sectorId": "C2", "sectionId": "conflictos-del-habitar" }
+              },
+              {
+                "text": "El río creció de golpe y arrastra troncos y lodo.",
+                "answer": "safe_first",
+                "explanation": "Primero aléjate de la orilla y de los puentes. Desde un lugar seguro, repórtalo como «Inundación»: en El León, lo que arrastra la crecida se acumula en los puentes.",
+                "source": { "sectorId": "B1", "sectionId": "el-leon-bajo-el-agua" }
+              },
+              {
+                "text": "La orilla se agrieta y caen piedras y tierra al agua.",
+                "answer": "safe_first",
+                "explanation": "Aléjate de la pendiente y repórtalo como «Deslave» desde un lugar seguro. En Capulí I, la lluvia provoca deslizamientos en las riberas.",
+                "source": { "sectorId": "A2", "sectionId": "estructura-del-suelo", "paragraphs": [1] }
+              },
+              {
+                "text": "Hay colibríes y mirlos en los arbustos de la orilla.",
+                "answer": "no_need",
+                "explanation": "No hace falta: son parte de la vida del río. Cerca del Zamora se ven gorriones, mirlos, colibríes y palomas.",
+                "source": { "sectorId": "C2", "sectionId": "horizontes-verdes", "paragraphs": [1] }
+              },
+              {
+                "text": "Unos sauces y alisos inclinan sus ramas sobre el agua.",
+                "answer": "no_need",
+                "explanation": "No hace falta: esa vegetación sostiene los taludes y protege la orilla de la erosión.",
+                "source": { "sectorId": "C2", "sectionId": "horizontes-verdes", "paragraphs": [0] }
+              }
+            ],
+            "explanation": "Un reporte con datos claros ayuda a que el problema llegue a quien lo puede resolver. Y si hay peligro, primero tu seguridad."
+          }
+        },
+        {
+          "id": "GDR-estimar",
+          "type": "estimate",
+          "title": "¿Cuánto crees?",
+          "description": "5 datos reales del periódico: estima y compara.",
+          "instructions": "Mueve el deslizador hasta tu estimación y toca «Comprobar».",
+          "difficulty": "medium",
+          "play": {
+            "questions": [
+              {
+                "prompt": "El 10 de marzo de 2025 cayó sobre Loja un aguacero récord. ¿Cuánta lluvia cayó en 24 horas?",
+                "unit": "l/m²",
+                "min": 0,
+                "max": 150,
+                "step": 1,
+                "answer": 76.6,
+                "explanation": "Cayeron 76,6 litros por metro cuadrado en apenas 24 horas, y el Malacatos se volvió una fuerza destructiva.",
+                "source": { "sectorId": "B2", "sectionId": "el-rio-y-su-huella", "paragraphs": [0] }
+              },
+              {
+                "prompt": "Esa crecida anegó comercios del centro con lodo y agua. ¿Qué altura llegó a tener?",
+                "unit": "cm",
+                "min": 0,
+                "max": 150,
+                "step": 5,
+                "answer": 50,
+                "explanation": "Más de 50 centímetros de lodo y agua. La corriente también arrastró vehículos.",
+                "source": { "sectorId": "B2", "sectionId": "el-rio-y-su-huella", "paragraphs": [2] }
+              },
+              {
+                "prompt": "En 1997, Loja amplió su perímetro urbano. ¿Cuánto creció su superficie urbana?",
+                "unit": "%",
+                "min": 0,
+                "max": 100,
+                "step": 1,
+                "answer": 56,
+                "explanation": "Cerca de un 56 %. Así, sectores como El Capulí se sumaron a la ciudad sin criterios claros de planificación.",
+                "source": { "sectorId": "A1", "sectionId": "evolucion-urbana", "paragraphs": [0] }
+              },
+              {
+                "prompt": "En La Tebaida, junto al Malacatos, ¿qué parte del suelo es residencial?",
+                "unit": "%",
+                "min": 0,
+                "max": 100,
+                "step": 1,
+                "answer": 70,
+                "explanation": "El 70 %. El sector es un corredor que une tres barrios: La Tebaida, La Argelia y Los Geranios.",
+                "source": { "sectorId": "A3", "sectionId": "ecos-de-un-parque" }
+              },
+              {
+                "prompt": "En El León, en pleno centro, ¿qué parte del suelo son espacios recreativos?",
+                "unit": "%",
+                "min": 0,
+                "max": 100,
+                "step": 1,
+                "answer": 7,
+                "explanation": "Apenas el 7 %. Predomina el uso mixto (40 %), y quedan pocas áreas libres para encontrarse.",
+                "source": { "sectorId": "B1", "sectionId": "suelo-activo", "paragraphs": [2] }
+              }
+            ],
+            "explanation": "Los datos ayudan a dimensionar el problema. Compártelos cuando hables del río."
+          }
+        },
+        {
+          "id": "GDR-mitos",
+          "type": "myth_or_fact",
+          "title": "Mitos y datos",
+          "description": "8 afirmaciones sobre los ríos de Loja: ¿mito o dato?",
+          "instructions": "Decide si cada afirmación es un mito o un dato. También puedes deslizar la tarjeta: a la izquierda es mito y a la derecha, dato.",
+          "difficulty": "medium",
+          "play": {
+            "categories": [
+              { "id": "myth", "label": "Mito", "icon": "cross" },
+              { "id": "fact", "label": "Dato", "icon": "check" }
+            ],
+            "cards": [
+              {
+                "text": "La basura atorada bajo los puentes puede hacer que el río se desborde antes.",
+                "answer": "fact",
+                "explanation": "Dato. Las pilas de basura funcionan como pequeñas represas y reducen la capacidad del río para evacuar el agua.",
+                "source": { "sectorId": "B2", "sectionId": "efecto-represa" }
+              },
+              {
+                "text": "Si la basura cae al río, la corriente se la lleva y desaparece.",
+                "answer": "myth",
+                "explanation": "Mito. En La Tebaida, los plásticos, las fundas y los escombros se estancan en el río porque casi no hay mantenimiento.",
+                "source": { "sectorId": "A3", "sectionId": "impacto-inundaciones", "paragraphs": [2] }
+              },
+              {
+                "text": "El desarenador del Parque Lineal La Tebaida controla incluso las crecidas fuertes.",
+                "answer": "myth",
+                "explanation": "Mito. Ayuda a regular el caudal, pero no es capaz de controlar las crecidas fuertes del río.",
+                "source": { "sectorId": "A3", "sectionId": "por-que-se-inunda", "paragraphs": [1] }
+              },
+              {
+                "text": "Las plantas de la orilla ayudan a que las riberas no se erosionen.",
+                "answer": "fact",
+                "explanation": "Dato. Sauces, alisos y faiques estabilizan los taludes y protegen las riberas de la erosión.",
+                "source": { "sectorId": "C2", "sectionId": "horizontes-verdes", "paragraphs": [0] }
+              },
+              {
+                "text": "El eucalipto del Parque Lineal La Tebaida es una especie nativa.",
+                "answer": "myth",
+                "explanation": "Mito. El periódico lo cuenta entre las especies introducidas del parque, junto con la palma de abanico.",
+                "source": { "sectorId": "A3", "sectionId": "pulmon-urbano", "paragraphs": [0] }
+              },
+              {
+                "text": "En Sauces Norte II, toda el agua sucia se limpia antes de volver al río.",
+                "answer": "myth",
+                "explanation": "Mito. Aunque hay una planta de tratamiento, gran parte de las aguas residuales sigue llegando al río sin depurar.",
+                "source": { "sectorId": "C6", "sectionId": "trayectoria-del-agua", "paragraphs": [0] }
+              },
+              {
+                "text": "Los caballos, las vacas y las llamas que se ven junto al Zamora son especies nativas.",
+                "answer": "myth",
+                "explanation": "Mito. El periódico los cuenta como especies introducidas por las personas, aunque no afectan a las nativas del lugar.",
+                "source": { "sectorId": "C2", "sectionId": "horizontes-verdes", "paragraphs": [1] }
+              },
+              {
+                "text": "Hay casas que descargan sus aguas servidas directamente al río.",
+                "answer": "fact",
+                "explanation": "Dato. En 2017, el Municipio señaló casas de El Capulí con descargas directas de aguas servidas al río.",
+                "source": { "sectorId": "A2", "sectionId": "la-indiferencia", "paragraphs": [1] }
+              }
+            ],
+            "explanation": "Muchos problemas del río empiezan con una idea equivocada. Compartir los datos también es cuidarlo."
+          }
+        },
         {
           "id": "GDR-limpiador",
           "type": "river_cleaner",
           "title": "Limpiador de Ríos",
-          "description": "Saca la basura y deja pasar a los animales.",
-          "instructions": "Toca la basura que baja por el río. Los peces, las hojas y las aves son parte del río: déjalos pasar.",
+          "description": "Saca toda la basura que puedas en 60 segundos.",
+          "instructions": "Toca la basura que baja por el río. Los peces, las hojas y las aves son parte del río: si los tocas, pierdes 3 segundos.",
           "difficulty": "easy",
           "play": {
             "goal": 10,
+            "timeLimitSeconds": 60,
+            "penaltySeconds": 3,
             "items": [
-              {"name": "Botella", "icon": "bottle", "trash": true},
-              {"name": "Pez", "icon": "fish", "trash": false},
-              {"name": "Funda", "icon": "bag", "trash": true},
-              {"name": "Llanta", "icon": "tire", "trash": true},
-              {"name": "Hoja", "icon": "leaf", "trash": false},
-              {"name": "Lata", "icon": "can", "trash": true},
-              {"name": "Escombro", "icon": "debris", "trash": true},
-              {"name": "Ave", "icon": "bird", "trash": false}
+              { "name": "Botella", "icon": "bottle", "trash": true },
+              { "name": "Pez", "icon": "fish", "trash": false },
+              { "name": "Funda", "icon": "bag", "trash": true },
+              { "name": "Llanta", "icon": "tire", "trash": true },
+              { "name": "Hoja", "icon": "leaf", "trash": false },
+              { "name": "Lata", "icon": "can", "trash": true },
+              { "name": "Escombro", "icon": "debris", "trash": true },
+              { "name": "Ave", "icon": "bird", "trash": false }
             ],
             "explanation": "La basura que llega al río se atora bajo los puentes y lo enferma. Cada basura que no botas es una que nadie tiene que sacar."
           }

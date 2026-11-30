@@ -6,8 +6,9 @@ import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import 'gdr_pressable.dart';
 
-/// Navegación inferior del estándar (§8.2): Inicio · Mapa · [Escanear] · Jugar
-/// · Perfil. Escanear es un botón lima que nunca queda activo.
+/// Navegación inferior del estándar (§8.2 y enmienda E-03): Inicio · Mapa ·
+/// [Escanear] · Retos · Perfil. Escanear es un botón lima que nunca queda
+/// activo.
 class GdrBottomBar extends StatelessWidget {
   const GdrBottomBar({
     super.key,
@@ -24,7 +25,7 @@ class GdrBottomBar extends StatelessWidget {
   static const _destinations = [
     (icon: AppIcons.home, label: 'Inicio'),
     (icon: AppIcons.map, label: 'Mapa'),
-    (icon: AppIcons.play, label: 'Jugar'),
+    (icon: AppIcons.play, label: 'Retos'),
     (icon: AppIcons.profile, label: 'Perfil'),
   ];
 

@@ -7,7 +7,7 @@
 /// Cada pantalla pertenece a una sola sección de la barra inferior:
 /// - **Inicio:** dashboard, Eco-Datos, Explora y lecciones, misiones, escáner.
 /// - **Mapa:** mapa de cuencas, detalle de cuenca, ficha de sector, reportes.
-/// - **Jugar:** zona de juegos, trivia, resultado, minijuegos.
+/// - **Retos** (antes Jugar, ADR-0028): retos, trivia, resultado, minijuegos.
 /// - **Perfil:** perfil y progreso, insignias. El ranking de muestra no se
 ///   enlaza mientras se decide si hace falta (D12, ADR-0026).
 abstract final class AppRoutes {

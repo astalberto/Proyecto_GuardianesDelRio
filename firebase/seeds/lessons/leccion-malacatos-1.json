@@ -13,7 +13,7 @@
     },
     {
       "type": "text",
-      "text": "Cuando llueve mucho, el río crece y se sale de su camino. El agua deja lodo y basura en el parque. Si el río está crecido, míralo de lejos y con una persona adulta.",
+      "text": "Cuando llueve mucho, el río crece y se sale de su camino. El agua deja lodo y basura en el parque. Si el río está crecido, míralo desde lejos.",
       "source": { "sectorId": "A3", "sectionId": "impacto-inundaciones", "paragraphs": [0] }
     },
     {
@@ -21,7 +21,7 @@
       "text": "¿Sabías que el árbol que más vas a ver en el parque es el sauce? Sus ramas cuelgan hacia el agua y dan sombra.",
       "source": { "sectorId": "A3", "sectionId": "pulmon-urbano", "paragraphs": [0] }
     },
-    { "type": "question_block", "questionIds": ["q-tebaida-visitas", "q-crecida-segura", "q-sauce"] }
+    { "type": "question_block", "questionIds": ["q-tebaida-visitas", "q-tebaida-zonas-bajas", "q-desarenador", "q-eucalipto"] }
   ],
   "questions": [
     {
@@ -30,35 +30,47 @@
       "text": "¿Por qué muchas personas visitan el río cerca de La Tebaida?",
       "options": ["Porque es un lugar de pesca", "Porque hay comercio y recreación", "Porque hay cascadas"],
       "correctIndex": 1,
-      "feedbackCorrect": "¡Muy bien! Allí hay un mercado y un parque para jugar.",
+      "feedbackCorrect": "¡Muy bien! Junto al mercado y al parque, el río es un lugar de comercio y recreación.",
       "feedbackWrong": "¡Casi! Piensa en el mercado y el parque que están cerca.",
       "difficulty": "easy",
       "tags": ["malacatos", "A3"],
       "source": { "activityId": "A5-quiz", "questionId": "q4" }
     },
     {
-      "id": "q-crecida-segura",
-      "type": "true_false",
-      "text": "Cuando el río está crecido, es seguro jugar cerca de él.",
-      "options": ["Verdadero", "Falso"],
-      "correctIndex": 1,
-      "feedbackCorrect": "¡Exacto! Con el río crecido, míralo de lejos y con una persona adulta.",
-      "feedbackWrong": "¡Casi! El río crecido es peligroso: míralo de lejos y con una persona adulta.",
-      "difficulty": "easy",
-      "tags": ["malacatos"],
+      "id": "q-tebaida-zonas-bajas",
+      "type": "multiple_choice",
+      "text": "¿Qué parte del Parque Lineal La Tebaida se inunda en época de lluvias?",
+      "options": ["Las zonas bajas, junto al cauce", "La parte alta, donde están los juegos", "Ninguna: el desarenador lo evita"],
+      "correctIndex": 0,
+      "feedbackCorrect": "¡Exacto! Por eso esas zonas se usan para pasar y contemplar el río, no para quedarse.",
+      "feedbackWrong": "¡Casi! Se inundan las zonas bajas, que están cerca del nivel del agua.",
+      "difficulty": "medium",
+      "tags": ["malacatos", "A3"],
       "source": { "sectorId": "A3", "sectionId": "topografia-y-deterioro", "paragraphs": [1] }
     },
     {
-      "id": "q-sauce",
+      "id": "q-desarenador",
       "type": "multiple_choice",
-      "text": "¿Qué árbol es el que más se ve en el parque La Tebaida?",
-      "options": ["El sauce", "La palmera", "El cactus"],
+      "text": "¿Qué logra el desarenador del Parque Lineal La Tebaida?",
+      "options": ["Ayuda a regular el caudal, pero no controla las crecidas fuertes", "Deja el agua del río lista para beber", "Evita todas las inundaciones del parque"],
       "correctIndex": 0,
-      "feedbackCorrect": "¡Muy bien! El sauce da sombra junto al agua.",
-      "feedbackWrong": "¡Casi! Es un árbol con ramas que cuelgan hacia el agua.",
-      "difficulty": "easy",
+      "feedbackCorrect": "¡Exacto! Es una pequeña represa que regula el caudal, pero no alcanza para las crecidas fuertes.",
+      "feedbackWrong": "¡Casi! Regula el caudal, pero no es capaz de controlar las crecidas fuertes del río.",
+      "difficulty": "medium",
       "tags": ["malacatos", "A3"],
-      "source": { "sectorId": "A3", "sectionId": "pulmon-urbano", "paragraphs": [0] }
+      "source": { "sectorId": "A3", "sectionId": "por-que-se-inunda", "paragraphs": [1] }
+    },
+    {
+      "id": "q-eucalipto",
+      "type": "multiple_choice",
+      "text": "¿Qué especie del parque es introducida y genera dudas por su consumo de agua?",
+      "options": ["El eucalipto", "El sauce", "Ninguna: todas son nativas"],
+      "correctIndex": 0,
+      "feedbackCorrect": "¡Bien! Crece rápido, pero el periódico advierte sobre su impacto en la biodiversidad y en el consumo de agua.",
+      "feedbackWrong": "¡Casi! Es el eucalipto, una de las especies introducidas del parque.",
+      "difficulty": "medium",
+      "tags": ["malacatos", "A3"],
+      "source": { "sectorId": "A3", "sectionId": "pulmon-urbano", "paragraphs": [0, 1] }
     }
   ]
 }

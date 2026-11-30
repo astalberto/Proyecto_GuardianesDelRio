@@ -33,7 +33,7 @@ class TriviaScreen extends ConsumerWidget {
     return GdrScreen(
       children: [
         ScreenHeader(
-          backLabel: 'Zona de juegos',
+          backLabel: 'Retos',
           backLocation: AppRoutes.play,
           overline: 'Trivia',
           title: trivia.value?.quiz.title ?? 'Trivia',
@@ -41,7 +41,7 @@ class TriviaScreen extends ConsumerWidget {
         AsyncValueView(
           value: trivia,
           onRetry: () => ref.invalidate(triviaViewModelProvider(lessonId)),
-          exitLabel: 'Volver a la Zona de juegos',
+          exitLabel: 'Volver a los Retos',
           exitLocation: AppRoutes.play,
           data: (state) => _TriviaBody(lessonId: lessonId, state: state),
         ),

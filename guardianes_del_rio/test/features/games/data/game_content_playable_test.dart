@@ -2,18 +2,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/data/content/content_assets.dart';
 import 'package:guardianes_del_rio/features/games/data/repositories/game_repository_impl.dart';
-import 'package:guardianes_del_rio/features/games/domain/entities/choice_rounds_play.dart';
+import 'package:guardianes_del_rio/features/games/domain/entities/classify_play.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/crossword_play.dart';
+import 'package:guardianes_del_rio/features/games/domain/entities/estimate_play.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/game.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/grid_cell.dart';
-import 'package:guardianes_del_rio/features/games/domain/entities/match_play.dart';
-import 'package:guardianes_del_rio/features/games/domain/entities/maze_play.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/river_cleaner_play.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/word_search_play.dart';
 
-/// Cada juego del contenido empaquetado se puede terminar de verdad: si una
-/// palabra no estuviera en la grilla o el laberinto no tuviera salida, un niño
-/// se quedaría atascado sin saber por qué.
+/// Cada reto del contenido empaquetado se puede terminar de verdad: si una
+/// palabra no estuviera en la grilla o una tarjeta no tuviera su categoría,
+/// alguien se quedaría atascado sin saber por qué (ADR-0024 y ADR-0028).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -28,12 +27,23 @@ void main() {
   Iterable<T> configs<T extends GameConfig>() =>
       offered.map((activity) => activity.config).whereType<T>();
 
-  test('todas las mecánicas tienen al menos un juego', () {
+  test('los Retos ofrecen las 9 actividades de ADR-0028', () {
+    expect(offered.map((activity) => activity.id), [
+      'A5-wordsearch',
+      'A5-quiz',
+      'C7-true-false',
+      'C7-crossword',
+      'C7-wordsearch',
+      'GDR-reportar',
+      'GDR-estimar',
+      'GDR-mitos',
+      'GDR-limpiador',
+    ]);
     expect(configs<WordSearchConfig>(), hasLength(2));
     expect(configs<CrosswordConfig>(), hasLength(1));
-    expect(configs<ChoiceRoundsConfig>(), hasLength(3));
-    expect(configs<MatchConfig>(), hasLength(1));
-    expect(configs<MazeConfig>(), hasLength(1));
+    expect(configs<TriviaConfig>(), hasLength(2));
+    expect(configs<ClassifyConfig>(), hasLength(2));
+    expect(configs<EstimateConfig>(), hasLength(1));
     expect(configs<RiverCleanerConfig>(), hasLength(1));
   });
 
@@ -60,42 +70,45 @@ void main() {
     }
   });
 
-  test('las rondas se terminan tocando las correctas', () {
-    for (final config in configs<ChoiceRoundsConfig>()) {
-      var play = ChoiceRoundsPlay.start(config);
-      while (true) {
-        for (final (index, option) in play.round.options.indexed) {
-          if (option.correct && !play.roundComplete) play = play.tap(index).$1;
-        }
-        if (play.isLastRound) break;
-        play = play.nextRound();
+  test('cada tarjeta se acierta con su categoría y dice su fuente', () {
+    for (final config in configs<ClassifyConfig>()) {
+      var play = ClassifyPlay.start(config);
+      for (final card in config.cards) {
+        expect(card.sourceLabel, isNotNull, reason: card.text);
+        expect(play.choose(card.answer).$2, ClassifyResult.right);
+        play = play.choose(card.answer).$1.next();
+      }
+      expect(play.isComplete, isTrue);
+      expect(play.rightCount, config.cards.length);
+    }
+  });
+
+  test('cada estimación se puede dar justa con el deslizador', () {
+    for (final config in configs<EstimateConfig>()) {
+      var play = EstimatePlay.start(config);
+      for (final question in config.questions) {
+        expect(question.sourceLabel, isNotNull, reason: question.prompt);
+        final (checked, closeness) = play.check(question.answer);
+        expect(closeness, Closeness.exact, reason: question.prompt);
+        play = checked.next();
       }
       expect(play.isComplete, isTrue);
     }
   });
 
-  test('las parejas se unen y el laberinto tiene salida', () {
-    for (final config in configs<MatchConfig>()) {
-      var play = MatchPlay.start(config);
-      for (var pair = 0; pair < config.pairs.length; pair++) {
-        play = play.tapLeft(pair).$1.tapRight(pair).$1;
-      }
-      expect(play.isComplete, isTrue);
-    }
-    for (final config in configs<MazeConfig>()) {
-      expect(_canReachGoal(MazePlay.start(config)), isTrue);
-    }
-  });
-
-  test('el Limpiador se termina sacando basura', () {
+  test('el Limpiador se completa sin tiempo y en el contrarreloj', () {
     for (final config in configs<RiverCleanerConfig>()) {
-      var play = RiverCleanerPlay.start(config);
-      var turns = 0;
-      while (!play.isComplete && turns++ < 200) {
-        final trash = play.slots.indexWhere((item) => item.isTrash);
-        play = play.tap(trash < 0 ? 0 : trash).$1;
+      expect(config.timeLimit, const Duration(seconds: 60));
+      for (final mode in CleanerMode.values) {
+        var play = RiverCleanerPlay.start(config, mode: mode);
+        var turns = 0;
+        while (!play.reachedGoal && turns++ < 200) {
+          final trash = play.slots.indexWhere((item) => item.isTrash);
+          play = play.tap(trash < 0 ? 0 : trash).$1;
+        }
+        play = play.tick(config.timeLimit!);
+        expect(play.isComplete, isTrue, reason: mode.name);
       }
-      expect(play.isComplete, isTrue);
     }
   });
 }
@@ -122,22 +135,4 @@ WordSearchPlay _solveFrom(WordSearchPlay play, GridCell start) {
     }
   }
   fail('La pista no lleva a ninguna palabra');
-}
-
-/// Búsqueda en anchura con las mismas reglas del juego: limpiar una
-/// alcantarilla cuenta como un paso más.
-bool _canReachGoal(MazePlay start) {
-  final seen = <String>{};
-  final queue = [start];
-  while (queue.isNotEmpty) {
-    final play = queue.removeAt(0);
-    if (play.isComplete) return true;
-    final key = '${play.position}|${play.cleared}';
-    if (!seen.add(key)) continue;
-    for (final direction in MazeDirection.values) {
-      final (next, result) = play.move(direction);
-      if (result != MazeMoveResult.blocked) queue.add(next);
-    }
-  }
-  return false;
 }

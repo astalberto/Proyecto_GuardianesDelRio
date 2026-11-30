@@ -47,7 +47,7 @@ class AdminGamesScreen extends ConsumerWidget {
                   const InfoBox(
                     title: 'Cómo funciona',
                     message:
-                        'Un juego deshabilitado deja de ofrecerse en Jugar. Si '
+                        'Un juego deshabilitado deja de ofrecerse en Retos. Si '
                         'se recarga el contenido de la base, vuelven a quedar '
                         'todos habilitados.',
                   ),

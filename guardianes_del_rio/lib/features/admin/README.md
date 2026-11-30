@@ -15,4 +15,4 @@
 
 **Para probarlo:** el primer admin se crea a mano. En el emulador de Auth, `POST /identitytoolkit.googleapis.com/v1/projects/{proyecto}/accounts:update` con `Authorization: Bearer owner` y `{"localId": "<uid>", "customAttributes": "{\"role\":\"admin\"}"}`; después hay que volver a iniciar sesión.
 
-**Pendiente:** que Jugar respete `enabled` (feature `games`, Josué); recargar el seed deshace las ediciones; la moderación de reportes. Detalle en [docs/TODOS.md](../../../../docs/TODOS.md).
+**Pendiente:** que Retos respete `enabled` (feature `games`, Josué); recargar el seed deshace las ediciones; la moderación de reportes. Detalle en [docs/TODOS.md](../../../../docs/TODOS.md).

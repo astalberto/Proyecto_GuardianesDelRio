@@ -1,6 +1,6 @@
 # ADR-0024: Minijuegos jugables, adaptaciones sin ilustración y el Limpiador de Ríos
 
-- **Estado:** Propuesta (2026-11-20), pendiente de aprobación de los tres.
+- **Estado:** Propuesta (2026-11-20), pendiente de aprobación de los tres. *Las cinco adaptaciones sin ilustración (laberinto, une con líneas, reto visual, detective y encuentra los errores) las retira [ADR-0028](0028-retos-de-concientizacion-para-jovenes-y-adultos.md) (2026-11-25), que también suma el contrarreloj al Limpiador.*
   - Cambia la forma de los documentos de `games` (DATA_MODEL §4), el exportador y el seed (Cody).
   - Agrega un juego que no viene del periódico.
   - Mueve `RewardSummary` y los widgets de recompensa a `core/` (Alberto).

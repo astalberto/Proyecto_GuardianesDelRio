@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -15,18 +16,23 @@ import '../viewmodels/game_play_viewmodels.dart';
 import 'game_widgets.dart';
 
 /// Limpiador de Ríos (wireframe, estándar §13): la basura baja por el río y
-/// se toca para sacarla; los peces, las hojas y las aves se dejan pasar.
-/// Panel de juego navy con HUD (estándar §8.14) y objetos en círculos blancos
-/// (§6). Con "reducir movimiento" el río se queda quieto.
+/// se toca para sacarla; los peces, las hojas y las aves se dejan pasar. Se
+/// juega contra reloj, con récord, o sin tiempo (ADR-0028). Panel de juego navy
+/// con HUD (estándar §8.14) y objetos en círculos blancos (§6). Con "reducir
+/// movimiento" el río se queda quieto, y el reloj se pausa si la app pasa a
+/// segundo plano (plan §2.5).
 class RiverCleanerView extends ConsumerStatefulWidget {
   const RiverCleanerView({
     super.key,
+    required this.activityId,
     required this.config,
     required this.reward,
     required this.onSolved,
     required this.saving,
   });
 
+  /// Para guardar el récord de esta actividad.
+  final String activityId;
   final RiverCleanerConfig config;
   final int? reward;
   final VoidCallback onSolved;
@@ -37,110 +43,167 @@ class RiverCleanerView extends ConsumerStatefulWidget {
 }
 
 class _RiverCleanerViewState extends ConsumerState<RiverCleanerView>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  static const _second = Duration(seconds: 1);
+
   /// Una vuelta completa del río: lento, para que tocar sea fácil.
   late final _flow = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 12),
   );
+  Timer? _clock;
   String? _feedback;
   var _tone = FeedbackTone.neutral;
 
-  /// El río empieza a moverse cuando el niño lo pide, no antes de que lea
+  /// El río empieza cuando la persona elige cómo jugar, no antes de que lea
   /// la consigna.
   var _started = false;
+  var _foreground = true;
+
+  /// La partida contra reloj que se acaba de terminar batió el récord.
+  bool? _newRecord;
 
   RiverCleanerViewModel get _viewModel =>
       ref.read(riverCleanerViewModelProvider(widget.config).notifier);
 
+  RiverCleanerPlay get _play =>
+      ref.read(riverCleanerViewModelProvider(widget.config));
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _syncFlow(ref.read(riverCleanerViewModelProvider(widget.config)));
+    _sync();
   }
 
-  void _syncFlow(RiverCleanerPlay play) {
-    final still =
-        !_started || MediaQuery.disableAnimationsOf(context) || play.isComplete;
-    if (still && _flow.isAnimating) {
-      _flow.stop();
-    } else if (!still && !_flow.isAnimating) {
-      _flow.repeat();
-    }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    _sync();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _clock?.cancel();
     _flow.dispose();
     super.dispose();
   }
 
+  /// Pone en marcha o detiene el río y el reloj según la partida.
+  void _sync() {
+    final play = _play;
+    final running = _started && _foreground && !play.isOver;
+    final moving = running && !MediaQuery.disableAnimationsOf(context);
+    if (moving && !_flow.isAnimating) {
+      _flow.repeat();
+    } else if (!moving && _flow.isAnimating) {
+      _flow.stop();
+    }
+    final ticking = running && play.isTimed;
+    if (ticking && _clock == null) {
+      _clock = Timer.periodic(_second, (_) => _tick());
+    } else if (!ticking && _clock != null) {
+      _clock!.cancel();
+      _clock = null;
+    }
+  }
+
+  void _tick() {
+    _viewModel.tick(_second);
+    if (_play.isOver) _finish();
+  }
+
+  Future<void> _finish() async {
+    _sync();
+    final play = _play;
+    if (!play.isTimed) return;
+    // El último aviso ("Pierdes 3 segundos") ya no aplica.
+    setState(() => _feedback = null);
+    final isNew = await ref
+        .read(cleanerRecordViewModelProvider(widget.activityId).notifier)
+        .submit(play.collected);
+    if (mounted) setState(() => _newRecord = isNew);
+  }
+
+  void _start(CleanerMode mode) {
+    _viewModel.start(mode);
+    setState(() {
+      _started = true;
+      _newRecord = null;
+      _feedback = null;
+    });
+    _sync();
+  }
+
   void _tap(int slot) {
-    final item = ref
-        .read(riverCleanerViewModelProvider(widget.config))
-        .slots[slot];
+    final item = _play.slots[slot];
     final result = _viewModel.tap(slot);
-    final play = ref.read(riverCleanerViewModelProvider(widget.config));
+    final play = _play;
     setState(() {
       switch (result) {
         case CleanerTapResult.collected:
-          _feedback = play.isComplete
+          _feedback = play.isTimed
+              ? '¡Basura fuera del río! Llevas ${play.collected}.'
+              : play.reachedGoal
               ? '¡Sacaste toda la basura!'
-              : '¡Muy bien, basura fuera del río! '
-                    'Van ${play.collected} de ${play.goal}.';
+              : '¡Basura fuera del río! Van ${play.collected} de ${play.goal}.';
           _tone = FeedbackTone.good;
         case CleanerTapResult.letItPass:
           _feedback =
               '${item.name}: no es basura, es parte del río. Sigue su camino.';
           _tone = FeedbackTone.hint;
+        case CleanerTapResult.penalized:
+          _feedback =
+              '${item.name}: es parte del río. Pierdes '
+              '${widget.config.penalty.inSeconds} segundos.';
+          _tone = FeedbackTone.hint;
         case CleanerTapResult.ignored:
           break;
       }
-      _syncFlow(play);
     });
+    if (play.isOver) _finish();
   }
-
-  void _start() => setState(() {
-    _started = true;
-    _syncFlow(ref.read(riverCleanerViewModelProvider(widget.config)));
-  });
 
   @override
   Widget build(BuildContext context) {
     final play = ref.watch(riverCleanerViewModelProvider(widget.config));
-    // Sin movimiento no hace falta empezar: el río ya está quieto.
-    final waiting = !_started && !MediaQuery.disableAnimationsOf(context);
+    final best = ref
+        .watch(cleanerRecordViewModelProvider(widget.activityId))
+        .value;
+    final timeLimit = widget.config.timeLimit;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GameProgressHeader(
-          progressLabel: '${play.collected} de ${play.goal} basuras',
-          completed: play.collected,
+          // Contra reloj se puede pasar la meta: se cuenta lo sacado.
+          progressLabel: play.isTimed
+              ? '${play.collected} basuras · meta ${play.goal}'
+              : '${play.collected} de ${play.goal} basuras',
+          completed: math.min(play.collected, play.goal),
           total: play.goal,
           reward: widget.reward,
         ),
         const SizedBox(height: AppSpace.block),
-        _Hud(collected: play.collected, goal: play.goal, passed: play.passed),
+        _Hud(play: play, best: best),
         Stack(
           children: [
             _River(
               play: play,
               flow: _flow,
-              onTap: play.isComplete || waiting ? null : _tap,
+              onTap: !_started || play.isOver ? null : _tap,
             ),
-            if (waiting)
+            if (!_started)
               Positioned.fill(
-                child: ColoredBox(
-                  color: AppColors.navyDeep.withValues(alpha: 0.6),
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpace.xxl),
-                      child: GdrButton(
-                        label: 'Empezar a limpiar',
-                        onPressed: _start,
-                      ),
-                    ),
-                  ),
+                child: _StartPanel(
+                  timeLimit: timeLimit,
+                  onTimed: () => _start(CleanerMode.timed),
+                  onRelaxed: () => _start(CleanerMode.relaxed),
                 ),
               ),
           ],
@@ -150,35 +213,134 @@ class _RiverCleanerViewState extends ConsumerState<RiverCleanerView>
         const SizedBox(height: AppSpace.block),
         if (play.isComplete)
           GameSolvedPanel(
-            message: 'Sacaste ${play.goal} basuras del río.',
+            message: _solvedMessage(play),
             explanation: widget.config.explanation,
             saving: widget.saving,
             onFinish: widget.onSolved,
           )
+        else if (play.isOver)
+          _TimeUp(
+            play: play,
+            onRetry: () => _start(CleanerMode.timed),
+            onRelaxed: () => _start(CleanerMode.relaxed),
+          )
+        else if (!_started)
+          InfoBox(
+            title: 'Elige cómo jugar',
+            message: timeLimit == null
+                ? 'La basura que no tocas sigue dando vueltas hasta que la '
+                      'saques.'
+                : 'Contra reloj tienes ${timeLimit.inSeconds} segundos y '
+                      'tocar un ser vivo te quita '
+                      '${widget.config.penalty.inSeconds}. Sin tiempo, la '
+                      'basura sigue dando vueltas hasta que la saques.',
+          )
+        else if (play.isTimed)
+          InfoBox(
+            title: 'Contrarreloj',
+            message:
+                'Saca al menos ${play.goal} basuras para completar el reto. '
+                'Tocar un ser vivo te quita '
+                '${widget.config.penalty.inSeconds} segundos.',
+          )
         else
           const InfoBox(
-            title: 'Sin prisa',
+            title: 'Sin tiempo',
             message:
-                'No hay tiempo ni vidas: la basura que no tocas sigue dando '
-                'vueltas hasta que la saques. En el río de verdad, la basura '
-                'la sacan personas adultas con equipo.',
+                'La basura que no tocas sigue dando vueltas hasta que la '
+                'saques. En un río de verdad, la limpieza se hace con equipo '
+                'y en grupos organizados, sin meterse al agua.',
           ),
       ],
     );
   }
+
+  String _solvedMessage(RiverCleanerPlay play) {
+    if (!play.isTimed) return 'Sacaste ${play.goal} basuras del río.';
+    final seconds = widget.config.timeLimit!.inSeconds;
+    final record = _newRecord == true ? ' ¡Es tu nuevo récord!' : '';
+    return 'Sacaste ${play.collected} basuras en $seconds segundos.$record';
+  }
+}
+
+/// Antes de empezar: cómo se quiere jugar.
+class _StartPanel extends StatelessWidget {
+  const _StartPanel({
+    required this.timeLimit,
+    required this.onTimed,
+    required this.onRelaxed,
+  });
+
+  final Duration? timeLimit;
+  final VoidCallback onTimed;
+  final VoidCallback onRelaxed;
+
+  @override
+  Widget build(BuildContext context) {
+    final timeLimit = this.timeLimit;
+    return ColoredBox(
+      color: AppColors.navyDeep.withValues(alpha: 0.7),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.xxl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (timeLimit != null) ...[
+                GdrButton(
+                  label: 'Contrarreloj · ${timeLimit.inSeconds} s',
+                  onPressed: onTimed,
+                ),
+                const SizedBox(height: AppSpace.md),
+                GdrButton.secondary(label: 'Sin tiempo', onPressed: onRelaxed),
+              ] else
+                GdrButton(label: 'Empezar a limpiar', onPressed: onRelaxed),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Se acabó el tiempo sin llegar a la meta: otra vez, o sin tiempo.
+class _TimeUp extends StatelessWidget {
+  const _TimeUp({
+    required this.play,
+    required this.onRetry,
+    required this.onRelaxed,
+  });
+
+  final RiverCleanerPlay play;
+  final VoidCallback onRetry;
+  final VoidCallback onRelaxed;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      InfoBox(
+        tone: InfoBoxTone.warning,
+        title: 'Se acabó el tiempo',
+        message:
+            'Sacaste ${play.collected} de ${play.goal}. Inténtalo otra vez '
+            'o juega sin tiempo para completar el reto.',
+      ),
+      const SizedBox(height: AppSpace.block),
+      GdrButton(label: 'Intentar otra vez', onPressed: onRetry),
+      const SizedBox(height: AppSpace.md),
+      GdrButton.secondary(label: 'Jugar sin tiempo', onPressed: onRelaxed),
+    ],
+  );
 }
 
 /// HUD del panel de juego: métricas en columnas, puntaje en lima (§8.14).
 class _Hud extends StatelessWidget {
-  const _Hud({
-    required this.collected,
-    required this.goal,
-    required this.passed,
-  });
+  const _Hud({required this.play, required this.best});
 
-  final int collected;
-  final int goal;
-  final int passed;
+  final RiverCleanerPlay play;
+  final int? best;
 
   @override
   Widget build(BuildContext context) {
@@ -194,6 +356,30 @@ class _Hud extends StatelessWidget {
         ],
       ),
     );
+    final best = this.best;
+    final seconds = play.remaining.inSeconds;
+    final (semantics, metrics) = play.isTimed
+        ? (
+            'Quedan $seconds segundos. Basura sacada: ${play.collected}. '
+                'Récord: ${best ?? 'sin récord'}.',
+            [
+              metric('Tiempo', '$seconds s', AppColors.onDark),
+              metric('Basura', '${play.collected}', AppColors.lime),
+              metric('Récord', best == null ? '—' : '$best', AppColors.onDark),
+            ],
+          )
+        : (
+            'Basura sacada: ${play.collected} de ${play.goal}. '
+                'Dejaste pasar: ${play.passed}.',
+            [
+              metric(
+                'Basura sacada',
+                '${play.collected}/${play.goal}',
+                AppColors.lime,
+              ),
+              metric('Dejaste pasar', '${play.passed}', AppColors.onDark),
+            ],
+          );
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpace.lg,
@@ -204,15 +390,8 @@ class _Hud extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       child: Semantics(
-        label: 'Basura sacada: $collected de $goal. Dejaste pasar: $passed.',
-        child: ExcludeSemantics(
-          child: Row(
-            children: [
-              metric('Basura sacada', '$collected/$goal', AppColors.lime),
-              metric('Dejaste pasar', '$passed', AppColors.onDark),
-            ],
-          ),
-        ),
+        label: semantics,
+        child: ExcludeSemantics(child: Row(children: metrics)),
       ),
     );
   }

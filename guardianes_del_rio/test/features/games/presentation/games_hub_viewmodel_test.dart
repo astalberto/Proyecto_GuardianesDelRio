@@ -38,40 +38,30 @@ void main() {
     final hub = await load();
 
     expect(hub.sections.map((s) => s.zone), [Zone.south, Zone.north]);
+    // C7-wordsearch no trae datos para jugar: no se ofrece.
     expect(hub.sections.last.activities.map((a) => a.id), [
       'C7-true-false',
       'C7-crossword',
-      'C7-match',
-      'C7-visual',
     ]);
   });
 
-  test('el juego propio de la app va destacado, fuera de las zonas', () async {
+  test('el primer reto de la app va destacado y el resto, aparte', () async {
     when(() => repository.getGames(zone: any(named: 'zone')))
         .thenAnswer((_) async => sampleGames());
 
     final hub = await load();
 
-    expect(hub.featured.map((a) => a.id), ['GDR-limpiador']);
+    expect(hub.highlight?.id, 'GDR-reportar');
+    expect(hub.challenges.map((a) => a.id), [
+      'GDR-estimar',
+      'GDR-mitos',
+      'GDR-limpiador',
+    ]);
     expect(
       hub.sections.expand((s) => s.activities).map((a) => a.id),
       isNot(contains('GDR-limpiador')),
     );
     expect(hub.playableCount, 8);
-  });
-
-  test('separa lo que se juega de lo que llega pronto', () async {
-    when(() => repository.getGames(zone: any(named: 'zone')))
-        .thenAnswer((_) async => sampleGames());
-
-    final north = (await load()).sections.last;
-
-    expect(north.playable.map((a) => a.id), [
-      'C7-true-false',
-      'C7-crossword',
-      'C7-match',
-    ]);
-    expect(north.comingSoon.map((a) => a.id), ['C7-visual']);
   });
 
   test('reúne las actividades de dos páginas de la misma zona', () async {
@@ -100,7 +90,8 @@ void main() {
 
     final hub = await load();
 
-    expect(hub.featured, isEmpty);
+    expect(hub.highlight, isNull);
+    expect(hub.challenges, isEmpty);
     expect(hub.sections.single.activities.map((a) => a.id), ['A-1', 'B-1']);
   });
 

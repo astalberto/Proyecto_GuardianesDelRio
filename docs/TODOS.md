@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-28, rama `features/soycody/superusuario`: perfil de administración con dos roles, `user` y `admin` ([ADR-0029](adr/0029-perfil-de-administracion-y-dos-roles.md)); sus pendientes están en "Administración". **Antes:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
+> **Última actualización:** 2026-11-28, rama `features/soycody/superusuario`: perfil de administración con dos roles, `user` y `admin` ([ADR-0029](adr/0029-perfil-de-administracion-y-dos-roles.md)); sus pendientes están en "Administración". **Antes:** 2026-11-25, rama `feature/games-retos-concientizacion` (#19): la propuesta de D11, con la pestaña Retos, 6 actividades que quedan y 3 retos nuevos ([ADR-0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md)). **Antes:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
 
 ---
 
@@ -92,7 +92,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 | **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F1.4: motor de lecciones con pasos, preguntas y cierre que suma Gotas XP · F2.3: Perfil · sectores y juegos desde Firestore con respaldo empaquetado (rama de cimientos, ADR-0021) · lecciones sembradas desde el periódico, en `assets/content/` y en Firestore (rama de lecciones, ADR-0019) | Revisión docente de las lecciones · recargar `dev` |
 | **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector · F2.1 y F2.2: trivia y lección emiten eventos reales · `POST /events` real con el motor en el backend y la cola sin conexión (rama de cimientos, ADR-0022) | Confirmar Mapbox en un Android de gama básica · desplegar la API y probar contra `dev` |
 | **5** | 🟡 F2.4: trivia jugable con retroalimentación y resultado · Eco-Datos editorial (sin proveedor, D5) | Proveedor de calidad del agua · mediciones reales |
-| **6** | 🟡 Zona de juegos con la trivia jugable · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes en el teléfono (modo local) y en el backend con `POST /reports/new`, "Por enviar" sin conexión y seguimiento desde Firestore (modo servidor, ADR-0025) · firma de fotos en el backend, apagada (ADR-0023) | Minijuegos (RF-06 `F2`) · ranking real · moderación, foto en la app y capa de aprobados · valores de D6 |
+| **6** | 🟡 Retos (antes Zona de juegos): 9 actividades jugables, las 2 trivias, 3 juegos del periódico y 4 retos propios con datos del periódico (ADR-0024 y ADR-0028, rama `feature/games-retos-concientizacion`) · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes en el teléfono (modo local) y en el backend con `POST /reports/new`, "Por enviar" sin conexión y seguimiento desde Firestore (modo servidor, ADR-0025) · firma de fotos en el backend, apagada (ADR-0023) | Aprobación de ADR-0028 y revisión docente de los retos · ranking real · moderación, foto en la app y capa de aprobados · valores de D6 |
 | **7–9** | ⏳ | Según el plan |
 
 ### Definición de hecho del MVP
@@ -105,7 +105,7 @@ Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (ci
 - [x] Navegación entre secciones
 - [x] Mapa interactivo confirmado con Mapbox en un teléfono (Pixel 8, TRAZABILIDAD §8.1)
 - [x] Detalle de río y de sector
-- [x] Un juego jugable: la trivia. Desde el 2026-11-20 se juegan además los 8 minijuegos del periódico y el Limpiador de Ríos (ADR-0024)
+- [x] Un juego jugable: la trivia. Desde el 2026-11-20 se juegan además los 8 minijuegos del periódico y el Limpiador de Ríos (ADR-0024); con ADR-0028 (2026-11-25) los Retos ofrecen 9 actividades
 - [x] Pantalla de resultados: aciertos, revisión de respuestas, Gotas XP antes y ahora, insignias y misiones logradas
 - [x] Progreso básico visible y en movimiento: trivia, lección y misiones lo cambian
 - [x] Perfil básico, con insignias y ranking
@@ -352,7 +352,7 @@ el plan manda.
 
 ## Administración (ADR-0029)
 
-### Que Jugar respete los juegos deshabilitados
+### Que Retos respete los juegos deshabilitados
 
 **What:** Que la feature `games` no muestre (o muestre como "No disponible") una actividad con `enabled: false`, y que `POST /events` no dé Gotas XP por ella.
 
@@ -453,6 +453,8 @@ el plan manda.
 **Context:** Es la decisión D6 del plan (Sprint 6). El **namespace** de `refId` ya está fijado (ADR-0017).
 
 **Estado (2026-11-20):** ahora urge más. Con ADR-0024 se juegan las 11 actividades de la Zona de juegos, y cada una da 30 Gotas XP provisionales una vez al día: hasta 270 diarias solo con los 9 minijuegos, más las trivias. Un tope por día para `game_completed` en `config/gamification` resolvería lo inmediato.
+
+**Estado (2026-11-25):** con ADR-0028 quedan 9 actividades: 7 juegos con `game_completed` (hasta 210 Gotas XP diarias provisionales) y las 2 trivias. Sigue haciendo falta el tope; D6 ya lo pide (ADR-0027, Alberto).
 
 **Effort:** M
 **Priority:** P3
@@ -622,18 +624,6 @@ el plan manda.
 **Priority:** P1
 **Depends on:** las cuentas (un invitado no emite eventos)
 
-### D11: rediseño de los minijuegos (Josué)
-
-**What:** Propuesta y ADR para reorientar los minijuegos a la concientización ambiental de jóvenes y adultos: qué actividades quedan, cuáles se rehacen o salen, una o dos mecánicas nuevas y si la pestaña Jugar sigue en la barra.
-
-**Why:** Dirección del grupo del 2026-11-23 (ADR-0026). Las 11 actividades actuales se escribieron para niños.
-
-**Context:** Las mecánicas viven en `features/games/domain/entities/*_play.dart`; las adaptaciones, en `firebase/seeds/app/game_overlay.json` y `app_games.json`. Hasta el ADR, los juegos quedan como están, detrás de la cuenta.
-
-**Effort:** M
-**Priority:** P1
-**Depends on:** acuerdo del grupo
-
 ### La transcripción del periódico todavía nombra a una persona menor
 
 **What:** Decidir si se redacta ese nombre en `docs/PERIÓDICO GENERAL TALLER URBANO ARQUITECTÓNICO (2).md` (línea 1082).
@@ -668,6 +658,25 @@ _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregan
 - **App:** feature `admin` con el panel en `/perfil/admin`, `AdminGate` y el acceso en Perfil solo para un admin. `ApiClient` suma `get`.
 - **Pruebas:** 395 de Flutter y 344 del backend, más 14 contra los emuladores (transacciones, borrado y un token real de admin).
 - **Falta:** lo de la sección "Administración".
+
+### D11: rediseño de los minijuegos (Josué)
+
+**What:** Propuesta y ADR para reorientar los minijuegos a la concientización ambiental de jóvenes y adultos: qué actividades quedan, cuáles se rehacen o salen, una o dos mecánicas nuevas y si la pestaña Jugar sigue en la barra.
+
+**Why:** Dirección del grupo del 2026-11-23 (ADR-0026). Las 11 actividades actuales se escribieron para niños.
+
+**Context:** Las mecánicas viven en `features/games/domain/entities/*_play.dart`; las adaptaciones, en `firebase/seeds/app/game_overlay.json` y `app_games.json`. Hasta el ADR, los juegos quedan como están, detrás de la cuenta.
+
+**Effort:** M
+**Priority:** P1
+**Depends on:** acuerdo del grupo
+
+**Cerrado:** 2026-11-25, rama `feature/games-retos-concientizacion` ([ADR-0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md), propuesta). Josué decidió con la dirección del grupo:
+- **Pestaña:** Jugar pasa a llamarse Retos (enmienda E-03).
+- **Quedan 6:** el crucigrama, las dos sopas de letras, las dos trivias con preguntas reescritas y el Limpiador, ahora con contrarreloj, récord en el teléfono y un modo sin tiempo.
+- **Salen 5:** el laberinto, une con líneas, el reto visual, el detective y encuentra los errores, marcados con `retired` en el overlay. Se borró su código.
+- **Nuevos:** "¿Esto se reporta?" (lleva a hacer un reporte), "Mitos y datos" y "¿Cuánto crees?". Cada tarjeta y pregunta cita su fuente en el periódico, y el exportador lo valida.
+- **Falta:** la aprobación del grupo en el PR, la revisión docente de los textos y recargar `dev` (`SCHEMA_VERSION` 3).
 
 ### Cuentas: registro con correo y Google, CRUD y acceso con cuenta (ADR-0026)
 
