@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-25, rama `feature/games-retos-concientizacion`: la propuesta de D11, con la pestaña Retos, 6 actividades que quedan y 3 retos nuevos ([ADR-0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md)). **Antes:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
+> **Última actualización:** 2026-11-27, rama `feature/microcopy-retos-lecciones-misiones`: el pase de microcopy de los módulos de Josué contra el estándar §10 y la enmienda E-02, y lo que queda en los de Cody y `core/`. **Antes:** 2026-11-25, rama `feature/games-retos-concientizacion`: la propuesta de D11, con la pestaña Retos, 6 actividades que quedan y 3 retos nuevos ([ADR-0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md)). **Antes:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
 
 ---
 
@@ -455,6 +455,24 @@ el plan manda.
 ---
 
 ## Producto
+
+### Quitar "con una persona adulta" de los textos de Cody y de `core/` (E-02)
+
+**What:** Cambiar el aviso de seguridad por "desde un lugar seguro", sin acercarse al agua, en los textos que todavía piden ir con una persona adulta.
+
+**Why:** La enmienda E-02, aceptada por el grupo con ADR-0026, lo quita del §10 porque el público ya no es infantil. Los módulos de Josué ya se corrigieron en la rama `feature/microcopy-retos-lecciones-misiones`.
+
+**Context:** Quedan:
+- `features/rivers/presentation/screens/river_detail_screen.dart` y `sector_detail_screen.dart` ("aléjate y avisa a una persona adulta"), de Cody;
+- `features/water_quality/presentation/screens/eco_data_screen.dart`, de Cody;
+- los `careTip` de `firebase/seeds/app/sector_overlay.json` que la mencionan, de Cody; después, `export_app_content.py`;
+- el ejemplo de aviso de `core/widgets/design_system_screen.dart`, compartido.
+
+Cada cambio necesita la revisión de su dueño, y los de contenido, también la revisión docente. La línea F3.4 del plan (jornadas de limpieza) ya pide el aviso nuevo.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** nada
 
 ### Alinear el público objetivo en la documentación
 

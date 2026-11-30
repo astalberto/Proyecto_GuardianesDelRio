@@ -11,6 +11,6 @@
 
 **Rutas:** `/inicio/misiones` · `/inicio/misiones/:missionId/recorrido` ("Próximamente", F3.4).
 
-**Siguiente:** el mapa del recorrido y las jornadas de limpieza con "Unirme" y el aviso "con una persona adulta" (Sprint 7).
+**Siguiente:** el mapa del recorrido y las jornadas de limpieza con "Unirme" y el aviso de seguridad: "desde un lugar seguro", sin acercarse al agua (estándar §10 y enmienda E-02).
 
 Estado y pruebas: [docs/TRAZABILIDAD.md](../../../../docs/TRAZABILIDAD.md) §3.
