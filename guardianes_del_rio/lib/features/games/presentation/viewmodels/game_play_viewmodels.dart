@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/entities/choice_rounds_play.dart';
+import '../../../../core/error/failure.dart';
+import '../../domain/entities/classify_play.dart';
 import '../../domain/entities/crossword_play.dart';
+import '../../domain/entities/estimate_play.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/grid_cell.dart';
-import '../../domain/entities/match_play.dart';
-import '../../domain/entities/maze_play.dart';
 import '../../domain/entities/river_cleaner_play.dart';
 import '../../domain/entities/word_search_play.dart';
+import '../../games_providers.dart';
 
 // Un ViewModel por mecánica. Cada uno guarda la partida (las clases `…Play`
 // del dominio, donde vive la lógica) y devuelve el resultado de cada jugada
@@ -54,75 +55,49 @@ final crosswordViewModelProvider = NotifierProvider.autoDispose
       CrosswordViewModel.new,
     );
 
-class ChoiceRoundsViewModel extends Notifier<ChoiceRoundsPlay> {
-  ChoiceRoundsViewModel(this.config);
+class ClassifyViewModel extends Notifier<ClassifyPlay> {
+  ClassifyViewModel(this.config);
 
-  final ChoiceRoundsConfig config;
+  final ClassifyConfig config;
 
   @override
-  ChoiceRoundsPlay build() => ChoiceRoundsPlay.start(config);
+  ClassifyPlay build() => ClassifyPlay.start(config);
 
-  ChoiceTapResult tap(int optionIndex) {
-    final (play, result) = state.tap(optionIndex);
+  ClassifyResult choose(String categoryId) {
+    final (play, result) = state.choose(categoryId);
     state = play;
     return result;
   }
 
-  void nextRound() => state = state.nextRound();
+  void next() => state = state.next();
 }
 
-final choiceRoundsViewModelProvider = NotifierProvider.autoDispose
-    .family<ChoiceRoundsViewModel, ChoiceRoundsPlay, ChoiceRoundsConfig>(
-      ChoiceRoundsViewModel.new,
+final classifyViewModelProvider = NotifierProvider.autoDispose
+    .family<ClassifyViewModel, ClassifyPlay, ClassifyConfig>(
+      ClassifyViewModel.new,
     );
 
-class MatchViewModel extends Notifier<MatchPlay> {
-  MatchViewModel(this.config);
+class EstimateViewModel extends Notifier<EstimatePlay> {
+  EstimateViewModel(this.config);
 
-  final MatchConfig config;
-
-  @override
-  MatchPlay build() => MatchPlay.start(config);
-
-  MatchResult tapLeft(int pairIndex) {
-    final (play, result) = state.tapLeft(pairIndex);
-    state = play;
-    return result;
-  }
-
-  MatchResult tapRight(int pairIndex) {
-    final (play, result) = state.tapRight(pairIndex);
-    state = play;
-    return result;
-  }
-}
-
-final matchViewModelProvider = NotifierProvider.autoDispose
-    .family<MatchViewModel, MatchPlay, MatchConfig>(MatchViewModel.new);
-
-class MazeViewModel extends Notifier<MazePlay> {
-  MazeViewModel(this.config);
-
-  final MazeConfig config;
+  final EstimateConfig config;
 
   @override
-  MazePlay build() => MazePlay.start(config);
+  EstimatePlay build() => EstimatePlay.start(config);
 
-  MazeMoveResult move(MazeDirection direction) {
-    final (play, result) = state.move(direction);
+  Closeness check(double value) {
+    final (play, closeness) = state.check(value);
     state = play;
-    return result;
+    return closeness;
   }
 
-  MazeMoveResult moveTo(GridCell cell) {
-    final (play, result) = state.moveTo(cell);
-    state = play;
-    return result;
-  }
+  void next() => state = state.next();
 }
 
-final mazeViewModelProvider = NotifierProvider.autoDispose
-    .family<MazeViewModel, MazePlay, MazeConfig>(MazeViewModel.new);
+final estimateViewModelProvider = NotifierProvider.autoDispose
+    .family<EstimateViewModel, EstimatePlay, EstimateConfig>(
+      EstimateViewModel.new,
+    );
 
 class RiverCleanerViewModel extends Notifier<RiverCleanerPlay> {
   RiverCleanerViewModel(this.config);
@@ -132,11 +107,17 @@ class RiverCleanerViewModel extends Notifier<RiverCleanerPlay> {
   @override
   RiverCleanerPlay build() => RiverCleanerPlay.start(config);
 
+  /// Empieza una partida nueva en [mode] (o la reinicia).
+  void start(CleanerMode mode) =>
+      state = RiverCleanerPlay.start(config, mode: mode);
+
   CleanerTapResult tap(int slot) {
     final (play, result) = state.tap(slot);
     state = play;
     return result;
   }
+
+  void tick(Duration elapsed) => state = state.tick(elapsed);
 }
 
 final riverCleanerViewModelProvider = NotifierProvider.autoDispose
@@ -144,13 +125,41 @@ final riverCleanerViewModelProvider = NotifierProvider.autoDispose
       RiverCleanerViewModel.new,
     );
 
+/// Récord del contrarreloj de una actividad, guardado en el teléfono
+/// (ADR-0028). `null` si todavía no hay.
+class CleanerRecordViewModel extends AsyncNotifier<int?> {
+  CleanerRecordViewModel(this.activityId);
+
+  final String activityId;
+
+  @override
+  Future<int?> build() => ref.watch(getBestScoreUseCaseProvider)(activityId);
+
+  /// Guarda [score] si es récord y dice si lo fue. Si no se pudo guardar, la
+  /// partida sigue valiendo: solo se pierde el récord.
+  Future<bool> submit(int score) async {
+    try {
+      final result = await ref.read(recordScoreUseCaseProvider)(
+        activityId,
+        score,
+      );
+      if (ref.mounted && result.isNewRecord) state = AsyncData(result.best);
+      return result.isNewRecord;
+    } on Failure {
+      return false;
+    }
+  }
+}
+
+final cleanerRecordViewModelProvider = AsyncNotifierProvider.autoDispose
+    .family<CleanerRecordViewModel, int?, String>(CleanerRecordViewModel.new);
+
 /// Vuelve a empezar la mecánica de [config] (botón "Jugar otra vez").
 void restartGamePlay(WidgetRef ref, GameConfig config) => switch (config) {
   WordSearchConfig() => ref.invalidate(wordSearchViewModelProvider(config)),
   CrosswordConfig() => ref.invalidate(crosswordViewModelProvider(config)),
-  ChoiceRoundsConfig() => ref.invalidate(choiceRoundsViewModelProvider(config)),
-  MatchConfig() => ref.invalidate(matchViewModelProvider(config)),
-  MazeConfig() => ref.invalidate(mazeViewModelProvider(config)),
+  ClassifyConfig() => ref.invalidate(classifyViewModelProvider(config)),
+  EstimateConfig() => ref.invalidate(estimateViewModelProvider(config)),
   RiverCleanerConfig() => ref.invalidate(riverCleanerViewModelProvider(config)),
   TriviaConfig() => null,
 };

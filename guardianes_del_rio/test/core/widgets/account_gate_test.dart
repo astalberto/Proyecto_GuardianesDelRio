@@ -38,7 +38,7 @@ void main() {
       location: AppRoutes.play,
       session: TestSession(status: SessionStatus.signedIn),
     );
-    expect(find.textContaining('jugar y ganar Gotas XP'), findsOneWidget);
+    expect(find.textContaining('hacer retos y ganar Gotas XP'), findsOneWidget);
 
     app.router.go(AppRoutes.explore);
     await tester.pumpAndSettle();

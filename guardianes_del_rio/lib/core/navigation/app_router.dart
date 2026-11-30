@@ -136,7 +136,7 @@ String? sessionRedirect(
 // Para qué pide cuenta cada sección (ADR-0026), en el aviso "Necesitas una
 // cuenta". Reportar exige además el correo verificado.
 const _toReport = 'reportar lo que ves en el río';
-const _toPlay = 'jugar y ganar Gotas XP';
+const _toPlay = 'hacer retos y ganar Gotas XP';
 const _toMissions = 'hacer misiones y ganar Gotas XP';
 const _toCollect = 'coleccionar insignias';
 

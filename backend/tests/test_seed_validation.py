@@ -131,22 +131,65 @@ def test_validate_accepts_a_minor_with_alias_and_age_range() -> None:
 # --- export_app_content: juegos y menores -------------------------------------
 
 
-MAZE_PLAY = {"maze": ["S.#", "#.#", "#.G"]}
+SECTION = {"sectorId": "A3", "sectionId": "parque"}
 
 
-def maze(**fields: Any) -> dict[str, Any]:
-    activity = {
-        "id": "A5-maze",
-        "type": "maze",
-        "title": "Laberinto",
-        "description": "Encuentra la salida.",
-        "play": MAZE_PLAY,
+def card(text: str, answer: str, **fields: Any) -> dict[str, Any]:
+    return {"text": text, "answer": answer, "explanation": "Lo dice el periódico.", "source": SECTION, **fields}
+
+
+MYTHS_PLAY = {
+    "categories": [{"id": "myth", "label": "Mito"}, {"id": "fact", "label": "Dato"}],
+    "cards": [
+        card("La basura desaparece en el río.", "myth"),
+        card("La basura atorada desborda el río.", "fact"),
+        card("Las plantas protegen la orilla.", "fact"),
+    ],
+}
+
+
+def estimate_question(**fields: Any) -> dict[str, Any]:
+    question = {
+        "prompt": "¿Cuánta lluvia cayó en 24 horas?",
+        "unit": "l/m²",
+        "min": 0,
+        "max": 150,
+        "step": 1,
+        "answer": 76.6,
+        "explanation": "Cayeron 76,6 l/m².",
+        "source": SECTION,
     }
+    return {**question, **fields}
+
+
+ESTIMATE_PLAY = {"questions": [estimate_question(), estimate_question(), estimate_question()]}
+CLEANER_PLAY = {
+    "goal": 3,
+    "timeLimitSeconds": 60,
+    "penaltySeconds": 3,
+    "items": [{"name": "Botella", "trash": True}, {"name": "Pez", "trash": False}],
+}
+
+
+def challenge(activity_id: str = "GDR-mitos", kind: str = "myth_or_fact", **fields: Any) -> dict[str, Any]:
+    """Un reto propio de la app, con sus datos para jugar."""
+    play = {"myth_or_fact": MYTHS_PLAY, "report_check": MYTHS_PLAY, "estimate": ESTIMATE_PLAY}.get(kind, CLEANER_PLAY)
+    activity = {"id": activity_id, "type": kind, "title": "Reto", "description": "Un reto.", "play": play}
     return {**activity, **fields}
 
 
-def rounds(*options: dict[str, Any], mode: str = "find") -> dict[str, Any]:
-    return {"rounds": [{"prompt": "Toca las causas.", "mode": mode, "options": list(options)}]}
+def with_play(kind: str = "myth_or_fact", **changes: Any) -> dict[str, Any]:
+    play = {"myth_or_fact": MYTHS_PLAY, "estimate": ESTIMATE_PLAY, "river_cleaner": CLEANER_PLAY}[kind]
+    return {**play, **changes}
+
+
+def app_game(*activities: dict[str, Any]) -> dict[str, Any]:
+    return {"id": "GDR", "title": "Retos", "featured": True, "activities": list(activities)}
+
+
+def quiz(activity_id: str = "A5-quiz", **fields: Any) -> dict[str, Any]:
+    activity = {"id": activity_id, "type": "quiz", "title": "Trivia", "description": "Responde.", "lessonId": "leccion-a"}
+    return {**activity, **fields}
 
 
 def joke(activity_id: str = "A5-chiste") -> dict[str, Any]:
@@ -167,7 +210,7 @@ def content_seed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     def set_overlay(overlay: dict[str, Any]) -> None:
         write_json(seeds / "app" / "game_overlay.json", {"_nota": "fixture", **overlay})
 
-    set_overlay({"A5-maze": {"title": "Laberinto", "description": "Encuentra la salida."}})
+    set_overlay({"A5-quiz": {"title": "Trivia", "description": "Responde."}})
     return set_overlay
 
 
@@ -176,42 +219,68 @@ def test_real_content_is_valid() -> None:
 
 
 def test_minimal_games_are_valid(content_seed) -> None:
-    assert export.validate_games([game(maze(), joke())]) == []
+    games = [
+        game(quiz(), joke()),
+        app_game(
+            challenge(),
+            challenge("GDR-reportar", "report_check"),
+            challenge("GDR-estimar", "estimate"),
+            challenge("GDR-limpiador", "river_cleaner"),
+        ),
+    ]
+    assert export.validate_games(games) == []
 
 
-def test_featured_app_game_goes_without_zone(content_seed) -> None:
-    content_seed({})
-    cleaner = {
-        "id": "GDR-limpiador",
-        "type": "river_cleaner",
-        "title": "Limpiador",
-        "description": "Saca la basura.",
-        "play": {"goal": 3, "items": [{"name": "Botella", "trash": True}, {"name": "Pez", "trash": False}]},
-    }
-    assert export.validate_games([{"id": "GDR", "title": "Propios", "featured": True, "activities": [cleaner]}]) == []
+def test_a_retired_activity_needs_no_overlay_text(content_seed) -> None:
+    content_seed({"A5-quiz": {"title": "Trivia", "description": "Responde."}, "A5-maze": {"retired": True}})
+    assert export.validate_games([game(quiz())]) == []
 
 
-def test_every_offered_game_has_a_playable_adaptation() -> None:
+def test_retired_activities_are_not_exported() -> None:
+    games = {game["id"]: game for game in export.build_all()["games.json"]}
+    exported = {activity["id"] for game in games.values() for activity in game["activities"]}
+
+    assert exported.isdisjoint({"A5-detective", "A5-maze", "A5-spot", "C7-match", "C7-visual"})
+    assert {"A5-wordsearch", "A5-quiz", "C7-true-false", "C7-crossword", "C7-wordsearch"} <= exported
+
+
+def test_every_offered_game_can_be_played() -> None:
     games = export.build_all()["games.json"]
-    offered = [a for g in games for a in g["activities"] if a["type"] in export.PLAY_TYPES]
-    assert {a["id"] for a in offered} >= {"A5-detective", "A5-maze", "A5-spot", "C7-match", "C7-visual", "GDR-limpiador"}
-    assert all("play" in a for a in offered)
+    offered = [activity for game in games for activity in game["activities"] if activity["type"] in export.GAME_TYPES]
+
+    assert all(activity["type"] in export.APP_PLAYABLE_TYPES for activity in offered)
+    assert all("play" in activity for activity in offered if activity["type"] in export.PLAY_TYPES)
+    gdr = next(game for game in games if game["id"] == "GDR")
+    assert [activity["id"] for activity in gdr["activities"]] == ["GDR-reportar", "GDR-estimar", "GDR-mitos", "GDR-limpiador"]
+
+
+def test_app_challenges_name_their_source() -> None:
+    gdr = next(game for game in export.build_all()["games.json"] if game["id"] == "GDR")
+    items = [
+        item
+        for activity in gdr["activities"]
+        for item in [*activity["play"].get("cards", []), *activity["play"].get("questions", [])]
+    ]
+
+    assert len(items) == 21
+    assert all(item["sourceLabel"] for item in items)
+    assert "Puerta de la Ciudad (B2)" in {item["sourceLabel"] for item in items}
 
 
 @pytest.mark.parametrize(
     ("games", "overlay", "fragment"),
     [
-        pytest.param([game(maze(type="karaoke"))], None, "A5-maze: tipo desconocido «karaoke»", id="unknown-type"),
-        pytest.param([game(maze(), joke("chiste"))], None, "chiste: debe empezar por «A5-»", id="activity-without-prefix"),
+        pytest.param([game(quiz(type="karaoke"))], None, "A5-quiz: tipo desconocido «karaoke»", id="unknown-type"),
+        pytest.param([game(quiz(), joke("chiste"))], None, "chiste: debe empezar por «A5-»", id="activity-without-prefix"),
         pytest.param(
-            [game(maze(description=None))],
+            [game(quiz(description=None))],
             None,
-            "A5-maze: falta su texto en app/game_overlay.json",
+            "A5-quiz: falta su texto en app/game_overlay.json",
             id="missing-overlay-text",
         ),
         pytest.param([game(joke("A-5-chiste"), game_id="A-5")], {}, "A-5: el ID de un juego no puede llevar «-»", id="dash-in-game-id"),
-        pytest.param([game(maze(), zone_id="oeste")], None, "A5: la zona oeste no existe", id="unknown-zone"),
-        pytest.param([game(maze(), joke(), joke())], None, "A5-chiste: ID de actividad repetido", id="repeated-activity"),
+        pytest.param([game(quiz(), zone_id="oeste")], None, "A5: la zona oeste no existe", id="unknown-zone"),
+        pytest.param([game(quiz(), joke(), joke())], None, "A5-chiste: ID de actividad repetido", id="repeated-activity"),
         pytest.param(
             [
                 game(
@@ -235,33 +304,124 @@ def test_every_offered_game_has_a_playable_adaptation() -> None:
             "app/game_overlay.json: la actividad A5-fantasma no existe",
             id="overlay-for-missing-activity",
         ),
-        pytest.param([game(maze(play=None))], None, "A5-maze: falta su adaptación jugable", id="missing-play"),
         pytest.param(
-            [game(maze(play={"maze": ["S#", "#G"]}))], None, "A5-maze: el laberinto no tiene salida", id="maze-without-exit"
+            [game({"id": "A5-maze", "type": "maze", "title": "Laberinto", "description": "Sigue el agua."})],
+            {"A5-maze": {"title": "Laberinto", "description": "Sigue el agua."}},
+            "A5-maze: la app ya no juega «maze»; márcala con «retired»",
+            id="old-type-not-retired",
+        ),
+        pytest.param([app_game(challenge(play=None))], {}, "GDR-mitos: faltan sus datos para jugar", id="missing-play"),
+        pytest.param(
+            [app_game(challenge(play=with_play(categories=[{"id": "myth", "label": "Mito"}])))],
+            {},
+            "GDR-mitos: «categories» necesita al menos 2 categorías",
+            id="one-category",
         ),
         pytest.param(
-            [game(maze(play={"maze": ["S.", ".."]}))], None, "A5-maze: «maze» necesita exactamente una S", id="maze-without-goal"
+            [app_game(challenge(play=with_play(categories=[{"id": "myth", "label": "Mito"}, {"id": "myth", "label": "Dato"}])))],
+            {},
+            "GDR-mitos: cada categoría necesita un «id» propio",
+            id="repeated-category",
+        ),
+        pytest.param(
+            [app_game(challenge(play=with_play(cards=[*MYTHS_PLAY["cards"], card("¿Quizás?", "quizas")])))],
+            {},
+            "GDR-mitos: tarjeta 4: «answer» tiene que ser una de las categorías",
+            id="answer-outside-the-categories",
+        ),
+        pytest.param(
+            [app_game(challenge(play=with_play(cards=[card("Uno.", "myth"), card("Dos.", "myth"), card("Tres.", "myth")])))],
+            {},
+            "GDR-mitos: ninguna tarjeta es de la categoría fact",
+            id="unused-category",
+        ),
+        pytest.param(
+            [app_game(challenge(play=with_play(cards=[*MYTHS_PLAY["cards"][:2], card("Sin explicación.", "fact", explanation="")])))],
+            {},
+            "GDR-mitos: tarjeta 3: necesita «text» y «explanation»",
+            id="card-without-explanation",
+        ),
+        pytest.param(
+            [app_game(challenge(play=with_play(cards=MYTHS_PLAY["cards"][:2])))],
+            {},
+            "GDR-mitos: «cards» necesita al menos 3 tarjetas",
+            id="two-cards",
+        ),
+        pytest.param(
+            [app_game(challenge(play=with_play(followUp="compartir")))],
+            {},
+            "GDR-mitos: «followUp» desconocido «compartir»",
+            id="unknown-follow-up",
+        ),
+        pytest.param(
+            [app_game(challenge("GDR-estimar", "estimate", play=with_play("estimate", questions=ESTIMATE_PLAY["questions"][:2])))],
+            {},
+            "GDR-estimar: «questions» necesita al menos 3 preguntas",
+            id="two-questions",
         ),
         pytest.param(
             [
-                game(
-                    maze(
-                        type="spot_the_errors",
-                        play=rounds({"text": "Sembrar", "correct": False}, {"text": "Caminar", "correct": False}),
+                app_game(
+                    challenge(
+                        "GDR-estimar",
+                        "estimate",
+                        play=with_play("estimate", questions=[estimate_question(answer=200), *ESTIMATE_PLAY["questions"][1:]]),
                     )
                 )
             ],
-            None,
-            "A5-maze: ronda 1: ninguna opción es correcta",
-            id="round-without-answer",
+            {},
+            "GDR-estimar: pregunta 1: hace falta min < max, step > 0 y la respuesta dentro del rango",
+            id="answer-out-of-range",
         ),
         pytest.param(
-            [game(maze(type="match_lines", play={"pairs": [{"left": "Río", "right": "Agua"}]}))],
-            None,
-            "A5-maze: «pairs» necesita al menos 2 parejas",
-            id="match-with-one-pair",
+            [
+                app_game(
+                    challenge(
+                        "GDR-estimar",
+                        "estimate",
+                        play=with_play("estimate", questions=[estimate_question(min="0"), *ESTIMATE_PLAY["questions"][1:]]),
+                    )
+                )
+            ],
+            {},
+            "GDR-estimar: pregunta 1: «min», «max», «step» y «answer» deben ser números",
+            id="number-as-text",
         ),
-        pytest.param([game(maze(difficulty="extrema"))], None, "A5-maze: dificultad desconocida", id="unknown-difficulty"),
+        pytest.param(
+            [
+                app_game(
+                    challenge(
+                        "GDR-estimar",
+                        "estimate",
+                        play=with_play("estimate", questions=[estimate_question(step=0.01), *ESTIMATE_PLAY["questions"][1:]]),
+                    )
+                )
+            ],
+            {},
+            "GDR-estimar: pregunta 1: el deslizador tendría más de 1000 pasos",
+            id="too-many-steps",
+        ),
+        pytest.param(
+            [app_game(challenge("GDR-limpiador", "river_cleaner", play=with_play("river_cleaner", timeLimitSeconds=5)))],
+            {},
+            "GDR-limpiador: «timeLimitSeconds» debe ser un número entero de al menos 15",
+            id="too-short-a-race",
+        ),
+        pytest.param(
+            [
+                app_game(
+                    challenge(
+                        "GDR-limpiador",
+                        "river_cleaner",
+                        play={key: value for key, value in CLEANER_PLAY.items() if key != "timeLimitSeconds"},
+                    )
+                )
+            ],
+            {},
+            "GDR-limpiador: «penaltySeconds» necesita «timeLimitSeconds»",
+            id="penalty-without-race",
+        ),
+        pytest.param([game(quiz(difficulty="extrema"))], None, "A5-quiz: dificultad desconocida", id="unknown-difficulty"),
         pytest.param(
             [{"id": "GDR", "title": "Propios", "activities": [joke("GDR-chiste")]}],
             {},
@@ -276,6 +436,50 @@ def test_validate_games_reports_each_check(
     if overlay is not None:
         content_seed(overlay)
     assert_single_error(export.validate_games(games), fragment)
+
+
+GAMES_LIBRARY = export.content_library(
+    [{"id": "A3", "sections": [{"id": "parque", "paragraphs": ["El parque une tres barrios."]}]}],
+    {"paragraphs": ["Portada."]},
+    [],
+    names={"A3": "La Tebaida"},
+)
+
+
+def test_challenge_sources_must_exist_in_the_newspaper() -> None:
+    lost = card("Sin fuente.", "fact", source={"sectorId": "A3", "sectionId": "no-existe"})
+    games = [
+        app_game(
+            challenge(play=with_play(cards=[lost, *MYTHS_PLAY["cards"]])),
+            challenge("GDR-estimar", "estimate", play=with_play("estimate", questions=[*ESTIMATE_PLAY["questions"], estimate_question(source={"page": "contraportada"})])),
+        )
+    ]
+
+    assert export.validate_game_sources(games, GAMES_LIBRARY) == [
+        "GDR-mitos: tarjeta 1: su «source» no cita una sección ni una página del periódico que exista",
+        "GDR-estimar: pregunta 4: su «source» no cita una sección ni una página del periódico que exista",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("source", "label"),
+    [
+        pytest.param(SECTION, "La Tebaida (A3)", id="sector-with-name"),
+        pytest.param({"page": "home"}, "Portada del periódico", id="front-page"),
+        pytest.param({"sectorId": "A3", "sectionId": "no-existe"}, None, id="missing-section"),
+    ],
+)
+def test_source_label_names_the_sector_or_the_page(source: dict[str, Any], label: str | None) -> None:
+    assert export.source_label(source, GAMES_LIBRARY) == label
+
+
+def test_retired_activities_must_exist_in_the_newspaper() -> None:
+    raw_games = [{"id": "A5", "activities": [{"id": "A5-maze"}]}]
+    overlay = {"_nota": "texto", "A5-maze": {"retired": True}, "A5-fantasma": {"retired": True}}
+
+    assert export.validate_retired(overlay, raw_games) == [
+        "app/game_overlay.json: la actividad retirada A5-fantasma no existe en el periódico"
+    ]
 
 
 @pytest.mark.parametrize(
@@ -642,7 +846,7 @@ def test_upload_is_valid_and_complete() -> None:
         "sectors": 13,
         "games": 4,
         "lessons": 3,
-        "lessons/*/questions": 8,
+        "lessons/*/questions": 9,
         "config": 1,
     }
 

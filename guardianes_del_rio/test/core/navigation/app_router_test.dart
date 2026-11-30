@@ -23,9 +23,9 @@ void main() {
   ) async {
     final app = await pumpGuardianesApp(tester, location: AppRoutes.home);
 
-    await tester.tap(find.text('Jugar'));
+    await tester.tap(find.text('Retos'));
     await tester.pumpAndSettle();
-    expect(find.text('Zona de juegos'), findsOneWidget);
+    expect(find.text('Retos'), findsWidgets);
     expect(selectedTab(tester), 2);
 
     await tester.tap(find.bySemanticsLabel('Escanear'));
@@ -72,7 +72,7 @@ void main() {
       AppRoutes.newReport: 'Nuevo reporte',
       AppRoutes.reportConfirmation: 'Confirmación',
       AppRoutes.report('abc123'): 'Detalle de reporte',
-      AppRoutes.play: 'Zona de juegos',
+      AppRoutes.play: 'Retos',
       AppRoutes.trivia('leccion-malacatos-1'):
           'El río Malacatos y el parque La Tebaida',
       AppRoutes.triviaResult('leccion-malacatos-1'): 'Resultado de trivia',

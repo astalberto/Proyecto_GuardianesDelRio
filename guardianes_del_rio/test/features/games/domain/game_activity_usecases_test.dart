@@ -28,14 +28,14 @@ void main() {
     final getActivity = GetGameActivityUseCase(FakeGameRepository());
 
     test('trae la actividad con su página', () async {
-      final content = await getActivity('C7-match');
+      final content = await getActivity('GDR-estimar');
 
-      expect(content.game.id, 'C7');
-      expect(content.activity.config, isA<MatchConfig>());
+      expect(content.game.id, 'GDR');
+      expect(content.activity.config, isA<EstimateConfig>());
     });
 
     test('lo que no existe o no se puede jugar es NotFoundFailure', () async {
-      for (final id in ['A5-nada', 'Z9-x', 'C7-visual', 'A5-joke']) {
+      for (final id in ['A5-nada', 'Z9-x', 'C7-wordsearch', 'A5-joke']) {
         await expectLater(
           getActivity(id),
           throwsA(isA<NotFoundFailure>()),
@@ -57,7 +57,9 @@ void main() {
         FakeSession(uid: 'u1'),
         clock: () => DateTime(2026, 11, 20, 10),
       );
-      content = await GetGameActivityUseCase(FakeGameRepository())('A5-maze');
+      content = await GetGameActivityUseCase(FakeGameRepository())(
+        'A5-wordsearch',
+      );
     });
 
     test('emite game_completed por actividad, sin puntos', () async {
@@ -77,8 +79,8 @@ void main() {
           verify(() => events.submit(captureAny())).captured.single
               as ProgressEvent;
       expect(event.type, ProgressEventType.gameCompleted);
-      expect(event.refId, 'A5-maze');
-      expect(event.id, 'u1_A5-maze_game_completed_20261120');
+      expect(event.refId, 'A5-wordsearch');
+      expect(event.id, 'u1_A5-wordsearch_game_completed_20261120');
       expect(event.payload, isEmpty, reason: 'el cliente no manda puntajes');
     });
 

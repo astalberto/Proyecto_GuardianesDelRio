@@ -26,7 +26,7 @@ Guardianes del Río es una **plataforma informativa y de reportes ciudadanos** s
 
 | Público | Qué necesita | Cómo lo atiende la app |
 |---|---|---|
-| **Jóvenes de 13 a 17 años** | Reto, autonomía, sentirse útiles | Reportes, misiones de acción real, Gotas XP por leer y participar, minijuegos de concientización (D11) |
+| **Jóvenes de 13 a 17 años** | Reto, autonomía, sentirse útiles | Reportes, misiones de acción real, Gotas XP por leer y participar, retos de concientización con datos del periódico (D11, ADR-0028) |
 | **Jóvenes adultos y adultos** (vecinos, estudiantes, docentes) | Datos con contexto y seguimiento | Fichas de ríos y sectores con los datos del periódico, Eco-Datos, seguimiento de sus reportes |
 
 Los adolescentes siguen siendo menores para la LOPDP: la app minimiza los datos (alias, sin correo ni nombre real en nada que vean otros), no publica nada sin moderación y seudonimiza lo público (CLAUDE.md, regla 7).
@@ -120,7 +120,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 | **D8** | **Librería de animación de la mascota** (`lottie`, `rive` o animaciones propias de Flutter) | Peso y rendimiento en gama básica | Sprint 7 | Alberto + Josué |
 | ~~D9~~ | ✅ **Decidida: la recompensa se llama Gotas XP** en app, backend y contenido (el wireframe aún mezcla "pts" y "XP"; se corrige en Figma). **Jugar y Misiones dan Gotas XP**: son fuentes distintas de la misma economía. Jugar premia cada partida (minijuegos y trivias, con tope diario) y Misiones premia cumplir un objetivo, que puede incluir jugar. Los valores concretos son parte de D6 | — | — | — |
 | ~~D10~~ | ✅ **Decidida (2026-11-23): el MVP completo se cierra el 31 de diciembre de 2026.** Se puede seguir trabajando después. Calendario en §4 | — | — | Equipo |
-| **D11** | **Rediseño de los minijuegos** para jóvenes y adultos: concientización ambiental, con posibles recortes y propuestas nuevas, creativas e interactivas (dirección del grupo, ADR-0026). Hasta decidir, los juegos actuales quedan como están, detrás de la cuenta | Define la pestaña Jugar y el peso de los juegos en la app | Sprint de cuentas (3–16 dic) | Josué → ADR propio |
+| **D11** | **Rediseño de los minijuegos** para jóvenes y adultos: concientización ambiental, con posibles recortes y propuestas nuevas, creativas e interactivas (dirección del grupo, ADR-0026). **Propuesta de Josué (2026-11-25, [ADR-0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md)):** la pestaña Jugar pasa a llamarse Retos. Quedan 6 actividades: el crucigrama, las dos sopas de letras, las dos trivias reescritas y el Limpiador con contrarreloj. Salen 5, y se suman "¿Esto se reporta?", "Mitos y datos" y "¿Cuánto crees?", con datos del periódico y su fuente. Implementada en `feature/games-retos-concientizacion`; falta la aprobación del grupo en el PR | Define la pestaña Jugar y el peso de los juegos en la app | Sprint de cuentas (3–16 dic) | Josué → ADR propio |
 | **D12** | **Ranking.** Solo se implementa si hace falta para los objetivos de la app; mientras tanto se oculta el ranking de muestra. Si vuelve: alias regulado y sin `uid` | Privacidad de los adolescentes y foco de la app | Cuando se proponga | Equipo |
 
 ---
@@ -132,7 +132,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 | Sprint | Fechas | Qué cierra |
 |---|---|---|
 | Estabilización | 19 nov – 2 dic | `main` coherente (#16), el giro de producto en los documentos (ADR-0026 y ADR-0027), CI mínimo, recargar `dev` y desplegar las reglas |
-| Cuentas | 3 – 16 dic | Registro con correo y Google, CRUD de la cuenta, acceso con cuenta (ADR-0026), API en Render, recorrido en un teléfono físico. Josué: propuesta y ADR de D11. *(2026-11-24: el código de las cuentas está en `feature/auth-cuentas`, con sus pruebas; faltan integrarlo, el recorrido en el AVD y en un teléfono, y la API en Render.)* |
+| Cuentas | 3 – 16 dic | Registro con correo y Google, CRUD de la cuenta, acceso con cuenta (ADR-0026), API en Render, recorrido en un teléfono físico. Josué: propuesta y ADR de D11 *(2026-11-25: hechos, ADR-0028, en `feature/games-retos-concientizacion`)*. *(2026-11-24: el código de las cuentas está en `feature/auth-cuentas`, con sus pruebas; faltan integrarlo, el recorrido en el AVD y en un teléfono, y la API en Render.)* |
 | Cierre del MVP | 17 – 31 dic | Gotas XP por actividad informativa (ADR-0027), moderación de reportes, foto en reportes, capa de reportes aprobados en el mapa, prueba en un Android de gama básica |
 
 **Tabla original (referencia):**
@@ -357,7 +357,7 @@ Al menos una sesión antes del 31 de diciembre, más pruebas de pasillo cuando h
 **Se recorta en este orden** si el calendario aprieta:
 
 1. Canjes en el mundo real (D6).
-2. Rediseño de los minijuegos (D11): se mantienen los actuales.
+2. Rediseño de los minijuegos (D11): si no llega, se mantienen los juegos de ADR-0024. *(2026-11-25: la propuesta de ADR-0028 ya está implementada; sale de esta lista cuando se integre.)*
 3. Foto en los reportes.
 4. Notificaciones push (F4.1; RF-10 ya las marcaba como fase 2).
 5. Tótems QR (D1).

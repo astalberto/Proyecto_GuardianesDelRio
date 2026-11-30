@@ -80,7 +80,7 @@ class _BadgesBody extends StatelessWidget {
         BadgeGrid(badges, showDescription: true),
         const SizedBox(height: AppSpace.block),
         GdrButton(
-          label: 'Ir a jugar',
+          label: 'Ir a los retos',
           arrow: true,
           onPressed: () => context.go(AppRoutes.play),
         ),

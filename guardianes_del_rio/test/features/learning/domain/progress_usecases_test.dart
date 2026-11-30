@@ -109,7 +109,7 @@ void main() {
         );
 
         expect(quiz.title, 'El río Malacatos y el parque La Tebaida');
-        expect(quiz.questions, hasLength(3));
+        expect(quiz.questions, hasLength(4));
       },
     );
 

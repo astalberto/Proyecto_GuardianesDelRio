@@ -10,20 +10,18 @@ void main() {
 
     expect(game.id, 'A5');
     expect(game.zone, Zone.south);
-    expect(game.activities, hasLength(5));
+    expect(game.activities, hasLength(3));
     expect(() => game.activities.clear(), throwsUnsupportedError);
   });
 
-  test('la Zona de juegos muestra primero lo que se puede jugar', () {
+  test('los Retos ofrecen solo lo que se puede jugar', () {
     final north = sampleGames()[2];
 
+    expect(north.activities, hasLength(3));
     expect(north.hubActivities.map((a) => a.id), [
       'C7-true-false',
       'C7-crossword',
-      'C7-match',
-      'C7-visual',
     ]);
-    expect(north.hubActivities.last.isPlayable, isFalse);
   });
 
   test('las piezas de lectura y los temas sensibles no se ofrecen', () {
@@ -46,7 +44,7 @@ void main() {
     expect(activity.showsInHub, isFalse);
   });
 
-  test('se juega todo lo que trae su adaptación; sin ella, no', () {
+  test('se juega todo lo que trae sus datos; sin ellos, no', () {
     final playable = {
       for (final game in sampleGames())
         for (final activity in game.activities)
@@ -56,16 +54,16 @@ void main() {
     expect(playable, {
       'A5-wordsearch',
       'A5-quiz',
-      'A5-detective',
-      'A5-maze',
       'C7-true-false',
       'C7-crossword',
-      'C7-match',
+      'GDR-reportar',
+      'GDR-estimar',
+      'GDR-mitos',
       'GDR-limpiador',
     });
   });
 
-  test('los juegos propios de la app van destacados y sin zona', () {
+  test('los retos propios de la app van destacados y sin zona', () {
     final own = sampleGames().last;
 
     expect(own.zone, isNull);
@@ -78,10 +76,10 @@ void main() {
 
   test('una actividad sabe a qué juego pertenece', () {
     expect(Game.idOfActivity('A5-wordsearch'), 'A5');
-    expect(Game.idOfActivity('C7-true-false'), 'C7');
+    expect(Game.idOfActivity('GDR-mitos'), 'GDR');
     expect(
-      sampleGames().first.activity('A5-maze')?.title,
-      'Laberinto del agua',
+      sampleGames().first.activity('A5-quiz')?.title,
+      'Trivia del río Malacatos',
     );
     expect(sampleGames().first.activity('A5-nada'), isNull);
   });
@@ -89,19 +87,43 @@ void main() {
   test('el tipo y la dificultad salen del valor del contenido', () {
     expect(GameActivityType.fromId('word_search'), GameActivityType.wordSearch);
     expect(
-      GameActivityType.fromId('river_cleaner'),
-      GameActivityType.riverCleaner,
+      GameActivityType.fromId('myth_or_fact'),
+      GameActivityType.mythOrFact,
     );
-    expect(GameActivityType.values, hasLength(14));
+    expect(
+      GameActivityType.fromId('report_check'),
+      GameActivityType.reportCheck,
+    );
+    expect(GameActivityType.values, hasLength(12));
     expect(() => GameActivityType.fromId('ajedrez'), throwsArgumentError);
+    expect(
+      () => GameActivityType.fromId('maze'),
+      throwsArgumentError,
+      reason: 'retirado en ADR-0028',
+    );
     expect(GameDifficulty.fromId('medium'), GameDifficulty.medium);
     expect(GameDifficulty.fromId('extrema'), isNull);
   });
 
-  test('cada ronda sabe cuántas opciones hay que tocar', () {
-    final rounds = sampleDetective().rounds;
+  test('un reto de clasificar encuentra sus categorías', () {
+    final config = sampleReportCheck();
 
-    expect(rounds.first.target, 2, reason: 'find: las correctas');
-    expect(rounds.last.target, 1, reason: 'choose: una');
+    expect(config.category('safe_first')?.label, 'Aléjate y luego repórtalo');
+    expect(config.category('compartir'), isNull);
+    expect(config.followUp, ClassifyFollowUp.report);
+    expect(ClassifyFollowUp.fromId('compartir'), isNull);
+  });
+
+  test('el Limpiador sin tiempo en el contenido no tiene penalización', () {
+    final config = RiverCleanerConfig(
+      goal: 1,
+      items: const [
+        RiverItem(name: 'Botella', isTrash: true),
+        RiverItem(name: 'Pez', isTrash: false),
+      ],
+    );
+
+    expect(config.timeLimit, isNull);
+    expect(config.penalty, Duration.zero);
   });
 }

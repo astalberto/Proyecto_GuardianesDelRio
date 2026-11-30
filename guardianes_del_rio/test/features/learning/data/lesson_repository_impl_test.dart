@@ -84,7 +84,8 @@ void main() {
         expect(questions.map((q) => q.id), lesson.questionIds);
         expect(questions.map((q) => q.type), [
           QuestionType.multipleChoice,
-          QuestionType.trueFalse,
+          QuestionType.multipleChoice,
+          QuestionType.multipleChoice,
           QuestionType.multipleChoice,
         ]);
         expect(questions.first.isCorrect(1), isTrue);
