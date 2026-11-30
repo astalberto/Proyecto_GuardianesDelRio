@@ -306,7 +306,7 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 
 | Quién | Historia | Tareas |
 |---|---|---|
-| Cody + Josué | F3.4 | Reto diario en Inicio · misiones semanales y especiales · misiones ambientales ("conoce el río X y completa su quiz") con mapa del recorrido · jornadas de limpieza con "Unirme", siempre con el aviso "con una persona adulta" · el backend evalúa el cumplimiento |
+| Cody + Josué | F3.4 | Reto diario en Inicio · misiones semanales y especiales · misiones ambientales ("conoce el río X y completa su quiz") con mapa del recorrido · jornadas de limpieza con "Unirme", siempre con el aviso de seguridad ("desde un lugar seguro", sin acercarse al agua; estándar §10 y E-02) · el backend evalúa el cumplimiento |
 | Alberto + Josué | F3.5 | Mascota que reacciona a aciertos, errores y logros · animaciones de menos de 1 segundo que respetan "reducir movimiento" · medición de rendimiento en gama básica |
 | Cody + Alberto | Tótems (si se aprueba D1) | Escáner QR desde el botón central · validación del código en el backend con `totem_scanned` idempotente (un sello por tótem) · pantalla "Tótem encontrado" con dato secreto · álbum de sellos con progreso segmentado |
 
@@ -336,6 +336,13 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 | Josué | — | Pulido de juegos y textos con docentes · revisión del microcopy contra el estándar (§10) |
 
 **Criterio de salida:** cero errores críticos abiertos (F5.2) · APK en Firebase App Distribution para docentes · app lista para revisión en Google Play (F5.3).
+**Avance (2026-11-27, rama `feature/microcopy-retos-lecciones-misiones`):** primera pasada del microcopy de Josué contra el §10, con la enmienda E-02, en learning, games y missions:
+- Misiones dice "desde un lugar seguro, sin acercarte al agua" en vez de "con una persona adulta", y ya no llama "retos" a las misiones, porque Retos es la pestaña (ADR-0028).
+- El pie de Retos nombraba al "Taller Urbano I", que solo firma una figura; el periódico es del Taller de proyectos urbano arquitectónicos II.
+- Los aciertos dicen "¡Correcto!" en todas las mecánicas, como la trivia, y las instrucciones van sin exclamación.
+- La retroalimentación de las lecciones ya no empieza con "¡Muy bien!", "¡Exacto!", "¡Bien!" o "¡Casi!", porque el titular ya dice "¡Correcto!" o "Era la B: …". Dos textos de error que eran pistas ("Piensa en…") ahora explican.
+
+Faltan la revisión docente y la misma pasada en los módulos de Cody y en `core/` (TODOS).
 
 ---
 

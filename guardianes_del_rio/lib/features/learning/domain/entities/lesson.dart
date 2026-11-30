@@ -69,7 +69,8 @@ sealed class LessonStep {
 }
 
 /// Texto en dos niveles de lectura (plan §2.2): [text] es el nivel 1 (2 a 4
-/// frases cortas para niños) y [moreInfo] el nivel 2 opcional ("Saber más").
+/// frases cortas, en lenguaje claro) y [moreInfo] el nivel 2 opcional
+/// ("Saber más").
 final class TextStep extends LessonStep {
   const TextStep(this.text, {this.moreInfo});
 
