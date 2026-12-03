@@ -1,0 +1,64 @@
+{
+  "id": "leccion-puerta-ciudad-1",
+  "title": "La Puerta de la Ciudad y la crecida de 2025",
+  "riverId": "malacatos",
+  "sectorId": "B2",
+  "difficulty": "easy",
+  "order": 5,
+  "steps": [
+    {
+      "type": "text",
+      "text": "El 10 de marzo de 2025 cayó en Loja una lluvia récord. Fueron 76,6 litros por metro cuadrado en solo 24 horas. El río Malacatos se volvió una fuerza destructiva.",
+      "source": { "sectorId": "B2", "sectionId": "el-rio-y-su-huella", "paragraphs": [0] }
+    },
+    {
+      "type": "text",
+      "text": "El río se desbordó y colapsó el puente de la calle Imbabura. La corriente arrastró vehículos y dejó comercios bajo más de 50 centímetros de lodo y agua. Si el río está crecido, míralo desde un lugar seguro.",
+      "source": { "sectorId": "B2", "sectionId": "el-rio-y-su-huella", "paragraphs": [1, 2] }
+    },
+    {
+      "type": "text",
+      "text": "La basura que se bota al río se atora bajo los puentes. Esas pilas funcionan como pequeñas represas. En una tormenta, el río se desborda antes de llegar a ellas. Si ves basura atorada en el cauce, repórtala.",
+      "source": { "sectorId": "B2", "sectionId": "efecto-represa" }
+    },
+    { "type": "question_block", "questionIds": ["q-puente-imbabura", "q-basura-represa", "q-riesgo-construido"] }
+  ],
+  "questions": [
+    {
+      "id": "q-puente-imbabura",
+      "type": "multiple_choice",
+      "text": "¿Qué puente colapsó con la crecida del 10 de marzo de 2025?",
+      "options": ["El de la calle Imbabura", "Ninguno: solo se mojaron las calles", "Todos los puentes del centro"],
+      "correctIndex": 0,
+      "feedbackCorrect": "El aumento del caudal debilitó su estructura y cortó el paso de vehículos y peatones.",
+      "feedbackWrong": "Colapsó el puente de la calle Imbabura: el caudal debilitó su estructura y cortó el paso.",
+      "difficulty": "easy",
+      "tags": ["malacatos", "B2"],
+      "source": { "sectorId": "B2", "sectionId": "desbordamiento" }
+    },
+    {
+      "id": "q-basura-represa",
+      "type": "true_false",
+      "text": "La basura atorada bajo un puente puede hacer que el río se desborde antes.",
+      "options": ["Verdadero", "Falso"],
+      "correctIndex": 0,
+      "feedbackCorrect": "Las pilas de basura actúan como pequeñas represas y reducen la capacidad del río para evacuar el agua.",
+      "feedbackWrong": "Es verdadero: la basura atorada funciona como una represa, y en una tormenta el río se desborda antes de los tapones.",
+      "difficulty": "easy",
+      "tags": ["malacatos", "B2"],
+      "source": { "sectorId": "B2", "sectionId": "efecto-represa", "paragraphs": [1] }
+    },
+    {
+      "id": "q-riesgo-construido",
+      "type": "multiple_choice",
+      "text": "Según el periódico, ¿por qué el peligro de inundación en las riberas del centro fue «construido»?",
+      "options": ["Porque la ciudad le quitó espacio al río y la basura lo tapona", "Porque el río cambió de lugar por sí solo", "Porque solo llovió en el centro"],
+      "correctIndex": 0,
+      "feedbackCorrect": "La expansión urbana sin control redujo el espacio del río, y los residuos y vertidos lo taponan.",
+      "feedbackWrong": "La ciudad creció sin control y le quitó espacio al río, y los residuos y vertidos lo taponan.",
+      "difficulty": "medium",
+      "tags": ["malacatos", "B2"],
+      "source": { "sectorId": "B2", "sectionId": "ecuacion-del-riesgo" }
+    }
+  ]
+}
