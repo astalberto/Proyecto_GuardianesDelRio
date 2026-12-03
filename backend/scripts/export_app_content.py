@@ -81,6 +81,8 @@ READING_TYPES = {"comic", "story", "joke", "fun_fact"}
 MINOR_AGE_RANGES = {"child", "teen"}
 LESSON_DIFFICULTIES = {"easy", "medium", "hard"}
 QUESTION_TYPES = {"multiple_choice", "true_false"}
+# Eventos cuyo refId es una lección: la lección misma o su trivia.
+LESSON_EVENTS = {"lesson_completed", "quiz_completed"}
 QUESTION_FIELDS = (
     "id",
     "type",
@@ -577,21 +579,31 @@ def validate_lessons(
     river_ids: set[str],
     trivia_lessons: dict[str, str],
     river_lessons: dict[str, str],
+    mission_lessons: dict[str, tuple[str, str]] | None = None,
 ) -> list[str]:
     """Que cada lección se pueda mostrar y que cite al periódico (ADR-0019).
 
     `trivia_lessons` y `river_lessons` dicen qué lección pide cada trivia (por su
     actividad) y cada río: tienen que existir, y la de una trivia, tener preguntas.
+    `mission_lessons` hace lo mismo con cada misión, por su ID: el tipo de evento
+    de su meta y la lección que pide.
     """
     errors: list[str] = []
     sector_ids = {sector_id for sector_id, _ in library["sections"]}
     by_id: dict[str, Json] = {}
     orders: set[Any] = set()
+    question_lessons: dict[Any, str] = {}
     for lesson in lessons:
         lesson_id = lesson["id"]
         if lesson_id in by_id:
             errors.append(f"{lesson_id}: ID de lección repetido")
         by_id[lesson_id] = lesson
+        for question in lesson["questions"]:
+            # Su ID es el refId de question_answered: repetido en otra lección,
+            # las dos preguntas comparten evento y la segunda no suma.
+            first = question_lessons.setdefault(question.get("id"), lesson_id)
+            if first != lesson_id:
+                errors.append(f"{lesson_id}: la pregunta {question.get('id')} ya está en la lección {first}")
         if "/" in lesson_id or not lesson_id.strip():
             errors.append(f"{lesson_id!r}: el ID de una lección no puede estar vacío ni llevar «/»")
         if lesson["difficulty"] not in LESSON_DIFFICULTIES:
@@ -615,6 +627,13 @@ def validate_lessons(
     for river_id, lesson_id in sorted(river_lessons.items()):
         if lesson_id not in by_id:
             errors.append(f"app/rivers.json: el río {river_id} pide la lección {lesson_id}, que no existe")
+    for mission_id, (event_type, lesson_id) in sorted((mission_lessons or {}).items()):
+        if lesson_id not in by_id:
+            errors.append(f"app/gamification.json: la misión {mission_id} pide la lección {lesson_id}, que no existe")
+        elif event_type == "quiz_completed" and not by_id[lesson_id]["questions"]:
+            errors.append(
+                f"app/gamification.json: la misión {mission_id} pide la trivia de {lesson_id}, que no tiene preguntas"
+            )
     return errors
 
 
@@ -735,6 +754,11 @@ def validate(content: dict[str, Any], seeds: Path | None = None) -> list[str]:
                 if activity.get("lessonId")
             },
             river_lessons={river["id"]: river["lessonId"] for river in rivers if river.get("lessonId")},
+            mission_lessons={
+                mission["id"]: (mission["goal"]["eventType"], mission["goal"]["refId"])
+                for mission in content["gamification.json"]["missions"]
+                if mission["goal"]["eventType"] in LESSON_EVENTS and mission["goal"].get("refId")
+            },
         ),
     ]
     if "dataQuality" in json.dumps(content, ensure_ascii=False):

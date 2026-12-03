@@ -174,7 +174,7 @@ class _AnswerPanel extends StatelessWidget {
         children: [
           GameFeedback(
             right
-                ? '¡Bien! Es «$correct».'
+                ? '¡Correcto! Es «$correct».'
                 : 'Elegiste «$chosen», pero es «$correct».',
             tone: right ? FeedbackTone.good : FeedbackTone.hint,
           ),

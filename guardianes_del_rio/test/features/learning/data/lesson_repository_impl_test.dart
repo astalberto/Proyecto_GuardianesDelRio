@@ -71,8 +71,16 @@ void main() {
         'leccion-malacatos-1',
         'leccion-zamora-1',
         'leccion-inundaciones-1',
+        'leccion-capuli-1',
+        'leccion-puerta-ciudad-1',
+        'leccion-mayorista-1',
+        'leccion-sauces-1',
       ]);
-      expect(zamora.map((l) => l.id), ['leccion-zamora-1']);
+      expect(zamora.map((l) => l.id), [
+        'leccion-zamora-1',
+        'leccion-mayorista-1',
+        'leccion-sauces-1',
+      ]);
     });
 
     test(

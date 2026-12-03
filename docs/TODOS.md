@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-28, rama `features/soycody/superusuario`: perfil de administración con dos roles, `user` y `admin` ([ADR-0029](adr/0029-perfil-de-administracion-y-dos-roles.md)); sus pendientes están en "Administración". **Antes:** 2026-11-25, rama `feature/games-retos-concientizacion` (#19): la propuesta de D11, con la pestaña Retos, 6 actividades que quedan y 3 retos nuevos ([ADR-0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md)). **Antes:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
+> **Última actualización:** 2026-12-03, rama `feature/learning-lecciones-sectores`: 4 lecciones de sectores con su trivia y su misión, Explora por zona y el microcopy de #20 recuperado en la rama; lo que falta está en "Lecciones de los sectores que no tienen una". **Antes:** 2026-11-28, rama `features/soycody/superusuario` (#21): perfil de administración con dos roles, `user` y `admin` ([ADR-0029](adr/0029-perfil-de-administracion-y-dos-roles.md)); sus pendientes están en "Administración". **Antes:** 2026-11-27, rama `feature/microcopy-retos-lecciones-misiones` (#20): el pase de microcopy de los módulos de Josué contra el estándar §10 y la enmienda E-02. **Antes:** 2026-11-25, rama `feature/games-retos-concientizacion` (#19): la propuesta de D11, con la pestaña Retos, 6 actividades que quedan y 3 retos nuevos ([ADR-0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md)). **Antes:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
 
 ---
 
@@ -38,7 +38,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [x] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`. *Pixel 8, §8.2.*
 - [x] **Debe:** tests de `home`, `auth` y `profile`
 - [x] **Debe:** `refId` por actividad en `game_completed`. *Hecho y probado ([ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md)); falta la aprobación de los tres.*
-- [x] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`. *Recargado por Alberto el 2026-12-03: 35 documentos con `schemaVersion` 3, `config/gamification`, las 3 lecciones y `GDR` con `GDR-limpiador` y los retos. El mismo día se desplegaron las reglas de `main` en `dev` (`progress/{uid}`, `lessons`, `reports` y `users/{uid}`). Ya no bloquea Render.*
+- [x] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`. *Recargado por Alberto el 2026-12-03: 35 documentos con `schemaVersion` 3, `config/gamification`, las 3 lecciones y `GDR` con `GDR-limpiador` y los retos. El mismo día se desplegaron las reglas de `main` en `dev` (`progress/{uid}`, `lessons`, `reports` y `users/{uid}`). Ya no bloquea Render. Las 4 lecciones de sectores (#22) entraron después: hay que recargar `dev` otra vez para que estén.*
 - [x] **Debe:** iniciar Authentication en la consola de Firebase `dev` y activar los proveedores. *Hecho el 2026-11-23: Correo/contraseña, Anónimo y Google activos, y la SHA-1 del keystore de debug de Alberto registrada (Cody y Josué tienen que agregar la suya). Las "cuentas escolares de prueba" ya no aplican: con ADR-0026 cada persona crea su cuenta.*
 - [x] **Debe:** decidir D3 y D10, con Cody. *2026-11-23, con el grupo: D3 descartada y D10 = MVP completo al 31 de diciembre de 2026 ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md), plan §3 y §4).*
 
@@ -207,6 +207,28 @@ el plan manda.
 ---
 
 ## Contenido y modelo de datos
+
+### Lecciones de los sectores que no tienen una
+
+**What:** Escribir una lección para A1, A4, B1, C2, C3, C4 y C5, cada una con su trivia y su misión, y después las tres dificultades por sector que pide el Sprint 8.
+
+**Why:** Explora tiene 7 lecciones: 6 de sectores (A2, A3, B2, B3, C1 y C6) y la de inundaciones, de toda la ciudad. El periódico documenta 13 sectores.
+
+**Context:**
+- **Cómo:** una lección es un archivo en `firebase/seeds/lessons/` y su misión, una entrada en `firebase/seeds/app/gamification.json`.
+- **Validación:** `export_app_content.py` valida el nivel 1 (2 a 4 frases de hasta 16 palabras), las fuentes y que los IDs de pregunta no se repitan entre lecciones, porque son el `refId` de `question_answered`. También valida que cada misión pida una lección que existe.
+- **Cuidado al escribir:**
+  - Citar solo párrafos del periódico, no infografías.
+  - Evitar abreviaturas con punto ("Av."), que el validador cuenta como fin de frase.
+  - Dar el aviso de seguridad "desde un lugar seguro" (E-02).
+- **Revisiones pendientes:**
+  - Las 4 lecciones del 2026-12-03 esperan la revisión docente.
+  - La recompensa de sus misiones (100 Gotas XP, como la del Malacatos) es un valor provisional de D6, de Alberto.
+- **Después:** recargar `dev`.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** la revisión docente de las 4 lecciones nuevas, para escribir las siguientes con lo que corrija
 
 ### El entity `Game` no puede representar los juegos reales del periódico
 
@@ -510,6 +532,24 @@ el plan manda.
 
 ## Producto
 
+### Quitar "con una persona adulta" de los textos de Cody y de `core/` (E-02)
+
+**What:** Cambiar el aviso de seguridad por "desde un lugar seguro", sin acercarse al agua, en los textos que todavía piden ir con una persona adulta.
+
+**Why:** La enmienda E-02, aceptada por el grupo con ADR-0026, lo quita del §10 porque el público ya no es infantil. Los módulos de Josué se corrigieron en #20, que se integró en la rama de retos después de que esta llegara a `main`; la rama `feature/learning-lecciones-sectores` lo recupera.
+
+**Context:** Quedan:
+- `features/rivers/presentation/screens/river_detail_screen.dart` y `sector_detail_screen.dart` ("aléjate y avisa a una persona adulta"), de Cody;
+- `features/water_quality/presentation/screens/eco_data_screen.dart`, de Cody;
+- los `careTip` de `firebase/seeds/app/sector_overlay.json` que la mencionan, de Cody; después, `export_app_content.py`;
+- el ejemplo de aviso de `core/widgets/design_system_screen.dart`, compartido.
+
+Cada cambio necesita la revisión de su dueño, y los de contenido, también la revisión docente. La línea F3.4 del plan (jornadas de limpieza) ya pide el aviso nuevo.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** nada
+
 ### Alinear el público objetivo en la documentación
 
 **Cerrado:** 2026-11-23, rama `docs/giro-publico-y-cuentas` ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md), D14). El grupo decidió jóvenes y público general, sin enfoque infantil: se reescribieron la línea "Público" y la regla 7 de CLAUDE.md, el §2 del plan (checklist de accesibilidad), SECURITY, RF-01 y la enmienda E-02 del estándar.
@@ -574,7 +614,7 @@ el plan manda.
 
 **Context:** Rama `feature/auth-cuentas`. Antes, en la consola de `dev`: revisar en español las plantillas de verificación y de restablecimiento (Authentication → Plantillas), confirmar el proveedor Google y la SHA-1 de cada keystore de debug, y poner `GOOGLE_SERVER_CLIENT_ID` en `.env` (después, `build_runner`). En iOS, `google_sign_in` además necesita el `REVERSED_CLIENT_ID` como esquema de URL en `Info.plist` (y `GoogleService-Info.plist`); sin eso, "Continuar con Google" falla, y no hay Mac para probarlo. Anotar el resultado en [TRAZABILIDAD](TRAZABILIDAD.md) §8, como en §8.7.
 
-**Estado (2026-12-03):** Google real hecho en un Pixel 8 contra `dev`, con la API local por `adb reverse`: cuenta, `users/{uid}` sin correo, alias, Gotas XP del backend y reporte ([TRAZABILIDAD](TRAZABILIDAD.md) §8.10). **Falta:** crear una cuenta con correo y ver que llegan los correos de verificación y de restablecimiento, revisar las plantillas en español y registrar la SHA-1 de Cody y Josué. Puede hacerlo otro integrante.
+**Estado (2026-12-03):** Google real hecho en un Pixel 8 contra `dev`, con la API local por `adb reverse`: cuenta, `users/{uid}` sin correo, alias, Gotas XP del backend y reporte ([TRAZABILIDAD](TRAZABILIDAD.md) §8.11). **Falta:** crear una cuenta con correo y ver que llegan los correos de verificación y de restablecimiento, revisar las plantillas en español y registrar la SHA-1 de Cody y Josué. Puede hacerlo otro integrante.
 
 **Effort:** S (lo que falta)
 **Priority:** P1
@@ -584,7 +624,7 @@ el plan manda.
 
 **What:** Que la app diga algo si `POST /me` falla, en vez de mostrar el alias de relleno ("Inti") como si nada.
 
-**Why:** En el recorrido del 2026-12-03 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.10), una cuenta de Google nueva sin acceso a la API quedó como "Tu cuenta" con el saludo "¡Hola, Inti!", sin `users/{uid}` y sin ningún aviso. Con la API en Render, el arranque en frío (30–60 s) puede producir lo mismo.
+**Why:** En el recorrido del 2026-12-03 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.11), una cuenta de Google nueva sin acceso a la API quedó como "Tu cuenta" con el saludo "¡Hola, Inti!", sin `users/{uid}` y sin ningún aviso. Con la API en Render, el arranque en frío (30–60 s) puede producir lo mismo.
 
 **Context:** `AccountRepositoryImpl._ensure` (`core/data/account/`) reintenta cuando otra pantalla escucha, pero se traga el error. Bastaría con exponer el fallo en `myAccountProvider` y mostrar un aviso con "Reintentar" en Perfil.
 

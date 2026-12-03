@@ -140,7 +140,10 @@ void main() {
     await scrollAndTap(tester, find.text('Siguiente tarjeta →'));
     expect(find.text('Tarjeta 2 de 3'), findsOneWidget);
     await scrollAndTap(tester, find.text('Aléjate y luego repórtalo'));
-    expect(find.text('¡Bien! Es «Aléjate y luego repórtalo».'), findsOneWidget);
+    expect(
+      find.text('¡Correcto! Es «Aléjate y luego repórtalo».'),
+      findsOneWidget,
+    );
 
     await scrollAndTap(tester, find.text('Siguiente tarjeta →'));
     await scrollAndTap(tester, find.text('No hace falta'));
@@ -164,7 +167,7 @@ void main() {
         const Offset(-200, 0),
       );
       await tester.pumpAndSettle();
-      expect(find.text('¡Bien! Es «Mito».'), findsOneWidget);
+      expect(find.text('¡Correcto! Es «Mito».'), findsOneWidget);
       expect(
         find.text('Fuente: periódico del taller · La Tebaida (A3)'),
         findsOneWidget,
@@ -172,7 +175,7 @@ void main() {
 
       await scrollAndTap(tester, find.text('Siguiente tarjeta →'));
       await scrollAndTap(tester, find.text('Dato'));
-      expect(find.text('¡Bien! Es «Dato».'), findsOneWidget);
+      expect(find.text('¡Correcto! Es «Dato».'), findsOneWidget);
       expect(find.textContaining('Acertaste 2 de 2 tarjetas.'), findsOneWidget);
       await _seeResult(tester);
     },

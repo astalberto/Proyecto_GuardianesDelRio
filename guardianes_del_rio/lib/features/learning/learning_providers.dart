@@ -6,12 +6,13 @@ import 'data/repositories/quiz_repository_impl.dart';
 import 'domain/repositories/lesson_repository.dart';
 import 'domain/repositories/quiz_repository.dart';
 import 'domain/usecases/get_lesson_usecase.dart';
-import 'domain/usecases/get_lessons_usecase.dart';
+import 'domain/usecases/get_explore_sections_usecase.dart';
 import 'domain/usecases/get_quiz_usecase.dart';
 import 'domain/usecases/progress_usecases.dart';
 
 // Composición de dependencias de learning (ADR-0012). Las lecciones salen del
-// contenido (empaquetado o Firestore, ADR-0019 y ADR-0021) y los eventos van
+// contenido (empaquetado o Firestore, ADR-0019 y ADR-0021), Explora las agrupa
+// por zona con los sectores del `RiverRepository` de core y los eventos van
 // por el `ProgressEventRepository` de core (simulado o `POST /events`,
 // ADR-0020). En tests se sobreescriben los providers de repositorio.
 
@@ -26,8 +27,11 @@ final quizRepositoryProvider = Provider<QuizRepository>(
   ),
 );
 
-final getLessonsUseCaseProvider = Provider<GetLessonsUseCase>(
-  (ref) => GetLessonsUseCase(ref.watch(lessonRepositoryProvider)),
+final getExploreSectionsUseCaseProvider = Provider<GetExploreSectionsUseCase>(
+  (ref) => GetExploreSectionsUseCase(
+    ref.watch(lessonRepositoryProvider),
+    ref.watch(riverRepositoryProvider),
+  ),
 );
 
 final getLessonUseCaseProvider = Provider<GetLessonUseCase>(
