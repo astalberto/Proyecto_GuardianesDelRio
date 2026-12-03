@@ -98,13 +98,14 @@ String missionCadenceLabel(MissionCadence cadence) => switch (cadence) {
 
 /// "1 / 3 preguntas": la barra siempre lleva su etiqueta (§8.8).
 String missionProgressLabel(MissionStatus mission) {
-  final noun = switch (mission.eventType) {
-    ProgressEventType.questionAnswered => 'preguntas',
-    ProgressEventType.lessonCompleted => 'lecciones',
-    ProgressEventType.quizCompleted => 'trivias',
-    ProgressEventType.gameCompleted => 'juegos',
-    _ => 'completadas',
+  final (one, many) = switch (mission.eventType) {
+    ProgressEventType.questionAnswered => ('pregunta', 'preguntas'),
+    ProgressEventType.lessonCompleted => ('lección', 'lecciones'),
+    ProgressEventType.quizCompleted => ('trivia', 'trivias'),
+    ProgressEventType.gameCompleted => ('juego', 'juegos'),
+    _ => ('completada', 'completadas'),
   };
+  final noun = mission.target == 1 ? one : many;
   return '${mission.current} / ${mission.target} $noun';
 }
 

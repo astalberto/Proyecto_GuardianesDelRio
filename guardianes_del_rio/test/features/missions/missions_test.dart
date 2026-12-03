@@ -15,6 +15,7 @@ MissionStatus _mission(
   required int endsInDays,
   ProgressEventType type = ProgressEventType.lessonCompleted,
   String? refId,
+  int target = 1,
 }) {
   final start = DateTime(2026, 11, 16);
   return MissionStatus(
@@ -27,7 +28,7 @@ MissionStatus _mission(
     refId: refId,
     rewardPoints: 10,
     current: 0,
-    target: 1,
+    target: target,
     completed: false,
     startsAt: start,
     endsAt: start.add(Duration(days: endsInDays)),
@@ -49,6 +50,22 @@ void main() {
       'semanal-larga',
       'especial',
     ]);
+  });
+
+  test('el avance dice la meta en singular o en plural', () {
+    String label(ProgressEventType type, int target) => missionProgressLabel(
+      _mission(
+        'm',
+        MissionCadence.special,
+        endsInDays: 1,
+        type: type,
+        target: target,
+      ),
+    );
+
+    expect(label(ProgressEventType.lessonCompleted, 1), '0 / 1 lección');
+    expect(label(ProgressEventType.quizCompleted, 1), '0 / 1 trivia');
+    expect(label(ProgressEventType.questionAnswered, 3), '0 / 3 preguntas');
   });
 
   test('cada misión lleva a la pantalla donde se cumple', () {
