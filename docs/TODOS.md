@@ -38,7 +38,7 @@ Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran
 - [x] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`. *Pixel 8, §8.2.*
 - [x] **Debe:** tests de `home`, `auth` y `profile`
 - [x] **Debe:** `refId` por actividad en `game_completed`. *Hecho y probado ([ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md)); falta la aprobación de los tres.*
-- [ ] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`. *Seeds y contenido de la app listos; **falta recargar `dev`**, que necesita credenciales y sigue con los datos anteriores. La recarga sube además los sectores y juegos con la forma de la app y `config/gamification` (ADR-0021): mientras tanto la app usa lo empaquetado y `POST /events` responde 503.*
+- [x] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`. *Recargado por Alberto el 2026-12-03: 35 documentos con `schemaVersion` 3, `config/gamification`, las 3 lecciones y `GDR` con `GDR-limpiador` y los retos. El mismo día se desplegaron las reglas de `main` en `dev` (`progress/{uid}`, `lessons`, `reports` y `users/{uid}`). Ya no bloquea Render.*
 - [x] **Debe:** iniciar Authentication en la consola de Firebase `dev` y activar los proveedores. *Hecho el 2026-11-23: Correo/contraseña, Anónimo y Google activos, y la SHA-1 del keystore de debug de Alberto registrada (Cody y Josué tienen que agregar la suya). Las "cuentas escolares de prueba" ya no aplican: con ADR-0026 cada persona crea su cuenta.*
 - [x] **Debe:** decidir D3 y D10, con Cody. *2026-11-23, con el grupo: D3 descartada y D10 = MVP completo al 31 de diciembre de 2026 ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md), plan §3 y §4).*
 
@@ -308,6 +308,8 @@ el plan manda.
 
 **Context:** CLAUDE.md, comandos de Firebase. Conviene hacerlo junto con la recarga de `dev`.
 
+**Estado (2026-12-03):** desplegada desde `main` por Alberto, junto con la recarga de `dev` (34 tests de reglas en verde antes del deploy). Falta el recorrido de reportes en un teléfono físico (Cody).
+
 **Effort:** S
 **Priority:** P1
 **Depends on:** aprobar `feature/reports`
@@ -572,9 +574,23 @@ el plan manda.
 
 **Context:** Rama `feature/auth-cuentas`. Antes, en la consola de `dev`: revisar en español las plantillas de verificación y de restablecimiento (Authentication → Plantillas), confirmar el proveedor Google y la SHA-1 de cada keystore de debug, y poner `GOOGLE_SERVER_CLIENT_ID` en `.env` (después, `build_runner`). En iOS, `google_sign_in` además necesita el `REVERSED_CLIENT_ID` como esquema de URL en `Info.plist` (y `GoogleService-Info.plist`); sin eso, "Continuar con Google" falla, y no hay Mac para probarlo. Anotar el resultado en [TRAZABILIDAD](TRAZABILIDAD.md) §8, como en §8.7.
 
-**Effort:** M
-**Priority:** P0
-**Depends on:** la regla de `users/{uid}` desplegada en `dev` (para el teléfono) y la API alcanzable (Render o `adb reverse`)
+**Estado (2026-12-03):** Google real hecho en un Pixel 8 contra `dev`, con la API local por `adb reverse`: cuenta, `users/{uid}` sin correo, alias, Gotas XP del backend y reporte ([TRAZABILIDAD](TRAZABILIDAD.md) §8.10). **Falta:** crear una cuenta con correo y ver que llegan los correos de verificación y de restablecimiento, revisar las plantillas en español y registrar la SHA-1 de Cody y Josué. Puede hacerlo otro integrante.
+
+**Effort:** S (lo que falta)
+**Priority:** P1
+**Depends on:** nada
+
+### Avisar cuando no se pudo crear el perfil de la cuenta
+
+**What:** Que la app diga algo si `POST /me` falla, en vez de mostrar el alias de relleno ("Inti") como si nada.
+
+**Why:** En el recorrido del 2026-12-03 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.10), una cuenta de Google nueva sin acceso a la API quedó como "Tu cuenta" con el saludo "¡Hola, Inti!", sin `users/{uid}` y sin ningún aviso. Con la API en Render, el arranque en frío (30–60 s) puede producir lo mismo.
+
+**Context:** `AccountRepositoryImpl._ensure` (`core/data/account/`) reintenta cuando otra pantalla escucha, pero se traga el error. Bastaría con exponer el fallo en `myAccountProvider` y mostrar un aviso con "Reintentar" en Perfil.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** nada
 
 ### Pedir el resumen de progreso al vincular un invitado
 
