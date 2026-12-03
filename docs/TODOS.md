@@ -6,203 +6,73 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-12-03, rama `feature/gamification-gotas-informativas`: Gotas XP por `daily_login` y `content_viewed` (ADR-0027); lo que falta está en su ítem. **Antes:** 2026-12-03, rama `feature/learning-lecciones-sectores`: 4 lecciones de sectores con su trivia y su misión, Explora por zona y el microcopy de #20 recuperado en la rama; lo que falta está en "Lecciones de los sectores que no tienen una". **Antes:** 2026-11-28, rama `features/soycody/superusuario` (#21): perfil de administración con dos roles, `user` y `admin` ([ADR-0029](adr/0029-perfil-de-administracion-y-dos-roles.md)); sus pendientes están en "Administración". **Antes:** 2026-11-27, rama `feature/microcopy-retos-lecciones-misiones` (#20): el pase de microcopy de los módulos de Josué contra el estándar §10 y la enmienda E-02. **Antes:** 2026-11-25, rama `feature/games-retos-concientizacion` (#19): la propuesta de D11, con la pestaña Retos, 6 actividades que quedan y 3 retos nuevos ([ADR-0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md)). **Antes:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
+> **Última actualización:** 2026-12-03, rama `feature/docs-limpieza-pendientes`: limpieza. Pasaron a Completed los ítems que ya están en `main` (#14, #23, #24 y #25), y el resumen de sprints se reemplazó por "Estado y lo que sigue". Las actualizaciones anteriores están en el historial de git.
 
 ---
 
-## Sprint de estabilización (19 nov – 2 dic 2026)
+## Estado y lo que sigue (2026-12-03)
 
-**Objetivo:** dejar `main` como base segura y verificada antes de seguir con funciones nuevas. Detalle y criterios de salida en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §5. **Debe** cierra el sprint; **Debería** entra si hay tiempo.
+El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4 y §5, y el avance por historia, en [TRAZABILIDAD.md](TRAZABILIDAD.md). Esta sección solo dice qué queda abierto y de quién es; el detalle está en cada ítem.
 
-### Día 0: sincronizar con el nuevo `main`
+**En `main`:**
+- el MVP local, las cuentas con correo y Google (#18), los Retos (#19), el panel de administración (#21) y las lecciones de sectores (#22);
+- la moderación de reportes (#24) y las Gotas XP por actividad informativa (#25).
 
-`main` se reescribió con force push, así que `git pull` no sirve. Cada integrante, con su trabajo ya guardado:
-
-```bash
-git restore -- guardianes_del_rio/windows guardianes_del_rio/linux guardianes_del_rio/macos
-git fetch origin --prune --force
-git switch main
-git reset --hard origin/main
-```
-
-Si quedan `windows/`, `linux/` o `macos/` solo con archivos generados, se borran. Después: `flutter pub get`, `dart run build_runner build --delete-conflicting-outputs`, `flutter analyze` y `flutter test`. No se hace merge ni rebase de ramas anteriores a la reescritura: lo pendiente se pasa con `cherry-pick` a una rama nueva.
-
-- [x] Alberto
-- [ ] Cody
-- [ ] Josué
+**`dev`** se recargó el 2026-12-03 con el seed de `main`: 51 documentos y `config/gamification` con `contentRewards`. Las reglas de `main` también se desplegaron ese día. La API todavía no está en Render: para probar en un teléfono, se corre en la computadora y se usa `adb reverse`.
 
 ### Alberto
 
-- [x] **Debe, día 1:** rotar las claves de Firebase `dev`, restringir las nuevas y eliminar las viejas; compartirlas por un canal privado. *Cerrado por Alberto el 2026-11-23.*
-- [ ] **Debe:** decidir cómo proteger `main`; hoy GitHub no lo permite en este repo privado. No hacerlo público mientras las claves viejas sigan activas
-- [x] **Debe:** recorrido completo en el teléfono, anotado en `TRAZABILIDAD.md`. *Pixel 8, §8.2.*
-- [x] **Debe:** tests de `home`, `auth` y `profile`
-- [x] **Debe:** `refId` por actividad en `game_completed`. *Hecho y probado ([ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md)); falta la aprobación de los tres.*
-- [x] **Debe:** seudonimizar a los menores de `B2` y `C3` en los seeds y recargar `dev`. *Recargado por Alberto el 2026-12-03: 35 documentos con `schemaVersion` 3, `config/gamification`, las 3 lecciones y `GDR` con `GDR-limpiador` y los retos. El mismo día se desplegaron las reglas de `main` en `dev` (`progress/{uid}`, `lessons`, `reports` y `users/{uid}`). Ya no bloquea Render. Recargado otra vez el mismo día, después de #22: 51 documentos, con las 7 lecciones.*
-- [x] **Debe:** iniciar Authentication en la consola de Firebase `dev` y activar los proveedores. *Hecho el 2026-11-23: Correo/contraseña, Anónimo y Google activos, y la SHA-1 del keystore de debug de Alberto registrada (Cody y Josué tienen que agregar la suya). Las "cuentas escolares de prueba" ya no aplican: con ADR-0026 cada persona crea su cuenta.*
-- [x] **Debe:** decidir D3 y D10, con Cody. *2026-11-23, con el grupo: D3 descartada y D10 = MVP completo al 31 de diciembre de 2026 ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md), plan §3 y §4).*
+- **Recorrido en un teléfono:** el panel de admin, la moderación y las Gotas XP informativas, contra `dev`. Ver "Recorrido del panel de administración en un teléfono".
+- Validar el `refId` de lecciones y trivias en `POST /events`.
+- `pointsRule` y los valores finales de D6, con el tope diario. Ver "Topes anti-farming".
+- Borrar del teléfono lo que deja una cuenta eliminada.
+- Avisar cuando no se pudo crear el perfil de la cuenta.
+- Limitar la frecuencia de llamadas a la API.
+- Resumen al vincular un invitado y qué hacer con los anónimos huérfanos (P3).
+- Correos de la cuenta en español. Lo puede hacer otro integrante.
 
 ### Cody
 
-- [ ] **Debe:** `.github/workflows/ci.yml` con app, contenido y reglas; `CODEOWNERS`
-- [x] **Debe:** confirmar Mapbox en un teléfono y corregir lo que falle. *Probado en un Pixel 8 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.1).*
-- [x] **Debe:** apagar la telemetría de Mapbox en Android. *Comprobado en el Pixel 8: el SDK queda en `TurnstileEventsOnly`.*
-- [x] **Debe:** tests de `map`, `rivers` y `RiverRepositoryImpl`
-- [ ] **Debería:** FastAPI con `/healthz`, `Dockerfile` y `pytest`. *En la rama `feature/sprint-estabilizacion-cimientos`: FastAPI con `/healthz`, `pytest` y `ruff` en verde. El `Dockerfile` está escrito, pero la imagen no se construyó porque el daemon de Docker estaba apagado: se marca al construirla y probar `/healthz` en el contenedor.*
-- [x] **Debería:** tests del validador del seed. *Rama `feature/sprint-estabilizacion-cimientos` (`backend/tests/test_seed_validation.py`); las pruebas del esquema llegan con el esquema.*
-- [x] **Fuera del sprint:** reportes en el servidor (ADR-0025). *Rama `feature/reports`; ver Completed.*
-- [ ] **Debe, al integrar `feature/reports`:** recorrido de reportes en un teléfono (enviar, sin red, volver la red, "Mis reportes") y desplegar la regla de `reports` en `dev`. *2026-11-23: el recorrido pasó en el emulador de Android contra el Emulator Suite ([TRAZABILIDAD](TRAZABILIDAD.md) §8.7); faltan un teléfono físico y desplegar la regla en `dev`.*
+- Desplegar la API en Render.
+- El CI y `CODEOWNERS`. Ver "Esquema ejecutable del contenido y primera puerta de CI".
+- Revisar las Gotas XP informativas en `rivers` y `water_quality` (#25).
+- Foto en los reportes y capa de reportes aprobados en el mapa: van en el cierre del MVP.
+- Quitar "con una persona adulta" de sus textos (E-02).
+- `rivers` y `species` como colecciones.
 
 ### Josué
 
-- [x] **Debe:** rediseñar `Game` para varias actividades. *Hecho y probado ([ADR-0018](adr/0018-juegos-como-paginas-con-actividades.md)); falta la aprobación de los tres.*
-- [x] **Debe:** exportar los juegos a `assets/content/` y sacar su contenido de `fake_game_repository.dart`
-- [x] **Debería:** decidir el modelo de lecciones, con ADR. *Josué aceptó [ADR-0019](adr/0019-lecciones-como-coleccion-sembrada-desde-el-periodico.md) el 2026-11-20 y está implementada en la rama `feature/learning-lecciones-seed`: las lecciones salen de `firebase/seeds/lessons/`. Faltan la aprobación de Cody y Alberto, la revisión docente y recargar `dev`.*
-- [ ] **Debería:** repetir el recorrido en un Android de gama básica y a 360 de ancho
-- [x] **Debería:** volver jugables los minijuegos de la Zona de juegos. *Hecho (2026-11-20, rama `feature/games-minijuegos`, [ADR-0024](adr/0024-minijuegos-jugables-y-adaptaciones.md)): las 11 actividades se juegan y emiten `game_completed`. Faltan la revisión docente de las adaptaciones (`app/game_overlay.json`, `play`) y recargar `dev` para que `POST /events` acepte `GDR-limpiador`.*
+- Que Retos respete los juegos deshabilitados.
+- Lecciones de los sectores que no tienen una.
+- Repetir el recorrido en un Android de gama básica y a 360 de ancho.
 
 ### Los tres
 
-- [ ] **Debe:** aprobar ADR-0011, 0012, 0013, 0015, 0016, `API_CONTRACTS.md` §2.1 y la enmienda E-01
-- [ ] **Debe:** revisar y aprobar la rama `feature/sprint-estabilizacion-cimientos`: ADR-0009 y ADR-0019 a ADR-0023, las propuestas de `API_CONTRACTS.md`, `DATA_MODEL.md` y `SECURITY.md`, la regla de `progress/{uid}` en `firestore.rules`, los contratos de `core/` y los cambios en `learning` y `games_providers.dart` (Josué)
-- [ ] **Debe:** revisar y aprobar la rama `feature/reports`: ADR-0025, la ruta `POST /reports/new`, el `id` generado por la app, la regla de `reports` y los cambios en `API_CONTRACTS.md`, `DATA_MODEL.md` y `SECURITY.md`. Los reportes son de Alberto (API_CONTRACTS §7): necesita su revisión
+- **Decidir cómo proteger `main`.** GitHub no lo permite en este repo privado del plan gratuito, así que hace falta otra solución. No hacerlo público mientras las claves viejas sigan en el historial, aunque ya estén rotadas.
+- **Aprobar lo pendiente:**
+  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0025 y ADR-0028 a ADR-0030;
+  - las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY;
+  - las enmiendas E-01 y E-03 del estándar.
+- La revisión docente de las lecciones, las trivias y los retos.
+- Decidir si se redacta el nombre de la persona menor en la transcripción del periódico.
+- La cirugía de los documentos de contenido y ADR-0014.
 
----
+### Para compilar y probar
 
-## Avance del MVP
-
-Ramas `feature/mvp-ui` (primera versión, 2026-11-17) y `feature/mvp-cierre` (cierre, 2026-11-18). **Estados:** ✅ hecho · 🟡 parcial · ⏳ pendiente.
-
-**Verificado al 2026-11-18:** `flutter analyze` sin observaciones, 163 tests en verde, contenido al día, APK `debug` y `release` arm64 compiladas y recorrido completo en un Pixel 8 con Mapbox real ([TRAZABILIDAD](TRAZABILIDAD.md) §8). **Sin probar:** Android de gama básica, TalkBack e iOS.
-
-**Verificado al 2026-11-19, rama `feature/sprint-estabilizacion-cimientos`:** `flutter analyze` sin observaciones, 242 tests de Flutter, 160 del backend más 3 contra el Emulator Suite, 17 de reglas, APK `debug` arm64 y el recorrido del modo servidor en el emulador de Android contra los emuladores de Firebase y la API local ([TRAZABILIDAD](TRAZABILIDAD.md) §8.4). **Sin probar:** la API desplegada, `dev` recargado, la imagen de Docker e iOS.
-
-**Verificado al 2026-11-22, rama `feature/reports`:** `flutter analyze` sin observaciones, 247 tests de Flutter, 187 del backend más 4 contra el emulador (uno nuevo de reportes), 23 de reglas y `ruff` en verde. **Sin probar:** el recorrido de reportes en un teléfono contra la API. En esa pasada, `test_concurrent_events_of_one_user_add_up` falló una de dos veces (ítem propio, abajo).
-
-**Verificado al 2026-11-23, sobre `main` después de integrar #13, #14 y #15 (rama `fix/main-post-merge`):** `dart format` sin cambios, `flutter analyze` sin observaciones, 309 tests de Flutter, 221 del backend más 4 contra los emuladores (`emulators:exec`), 29 de reglas, `ruff`, `export_app_content.py --check` y `seed_firestore.py --dry-run` en verde. El merge no rompió nada. `test_concurrent_events_of_one_user_add_up` pasó esta vez. **Sin probar:** la API desplegada, `dev` recargado, la imagen de Docker e iOS.
-
-**Verificado al 2026-11-24, rama `feature/auth-cuentas` (cuentas, ADR-0026):** `dart format` sin cambios, `flutter analyze` sin observaciones, 366 tests de Flutter, 286 del backend más 7 contra los emuladores, 34 de reglas y `ruff` en verde. `test_concurrent_events_of_one_user_add_up` falló una de dos veces. Recorrido en el AVD contra el Emulator Suite (TRAZABILIDAD §8.8). **Sin probar:** Google real en un teléfono.
-
-### Por sprint
-
-| Sprint | Hecho | Falta |
-|---|---|---|
-| **1** | 🟡 F0.2 completa: tokens en `core/theme/`, Plus Jakarta Sans, íconos, componentes, formulario e insignias, y `DesignSystemScreen` en `/sistema-de-diseno` · F0.1: fuera `windows/`, `linux/`, `macos/`; orientación vertical · FastAPI con `/healthz`, `pytest` y `ruff` (rama de cimientos) | CI, `CODEOWNERS`, flavors · construir la imagen de Docker |
-| **2** | 🟡 F0.5: navegación completa, sin pantallas en blanco · Bienvenida y entrada como invitado local · F0.3 en la rama de cimientos: Firebase Auth (invitado anónimo, cuenta escolar por correo y cerrar sesión), `ApiClient` y textos del sistema en español | ~~F0.3: alias, registro y Google~~ en `feature/auth-cuentas` (2026-11-24, ADR-0026; D3 descartada); falta el recorrido manual |
-| **3** | 🟡 F1.1: 3 ríos y 13 sectores desde `assets/content/` · F1.4: motor de lecciones con pasos, preguntas y cierre que suma Gotas XP · F2.3: Perfil · sectores y juegos desde Firestore con respaldo empaquetado (rama de cimientos, ADR-0021) · lecciones sembradas desde el periódico, en `assets/content/` y en Firestore (rama de lecciones, ADR-0019) | Revisión docente de las lecciones · recargar `dev` |
-| **4** | 🟡 F1.2 y F1.3: mapa con trazado real, hitos, filtros, controles y panel; fichas de río y de sector · F2.1 y F2.2: trivia y lección emiten eventos reales · `POST /events` real con el motor en el backend y la cola sin conexión (rama de cimientos, ADR-0022) | Confirmar Mapbox en un Android de gama básica · desplegar la API y probar contra `dev` |
-| **5** | 🟡 F2.4: trivia jugable con retroalimentación y resultado · Eco-Datos editorial (sin proveedor, D5) | Proveedor de calidad del agua · mediciones reales |
-| **6** | 🟡 Retos (antes Zona de juegos): 9 actividades jugables, las 2 trivias, 3 juegos del periódico y 4 retos propios con datos del periódico (ADR-0024 y ADR-0028, rama `feature/games-retos-concientizacion`) · insignias (álbum y pantalla) · ranking de muestra · misiones con avance real · reportes en el teléfono (modo local) y en el backend con `POST /reports/new`, "Por enviar" sin conexión y seguimiento desde Firestore (modo servidor, ADR-0025) · firma de fotos en el backend, apagada (ADR-0023) | Aprobación de ADR-0028 y revisión docente de los retos · ranking real · moderación, foto en la app y capa de aprobados · valores de D6 |
-| **7–9** | ⏳ | Según el plan |
-
-### Definición de hecho del MVP
-
-- [x] Inicio, Mapa y Perfil con interfaz completa
-- [x] Jugar con interfaz completa, en el sistema de diseño
-- [x] Lenguaje visual del estándar y de las capturas de Figma (sin acceso directo al archivo de Figma)
-- [x] Sistema de diseño reutilizable en Flutter, con su pantalla de muestra
-- [x] Skills de diseño consultadas y adaptadas a Flutter
-- [x] Navegación entre secciones
-- [x] Mapa interactivo confirmado con Mapbox en un teléfono (Pixel 8, TRAZABILIDAD §8.1)
-- [x] Detalle de río y de sector
-- [x] Un juego jugable: la trivia. Desde el 2026-11-20 se juegan además los 8 minijuegos del periódico y el Limpiador de Ríos (ADR-0024); con ADR-0028 (2026-11-25) los Retos ofrecen 9 actividades
-- [x] Pantalla de resultados: aciertos, revisión de respuestas, Gotas XP antes y ahora, insignias y misiones logradas
-- [x] Progreso básico visible y en movimiento: trivia, lección y misiones lo cambian
-- [x] Perfil básico, con insignias y ranking
-- [x] Estados de carga, vacío y error
-- [x] Funcionalidad previa conservada
-- [x] Recorridos principales probados de punta a punta en el teléfono (Pixel 8, TRAZABILIDAD §8.2)
-
-### Siguiente, en orden
-
-Lo inmediato está en el sprint de estabilización, arriba. Cuando se apruebe la rama `feature/sprint-estabilizacion-cimientos`: recargar `dev`, desplegar la API en Render, D3 (registro y consentimiento), la moderación de reportes, D1 para el escáner y la misión de recorrido, y los minijuegos. Los reportes ya se envían al backend en la rama `feature/reports`.
-
-### Decisiones y configuración nuevas
-
-- **Dependencias:** `mapbox_maps_flutter`, `shared_preferences`, `lucide_icons_flutter`.
-- **Decisiones:** [ADR-0015](adr/0015-mvp-local-con-contenido-empaquetado.md) y [ADR-0016](adr/0016-cierre-del-mvp-local.md). `core/` y los módulos de los tres cambiaron: cada PR necesita la revisión de los tres.
-- **Features nuevas del cierre:** `gamification` (ranking), `water_quality` (Eco-Datos) y `reports`. Se retiró `MissionRepository`: las misiones salen de `PlayerProgress.missions`.
-- **Para compilar:** `guardianes_del_rio/.env` (no el de la raíz), `dart run build_runner build --delete-conflicting-outputs` y `android/app/google-services.json`, que el plugin de Gradle sigue exigiendo aunque Dart lea las claves de `.env`. `MAPBOX_TOKEN` es el token público tal cual, `pk.<carga>.<firma>`: mal copiado, Mapbox responde 403 y la app cae al mapa esquemático, así que conviene que cada integrante revise el suyo.
-- **Contenido:** después de tocar `firebase/seeds/`, correr `python backend/scripts/export_app_content.py`. Los textos de nivel 1 de `firebase/seeds/app/` esperan revisión docente (plan §2.2).
-- **Pendiente de un asset:** `img_welcome_rio.webp` sale de una captura a 1x; conviene exportarla de Figma a 3x.
-- **Rama `feature/sprint-estabilizacion-cimientos`:** la app suma `firebase_auth`, `http` y `flutter_localizations` (y `fake_cloud_firestore` en las pruebas); el backend, `fastapi`, `firebase-admin`, `pydantic-settings` y `cloudinary`. Con `--dart-define=API_BASE_URL=...` y Firebase configurado, la app entra en el modo servidor; sin eso sigue el modo local de siempre (ADR-0020).
-- **Rama `feature/auth-cuentas` ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)):** la app suma `google_sign_in` 7.2 y lee `GOOGLE_SERVER_CLIENT_ID` (opcional) de `.env`: después de agregarlo, `build_runner`. La pantalla de cuenta pasó de `/bienvenida/cuenta-escolar` a `/bienvenida/cuenta`. En el backend no hay dependencias nuevas; la lista de palabras bloqueadas del alias está en `backend/app/data/blocked_words.txt`. Para asignar un rol hace falta un primer `admin`: su claim se pone a mano con el Admin SDK (por ejemplo, un script con `auth.set_custom_user_claims`), y desde ahí, con `POST /admin/users/{uid}/role`.
-- **Rama `feature/reports` ([ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)):** sin dependencias nuevas. `ApiClient` pasó a `apiClientProvider` en `core/core_providers.dart`, compartido por progreso y reportes. Para probarla en un teléfono por USB contra los emuladores: `adb reverse` de los puertos 8000, 8080 y 9099, `--dart-define=API_BASE_URL=http://127.0.0.1:8000` y `--dart-define=FIREBASE_EMULATOR_HOST=127.0.0.2`. Con `127.0.0.1` o `localhost`, el plugin de Firebase en Android lo cambia solo por `10.0.2.2` ("Mapping Auth Emulator host…"), que solo existe en el emulador de Android, y el inicio de sesión falla con `network-request-failed`; `127.0.0.2` también es el propio teléfono y la redirección lo atiende. El backend se arranca con `uvicorn app.main:app --reload`, no con `fastapi dev`, y necesita los sectores sembrados o responde `unknown_sector`.
-
----
-
-## Qué sigue
-
-El calendario **no vive acá**: los nueve sprints están en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md)
-§4 (vista general, con objetivo e hito de cierre) y §5 (detalle por sprint: quién hace qué historia,
-con qué tareas, criterio de salida y dependencias nuevas). Esta sección solo dice **dónde estamos
-parados contra ese plan** y qué quedó fuera de él.
-
-### Dónde estamos realmente (contra el criterio de salida del Sprint 1 y 2)
-
-| Historia | Dueño | Estado | Qué falta |
-|---|---|---|---|
-| F0.4 contratos y fakes | Josué | ✅ hecho | — |
-| F0.5 navegación | Josué | ✅ hecho | — |
-| **F0.1 repositorio, CI y backend** | **Cody** | 🟡 parcial | no existe `.github/` ni `ci.yml` · no existe `CODEOWNERS` ni protección de `main` · FastAPI con `/healthz`, `pytest`, `ruff` y `Dockerfile` en la rama de cimientos, sin construir la imagen |
-| **F0.2 sistema de diseño** | **Alberto** | ✅ hecho | `DesignSystemScreen` en `/sistema-de-diseno` y todas las pantallas en los componentes (2026-11-18) |
-| **F0.3 sesión** | **Cody + Alberto** | 🟡 parcial | en la rama de cimientos: invitado anónimo, cuenta escolar por correo, cerrar sesión y `ApiClient` (ADR-0020) · falta alias, registro y consentimiento (D3) y Google |
-
-El criterio de salida del Sprint 1 es "la app compila en los tres equipos **y el CI pasa**". Sin
-`.github/` no hay CI, así que el Sprint 1 no está cerrado aunque la app compile.
-
-### La anomalía que explica el desorden
-
-El seed de contenido (`firebase/seeds/` y `seed_firestore.py`) es tarea del **Sprint 3, F1.1 de
-Cody**. Entró en el PR #1, dos sprints antes de su turno. De ahí viene toda la divergencia que
-documenta este archivo: el contenido real llegó mientras `DATA_MODEL.md` seguía escrito para un
-sprint que no había empezado. No es culpa de nadie — es la consecuencia de adelantar trabajo — pero
-sí es la razón por la que conviene cerrar el modelo **ahora** y no en el Sprint 3.
-
-### Lo inmediato, por dueño
-
-**Cody — cerrar F0.1, y meter la puerta de contenido dentro de ella.** El plan ya le pide
-`.github/workflows/ci.yml`; el workflow que valida el seed es una tarea más de ese mismo archivo, no
-una invención aparte. Orden sugerido: quitar las tres carpetas de escritorio (diez minutos), después
-el CI con format/analyze/test **más** la validación del seed, después `CODEOWNERS` y la protección de
-`main`, y al final FastAPI con `/healthz`.
-
-**Alberto — F0.2, y decidir el `refId` a nivel actividad.** Lo segundo es lo único de este archivo
-que ya está haciendo daño: cada día que pasa, más código del cliente asume que un juego es una
-actividad. Es cambio de contrato, así que necesita a los tres (regla 5). La prueba de que quedó bien:
-escribir el `ProgressEvent` de "un niño terminó la sopa de letras de A5" y verificar que su ID
-difiere del del chiste de A5.
-
-**Josué — rediseñar `Game` y decidir las lecciones.** Su franja del Sprint 1 y 2 está cerrada, así
-que es el que tiene margen. Las dos cosas son correcciones sobre código propio y bloquean al Sprint 3:
-`Game` no puede cargar un documento con 6 actividades, y `Lesson` contradice la premisa del diseño de
-contenido.
-
-### El orden entre los ítems de este archivo
-
-Solo tres trabajos no dependen de nada: el `refId` (Alberto, con los tres), el esquema con su puerta
-(Cody, dentro de F0.1) y el rediseño de `Game` más la decisión de lecciones (Josué). Todo lo demás
-cuelga de alguno de esos tres:
-
-- tras el esquema → los tests del validador
-- tras el rediseño de `Game` → sacar el contenido del periódico del código Dart
-- tras el `refId` → `pointsRule` fuera del documento de juego
-- tras los tres, y con la puerta ya en `main` → la cirugía de documentos y el ADR-0014
-
-La cirugía va al final a propósito: si entrara junto con la puerta, una discusión sobre el formato de
-ID de eventos retendría también el esquema y el CI, que es la parte que nadie discute. Y para
-entonces el `refId` y las lecciones ya tienen respuesta, así que los documentos se escriben una sola
-vez en vez de dos.
-
-Sin dependencias y en paralelo a todo: seudonimizar los nombres de menores de B2 y C3 (bloquea
-producción, no desarrollo) y los tests de reglas de `zones`/`games`/`content`.
-
-### Lo que explícitamente no se construye todavía
-
-El enfoque C (procedencia por párrafo y renderizador golden offline), el documento índice de
-sectores, y `rivers`/`species` como colecciones. Los tres tienen su ítem abajo con el argumento de
-por qué esperan: no están olvidados, están decididos como "después". Para el resto del calendario,
-el plan manda.
+- **Para compilar:**
+  - `guardianes_del_rio/.env` (no el de la raíz) y `dart run build_runner build --delete-conflicting-outputs`.
+  - `android/app/google-services.json`: el plugin de Gradle lo sigue exigiendo aunque Dart lea las claves de `.env`.
+  - `MAPBOX_TOKEN` es el token público tal cual, `pk.<carga>.<firma>`. Mal copiado, Mapbox responde 403 y la app cae al mapa esquemático.
+  - `google_sign_in` lee `GOOGLE_SERVER_CLIENT_ID` (opcional) de `.env`: después de agregarlo, `build_runner`.
+- **Contenido:** después de tocar `firebase/seeds/`, correr `python backend/scripts/export_app_content.py`.
+- **Teléfono por USB contra los emuladores:**
+  - `adb reverse` de los puertos 8000, 8080 y 9099, con `--dart-define=API_BASE_URL=http://127.0.0.1:8000` y `--dart-define=FIREBASE_EMULATOR_HOST=127.0.0.2`.
+  - No sirven `127.0.0.1` ni `localhost`: el plugin de Firebase en Android los cambia por `10.0.2.2`, que solo existe en el emulador de Android, y el inicio de sesión falla con `network-request-failed`.
+  - El backend se arranca con `uvicorn app.main:app --reload`, no con `fastapi dev`.
+- **Teléfono por USB contra `dev`:**
+  - `adb reverse tcp:8000 tcp:8000` y la app con `--dart-define=API_BASE_URL=http://127.0.0.1:8000`, sin `FIREBASE_EMULATOR_HOST`.
+  - uvicorn con `GOOGLE_APPLICATION_CREDENTIALS` y `FIREBASE_PROJECT_ID=guardianes-del-rio-dev`, sin las variables de los emuladores.
+- **Primer `admin`:** su claim se pone a mano con el Admin SDK (`auth.set_custom_user_claims`). Desde ahí, se asignan con `POST /admin/users/{uid}/role`.
 
 ---
 
@@ -229,20 +99,6 @@ el plan manda.
 **Effort:** M
 **Priority:** P2
 **Depends on:** la revisión docente de las 4 lecciones nuevas, para escribir las siguientes con lo que corrija
-
-### El entity `Game` no puede representar los juegos reales del periódico
-
-**What:** Rediseñar `Game` para que un documento `games/{A5|B4|C7}` con varias actividades quepa en el modelo, o partirlo en `Game` (página de zona) + `Activity` (cada reto).
-
-**Why:** Hoy un `Game` tiene exactamente un `GameConfig`, pero `games/A5` es **un** documento con **6** actividades (`joke`, `word_search`, `open_questions`, `maze`, `spot_the_errors`, `quiz`), `B4` tiene 2 y `C7` tiene 6. El modelo actual no puede cargar el contenido que ya está en Firestore.
-
-**Context:** `guardianes_del_rio/lib/features/games/domain/entities/game.dart` modela `Game{id, title, description, config, zone}` con `config` como clase sellada (`TriviaConfig`, `WordSearchConfig`, `CrosswordConfig`). `FakeGameRepository` resuelve el desajuste inventando un `Game` por actividad, con ids que **no existen en el seed** (`sopa-letras-sur`, `trivia-malacatos`) en lugar de `A5` más el `id` de la actividad. Cuando el repositorio real reemplace al fake, esos ids cambian — y con ellos el `refId` de `game_completed`, que es contrato de los tres. Las actividades del seed **ya traen `id`**, así que el arreglo es de forma, no de datos. Empezar por `firebase/seeds/games.json` y contar: 3 documentos, 14 actividades, 13 tipos.
-
-**Estado (2026-11-18):** implementado en [ADR-0018](adr/0018-juegos-como-paginas-con-actividades.md). Falta la aprobación de los tres.
-
-**Effort:** M
-**Priority:** P0
-**Depends on:** None (pero fijar esto antes de escribir el repositorio real de Firestore)
 
 ### `rivers` y `species` como colecciones de primer nivel
 
@@ -280,25 +136,11 @@ el plan manda.
 
 **Why:** El modo servidor de la app necesita una URL pública. Hoy la API solo corre en una computadora, contra el Emulator Suite.
 
-**Context:** TESTING_DEPLOYMENT §4. El arranque en frío (30–60 s) ya lo cubre la cola de eventos: lo que no llega queda pendiente y se reintenta. Antes hay que recargar `dev`, porque sin `config/gamification` la API responde 503. `PHOTO_UPLOADS_ENABLED` se queda en `false` (D9).
+**Context:** TESTING_DEPLOYMENT §4. El arranque en frío (30–60 s) ya lo cubre la cola de eventos: lo que no llega queda pendiente y se reintenta. `dev` ya tiene `config/gamification` (recargado el 2026-12-03). `PHOTO_UPLOADS_ENABLED` se queda en `false` (D9).
 
 **Effort:** S
 **Priority:** P1
-**Depends on:** cuenta de Render y recargar `dev`
-
-### Moderación de reportes
-
-**What:** `PATCH /admin/reports/{id}` para que un admin cambie el estado (`in_review`, `approved`, `resolved`, `rejected`), con `moderatedBy` y `moderatedAt`, y emitir `report_approved` al aprobar.
-
-**Why:** Desde ADR-0025 los reportes llegan al backend, pero nadie los revisa: todos se quedan en "Recibido". La app ya escucha el estado en Firestore, así que el cambio se verá solo en "Mis reportes".
-
-**Context:** Dueño: Alberto (plan, Sprint 6). API_CONTRACTS §4, SECURITY §9 (nada público sin moderación). El rol sale del custom claim (`CurrentUser.role`); desde ADR-0029 solo existe `admin`, y el guardián `admin_user` de `routers/admin.py` ya sirve. El panel de reportes (`/perfil/admin/reportes`) es donde iría el cambio de estado. El evento `report_approved` usa el ID determinista de §3.2 con el `refId` del reporte. Avisar del cambio por FCM es del Sprint 7.
-
-**Estado (2026-12-03):** hecho en la rama `feature/admin-moderacion-reportes` ([ADR-0030](adr/0030-moderacion-de-reportes-y-retiro-de-reports-all.md)): `PATCH /admin/reports/{id}`, `report_approved` por la vía de servidor (idempotente, sin evento para invitados y sin avanzar la racha) y "Cambiar estado" en el panel. Falta la aprobación de los tres, el valor en Gotas XP (D6) y probarlo en un teléfono.
-
-**Effort:** M
-**Priority:** P1
-**Depends on:** roles por custom claims en `dev`
+**Depends on:** cuenta de Render
 
 ### Foto en los reportes
 
@@ -323,20 +165,6 @@ el plan manda.
 **Effort:** M
 **Priority:** P2
 **Depends on:** Moderación de reportes (ya hecha, ADR-0030)
-
-### Desplegar la regla de `reports` en `dev`
-
-**What:** `firebase deploy --only firestore:rules` desde `main`, una vez aprobada la rama `feature/reports`.
-
-**Why:** Sin la regla, la consulta de "Mis reportes" falla por permisos. La app lo aguanta (muestra lo del teléfono y lo registra en la consola), pero un reporte ya enviado no aparece en el seguimiento.
-
-**Context:** CLAUDE.md, comandos de Firebase. Conviene hacerlo junto con la recarga de `dev`.
-
-**Estado (2026-12-03):** desplegada desde `main` por Alberto, junto con la recarga de `dev` (34 tests de reglas en verde antes del deploy). Falta el recorrido de reportes en un teléfono físico (Cody).
-
-**Effort:** S
-**Priority:** P1
-**Depends on:** aprobar `feature/reports`
 
 ### Limitar la frecuencia de llamadas a la API
 
@@ -390,20 +218,6 @@ el plan manda.
 **Priority:** P1
 **Depends on:** None
 
-### Cerrar o retirar `GET /reports/all`
-
-**What:** Dejar `GET /reports/all` solo para el rol `admin`, o quitarla ahora que existe `GET /admin/reports`.
-
-**Why:** Hoy cualquier sesión, también un invitado, lee todos los reportes, incluidos los sin moderar con su descripción en texto libre. Choca con "nada público sin moderación" (regla 7; TRAZABILIDAD, desviación 49). No expone el `uid`.
-
-**Context:** La pidió el equipo antes del panel. Si la capa del mapa la necesita, que liste solo `approved` y `resolved` (lo que hacía su primera versión) en vez de abrir todo.
-
-**Estado (2026-12-03):** retirada en la rama `feature/admin-moderacion-reportes` ([ADR-0030](adr/0030-moderacion-de-reportes-y-retiro-de-reports-all.md)): ninguna pantalla la usaba y `GET /admin/reports` cubre al admin. Pendiente de la aprobación del equipo.
-
-**Effort:** S
-**Priority:** P1
-**Depends on:** decisión del equipo
-
 ### Que el seed no deshaga lo que cambió el admin
 
 **What:** Que `seed_firestore.py` conserve `activities[].enabled` y las preguntas editadas, o avise antes de pisarlas.
@@ -422,7 +236,12 @@ el plan manda.
 
 **Why:** Hoy está probado con tests de widgets (360 de ancho, texto al 130 %) y contra los emuladores desde Python, pero no en un teléfono.
 
-**Context:** El primer admin se crea a mano (README de `features/admin`). En un teléfono por USB, `FIREBASE_EMULATOR_HOST=127.0.0.2` (ver la nota de `feature/reports` en "Decisiones y configuración nuevas"). Anotar el resultado en TRAZABILIDAD §8.
+**Context:** El primer admin se crea a mano (README de `features/admin`). La forma de probar en un teléfono por USB está en "Para compilar y probar". Anotar el resultado en TRAZABILIDAD §8.
+
+**Alcance (2026-12-03):** suma lo que entró después y tampoco se probó en un teléfono. Conviene hacerlo contra `dev`, donde ya hay una cuenta admin.
+- **Moderación (#24):** cambiar el estado de un reporte y ver que la persona que lo envió recibe sus Gotas XP al aprobarlo. Para que el token traiga el rol, hay que cerrar sesión y volver a entrar.
+- **Gotas XP informativas (#25):** Inicio suma una vez al día, y un sector o Eco-Datos suma solo la primera vez.
+- **Reportes en un teléfono físico:** enviar uno, sin red y con red, y verlo en "Mis reportes". Hasta ahora solo se probó en el emulador (§8.7).
 
 **Effort:** S
 **Priority:** P1
@@ -432,21 +251,17 @@ el plan manda.
 
 ## Gamificación y contratos de eventos
 
-### `refId` a nivel actividad en el esquema de eventos
+### Revisar las Gotas XP informativas en `rivers` y `water_quality`
 
-**What:** Cambiar el ID determinista de `game_completed` para que distinga actividades dentro de una misma página de zona.
+**What:** Que Cody revise las marcas `priority: high` y `ecoPriority: high` de los seeds y la emisión de `content_viewed` en `rivers_providers.dart` y en `EcoDataViewModel`.
 
-**Why:** `API_CONTRACTS.md:118` define `{uid}_{gameId}_game_completed_{yyyymmdd}`. Con tres documentos de juego y 14 actividades, un niño que termina la sopa de letras de A5 y después el laberinto de A5 genera **el mismo ID**: el segundo se descarta por idempotencia y no puntúa. La unidad real de juego es la actividad, no la página.
+**Why:** Entraron con #25 en módulos de Cody, sin su revisión (CONTRIBUTING: un módulo ajeno se toca con la revisión de su dueño).
 
-**Why ahora:** El cliente ya tiene entities de juegos y un repositorio fake con ids inventados. Cada día que pasa, más código asume la granularidad equivocada.
+**Context:** Hoy dan Gotas XP la primera vez que se consultan los 3 ríos, los 13 sectores y el Eco-Datos de los 3 ríos: 19 contenidos en `config/gamification.contentRewards`. Cambiar qué contenido cuenta es cambiar la marca en el seed, correr `export_app_content.py` y recargar `dev`. Ver [ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md), "Implementación".
 
-**Context:** Dueño del esquema de eventos: Alberto; los emisores viven en el módulo de Josué, así que la regla 5 del `CLAUDE.md` exige PR aprobado por los tres. Las actividades del seed ya traen `id`, así que no hay que inventar nada: alcanza con `{uid}_{gameId}-{activityId}_..._{yyyymmdd}`. Pendiente dentro de esto: decidir si es un tipo nuevo (`activity_completed`) o `game_completed` cambia de granularidad. Inclinación registrada: cambiar la granularidad y documentarlo, para no multiplicar tipos de evento antes de tener uno funcionando.
-
-**Estado (2026-11-18):** implementado así en [ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md). Los `id` de actividad del seed ya traen el prefijo del juego (`A5-wordsearch`), de modo que ese `id` es el `refId`. Falta la aprobación de los tres.
-
-**Effort:** S (el cambio) / M (ponerse de acuerdo)
-**Priority:** P0
-**Depends on:** None
+**Effort:** S
+**Priority:** P2
+**Depends on:** nada
 
 ### `pointsRule` alimenta el motor de puntos y no existe en ningún documento
 
@@ -470,7 +285,7 @@ el plan manda.
 
 **Effort:** S
 **Priority:** P1
-**Depends on:** Nada: las lecciones ya están en el seed. Antes hay que recargar `dev`.
+**Depends on:** nada: las lecciones ya están en el seed y en `dev`.
 
 ### Topes anti-farming con 14 actividades
 
@@ -518,22 +333,6 @@ el plan manda.
 
 ---
 
-## Infraestructura y herramientas
-
-### Las claves de Firebase `dev` siguen en el historial de git
-
-**What:** Rotar las claves, restringir las nuevas y eliminar las viejas. No se hará otra reescritura del historial.
-
-**Why:** El force push del 2026-11-18 buscaba borrarlas, pero siguen en `firebase_options_dev.dart` y `google-services.json` del commit `a11550e`, presente en `main` y en las ramas de trabajo. Son las mismas que usa hoy el `.env`, y los commits anteriores también siguen accesibles por SHA.
-
-**Context:** Rotarlas deja sin valor lo que quedó en el historial. Después, cada integrante actualiza `.env` y `google-services.json` y vuelve a correr `build_runner` (ADR-0013). La nota de seguridad va en `SECURITY.md`.
-
-**Effort:** S
-**Priority:** P0
-**Depends on:** None
-
----
-
 ## Producto
 
 ### Quitar "con una persona adulta" de los textos de Cody y de `core/` (E-02)
@@ -553,10 +352,6 @@ Cada cambio necesita la revisión de su dueño, y los de contenido, también la 
 **Effort:** S
 **Priority:** P2
 **Depends on:** nada
-
-### Alinear el público objetivo en la documentación
-
-**Cerrado:** 2026-11-23, rama `docs/giro-publico-y-cuentas` ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md), D14). El grupo decidió jóvenes y público general, sin enfoque infantil: se reescribieron la línea "Público" y la regla 7 de CLAUDE.md, el §2 del plan (checklist de accesibilidad), SECURITY, RF-01 y la enmienda E-02 del estándar.
 
 ### Alinear las pantallas con las capturas aprobadas de Figma
 
@@ -610,18 +405,16 @@ Cada cambio necesita la revisión de su dueño, y los de contenido, también la 
 
 ## Privacidad y cumplimiento
 
-### Recorrido de las cuentas en un teléfono con Google
+### Correos de la cuenta en español
 
-**What:** Con la SHA-1 registrada, hacer el recorrido del plan de ADR-0026 en un teléfono físico contra `dev`, con una cuenta de Google real. El del AVD contra el Emulator Suite ya se hizo el 2026-11-24 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.8), salvo Google.
+**What:** Crear una cuenta con correo y comprobar que llegan los correos de verificación y de restablecimiento. Revisar sus plantillas en español en la consola de `dev` (Authentication → Plantillas) y registrar la SHA-1 de los keystores de debug de Cody y Josué.
 
-**Why:** El AVD no tiene una cuenta de Google y el emulador de Auth no prueba el Google real: "Continuar con Google" solo se probó con dobles y cancelando la ventana. Tampoco se vio el correo real de verificación ni el de restablecimiento.
+**Why:** El recorrido con Google real ya se hizo (#23), pero nadie vio esos correos ni las plantillas. Sin la SHA-1 de cada uno, Google no funciona en sus teléfonos.
 
-**Context:** Rama `feature/auth-cuentas`. Antes, en la consola de `dev`: revisar en español las plantillas de verificación y de restablecimiento (Authentication → Plantillas), confirmar el proveedor Google y la SHA-1 de cada keystore de debug, y poner `GOOGLE_SERVER_CLIENT_ID` en `.env` (después, `build_runner`). En iOS, `google_sign_in` además necesita el `REVERSED_CLIENT_ID` como esquema de URL en `Info.plist` (y `GoogleService-Info.plist`); sin eso, "Continuar con Google" falla, y no hay Mac para probarlo. Anotar el resultado en [TRAZABILIDAD](TRAZABILIDAD.md) §8, como en §8.7.
+**Context:** Viene de "Recorrido de las cuentas en un teléfono con Google" (Completed). Lo puede hacer cualquier integrante. En iOS, `google_sign_in` además necesita el `REVERSED_CLIENT_ID` en `Info.plist`, y no hay Mac para probarlo.
 
-**Estado (2026-12-03):** Google real hecho en un Pixel 8 contra `dev`, con la API local por `adb reverse`: cuenta, `users/{uid}` sin correo, alias, Gotas XP del backend y reporte ([TRAZABILIDAD](TRAZABILIDAD.md) §8.11). **Falta:** crear una cuenta con correo y ver que llegan los correos de verificación y de restablecimiento, revisar las plantillas en español y registrar la SHA-1 de Cody y Josué. Puede hacerlo otro integrante.
-
-**Effort:** S (lo que falta)
-**Priority:** P1
+**Effort:** S
+**Priority:** P2
 **Depends on:** nada
 
 ### Avisar cuando no se pudo crear el perfil de la cuenta
@@ -672,24 +465,6 @@ Cada cambio necesita la revisión de su dueño, y los de contenido, también la 
 **Priority:** P3
 **Depends on:** nada
 
-### Gotas XP por actividad informativa (ADR-0027)
-
-**What:** Eventos `daily_login` (racha) y `content_viewed` (primera consulta de contenido marcado con `priority: high`: historias de ríos, informes ambientales, lecturas de sensores), en los dos motores y en `progress_cases.json`, con su test de idempotencia.
-
-**Why:** D6 decidida por el grupo: con la app centrada en lo informativo, leer tiene que dar Gotas XP.
-
-**Context:** El motor ya lleva la racha (`streak` en `backend/app/services/points_engine.py`). Cambia el esquema de eventos: PR de los tres. Cody marca el contenido de alta prioridad en los seeds.
-
-**Estado (2026-12-03, rama `feature/gamification-gotas-informativas`):** hecho en los dos motores, con 5 y 10 Gotas XP provisionales. Están marcados los 3 ríos, los 13 sectores y el Eco-Datos de los 3 ríos (19 contenidos en `contentRewards`). Falta lo siguiente:
-- que Cody revise las marcas y la emisión en `rivers` y `water_quality`, que son módulos suyos;
-- `sensor_reading`, que espera a D5;
-- recargar `dev` con el seed nuevo (`config/gamification` con `contentRewards`). Mientras no se recargue, la API responde 422 `unknown_content` y la app descarta el evento;
-- el tope diario de D6.
-
-**Effort:** M
-**Priority:** P1
-**Depends on:** las cuentas (un invitado no emite eventos)
-
 ### La transcripción del periódico todavía nombra a una persona menor
 
 **What:** Decidir si se redacta ese nombre en `docs/PERIÓDICO GENERAL TALLER URBANO ARQUITECTÓNICO (2).md` (línea 1082).
@@ -708,6 +483,142 @@ Cada cambio necesita la revisión de su dueño, y los de contenido, también la 
 
 _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregando la fecha y el commit o PR que lo cerró._
 
+### El entity `Game` no puede representar los juegos reales del periódico
+
+**What:** Rediseñar `Game` para que un documento `games/{A5|B4|C7}` con varias actividades quepa en el modelo, o partirlo en `Game` (página de zona) + `Activity` (cada reto).
+
+**Why:** Hoy un `Game` tiene exactamente un `GameConfig`, pero `games/A5` es **un** documento con **6** actividades (`joke`, `word_search`, `open_questions`, `maze`, `spot_the_errors`, `quiz`), `B4` tiene 2 y `C7` tiene 6. El modelo actual no puede cargar el contenido que ya está en Firestore.
+
+**Context:** `guardianes_del_rio/lib/features/games/domain/entities/game.dart` modela `Game{id, title, description, config, zone}` con `config` como clase sellada (`TriviaConfig`, `WordSearchConfig`, `CrosswordConfig`). `FakeGameRepository` resuelve el desajuste inventando un `Game` por actividad, con ids que **no existen en el seed** (`sopa-letras-sur`, `trivia-malacatos`) en lugar de `A5` más el `id` de la actividad. Cuando el repositorio real reemplace al fake, esos ids cambian — y con ellos el `refId` de `game_completed`, que es contrato de los tres. Las actividades del seed **ya traen `id`**, así que el arreglo es de forma, no de datos. Empezar por `firebase/seeds/games.json` y contar: 3 documentos, 14 actividades, 13 tipos.
+
+**Estado (2026-11-18):** implementado en [ADR-0018](adr/0018-juegos-como-paginas-con-actividades.md). Falta la aprobación de los tres.
+
+**Effort:** M
+**Priority:** P0
+**Depends on:** None (pero fijar esto antes de escribir el repositorio real de Firestore)
+
+**Cerrado:** 2026-11-18, [ADR-0018](adr/0018-juegos-como-paginas-con-actividades.md); en `main` desde #14. Falta la aprobación de los tres (sección "Los tres").
+
+### `refId` a nivel actividad en el esquema de eventos
+
+**What:** Cambiar el ID determinista de `game_completed` para que distinga actividades dentro de una misma página de zona.
+
+**Why:** `API_CONTRACTS.md:118` define `{uid}_{gameId}_game_completed_{yyyymmdd}`. Con tres documentos de juego y 14 actividades, un niño que termina la sopa de letras de A5 y después el laberinto de A5 genera **el mismo ID**: el segundo se descarta por idempotencia y no puntúa. La unidad real de juego es la actividad, no la página.
+
+**Why ahora:** El cliente ya tiene entities de juegos y un repositorio fake con ids inventados. Cada día que pasa, más código asume la granularidad equivocada.
+
+**Context:** Dueño del esquema de eventos: Alberto; los emisores viven en el módulo de Josué, así que la regla 5 del `CLAUDE.md` exige PR aprobado por los tres. Las actividades del seed ya traen `id`, así que no hay que inventar nada: alcanza con `{uid}_{gameId}-{activityId}_..._{yyyymmdd}`. Pendiente dentro de esto: decidir si es un tipo nuevo (`activity_completed`) o `game_completed` cambia de granularidad. Inclinación registrada: cambiar la granularidad y documentarlo, para no multiplicar tipos de evento antes de tener uno funcionando.
+
+**Estado (2026-11-18):** implementado así en [ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md). Los `id` de actividad del seed ya traen el prefijo del juego (`A5-wordsearch`), de modo que ese `id` es el `refId`. Falta la aprobación de los tres.
+
+**Effort:** S (el cambio) / M (ponerse de acuerdo)
+**Priority:** P0
+**Depends on:** None
+
+**Cerrado:** 2026-11-18, [ADR-0017](adr/0017-refid-por-actividad-en-game-completed.md); en `main` desde #14. Falta la aprobación de los tres.
+
+### Moderación de reportes
+
+**What:** `PATCH /admin/reports/{id}` para que un admin cambie el estado (`in_review`, `approved`, `resolved`, `rejected`), con `moderatedBy` y `moderatedAt`, y emitir `report_approved` al aprobar.
+
+**Why:** Desde ADR-0025 los reportes llegan al backend, pero nadie los revisa: todos se quedan en "Recibido". La app ya escucha el estado en Firestore, así que el cambio se verá solo en "Mis reportes".
+
+**Context:** Dueño: Alberto (plan, Sprint 6). API_CONTRACTS §4, SECURITY §9 (nada público sin moderación). El rol sale del custom claim (`CurrentUser.role`); desde ADR-0029 solo existe `admin`, y el guardián `admin_user` de `routers/admin.py` ya sirve. El panel de reportes (`/perfil/admin/reportes`) es donde iría el cambio de estado. El evento `report_approved` usa el ID determinista de §3.2 con el `refId` del reporte. Avisar del cambio por FCM es del Sprint 7.
+
+**Estado (2026-12-03):** hecho en la rama `feature/admin-moderacion-reportes` ([ADR-0030](adr/0030-moderacion-de-reportes-y-retiro-de-reports-all.md)): `PATCH /admin/reports/{id}`, `report_approved` por la vía de servidor (idempotente, sin evento para invitados y sin avanzar la racha) y "Cambiar estado" en el panel. Falta la aprobación de los tres, el valor en Gotas XP (D6) y probarlo en un teléfono.
+
+**Effort:** M
+**Priority:** P1
+**Depends on:** roles por custom claims en `dev`
+
+**Cerrado:** 2026-12-03, #24. Falta la aprobación de los tres y el valor de `report_approved` en Gotas XP (D6); el recorrido en un teléfono quedó en "Recorrido del panel de administración en un teléfono".
+
+### Cerrar o retirar `GET /reports/all`
+
+**What:** Dejar `GET /reports/all` solo para el rol `admin`, o quitarla ahora que existe `GET /admin/reports`.
+
+**Why:** Hoy cualquier sesión, también un invitado, lee todos los reportes, incluidos los sin moderar con su descripción en texto libre. Choca con "nada público sin moderación" (regla 7; TRAZABILIDAD, desviación 49). No expone el `uid`.
+
+**Context:** La pidió el equipo antes del panel. Si la capa del mapa la necesita, que liste solo `approved` y `resolved` (lo que hacía su primera versión) en vez de abrir todo.
+
+**Estado (2026-12-03):** retirada en la rama `feature/admin-moderacion-reportes` ([ADR-0030](adr/0030-moderacion-de-reportes-y-retiro-de-reports-all.md)): ninguna pantalla la usaba y `GET /admin/reports` cubre al admin. Pendiente de la aprobación del equipo.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** decisión del equipo
+
+**Cerrado:** 2026-12-03, #24: retirada. Falta la aprobación de los tres (ADR-0030).
+
+### Desplegar la regla de `reports` en `dev`
+
+**What:** `firebase deploy --only firestore:rules` desde `main`, una vez aprobada la rama `feature/reports`.
+
+**Why:** Sin la regla, la consulta de "Mis reportes" falla por permisos. La app lo aguanta (muestra lo del teléfono y lo registra en la consola), pero un reporte ya enviado no aparece en el seguimiento.
+
+**Context:** CLAUDE.md, comandos de Firebase. Conviene hacerlo junto con la recarga de `dev`.
+
+**Estado (2026-12-03):** desplegada desde `main` por Alberto, junto con la recarga de `dev` (34 tests de reglas en verde antes del deploy). Falta el recorrido de reportes en un teléfono físico (Cody).
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** aprobar `feature/reports`
+
+**Cerrado:** 2026-12-03, desplegada desde `main` por Alberto. El recorrido de reportes en un teléfono quedó en "Recorrido del panel de administración en un teléfono".
+
+### Las claves de Firebase `dev` siguen en el historial de git
+
+**What:** Rotar las claves, restringir las nuevas y eliminar las viejas. No se hará otra reescritura del historial.
+
+**Why:** El force push del 2026-11-18 buscaba borrarlas, pero siguen en `firebase_options_dev.dart` y `google-services.json` del commit `a11550e`, presente en `main` y en las ramas de trabajo. Son las mismas que usa hoy el `.env`, y los commits anteriores también siguen accesibles por SHA.
+
+**Context:** Rotarlas deja sin valor lo que quedó en el historial. Después, cada integrante actualiza `.env` y `google-services.json` y vuelve a correr `build_runner` (ADR-0013). La nota de seguridad va en `SECURITY.md`.
+
+**Effort:** S
+**Priority:** P0
+**Depends on:** None
+
+**Cerrado:** 2026-11-23: Alberto rotó las claves, restringió las nuevas y eliminó las viejas (ADR-0013). Las viejas siguen en el historial, pero ya no sirven.
+
+### Recorrido de las cuentas en un teléfono con Google
+
+**What:** Con la SHA-1 registrada, hacer el recorrido del plan de ADR-0026 en un teléfono físico contra `dev`, con una cuenta de Google real. El del AVD contra el Emulator Suite ya se hizo el 2026-11-24 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.8), salvo Google.
+
+**Why:** El AVD no tiene una cuenta de Google y el emulador de Auth no prueba el Google real: "Continuar con Google" solo se probó con dobles y cancelando la ventana. Tampoco se vio el correo real de verificación ni el de restablecimiento.
+
+**Context:** Rama `feature/auth-cuentas`. Antes, en la consola de `dev`: revisar en español las plantillas de verificación y de restablecimiento (Authentication → Plantillas), confirmar el proveedor Google y la SHA-1 de cada keystore de debug, y poner `GOOGLE_SERVER_CLIENT_ID` en `.env` (después, `build_runner`). En iOS, `google_sign_in` además necesita el `REVERSED_CLIENT_ID` como esquema de URL en `Info.plist` (y `GoogleService-Info.plist`); sin eso, "Continuar con Google" falla, y no hay Mac para probarlo. Anotar el resultado en [TRAZABILIDAD](TRAZABILIDAD.md) §8, como en §8.7.
+
+**Estado (2026-12-03):** Google real hecho en un Pixel 8 contra `dev`, con la API local por `adb reverse`: cuenta, `users/{uid}` sin correo, alias, Gotas XP del backend y reporte ([TRAZABILIDAD](TRAZABILIDAD.md) §8.11). **Falta:** crear una cuenta con correo y ver que llegan los correos de verificación y de restablecimiento, revisar las plantillas en español y registrar la SHA-1 de Cody y Josué. Puede hacerlo otro integrante.
+
+**Effort:** S (lo que falta)
+**Priority:** P1
+**Depends on:** nada
+
+**Cerrado:** 2026-12-03, #23 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.11). Lo que faltaba pasó a "Correos de la cuenta en español".
+
+### Gotas XP por actividad informativa (ADR-0027)
+
+**What:** Eventos `daily_login` (racha) y `content_viewed` (primera consulta de contenido marcado con `priority: high`: historias de ríos, informes ambientales, lecturas de sensores), en los dos motores y en `progress_cases.json`, con su test de idempotencia.
+
+**Why:** D6 decidida por el grupo: con la app centrada en lo informativo, leer tiene que dar Gotas XP.
+
+**Context:** El motor ya lleva la racha (`streak` en `backend/app/services/points_engine.py`). Cambia el esquema de eventos: PR de los tres. Cody marca el contenido de alta prioridad en los seeds.
+
+**Estado (2026-12-03, rama `feature/gamification-gotas-informativas`):** hecho en los dos motores, con 5 y 10 Gotas XP provisionales. Están marcados los 3 ríos, los 13 sectores y el Eco-Datos de los 3 ríos (19 contenidos en `contentRewards`). Falta lo siguiente:
+- que Cody revise las marcas y la emisión en `rivers` y `water_quality`, que son módulos suyos;
+- `sensor_reading`, que espera a D5;
+- recargar `dev` con el seed nuevo (`config/gamification` con `contentRewards`). Mientras no se recargue, la API responde 422 `unknown_content` y la app descarta el evento;
+- el tope diario de D6.
+
+**Effort:** M
+**Priority:** P1
+**Depends on:** las cuentas (un invitado no emite eventos)
+
+**Cerrado:** 2026-12-03, #25; `dev` recargado con `contentRewards` el mismo día. Lo que faltaba pasó a "Revisar las Gotas XP informativas en `rivers` y `water_quality`" y a "Topes anti-farming"; `sensor_reading` espera a D5.
+
+### Alinear el público objetivo en la documentación
+
+**Cerrado:** 2026-11-23, rama `docs/giro-publico-y-cuentas` ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md), D14). El grupo decidió jóvenes y público general, sin enfoque infantil: se reescribieron la línea "Público" y la regla 7 de CLAUDE.md, el §2 del plan (checklist de accesibilidad), SECURITY, RF-01 y la enmienda E-02 del estándar.
+
 ### Perfil de administración
 
 **What:** Que un admin pueda, desde la app: ver y eliminar reportes; ver y eliminar cuentas; ver las preguntas de los quizzes, editarlas y habilitar o deshabilitar juegos. Con solo dos roles.
@@ -718,12 +629,12 @@ _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregan
 **Priority:** P1
 **Depends on:** None
 
-**Cerrado:** 2026-11-28, rama `features/soycody/superusuario` ([ADR-0029](adr/0029-perfil-de-administracion-y-dos-roles.md)), sin integrar.
+**Cerrado:** 2026-11-28, rama `features/soycody/superusuario` ([ADR-0029](adr/0029-perfil-de-administracion-y-dos-roles.md)); en `main` desde #21.
 - **Roles:** `user` y `admin`; se quitó `moderator`.
 - **Backend:** 8 rutas bajo `/admin` (reportes, cuentas, quizzes y juegos), todas con 403 `forbidden` sin el claim `admin`. También `GET /reports/all` y el 503 `auth_not_configured` cuando uvicorn arranca sin credenciales.
 - **App:** feature `admin` con el panel en `/perfil/admin`, `AdminGate` y el acceso en Perfil solo para un admin. `ApiClient` suma `get`.
 - **Pruebas:** 395 de Flutter y 344 del backend, más 14 contra los emuladores (transacciones, borrado y un token real de admin).
-- **Falta:** lo de la sección "Administración".
+- **Falta:** lo de la sección "Administración". *(2026-12-03: `GET /reports/all` se retiró con #24.)*
 
 ### D11: rediseño de los minijuegos (Josué)
 
@@ -795,7 +706,7 @@ _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregan
 - **App:** `ApiReportRepository` guarda el reporte como "Por enviar" antes de enviarlo y lo reintenta con espera creciente y al abrir "Mis reportes". "Mis reportes" escucha `reports where uid == yo` en Firestore y suma los pendientes.
 - **Reglas:** cada usuario lee solo sus reportes; nadie escribe desde la app (6 pruebas nuevas).
 - **Pruebas:** `test_create_report_api.py`, `test_report_schemas.py`, `test_emulator_reports.py` (contra el emulador) y `api_report_repository_test.dart`.
-- **Falta:** el recorrido en un teléfono y desplegar la regla en `dev` (sprint de estabilización, Cody).
+- **Falta:** el recorrido en un teléfono (ver "Recorrido del panel de administración en un teléfono"). *(La regla se desplegó en `dev` el 2026-12-03.)*
 
 ### Falta `bun`: seis ayudantes de gstack no corren en esta máquina
 
@@ -911,4 +822,4 @@ _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregan
 
 **Context:** De las dos salidas posibles (consentimiento firmado o alias con rango de edad) se eligió el alias: no necesita trámite y conserva el testimonio.
 
-**Cerrado:** 2026-11-18, rama `feature/content-seudonimizar-menores`. Los seeds traen `author` como alias y `ageRange`, y los validadores rechazan una edad exacta menor de 18. La carga a `dev` sigue pendiente en el sprint de estabilización.
+**Cerrado:** 2026-11-18, rama `feature/content-seudonimizar-menores`. Los seeds traen `author` como alias y `ageRange`, y los validadores rechazan una edad exacta menor de 18. `dev` se recargó con los seudónimos el 2026-12-03.

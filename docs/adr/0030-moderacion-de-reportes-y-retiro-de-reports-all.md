@@ -1,6 +1,6 @@
 # ADR-0030: Moderación de reportes y retiro de `GET /reports/all`
 
-- **Estado:** Propuesta (2026-12-03, rama `feature/admin-moderacion-reportes`).
+- **Estado:** Propuesta (2026-12-03). Implementada en `main` con #24; falta la aprobación de los tres.
   - Implementa la ruta `PATCH /admin/reports/{id}` que ADR-0029 dejó pendiente y resuelve la consecuencia de ADR-0029 sobre `GET /reports/all` (TRAZABILIDAD, desviación 55).
   - Cambia el contrato de la API y el esquema de eventos (`report_approved` pasa a existir de verdad): necesita la aprobación de los tres.
 - **Contexto:**
