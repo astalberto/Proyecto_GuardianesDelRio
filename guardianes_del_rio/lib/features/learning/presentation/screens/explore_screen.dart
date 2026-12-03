@@ -8,7 +8,7 @@ import '../../../../core/widgets/gdr_common.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
-import '../../domain/entities/lesson.dart';
+import '../../domain/entities/explore_section.dart';
 import '../viewmodels/explore_viewmodel.dart';
 import '../widgets/lesson_card.dart';
 
@@ -18,7 +18,7 @@ class ExploreScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lessons = ref.watch(exploreViewModelProvider);
+    final sections = ref.watch(exploreViewModelProvider);
     return GdrScreen(
       children: [
         const ScreenHeader(
@@ -28,14 +28,15 @@ class ExploreScreen extends ConsumerWidget {
           title: 'Explora',
           description:
               'Lecciones cortas para conocer los ríos de Loja y aprender a '
-              'cuidarlos. Cada una te da Gotas XP.',
+              'cuidarlos, de sur a norte, como corre el agua. Cada una te da '
+              'Gotas XP.',
         ),
         AsyncValueView(
-          value: lessons,
+          value: sections,
           onRetry: () => ref.invalidate(exploreViewModelProvider),
           exitLabel: 'Volver a Inicio',
           exitLocation: AppRoutes.home,
-          data: (lessons) => lessons.isEmpty
+          data: (sections) => sections.isEmpty
               ? const EmptyView(
                   title: 'Pronto habrá lecciones',
                   message:
@@ -43,7 +44,7 @@ class ExploreScreen extends ConsumerWidget {
                   actionLabel: 'Volver a Inicio',
                   actionLocation: AppRoutes.home,
                 )
-              : _LessonList(lessons),
+              : _LessonSections(sections),
         ),
         const InfoBox(
           title: 'Contenido del periódico del taller',
@@ -56,25 +57,47 @@ class ExploreScreen extends ConsumerWidget {
   }
 }
 
-class _LessonList extends StatelessWidget {
-  const _LessonList(this.lessons);
+/// Una sección por zona, de sur a norte, y al final las de toda la ciudad.
+class _LessonSections extends StatelessWidget {
+  const _LessonSections(this.sections);
 
-  final List<LessonSummary> lessons;
+  final List<ExploreSection> sections;
 
   @override
   Widget build(BuildContext context) {
-    final count = lessons.length;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, section) in sections.indexed) ...[
+          if (index > 0) const SizedBox(height: AppSpace.block),
+          _LessonSection(section),
+        ],
+      ],
+    );
+  }
+}
+
+class _LessonSection extends StatelessWidget {
+  const _LessonSection(this.section);
+
+  final ExploreSection section;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = section.lessons.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionTitle(
-          'Lecciones',
-          count: count == 1 ? '1 disponible' : '$count disponibles',
+          section.zone?.label ?? 'Toda la ciudad',
+          count: count == 1 ? '1 lección' : '$count lecciones',
         ),
-        for (final (index, lesson) in lessons.indexed) ...[
+        for (final (index, item) in section.lessons.indexed) ...[
           if (index > 0) const SizedBox(height: AppSpace.md),
           LessonCard(
-            lesson: lesson,
-            onTap: () => context.go(AppRoutes.lesson(lesson.id)),
+            lesson: item.lesson,
+            sectorName: item.sectorName,
+            onTap: () => context.go(AppRoutes.lesson(item.lesson.id)),
           ),
         ],
       ],
