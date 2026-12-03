@@ -13,6 +13,8 @@
 
 **Regla del estado:** si la mitad o más de los sectores del río documentan contaminación, "Necesita cuidado"; si alguno la documenta, "Atención"; si no, "Estable". Son datos editoriales, no mediciones (ADR-0016), y la pantalla lo dice.
 
+**Gotas XP (ADR-0027):** el río que está a la vista emite `content_viewed` con `refId` `eco-{riverId}` y `contentType` `eco_report`, por `EcoDataViewModel.viewed`, solo si ese río trae `ecoPriority: high`.
+
 **Siguiente:** `GET /water-quality/{riverId}` en el backend con el proveedor de D5, y mostrar unidad, interpretación y fuente de cada medición.
 
 Estado y pruebas: [docs/TRAZABILIDAD.md](../../../../docs/TRAZABILIDAD.md) §3.

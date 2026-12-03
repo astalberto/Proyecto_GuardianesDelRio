@@ -20,6 +20,8 @@ final class River {
     required this.moreInfo,
     required List<List<GeoPoint>> course,
     this.lessonId,
+    this.highPriority = false,
+    this.ecoHighPriority = false,
   }) : course = List.unmodifiable(course.map(List<GeoPoint>.unmodifiable));
 
   /// Slug: `malacatos`, `zamora`, `jipiro`.
@@ -43,4 +45,16 @@ final class River {
 
   /// Lección relacionada, si existe.
   final String? lessonId;
+
+  /// Su ficha da Gotas XP la primera vez que se consulta (`priority: high`,
+  /// ADR-0027).
+  final bool highPriority;
+
+  /// Su Eco-Datos da Gotas XP la primera vez que se consulta
+  /// (`ecoPriority: high`, ADR-0027).
+  final bool ecoHighPriority;
+
+  /// `refId` del Eco-Datos de este río en `content_viewed`; el exportador del
+  /// contenido usa el mismo (`eco_content_id`).
+  String get ecoContentId => 'eco-$id';
 }

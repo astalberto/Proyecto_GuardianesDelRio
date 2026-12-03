@@ -97,7 +97,7 @@ def test_the_backend_engine_gives_the_expected_progress(case: dict[str, Any]) ->
                 event_id=item["id"],
                 event_type=item["type"],
                 ref_id=item["refId"],
-                payload={},
+                payload=item.get("payload", {}),
                 client_created_at=now,
                 now=now,
             )

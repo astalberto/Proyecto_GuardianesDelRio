@@ -83,6 +83,8 @@ LESSON_DIFFICULTIES = {"easy", "medium", "hard"}
 QUESTION_TYPES = {"multiple_choice", "true_false"}
 # Eventos cuyo refId es una lección: la lección misma o su trivia.
 LESSON_EVENTS = {"lesson_completed", "quiz_completed"}
+#: Único valor de `priority` (y `ecoPriority`): el contenido que da Gotas XP al consultarlo (ADR-0027).
+HIGH_PRIORITY = "high"
 QUESTION_FIELDS = (
     "id",
     "type",
@@ -221,7 +223,7 @@ def build_sector(raw: Json, overlay: Json, geometry: Json) -> Json:
         "testimonies": [_clean_testimony(testimony) for testimony in raw.get("testimonies", [])],
         "issues": _issues(raw),
     }
-    for optional in ("waterTreatment", "rainfallEvent"):
+    for optional in ("priority", "waterTreatment", "rainfallEvent"):
         if raw.get(optional):
             sector[optional] = raw[optional]
     return sector
@@ -396,6 +398,7 @@ def build_all(seeds: Path | None = None) -> dict[str, Any]:
         for river in load_json(app_seeds / "rivers.json")
     ]
     gamification = {k: v for k, v in load_json(app_seeds / "gamification.json").items() if not k.startswith("_")}
+    gamification["contentRewards"] = content_rewards(rivers, sectors)
     game_overlay = {k: v for k, v in load_json(app_seeds / "game_overlay.json").items() if not k.startswith("_")}
     app_games_path = app_seeds / "app_games.json"
     app_games = load_json(app_games_path)["games"] if app_games_path.exists() else []
@@ -421,6 +424,42 @@ def build_all(seeds: Path | None = None) -> dict[str, Any]:
         "rivers.json": {"attribution": geometry["attribution"], "rivers": rivers},
         "gamification.json": gamification,
     }
+
+
+def eco_content_id(river_id: str) -> str:
+    """`refId` del Eco-Datos de un río en `content_viewed` (ADR-0027)."""
+    return f"eco-{river_id}"
+
+
+def content_rewards(rivers: list[Json], sectors: list[Json]) -> dict[str, str]:
+    """Contenido de alta prioridad que da Gotas XP la primera vez que se consulta
+    (ADR-0027): `{refId: contentType}`. Lo marca el contenido con `priority: high`
+    (y `ecoPriority: high` en un río para su Eco-Datos); el backend solo acepta un
+    `content_viewed` de esta lista y la app solo lo emite para lo marcado."""
+    rewards: dict[str, str] = {}
+    for river in rivers:
+        if river.get("priority") == HIGH_PRIORITY:
+            rewards[river["id"]] = "river_story"
+        if river.get("ecoPriority") == HIGH_PRIORITY:
+            rewards[eco_content_id(river["id"])] = "eco_report"
+    for sector in sectors:
+        if sector.get("priority") == HIGH_PRIORITY:
+            rewards[sector["id"]] = "river_story"
+    return dict(sorted(rewards.items()))
+
+
+def validate_priorities(rivers: list[Json], sectors: list[Json]) -> list[str]:
+    errors = []
+    for kind, items, fields in (("río", rivers, ("priority", "ecoPriority")), ("sector", sectors, ("priority",))):
+        for item in items:
+            for field in fields:
+                if field in item and item[field] != HIGH_PRIORITY:
+                    errors.append(f"{kind} {item['id']}: «{field}» solo puede ser «{HIGH_PRIORITY}»")
+    ids = [river["id"] for river in rivers] + [sector["id"] for sector in sectors]
+    ids += [eco_content_id(river["id"]) for river in rivers]
+    if len(ids) != len(set(ids)):
+        errors.append("Dos contenidos (ríos, sectores o Eco-Datos) comparten ID: content_viewed no los distinguiría")
+    return errors
 
 
 def validate_games(games: list[Json], seeds: Path | None = None) -> list[str]:
@@ -743,6 +782,7 @@ def validate(content: dict[str, Any], seeds: Path | None = None) -> list[str]:
         *validate_retired(load_json(seeds / "app" / "game_overlay.json"), raw_games),
         *validate_game_sources(content["games.json"], library),
         *validate_minors(raw_sectors),
+        *validate_priorities(rivers, content["sectors.json"]),
         *validate_lessons(
             content["lessons.json"],
             library,

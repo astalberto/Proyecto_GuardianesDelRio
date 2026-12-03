@@ -57,6 +57,19 @@ void main() {
       expect(river.lessonId, 'leccion-malacatos-1');
     });
 
+    test('lee qué da Gotas XP al consultarlo (ADR-0027)', () {
+      final marked = riverFromJson({
+        ..._riverJson(),
+        'priority': 'high',
+        'ecoPriority': 'high',
+      });
+      final plain = riverFromJson(_riverJson());
+
+      expect((marked.highPriority, marked.ecoHighPriority), (true, true));
+      expect((plain.highPriority, plain.ecoHighPriority), (false, false));
+      expect(marked.ecoContentId, 'eco-${marked.id}');
+    });
+
     test('falla si falta un campo obligatorio', () {
       expect(
         () => riverFromJson(_riverJson()..remove('name')),
@@ -79,6 +92,14 @@ void main() {
       expect(sector.testimonies, isEmpty);
       expect(sector.waterTreatment, isNull);
       expect(sector.rainfallEvent, isNull);
+    });
+
+    test('priority: high marca la historia del sector (ADR-0027)', () {
+      expect(sectorFromJson(_sectorJson()).highPriority, isFalse);
+      expect(
+        sectorFromJson({..._sectorJson(), 'priority': 'high'}).highPriority,
+        isTrue,
+      );
     });
 
     test('un servicio ausente cuenta como no cubierto', () {

@@ -2,6 +2,7 @@
   "id": "B2",
   "zoneId": "centro",
   "order": 2,
+  "priority": "high",
   "name": "Parque Bolívar - Puerta de la Ciudad",
   "rivers": [
     "malacatos",

@@ -5,8 +5,11 @@
       "question_answered": 2,
       "quiz_completed": 20,
       "lesson_completed": 30,
-      "game_completed": 10
+      "game_completed": 10,
+      "daily_login": 5,
+      "content_viewed": 10
     },
+    "contentRewards": { "A1": "river_story", "eco-malacatos": "eco_report" },
     "levels": [
       { "level": 1, "name": "Arcilla", "minPoints": 0 },
       { "level": 2, "name": "Piedra", "minPoints": 50 },
@@ -264,6 +267,69 @@
         }
       ],
       "checks": [{ "at": "2026-11-18T10:00:00", "expect": { "totalPoints": 20, "gamesCompleted": 2 } }]
+    },
+    {
+      "name": "el ingreso diario suma una vez al día y alimenta la racha",
+      "uid": "u1",
+      "steps": [
+        {
+          "at": "2026-11-16T08:00:00",
+          "type": "daily_login",
+          "refId": "app",
+          "id": "u1_app_daily_login_20261116",
+          "result": { "status": "processed", "pointsAwarded": 5, "totalPoints": 5, "level": 1 }
+        },
+        {
+          "at": "2026-11-16T21:00:00",
+          "type": "daily_login",
+          "refId": "app",
+          "id": "u1_app_daily_login_20261116",
+          "result": { "status": "duplicate", "pointsAwarded": 0, "totalPoints": 5 }
+        },
+        {
+          "at": "2026-11-17T08:00:00",
+          "type": "daily_login",
+          "refId": "app",
+          "id": "u1_app_daily_login_20261117",
+          "result": { "status": "processed", "pointsAwarded": 5, "totalPoints": 10, "level": 1 }
+        }
+      ],
+      "checks": [
+        { "at": "2026-11-16T22:00:00", "expect": { "totalPoints": 5, "streakDays": 1 } },
+        { "at": "2026-11-17T20:00:00", "expect": { "totalPoints": 10, "streakDays": 2, "quizzesCompleted": 0 } },
+        { "at": "2026-11-19T20:00:00", "expect": { "totalPoints": 10, "streakDays": 0 } }
+      ]
+    },
+    {
+      "name": "un contenido consultado suma solo la primera vez",
+      "uid": "u1",
+      "steps": [
+        {
+          "at": "2026-11-18T10:00:00",
+          "type": "content_viewed",
+          "refId": "A1",
+          "payload": { "contentType": "river_story" },
+          "id": "u1_A1_content_viewed",
+          "result": { "status": "processed", "pointsAwarded": 10, "totalPoints": 10, "level": 1 }
+        },
+        {
+          "at": "2026-11-19T10:00:00",
+          "type": "content_viewed",
+          "refId": "A1",
+          "payload": { "contentType": "river_story" },
+          "id": "u1_A1_content_viewed",
+          "result": { "status": "duplicate", "pointsAwarded": 0, "totalPoints": 10 }
+        },
+        {
+          "at": "2026-11-19T11:00:00",
+          "type": "content_viewed",
+          "refId": "eco-malacatos",
+          "payload": { "contentType": "eco_report" },
+          "id": "u1_eco-malacatos_content_viewed",
+          "result": { "status": "processed", "pointsAwarded": 10, "totalPoints": 20, "level": 1 }
+        }
+      ],
+      "checks": [{ "at": "2026-11-19T20:00:00", "expect": { "totalPoints": 20, "streakDays": 2 } }]
     }
   ],
   "invalidIds": [
@@ -272,6 +338,8 @@
     { "why": "un segmento de más", "uid": "u1", "type": "quiz_completed", "refId": "leccion-a", "at": "2026-11-18T10:00:00", "id": "u1_leccion-a_quiz_completed_20261118_x" },
     { "why": "una fecha que no existe", "uid": "u1", "type": "quiz_completed", "refId": "leccion-a", "at": "2026-11-18T10:00:00", "id": "u1_leccion-a_quiz_completed_20261132" },
     { "why": "otro refId", "uid": "u1", "type": "quiz_completed", "refId": "leccion-a", "at": "2026-11-18T10:00:00", "id": "u1_leccion-b_quiz_completed_20261118" },
-    { "why": "la lección no lleva fecha", "uid": "u1", "type": "lesson_completed", "refId": "leccion-a", "at": "2026-11-18T10:00:00", "id": "u1_leccion-a_lesson_completed_20261118" }
+    { "why": "la lección no lleva fecha", "uid": "u1", "type": "lesson_completed", "refId": "leccion-a", "at": "2026-11-18T10:00:00", "id": "u1_leccion-a_lesson_completed_20261118" },
+    { "why": "el ingreso diario lleva fecha", "uid": "u1", "type": "daily_login", "refId": "app", "at": "2026-11-18T10:00:00", "id": "u1_app_daily_login" },
+    { "why": "el contenido no lleva fecha", "uid": "u1", "type": "content_viewed", "refId": "A1", "payload": { "contentType": "river_story" }, "at": "2026-11-18T10:00:00", "id": "u1_A1_content_viewed_20261118" }
   ]
 }

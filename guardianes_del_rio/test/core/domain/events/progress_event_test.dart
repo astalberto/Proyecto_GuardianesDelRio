@@ -162,4 +162,57 @@ void main() {
       );
     });
   });
+
+  group('actividad informativa (ADR-0027)', () {
+    test('daily_login: uno por día, siempre con refId "app"', () {
+      final event = ProgressEvent.create(
+        uid: 'u1',
+        type: ProgressEventType.dailyLogin,
+        refId: ProgressEvent.dailyLoginRefId,
+        clientCreatedAt: morning,
+      );
+
+      expect(event.id, 'u1_app_daily_login_20261114');
+      expect(
+        () => ProgressEvent.create(
+          uid: 'u1',
+          type: ProgressEventType.dailyLogin,
+          refId: 'inicio',
+          clientCreatedAt: morning,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('content_viewed: una vez en la vida, con su contentType', () {
+      final event = ProgressEvent.create(
+        uid: 'u1',
+        type: ProgressEventType.contentViewed,
+        refId: 'eco-malacatos',
+        payload: {'contentType': ViewedContentType.ecoReport.wireName},
+        clientCreatedAt: evening,
+      );
+
+      expect(event.id, 'u1_eco-malacatos_content_viewed');
+      expect(event.payload, {'contentType': 'eco_report'});
+    });
+
+    test('content_viewed sin contentType válido no se arma', () {
+      for (final payload in [
+        <String, Object?>{},
+        {'contentType': 'noticia'},
+      ]) {
+        expect(
+          () => ProgressEvent.create(
+            uid: 'u1',
+            type: ProgressEventType.contentViewed,
+            refId: 'A1',
+            payload: payload,
+            clientCreatedAt: morning,
+          ),
+          throwsArgumentError,
+        );
+      }
+    });
+  });
 }

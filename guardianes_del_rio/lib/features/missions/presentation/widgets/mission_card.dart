@@ -103,6 +103,8 @@ String missionProgressLabel(MissionStatus mission) {
     ProgressEventType.lessonCompleted => ('lección', 'lecciones'),
     ProgressEventType.quizCompleted => ('trivia', 'trivias'),
     ProgressEventType.gameCompleted => ('juego', 'juegos'),
+    ProgressEventType.dailyLogin => ('día', 'días'),
+    ProgressEventType.contentViewed => ('ficha', 'fichas'),
     _ => ('completada', 'completadas'),
   };
   final noun = mission.target == 1 ? one : many;
@@ -122,6 +124,8 @@ String? missionDestination(MissionStatus mission) {
       refId == null ? AppRoutes.play : AppRoutes.game(refId),
     ProgressEventType.questionAnswered => AppRoutes.play,
     ProgressEventType.reportApproved => AppRoutes.newReport,
+    ProgressEventType.contentViewed => AppRoutes.map,
+    ProgressEventType.dailyLogin => null,
     ProgressEventType.missionCompleted => null,
   };
 }

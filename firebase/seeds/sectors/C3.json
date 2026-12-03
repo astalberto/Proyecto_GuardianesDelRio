@@ -2,6 +2,7 @@
   "id": "C3",
   "zoneId": "norte",
   "order": 3,
+  "priority": "high",
   "name": "Amable María",
   "rivers": [
     "zamora",

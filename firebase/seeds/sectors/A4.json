@@ -2,6 +2,7 @@
   "id": "A4",
   "zoneId": "sur",
   "order": 4,
+  "priority": "high",
   "name": "Sector Supermaxi",
   "rivers": [
     "malacatos"

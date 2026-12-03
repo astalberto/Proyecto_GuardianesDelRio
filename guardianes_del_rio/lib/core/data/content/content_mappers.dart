@@ -7,6 +7,9 @@ import '../../domain/entities/zone.dart';
 
 typedef Json = Map<String, dynamic>;
 
+/// Valor de `priority` del contenido que da Gotas XP al consultarlo (ADR-0027).
+const _highPriority = 'high';
+
 List<Json> _maps(Object? value) =>
     value == null ? const [] : (value as List).cast<Json>();
 
@@ -23,6 +26,8 @@ River riverFromJson(Json json) => River(
   careTip: json['careTip'] as String,
   moreInfo: json['moreInfo'] as String,
   lessonId: json['lessonId'] as String?,
+  highPriority: json['priority'] == _highPriority,
+  ecoHighPriority: json['ecoPriority'] == _highPriority,
   course: [
     for (final line in json['course'] as List)
       [
@@ -100,6 +105,7 @@ Sector sectorFromJson(Json json) {
         ),
     ],
     issues: _strings(json['issues']),
+    highPriority: json['priority'] == _highPriority,
     waterTreatment: treatment == null
         ? null
         : WaterTreatment(

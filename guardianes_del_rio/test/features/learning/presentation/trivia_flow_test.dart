@@ -128,7 +128,12 @@ void main() {
     expect(find.textContaining('Vuelve mañana'), findsNothing);
     await scrollTo(tester, find.text('Sin internet'));
     expect(find.text('Sin internet'), findsOneWidget);
-    expect(progress.pendingCount('u1'), 5, reason: '4 respuestas y la trivia');
+    // Inicio, debajo en la pila, también encola el ingreso del día (ADR-0027).
+    expect(
+      progress._queued.where((id) => !id.contains('_daily_login_')),
+      hasLength(5),
+      reason: '4 respuestas y la trivia',
+    );
   });
 
   testWidgets('repetir la trivia el mismo día no suma y lo explica', (

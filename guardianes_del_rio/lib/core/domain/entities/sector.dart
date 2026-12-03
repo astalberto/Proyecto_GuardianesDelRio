@@ -144,6 +144,7 @@ final class Sector {
     List<String> issues = const [],
     this.waterTreatment,
     this.rainfallEvent,
+    this.highPriority = false,
   }) : riverIds = List.unmodifiable(riverIds),
        topics = Set.unmodifiable(topics),
        coverage = Map.unmodifiable(coverage),
@@ -181,6 +182,10 @@ final class Sector {
   final List<String> issues;
   final WaterTreatment? waterTreatment;
   final RainfallEvent? rainfallEvent;
+
+  /// Su historia da Gotas XP la primera vez que se consulta (`priority: high`,
+  /// ADR-0027).
+  final bool highPriority;
 
   int get floraCount =>
       species.where((item) => item.kind == SpeciesKind.flora).length;

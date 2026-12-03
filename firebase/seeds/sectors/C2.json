@@ -2,6 +2,7 @@
   "id": "C2",
   "zoneId": "norte",
   "order": 2,
+  "priority": "high",
   "name": "Barrio La Paz",
   "rivers": [
     "zamora"

@@ -18,7 +18,12 @@ CLIENT_TYPES = {
     "question_answered": True,
     "quiz_completed": True,
     "game_completed": True,
+    "daily_login": True,
+    "content_viewed": False,
 }
+
+#: `refId` fijo de `daily_login`: uno por día para toda la app (ADR-0027).
+DAILY_LOGIN_REF = "app"
 
 #: Un evento puede esperar sin conexión hasta una semana (decisión D7).
 DAYS_BEHIND = 7
@@ -35,6 +40,8 @@ def check_event_id(*, uid: str, event_type: str, ref_id: str, event_id: str, now
         return "refId vacío o con «/»"
     if event_type == "game_completed" and "-" not in ref_id:
         return "game_completed se registra por actividad: {gameId}-{activityId}"
+    if event_type == "daily_login" and ref_id != DAILY_LOGIN_REF:
+        return f"daily_login usa el refId «{DAILY_LOGIN_REF}»"
     prefix = f"{uid}_{ref_id}_{event_type}"
     if not CLIENT_TYPES[event_type]:
         return None if event_id == prefix else "el ID no corresponde a este usuario y evento"

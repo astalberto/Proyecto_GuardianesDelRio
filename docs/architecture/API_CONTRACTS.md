@@ -153,8 +153,8 @@ abstract interface class NotificationRepository {
 | PreguntaRespondida | `question_answered` | learning (J) | `{uid}_{questionId}_question_answered_{yyyymmdd}` |
 | QuizCompletado | `quiz_completed` | learning (J) | `{uid}_{lessonId}_quiz_completed_{yyyymmdd}` |
 | MinijuegoCompletado | `game_completed` | games (J) | `{uid}_{gameId}-{activityId}_game_completed_{yyyymmdd}` |
-| IngresoDiario *(propuesta, ADR-0027)* | `daily_login` | home (A) | `{uid}_app_daily_login_{yyyymmdd}` |
-| ContenidoConsultado *(propuesta, ADR-0027)* | `content_viewed` | rivers, water_quality (C) | `{uid}_{contentId}_content_viewed` |
+| IngresoDiario *(propuesta, ADR-0027; implementada)* | `daily_login` | home (A) | `{uid}_app_daily_login_{yyyymmdd}` |
+| ContenidoConsultado *(propuesta, ADR-0027; implementada)* | `content_viewed` | rivers, water_quality (C); Eco-Datos con `refId` `eco-{riverId}` | `{uid}_{contentId}_content_viewed` |
 | MisionCompletada | `mission_completed` | backend (derivado) | `{uid}_{missionId}_mission_completed` |
 | ReporteAprobado | `report_approved` | backend (moderación) | `{uid}_{reportId}_report_approved` |
 | TótemEscaneado *(propuesta, ADR-0009; D1 sin aprobar)* | `totem_scanned` | escáner | `{uid}_{totemId}_totem_scanned` |
@@ -165,7 +165,8 @@ Reglas:
 - Eventos únicos por vida (`lesson_completed`) no llevan fecha → repetir la lección no vuelve a puntuar.
 - Eventos repetibles llevan `_{yyyymmdd}` → máximo 1 puntuación por día (anti-farming).
 - *(ADR-0026)* Un invitado no emite eventos: la app no los envía y `POST /events` responde 403 `account_required` a una sesión anónima.
-- *(ADR-0027)* `daily_login` alimenta la racha que ya lleva el motor; `content_viewed` lleva `payload.contentType` ∈ `river_story`, `eco_report`, `sensor_reading` y solo se emite para contenido con `priority: high`.
+- *(ADR-0027)* `daily_login` alimenta la racha que ya lleva el motor y su `refId` es siempre `app`. `content_viewed` lleva `payload.contentType` ∈ `river_story`, `eco_report`, `sensor_reading` y solo se emite para contenido con `priority: high`.
+- *(ADR-0027, propuesta de implementación)* Qué contenido da Gotas XP vive en `config/gamification.contentRewards` (`{refId: contentType}`), que `export_app_content.py` deriva de `priority: high` en ríos y sectores (`river_story`) y de `ecoPriority: high` en ríos (`eco_report`, `refId` `eco-{riverId}`). `POST /events` responde 422 `unknown_content` si el `refId` no está ahí o el `contentType` no coincide. Hoy son 19: 3 ríos, 13 sectores y el Eco-Datos de los 3 ríos; `sensor_reading` espera a D5.
 - `MisionCompletada`, `PuntosOtorgados` e `InsigniaDesbloqueada` **no los emite el cliente**: el backend los deriva al procesar eventos de entrada.
 - `game_completed` se registra **por actividad** (ADR-0017): su `refId` es `{gameId}-{activityId}`, que coincide con el `id` de la actividad en `games/{gameId}.activities[]` (por ejemplo, `A5-wordsearch`). Dos actividades del mismo juego no chocan, y cada una puntúa como máximo una vez al día.
 - En la app, `ProgressEvent.create` y `ProgressEvent.buildId` (`lib/core/domain/events/progress_event.dart`) arman estos IDs con la fecha local del dispositivo y rechazan los tipos que solo emite el backend. `ProgressEvent.gameActivityCompleted` arma el de `game_completed`. Pruebas: `test/core/domain/events/progress_event_test.dart`.
@@ -177,6 +178,8 @@ Reglas:
 | `lesson_completed` | `{}` |
 | `question_answered` | `{ "selectedIndex": 2 }` |
 | `quiz_completed` | `{ "answers": [{"questionId": "...", "selectedIndex": 1}, ...] }` — el backend **recalcula** el score contra Firestore |
+| `daily_login` *(ADR-0027)* | `{}` |
+| `content_viewed` *(ADR-0027)* | `{ "contentType": "river_story" }` |
 | `game_completed` | `{}` en la app (ADR-0024): la partida terminada es el hecho y no se envía puntaje. El backend da los puntos de `config/gamification` (D6) |
 
 ### 3.4 Procesamiento (contrato de comportamiento del backend)
@@ -196,7 +199,7 @@ En **una transacción** Firestore:
 
 **Implementación propuesta (ADR-0022, 2026-11-19), pendiente de la aprobación de los tres:**
 - El motor es un pliegue: `progress/{uid}` guarda el estado (puntos, eventos por tipo, `refId` distintos, racha y contadores por ventana de misión) y el resumen con la forma de `PlayerProgress`. Cada evento lee `progress/{uid}` y `progress_events/{id}`, sin recorrer el historial (plan Spark: 50.000 lecturas al día).
-- Validación: el `uid` del token es el del ID; el ID es `{uid}_{refId}_{type}[_{yyyymmdd}]`; el tipo lo emite el cliente; la fecha del ID está entre 7 días antes y 1 día después del día de Ecuador (UTC−5) del servidor; en `game_completed`, la actividad existe en `games`. Los días se cuentan en hora de Ecuador.
+- Validación: el `uid` del token es el del ID; el ID es `{uid}_{refId}_{type}[_{yyyymmdd}]`; el tipo lo emite el cliente; la fecha del ID está entre 7 días antes y 1 día después del día de Ecuador (UTC−5) del servidor; en `game_completed`, la actividad existe en `games`; *(ADR-0027)* en `daily_login`, el `refId` es `app`, y en `content_viewed`, el `refId` y su `contentType` están en `contentRewards`. Los días se cuentan en hora de Ecuador.
 - **Hueco conocido:** mientras las lecciones no estén en Firestore (ADR-0019), no se valida el `refId` de `lesson_completed`, `quiz_completed` ni `question_answered`, ni se recalcula el puntaje de la trivia.
 - Las reglas salen de `config/gamification`; si falta, la respuesta es 503 `rules_unavailable`.
 - Con los mismos eventos, el motor del servidor y el del modo local dan el mismo resultado: lo comprueba `firebase/seeds/app/progress_cases.json`.

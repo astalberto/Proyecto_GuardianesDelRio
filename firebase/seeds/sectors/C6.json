@@ -2,6 +2,7 @@
   "id": "C6",
   "zoneId": "norte",
   "order": 6,
+  "priority": "high",
   "name": "Barrio Sauces Norte II",
   "rivers": [
     "zamora"

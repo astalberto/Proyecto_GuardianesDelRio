@@ -4,7 +4,9 @@
     "question_answered": 2,
     "quiz_completed": 20,
     "lesson_completed": 30,
-    "game_completed": 30
+    "game_completed": 30,
+    "daily_login": 5,
+    "content_viewed": 10
   },
   "levels": [
     { "level": 1, "name": "Explorador de Arcilla", "minPoints": 0 },

@@ -2,6 +2,7 @@
   "id": "C1",
   "zoneId": "norte",
   "order": 1,
+  "priority": "high",
   "name": "Sector Parque Jipiro",
   "rivers": [
     "zamora",
