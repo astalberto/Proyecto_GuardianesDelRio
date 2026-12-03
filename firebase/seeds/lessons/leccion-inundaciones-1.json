@@ -23,8 +23,8 @@
       "text": "¿Qué hace que el río se desborde más rápido cuando llueve?",
       "options": ["La basura que tapa su camino", "Los árboles de la orilla", "Los pájaros del parque"],
       "correctIndex": 0,
-      "feedbackCorrect": "¡Muy bien! Sin basura, el agua corre mejor.",
-      "feedbackWrong": "¡Casi! Piensa en lo que tapa el camino del agua.",
+      "feedbackCorrect": "Sin basura, el agua corre mejor.",
+      "feedbackWrong": "La basura tapa el camino del agua, y cuando llueve el río se desborda más rápido.",
       "difficulty": "medium",
       "tags": [],
       "source": { "sectorId": "B2", "sectionId": "efecto-represa" }

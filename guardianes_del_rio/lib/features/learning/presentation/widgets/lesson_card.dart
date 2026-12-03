@@ -8,15 +8,23 @@ import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
 import '../../domain/entities/lesson.dart';
 
-/// Tarjeta de una lección en Explora (tarjeta compacta, estándar §8.4).
+/// Tarjeta de una lección en Explora (tarjeta compacta, estándar §8.4), con el
+/// sector del que habla si es de uno.
 class LessonCard extends StatelessWidget {
-  const LessonCard({super.key, required this.lesson, required this.onTap});
+  const LessonCard({
+    super.key,
+    required this.lesson,
+    required this.onTap,
+    this.sectorName,
+  });
 
   final LessonSummary lesson;
   final VoidCallback onTap;
+  final String? sectorName;
 
   @override
   Widget build(BuildContext context) {
+    final sectorName = this.sectorName;
     return GdrCard.compact(
       onTap: onTap,
       child: Column(
@@ -32,7 +40,14 @@ class LessonCard extends StatelessWidget {
                     ? GdrChipVariant.success
                     : GdrChipVariant.warning,
               ),
-              const GdrChip('Lección', icon: AppIcons.book),
+              if (sectorName == null)
+                const GdrChip('Lección', icon: AppIcons.book)
+              else
+                GdrChip(
+                  sectorName,
+                  icon: AppIcons.pin,
+                  semanticLabel: 'Sector $sectorName',
+                ),
             ],
           ),
           const SizedBox(height: AppSpace.sm),

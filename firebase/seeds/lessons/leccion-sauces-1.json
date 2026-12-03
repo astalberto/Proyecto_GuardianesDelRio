@@ -1,0 +1,64 @@
+{
+  "id": "leccion-sauces-1",
+  "title": "Sauces Norte: el agua que vuelve al río",
+  "riverId": "zamora",
+  "sectorId": "C6",
+  "difficulty": "medium",
+  "order": 7,
+  "steps": [
+    {
+      "type": "text",
+      "text": "En Sauces Norte, las casas conviven con cultivos y actividades productivas junto al río Zamora. El barrio tiene agua potable y luz, pero no tiene alcantarillado ni recolección de basura.",
+      "source": { "sectorId": "C6", "sectionId": "carencia-y-organizacion", "paragraphs": [1, 2] }
+    },
+    {
+      "type": "text",
+      "text": "El barrio tiene una planta que limpia aguas residuales, pero no alcanza para todo el caudal. Gran parte del agua sucia llega al río sin tratar. El agua tratada se mezcla con la que llega sin limpiar, y el río sigue contaminado.",
+      "source": { "sectorId": "C6", "sectionId": "trayectoria-del-agua" }
+    },
+    {
+      "type": "text",
+      "text": "La fuerza del barrio es su gente, que trabaja la tierra junto al río. Esa identidad es la base para buscar soluciones. En casa, tú puedes ayudar: no botes aceite ni basura por el desagüe.",
+      "source": { "sectorId": "C6", "sectionId": "luces-y-sombras", "paragraphs": [1] }
+    },
+    { "type": "question_block", "questionIds": ["q-sauces-servicios", "q-sauces-planta", "q-sauces-mezcla"] }
+  ],
+  "questions": [
+    {
+      "id": "q-sauces-servicios",
+      "type": "multiple_choice",
+      "text": "¿Qué servicios básicos le faltan a Sauces Norte, según el periódico?",
+      "options": ["Alcantarillado y recolección de basura", "Agua potable", "Energía eléctrica"],
+      "correctIndex": 0,
+      "feedbackCorrect": "Sí tiene agua potable y luz, pero los desechos y las aguas residuales terminan en el entorno natural.",
+      "feedbackWrong": "Le faltan el alcantarillado y la recolección de basura; sí tiene agua potable y luz.",
+      "difficulty": "easy",
+      "tags": ["zamora", "C6"],
+      "source": { "sectorId": "C6", "sectionId": "carencia-y-organizacion", "paragraphs": [2] }
+    },
+    {
+      "id": "q-sauces-planta",
+      "type": "true_false",
+      "text": "Como Sauces Norte tiene una planta de tratamiento, toda su agua residual llega limpia al río.",
+      "options": ["Verdadero", "Falso"],
+      "correctIndex": 1,
+      "feedbackCorrect": "La planta no alcanza para todo el caudal: gran parte del agua residual llega al río sin depurar.",
+      "feedbackWrong": "Es falso: la planta no alcanza para todo el caudal, y gran parte llega al río sin depurar.",
+      "difficulty": "medium",
+      "tags": ["zamora", "C6"],
+      "source": { "sectorId": "C6", "sectionId": "trayectoria-del-agua", "paragraphs": [0] }
+    },
+    {
+      "id": "q-sauces-mezcla",
+      "type": "multiple_choice",
+      "text": "¿Qué pasa cuando el agua tratada vuelve al río?",
+      "options": ["Se mezcla con la que llega sin limpiar, y el río sigue contaminado", "El río queda limpio", "El agua tratada no vuelve al río"],
+      "correctIndex": 0,
+      "feedbackCorrect": "Por eso parece que el tratamiento funciona, mientras el río sigue recibiendo desechos día tras día.",
+      "feedbackWrong": "Al mezclarse con la que llega sin limpiar, el resultado es el mismo: contaminación.",
+      "difficulty": "medium",
+      "tags": ["zamora", "C6"],
+      "source": { "sectorId": "C6", "sectionId": "trayectoria-del-agua", "paragraphs": [1] }
+    }
+  ]
+}

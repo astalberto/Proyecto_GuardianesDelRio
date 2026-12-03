@@ -230,8 +230,8 @@ class _RiverCleanerViewState extends ConsumerState<RiverCleanerView>
             message: timeLimit == null
                 ? 'La basura que no tocas sigue dando vueltas hasta que la '
                       'saques.'
-                : 'Contra reloj tienes ${timeLimit.inSeconds} segundos y '
-                      'tocar un ser vivo te quita '
+                : 'En el contrarreloj tienes ${timeLimit.inSeconds} segundos '
+                      'y tocar un ser vivo te quita '
                       '${widget.config.penalty.inSeconds}. Sin tiempo, la '
                       'basura sigue dando vueltas hasta que la saques.',
           )

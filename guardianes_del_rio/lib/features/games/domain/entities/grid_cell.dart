@@ -23,8 +23,8 @@ final class GridCell {
   String toString() => 'GridCell($row, $column)';
 }
 
-/// Mayúsculas sin tildes ni espacios, para comparar lo que escribe un niño
-/// con la respuesta: "vegetación" = "VEGETACION". La Ñ se conserva: es otra
+/// Mayúsculas sin tildes ni espacios, para comparar lo que escribe la
+/// persona con la respuesta: "vegetación" = "VEGETACION". La Ñ se conserva: es otra
 /// letra.
 String foldLetters(String text) {
   final buffer = StringBuffer();

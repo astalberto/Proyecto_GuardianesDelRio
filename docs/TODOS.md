@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-11-28, rama `features/soycody/superusuario`: perfil de administración con dos roles, `user` y `admin` ([ADR-0029](adr/0029-perfil-de-administracion-y-dos-roles.md)); sus pendientes están en "Administración". **Antes:** 2026-11-25, rama `feature/games-retos-concientizacion` (#19): la propuesta de D11, con la pestaña Retos, 6 actividades que quedan y 3 retos nuevos ([ADR-0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md)). **Antes:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
+> **Última actualización:** 2026-12-03, rama `feature/learning-lecciones-sectores`: 4 lecciones de sectores con su trivia y su misión, Explora por zona y el microcopy de #20 recuperado en la rama; lo que falta está en "Lecciones de los sectores que no tienen una". **Antes:** 2026-11-28, rama `features/soycody/superusuario` (#21): perfil de administración con dos roles, `user` y `admin` ([ADR-0029](adr/0029-perfil-de-administracion-y-dos-roles.md)); sus pendientes están en "Administración". **Antes:** 2026-11-27, rama `feature/microcopy-retos-lecciones-misiones` (#20): el pase de microcopy de los módulos de Josué contra el estándar §10 y la enmienda E-02. **Antes:** 2026-11-25, rama `feature/games-retos-concientizacion` (#19): la propuesta de D11, con la pestaña Retos, 6 actividades que quedan y 3 retos nuevos ([ADR-0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md)). **Antes:** 2026-11-23, rama `docs/giro-publico-y-cuentas`: giro de producto a plataforma de reportes para jóvenes y público general, con cuentas propias y Google ([ADR-0026](adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)) y Gotas XP por actividad informativa ([ADR-0027](adr/0027-gotas-xp-por-actividad-informativa.md)); D3 descartada y D10 decidida (MVP al 31 de diciembre de 2026). **Antes:** 2026-11-23, rama `fix/main-post-merge` (`main` coherente tras #13, #14 y #15, ADR de reportes renumerado a [ADR-0025](adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)); 2026-11-22, `feature/reports`; 2026-11-20, `feature/learning-lecciones-seed` y `feature/games-minijuegos`; 2026-11-19, `feature/sprint-estabilizacion-cimientos`.
 
 ---
 
@@ -207,6 +207,28 @@ el plan manda.
 ---
 
 ## Contenido y modelo de datos
+
+### Lecciones de los sectores que no tienen una
+
+**What:** Escribir una lección para A1, A4, B1, C2, C3, C4 y C5, cada una con su trivia y su misión, y después las tres dificultades por sector que pide el Sprint 8.
+
+**Why:** Explora tiene 7 lecciones: 6 de sectores (A2, A3, B2, B3, C1 y C6) y la de inundaciones, de toda la ciudad. El periódico documenta 13 sectores.
+
+**Context:**
+- **Cómo:** una lección es un archivo en `firebase/seeds/lessons/` y su misión, una entrada en `firebase/seeds/app/gamification.json`.
+- **Validación:** `export_app_content.py` valida el nivel 1 (2 a 4 frases de hasta 16 palabras), las fuentes y que los IDs de pregunta no se repitan entre lecciones, porque son el `refId` de `question_answered`. También valida que cada misión pida una lección que existe.
+- **Cuidado al escribir:**
+  - Citar solo párrafos del periódico, no infografías.
+  - Evitar abreviaturas con punto ("Av."), que el validador cuenta como fin de frase.
+  - Dar el aviso de seguridad "desde un lugar seguro" (E-02).
+- **Revisiones pendientes:**
+  - Las 4 lecciones del 2026-12-03 esperan la revisión docente.
+  - La recompensa de sus misiones (100 Gotas XP, como la del Malacatos) es un valor provisional de D6, de Alberto.
+- **Después:** recargar `dev`.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** la revisión docente de las 4 lecciones nuevas, para escribir las siguientes con lo que corrija
 
 ### El entity `Game` no puede representar los juegos reales del periódico
 
@@ -507,6 +529,24 @@ el plan manda.
 ---
 
 ## Producto
+
+### Quitar "con una persona adulta" de los textos de Cody y de `core/` (E-02)
+
+**What:** Cambiar el aviso de seguridad por "desde un lugar seguro", sin acercarse al agua, en los textos que todavía piden ir con una persona adulta.
+
+**Why:** La enmienda E-02, aceptada por el grupo con ADR-0026, lo quita del §10 porque el público ya no es infantil. Los módulos de Josué se corrigieron en #20, que se integró en la rama de retos después de que esta llegara a `main`; la rama `feature/learning-lecciones-sectores` lo recupera.
+
+**Context:** Quedan:
+- `features/rivers/presentation/screens/river_detail_screen.dart` y `sector_detail_screen.dart` ("aléjate y avisa a una persona adulta"), de Cody;
+- `features/water_quality/presentation/screens/eco_data_screen.dart`, de Cody;
+- los `careTip` de `firebase/seeds/app/sector_overlay.json` que la mencionan, de Cody; después, `export_app_content.py`;
+- el ejemplo de aviso de `core/widgets/design_system_screen.dart`, compartido.
+
+Cada cambio necesita la revisión de su dueño, y los de contenido, también la revisión docente. La línea F3.4 del plan (jornadas de limpieza) ya pide el aviso nuevo.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** nada
 
 ### Alinear el público objetivo en la documentación
 
