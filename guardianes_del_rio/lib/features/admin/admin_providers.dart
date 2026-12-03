@@ -32,6 +32,10 @@ final deleteReportUseCaseProvider = Provider<DeleteReportUseCase>(
   (ref) => DeleteReportUseCase(ref.watch(adminRepositoryProvider)),
 );
 
+final moderateReportUseCaseProvider = Provider<ModerateReportUseCase>(
+  (ref) => ModerateReportUseCase(ref.watch(adminRepositoryProvider)),
+);
+
 final getAdminUsersUseCaseProvider = Provider<GetAdminUsersUseCase>(
   (ref) => GetAdminUsersUseCase(ref.watch(adminRepositoryProvider)),
 );
@@ -71,6 +75,10 @@ final class _NoAdminRepository implements AdminRepository {
 
   @override
   Future<void> deleteReport(String reportId) async => _unavailable();
+
+  @override
+  Future<AdminReport> moderateReport(String reportId, String status) async =>
+      _unavailable();
 
   @override
   Future<List<AdminUser>> users() async => _unavailable();

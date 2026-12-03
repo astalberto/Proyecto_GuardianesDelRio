@@ -1,17 +1,18 @@
-"""POST /reports/new, GET /reports/all y POST /reports/upload-signature (RF-07, ADR-0023)."""
+"""POST /reports/new y POST /reports/upload-signature (RF-07, ADR-0023). `GET /reports/all` se
+retiró (ADR-0030): el admin usa `GET /admin/reports`."""
 
 from __future__ import annotations
 
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Response
 
 from app.auth.firebase_auth import CurrentUser, current_user, verified_user
 from app.config import Settings, get_settings
 from app.dependencies import get_now, get_report_service
 from app.errors import ApiError
-from app.schemas.reports import PublicReportList, Report, ReportIn, UploadSignatureOut
+from app.schemas.reports import Report, ReportIn, UploadSignatureOut
 from app.services.reports import ReportService
 from app.services.upload_signature import sign_report_upload
 
@@ -87,23 +88,3 @@ def create_report(
         response.status_code = 200
     return result.report
 
-
-@router.get(
-    "/reports/all",
-    response_model=PublicReportList,
-    dependencies=[Depends(current_user)],
-)
-def list_reports(
-    service: Service,
-    sector_id: Annotated[
-        str | None, Query(alias="sectorId", min_length=1, max_length=40)
-    ] = None,
-    limit: Annotated[int, Query(ge=1, le=100)] = 50,
-) -> PublicReportList:
-    """Todos los reportes, con cualquier estado, del más nuevo al más viejo. Basta una
-    sesión, también la de un invitado. No trae nada que identifique a quien reportó
-    (ni uid, ni el ID del documento, ni la foto). `sectorId` filtra por sector.
-    """
-    return PublicReportList(
-        reports=service.list_public(sector_id=sector_id, limit=limit)
-    )

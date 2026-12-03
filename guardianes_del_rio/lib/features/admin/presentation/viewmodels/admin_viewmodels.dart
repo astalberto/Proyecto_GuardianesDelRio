@@ -30,6 +30,34 @@ class AdminReportsViewModel extends AsyncNotifier<List<AdminReport>> {
     }
     return null;
   }
+
+  /// Cambia el estado y pone en la lista el reporte como lo devolvió la API;
+  /// si la lista filtra por otro estado, lo saca. Si falla, vuelve a cargar la
+  /// lista (el estado pudo quedar guardado aunque algo después fallara) y
+  /// devuelve el `Failure`.
+  Future<Failure?> moderate(String reportId, String newStatus) async {
+    final AdminReport saved;
+    try {
+      saved = await ref.read(moderateReportUseCaseProvider)(
+        reportId,
+        newStatus,
+      );
+    } on Failure catch (failure) {
+      if (ref.mounted) ref.invalidateSelf();
+      return failure;
+    }
+    final current = state.value;
+    if (ref.mounted && current != null) {
+      state = AsyncData([
+        for (final report in current)
+          if (report.id != reportId)
+            report
+          else if (status == null || saved.status == status)
+            saved,
+      ]);
+    }
+    return null;
+  }
 }
 
 final adminReportsViewModelProvider = AsyncNotifierProvider.autoDispose

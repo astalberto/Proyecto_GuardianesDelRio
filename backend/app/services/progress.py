@@ -10,7 +10,7 @@ from typing import Any, Protocol
 
 from app.errors import ApiError
 from app.services import points_engine as engine
-from app.services.event_ids import check_event_id
+from app.services.event_ids import check_event_id, server_event_id
 
 
 class RulesUnavailable(Exception):
@@ -107,6 +107,45 @@ class ProgressService:
             raise ApiError(422, "invalid_event", problem)
         if event_type == "game_completed" and not self._store.activity_exists(ref_id):
             raise ApiError(422, "unknown_activity", f"La actividad {ref_id} no existe")
+        return self._process(
+            uid=uid,
+            event_id=event_id,
+            event_type=event_type,
+            ref_id=ref_id,
+            event_fields={
+                "uid": uid,
+                "payload": payload,
+                "clientCreatedAt": client_created_at.isoformat() if client_created_at else None,
+            },
+            now=now,
+        )
+
+    def record_server_event(self, *, uid: str, event_type: str, ref_id: str, now: datetime) -> EventResult:
+        """Registra un evento que emite el backend, no la app (`SERVER_TYPES`, ADR-0030).
+
+        Mismo motor e idempotencia que `submit`: el ID es determinista y el evento se crea
+        una sola vez, así que llamarlo de nuevo devuelve `duplicate` y no suma.
+        """
+        event_id = server_event_id(uid=uid, event_type=event_type, ref_id=ref_id)
+        return self._process(
+            uid=uid,
+            event_id=event_id,
+            event_type=event_type,
+            ref_id=ref_id,
+            event_fields={"uid": uid, "payload": {}, "clientCreatedAt": None, "source": "server"},
+            now=now,
+        )
+
+    def _process(
+        self,
+        *,
+        uid: str,
+        event_id: str,
+        event_type: str,
+        ref_id: str,
+        event_fields: dict[str, Any],
+        now: datetime,
+    ) -> EventResult:
         rules = self.rules()
 
         def decide(state: engine.State) -> Commit:
@@ -115,16 +154,7 @@ class ProgressService:
             )
             return Commit(outcome.state, engine.snapshot(outcome.state, rules, now), outcome.events, outcome)
 
-        commit = self._store.submit(
-            uid,
-            event_id,
-            decide,
-            event_fields={
-                "uid": uid,
-                "payload": payload,
-                "clientCreatedAt": client_created_at.isoformat() if client_created_at else None,
-            },
-        )
+        commit = self._store.submit(uid, event_id, decide, event_fields=event_fields)
         if commit is None or commit.outcome is None:
             # Ya se había procesado: no puntúa otra vez (idempotencia).
             summary = engine.snapshot(self._store.read_state(uid), rules, now)

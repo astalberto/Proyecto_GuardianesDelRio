@@ -103,20 +103,19 @@ class UploadSignatureOut(BaseModel):
     signature: str
 
 
-class PublicReport(BaseModel):
-    """Un reporte, con cualquier estado, tal como se ve en `GET /reports/all`.
+class ModerationIn(BaseModel):
+    """Cuerpo de `PATCH /admin/reports/{id}` (ADR-0030). Quién y cuándo los pone el servidor."""
 
-    No lleva nada que identifique a quien lo hizo: ni `uid`, ni `anonymous`, ni el ID
-    del documento (`{uid}_{id}` trae el uid), ni la foto (su URL lleva la carpeta
-    `reports/{uid}` de Cloudinary). `id` es opaco y estable.
-    """
-
-    id: str
-    category: ReportCategory
-    sectorId: str
-    description: str | None = None
+    model_config = ConfigDict(extra="forbid")
     status: ReportStatus
-    createdAt: datetime
+
+    @field_validator("status")
+    @classmethod
+    def _not_back_to_received(cls, value: ReportStatus) -> ReportStatus:
+        """Un reporte moderado no vuelve a "Recibido"."""
+        if value is ReportStatus.RECEIVED:
+            raise ValueError("received no es un estado de moderación")
+        return value
 
 
 class AdminReportList(BaseModel):
@@ -124,8 +123,3 @@ class AdminReportList(BaseModel):
 
     reports: list[Report]
 
-
-class PublicReportList(BaseModel):
-    """Respuesta de `GET /reports`: del más nuevo al más viejo."""
-
-    reports: list[PublicReport]

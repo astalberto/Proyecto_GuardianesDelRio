@@ -64,6 +64,48 @@ void main() {
     expect(container.read(provider).requireValue, hasLength(2));
   });
 
+  test('moderar pone en la lista el reporte con su estado nuevo', () async {
+    final provider = adminReportsViewModelProvider(null);
+    await load(provider);
+
+    final failure = await container
+        .read(provider.notifier)
+        .moderate('cuenta-1_r1', 'in_review');
+
+    expect(failure, isNull);
+    final reports = container.read(provider).requireValue;
+    expect(reports.map((r) => r.id), ['cuenta-2_r1', 'cuenta-1_r1']);
+    expect(reports.last.status, 'in_review');
+  });
+
+  test(
+    'con el filtro de otro estado, el reporte moderado sale de la lista',
+    () async {
+      final provider = adminReportsViewModelProvider('received');
+      expect(await load(provider), hasLength(1));
+
+      await container
+          .read(provider.notifier)
+          .moderate('cuenta-1_r1', 'rejected');
+
+      expect(container.read(provider).requireValue, isEmpty);
+    },
+  );
+
+  test('si moderar falla, recarga la lista y devuelve el error', () async {
+    final provider = adminReportsViewModelProvider(null);
+    await load(provider);
+    admin.failure = const ServerFailure();
+
+    final failure = await container
+        .read(provider.notifier)
+        .moderate('cuenta-1_r1', 'approved');
+
+    expect(failure, isA<ServerFailure>());
+    final reloaded = await load(provider);
+    expect(reloaded.last.status, 'received');
+  });
+
   test('el admin no se borra a sí mismo desde la lista', () async {
     await load(adminUsersViewModelProvider);
 

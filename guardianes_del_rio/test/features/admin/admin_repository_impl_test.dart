@@ -90,6 +90,48 @@ void main() {
     expect(requests.single.url.path, '/admin/reports/cuenta-2_r1');
   });
 
+  test('moderar manda PATCH con el estado y devuelve el reporte', () async {
+    server = (_) => json({
+      'id': 'cuenta-2_r/1',
+      'uid': 'cuenta-2',
+      'anonymous': false,
+      'category': 'trash',
+      'sectorId': 'A1',
+      'status': 'approved',
+      'createdAt': '2026-11-22T15:00:00Z',
+      'moderatedBy': 'admin-1',
+      'moderatedAt': '2026-12-03T15:00:00Z',
+    });
+
+    final report = await repository().moderateReport(
+      'cuenta-2_r/1',
+      'approved',
+    );
+
+    expect(requests.single.method, 'PATCH');
+    expect(requests.single.url.path, '/admin/reports/cuenta-2_r%2F1');
+    expect(jsonDecode(requests.single.body), {'status': 'approved'});
+    expect(report.status, 'approved');
+  });
+
+  test('moderar un reporte que no existe da NotFoundFailure', () async {
+    server = (_) => error(404, 'report_not_found');
+
+    await expectLater(
+      repository().moderateReport('cuenta-2_r1', 'rejected'),
+      throwsA(isA<NotFoundFailure>()),
+    );
+  });
+
+  test('si faltan las reglas al aprobar, da ServerFailure', () async {
+    server = (_) => error(503, 'rules_unavailable');
+
+    await expectLater(
+      repository().moderateReport('cuenta-2_r1', 'approved'),
+      throwsA(isA<ServerFailure>()),
+    );
+  });
+
   test('una cuenta que no es admin recibe AuthFailure', () async {
     server = (_) => error(403, 'forbidden');
 

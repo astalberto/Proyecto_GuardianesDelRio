@@ -80,6 +80,7 @@ final class FakeAdminRepository implements AdminRepository {
 
   final List<String> deletedReports = [];
   final List<String> deletedUsers = [];
+  final List<(String, String)> moderations = [];
   QuestionEdit? lastEdit;
 
   void _maybeFail() {
@@ -97,6 +98,24 @@ final class FakeAdminRepository implements AdminRepository {
     _maybeFail();
     deletedReports.add(reportId);
     reportList.removeWhere((report) => report.id == reportId);
+  }
+
+  @override
+  Future<AdminReport> moderateReport(String reportId, String status) async {
+    _maybeFail();
+    final index = reportList.indexWhere((report) => report.id == reportId);
+    if (index < 0) throw const NotFoundFailure('report_not_found');
+    moderations.add((reportId, status));
+    final before = reportList[index];
+    return reportList[index] = AdminReport(
+      id: before.id,
+      uid: before.uid,
+      category: before.category,
+      sectorId: before.sectorId,
+      status: status,
+      createdAt: before.createdAt,
+      description: before.description,
+    );
   }
 
   @override

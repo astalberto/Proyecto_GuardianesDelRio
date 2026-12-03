@@ -1,12 +1,13 @@
 """Administración de la v1 por API, sin panel (CLAUDE.md). Todo exige el rol `admin`.
 
 - Usuarios: ver todas las cuentas, eliminarlas y asignar roles (ADR-0026).
-- Reportes: verlos todos, con todos sus campos, y eliminarlos.
+- Reportes: verlos todos, con todos sus campos, moderarlos (ADR-0030) y eliminarlos.
 - Juegos: ver y editar las preguntas de los quizzes, y habilitar o deshabilitar actividades.
 """
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
@@ -15,6 +16,7 @@ from app.auth.firebase_auth import CurrentUser, current_user
 from app.dependencies import (
     get_account_service,
     get_content_admin_service,
+    get_now,
     get_report_service,
 )
 from app.errors import ApiError
@@ -27,15 +29,17 @@ from app.schemas.content_admin import (
     QuizList,
     QuizQuestion,
 )
-from app.schemas.reports import AdminReportList, ReportStatus
+from app.schemas.reports import AdminReportList, ModerationIn, Report, ReportStatus
 from app.services.accounts import AccountService
 from app.services.content_admin import ContentAdminService
+from app.services.progress import RulesUnavailable
 from app.services.reports import ReportService
 
 router = APIRouter(prefix="/admin", tags=["administración"])
 Service = Annotated[AccountService, Depends(get_account_service)]
 Reports = Annotated[ReportService, Depends(get_report_service)]
 Content = Annotated[ContentAdminService, Depends(get_content_admin_service)]
+Now = Annotated[datetime, Depends(get_now)]
 
 
 def admin_user(user: Annotated[CurrentUser, Depends(current_user)]) -> CurrentUser:
@@ -93,6 +97,25 @@ def list_reports(
     return AdminReportList(
         reports=reports.list_admin(sector_id=sector_id, status=status, limit=limit)
     )
+
+
+@router.patch("/reports/{report_id}", response_model=Report)
+def moderate_report(
+    report_id: str, body: ModerationIn, admin: Admin, reports: Reports, now: Now
+) -> Report:
+    """Cambia el estado (`in_review`, `approved`, `resolved` o `rejected`) con quién y cuándo.
+    Mismo estado: 200 sin reescribir nada. 404 si no existe.
+
+    Aprobar el reporte de una cuenta registra `report_approved` (una vez en la vida del
+    reporte). Si faltan las reglas responde 503 `rules_unavailable` con el estado ya
+    guardado: reintentar repara el evento sin sumar dos veces (ADR-0030).
+    """
+    try:
+        return reports.moderate(
+            report_id, status=body.status, admin_uid=admin.uid, now=now
+        )
+    except RulesUnavailable as error:
+        raise ApiError(503, "rules_unavailable", str(error)) from error
 
 
 @router.delete("/reports/{report_id}", status_code=204)

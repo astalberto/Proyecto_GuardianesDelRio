@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from app.services.event_ids import check_event_id
+from app.services.event_ids import check_event_id, server_event_id
 
 NOW = datetime(2026, 11, 18, 15, 0, tzinfo=UTC)  # miércoles 18, 10:00 en Ecuador
 
@@ -70,3 +70,17 @@ def test_a_lesson_is_once_in_a_lifetime() -> None:
     )
 
     assert problem is None
+
+
+def test_server_event_id_has_no_date() -> None:
+    assert server_event_id(uid="u1", event_type="report_approved", ref_id="tel_0001") == "u1_tel_0001_report_approved"
+
+
+@pytest.mark.parametrize(
+    ("event_type", "ref_id"),
+    [("game_completed", "A5-sopa"), ("report_approved", ""), ("report_approved", "a/b")],
+    ids=["tipo-de-la-app", "refid-vacio", "con-barra"],
+)
+def test_server_event_id_rejects_what_is_not_a_server_event(event_type: str, ref_id: str) -> None:
+    with pytest.raises(ValueError):
+        server_event_id(uid="u1", event_type=event_type, ref_id=ref_id)

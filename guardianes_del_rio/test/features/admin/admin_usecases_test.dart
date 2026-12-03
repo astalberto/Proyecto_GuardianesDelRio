@@ -23,6 +23,43 @@ void main() {
 
   setUp(() => admin = FakeAdminRepository());
 
+  group('ModerateReportUseCase', () {
+    test('cambia el estado y devuelve el reporte como quedó', () async {
+      final saved = await ModerateReportUseCase(admin)(
+        'cuenta-1_r1',
+        'approved',
+      );
+
+      expect(saved.status, 'approved');
+      expect(admin.moderations, [('cuenta-1_r1', 'approved')]);
+    });
+
+    for (final status in ['received', 'publicado', '']) {
+      test('rechaza "$status" antes de llamar a la API', () async {
+        await expectLater(
+          ModerateReportUseCase(admin)('cuenta-1_r1', status),
+          throwsA(
+            isA<ValidationFailure>().having(
+              (f) => f.message,
+              'message',
+              'invalid_status',
+            ),
+          ),
+        );
+        expect(admin.moderations, isEmpty);
+      });
+    }
+
+    test('deja pasar el error de la API', () async {
+      admin.failure = const NetworkFailure();
+
+      await expectLater(
+        ModerateReportUseCase(admin)('cuenta-1_r1', 'in_review'),
+        throwsA(isA<NetworkFailure>()),
+      );
+    });
+  });
+
   group('UpdateQuestionUseCase', () {
     test('limpia los espacios y no manda comentarios vacíos', () async {
       final saved = await UpdateQuestionUseCase(admin)(
