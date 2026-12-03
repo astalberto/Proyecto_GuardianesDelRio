@@ -2,6 +2,7 @@
   "id": "A1",
   "zoneId": "sur",
   "order": 1,
+  "priority": "high",
   "name": "Sector Capulí II",
   "rivers": [
     "malacatos"

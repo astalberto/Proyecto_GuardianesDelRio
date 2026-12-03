@@ -2,6 +2,7 @@
   "id": "C4",
   "zoneId": "norte",
   "order": 4,
+  "priority": "high",
   "name": "Sector Comil",
   "rivers": [
     "zamora"

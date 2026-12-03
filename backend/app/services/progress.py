@@ -107,6 +107,12 @@ class ProgressService:
             raise ApiError(422, "invalid_event", problem)
         if event_type == "game_completed" and not self._store.activity_exists(ref_id):
             raise ApiError(422, "unknown_activity", f"La actividad {ref_id} no existe")
+        if event_type == "content_viewed":
+            expected = self.rules().content_rewards.get(ref_id)
+            if expected is None or payload.get("contentType") != expected:
+                raise ApiError(
+                    422, "unknown_content", f"{ref_id} no es contenido que dé Gotas XP o su contentType no coincide"
+                )
         return self._process(
             uid=uid,
             event_id=event_id,

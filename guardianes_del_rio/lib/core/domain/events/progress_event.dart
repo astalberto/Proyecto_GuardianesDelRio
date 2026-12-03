@@ -8,6 +8,8 @@ enum ProgressEventType {
   questionAnswered('question_answered', isDaily: true),
   quizCompleted('quiz_completed', isDaily: true),
   gameCompleted('game_completed', isDaily: true),
+  dailyLogin('daily_login', isDaily: true),
+  contentViewed('content_viewed', isDaily: false),
   missionCompleted('mission_completed', isDaily: false, clientEmittable: false),
   reportApproved('report_approved', isDaily: false, clientEmittable: false);
 
@@ -27,6 +29,17 @@ enum ProgressEventType {
     (type) => type.wireName == wireName,
     orElse: () => throw ArgumentError.value(wireName, 'wireName'),
   );
+}
+
+/// Clase de contenido de `content_viewed` (`payload.contentType`, ADR-0027).
+enum ViewedContentType {
+  riverStory('river_story'),
+  ecoReport('eco_report'),
+  sensorReading('sensor_reading');
+
+  const ViewedContentType(this.wireName);
+
+  final String wireName;
 }
 
 /// Hecho inmutable "el usuario completó X": el idioma entre módulos
@@ -69,6 +82,23 @@ final class ProgressEvent {
         'game_completed se registra por actividad: {gameId}-{activityId}',
       );
     }
+    if (type == ProgressEventType.dailyLogin && refId != dailyLoginRefId) {
+      throw ArgumentError.value(
+        refId,
+        'refId',
+        'daily_login usa el refId "$dailyLoginRefId"',
+      );
+    }
+    if (type == ProgressEventType.contentViewed &&
+        !ViewedContentType.values.any(
+          (kind) => kind.wireName == payload['contentType'],
+        )) {
+      throw ArgumentError.value(
+        payload,
+        'payload',
+        'content_viewed lleva payload.contentType',
+      );
+    }
     return ProgressEvent._(
       id: buildId(uid: uid, type: type, refId: refId, date: clientCreatedAt),
       uid: uid,
@@ -94,6 +124,9 @@ final class ProgressEvent {
     payload: payload,
     clientCreatedAt: clientCreatedAt,
   );
+
+  /// `refId` fijo de `daily_login`: uno por día para toda la app (ADR-0027).
+  static const dailyLoginRefId = 'app';
 
   final String id;
   final String uid;

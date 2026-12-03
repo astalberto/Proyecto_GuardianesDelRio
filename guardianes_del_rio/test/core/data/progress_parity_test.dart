@@ -43,6 +43,7 @@ void main() {
               uid: uid,
               type: ProgressEventType.fromWireName(item['type'] as String),
               refId: item['refId'] as String,
+              payload: (item['payload'] as Map<String, dynamic>?) ?? const {},
               clientCreatedAt: now,
             );
             expect(event.id, item['id'], reason: '$where: ID del evento');
@@ -70,6 +71,7 @@ void main() {
           uid: bad['uid'] as String,
           type: ProgressEventType.fromWireName(bad['type'] as String),
           refId: bad['refId'] as String,
+          payload: (bad['payload'] as Map<String, dynamic>?) ?? const {},
           clientCreatedAt: DateTime.parse(bad['at'] as String),
         );
 

@@ -924,7 +924,7 @@ def test_gamification_rules_are_uploaded_for_the_backend() -> None:
     config = {doc_id: data for collection, doc_id, data in upload_documents() if collection == "config"}
 
     assert set(config) == {"gamification"}
-    assert {"points", "levels", "badges", "missions"} <= set(config["gamification"])
+    assert {"points", "levels", "badges", "missions", "contentRewards"} <= set(config["gamification"])
     assert not any(key.startswith("_") for key in config["gamification"])
 
 
@@ -933,3 +933,35 @@ def test_dry_run_lists_the_config_document() -> None:
 
     assert result.returncode == 0, result.stderr
     assert "config/gamification" in result.stdout
+
+
+def test_marked_content_becomes_the_content_rewards() -> None:
+    # ADR-0027: lo marcado con priority/ecoPriority «high» es lo que da Gotas XP al consultarlo.
+    rivers = [{"id": "malacatos", "priority": "high", "ecoPriority": "high"}, {"id": "jipiro"}]
+    sectors = [{"id": "A1", "priority": "high"}, {"id": "A2"}]
+
+    assert export.content_rewards(rivers, sectors) == {
+        "A1": "river_story",
+        "eco-malacatos": "eco_report",
+        "malacatos": "river_story",
+    }
+
+
+def test_real_content_rewards_reach_the_backend_rules() -> None:
+    rewards = export.build_all()["gamification.json"]["contentRewards"]
+
+    assert len(rewards) == 19
+    assert {rewards["A1"], rewards["malacatos"], rewards["eco-zamora"]} == {"river_story", "eco_report"}
+
+
+@pytest.mark.parametrize(
+    ("rivers", "sectors", "fragment"),
+    [
+        ([{"id": "malacatos", "priority": "alta"}], [], "«priority» solo puede ser"),
+        ([{"id": "malacatos", "ecoPriority": True}], [], "«ecoPriority» solo puede ser"),
+        ([{"id": "A1"}], [{"id": "A1"}], "comparten ID"),
+    ],
+    ids=["prioridad desconocida", "ecoPriority no es texto", "río y sector con el mismo ID"],
+)
+def test_validate_priorities_reports_each_check(rivers: list[dict], sectors: list[dict], fragment: str) -> None:
+    assert_single_error(export.validate_priorities(rivers, sectors), fragment)

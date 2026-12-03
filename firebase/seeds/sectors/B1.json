@@ -2,6 +2,7 @@
   "id": "B1",
   "zoneId": "centro",
   "order": 1,
+  "priority": "high",
   "name": "Sector El León",
   "rivers": [
     "malacatos"

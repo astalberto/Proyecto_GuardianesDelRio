@@ -12,6 +12,15 @@
   3. **Qué contenido da puntos lo marca el contenido, no el código.** Los seeds llevan `priority: high`; el exportador y el validador lo aceptan, y la app solo emite `content_viewed` para lo marcado.
   4. **Siguen las fuentes de hoy:** lecciones, trivias, minijuegos (mientras D11 decide) y misiones.
   5. **Los dos motores coinciden.** `SimulatedProgressRepository` (modo local) calcula igual que el backend, y `firebase/seeds/app/progress_cases.json` suma casos de racha y de primera lectura.
+- **Implementación (2026-12-03, rama `feature/gamification-gotas-informativas`, propuesta hasta aprobar el PR):**
+  - **Valores provisionales:** `daily_login` 5 y `content_viewed` 10, en `firebase/seeds/app/gamification.json`.
+  - **Marcas en el contenido:** `priority: high` en los 3 ríos de `app/rivers.json` y en los 13 sectores; el Eco-Datos de un río se marca con `ecoPriority: high` en ese río y su `refId` es `eco-{riverId}`, porque Eco-Datos no es un documento propio.
+  - **Lista del backend:** `export_app_content.py` deriva de esas marcas `contentRewards` (`{refId: contentType}`) dentro de `config/gamification`, y valida que no haya dos contenidos con el mismo ID. `POST /events` solo acepta un `content_viewed` de esa lista con su `contentType`; si no, responde 422 `unknown_content`. Así el cliente no puede inventar contenidos para sumar Gotas XP.
+  - **En la app:** `RecordDailyVisitUseCase` y `RecordContentViewUseCase` viven en `core/domain/usecases/`, porque los usan varias features (regla 4).
+    - Inicio emite `daily_login` al abrirse. Las fichas de río y sector, y Eco-Datos con el río que está a la vista, emiten `content_viewed` solo para lo marcado.
+    - Cada use case recuerda lo que ya envió en la ejecución, para no repetir peticiones.
+    - Un invitado no envía nada: lo frena `ApiProgressEventRepository`.
+    - Si el envío falla, la pantalla se muestra igual.
 - **Alternativas consideradas:**
   - **Puntos por cada lectura, no solo la primera:** se abusa abriendo y cerrando la misma ficha.
   - **Medir el tiempo de lectura:** más justo, pero más complejo y fácil de falsear desde el cliente.

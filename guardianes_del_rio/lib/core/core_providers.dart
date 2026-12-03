@@ -33,6 +33,7 @@ import 'domain/repositories/progress_event_repository.dart';
 import 'domain/repositories/river_repository.dart';
 import 'domain/repositories/session_repository.dart';
 import 'domain/usecases/account_usecases.dart';
+import 'domain/usecases/informative_progress_usecases.dart';
 import 'domain/usecases/session_usecases.dart';
 import 'widgets/map/river_map.dart';
 import 'widgets/map/schematic_river_map.dart';
@@ -251,6 +252,22 @@ final progressEventRepositoryProvider = Provider<ProgressEventRepository>((
   ref.onDispose(repository.dispose);
   return repository;
 });
+
+/// Gotas XP por actividad informativa (ADR-0027). Los emiten Inicio, las fichas
+/// y Eco-Datos; viven aquí porque son de varias features (regla 4).
+final recordDailyVisitUseCaseProvider = Provider<RecordDailyVisitUseCase>(
+  (ref) => RecordDailyVisitUseCase(
+    ref.watch(progressEventRepositoryProvider),
+    ref.watch(sessionRepositoryProvider),
+  ),
+);
+
+final recordContentViewUseCaseProvider = Provider<RecordContentViewUseCase>(
+  (ref) => RecordContentViewUseCase(
+    ref.watch(progressEventRepositoryProvider),
+    ref.watch(sessionRepositoryProvider),
+  ),
+);
 
 /// Progreso del jugador, para la cabecera y cualquier pantalla.
 final playerProgressProvider = StreamProvider<PlayerProgress>((ref) {

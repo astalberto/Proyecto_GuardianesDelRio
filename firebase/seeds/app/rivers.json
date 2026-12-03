@@ -2,6 +2,8 @@
   {
     "id": "malacatos",
     "order": 1,
+    "priority": "high",
+    "ecoPriority": "high",
     "name": "Río Malacatos",
     "shortName": "Malacatos",
     "summary": "El Malacatos entra a Loja por el sur. Pasa por parques, barrios y el centro de la ciudad. Cerca de la Puerta de la Ciudad se une al río Zamora.",
@@ -13,6 +15,8 @@
   {
     "id": "zamora",
     "order": 2,
+    "priority": "high",
+    "ecoPriority": "high",
     "name": "Río Zamora",
     "shortName": "Zamora",
     "summary": "El Zamora es el río más caudaloso del valle de Loja. Recibe al Malacatos y sigue hacia el norte. En su camino pasa entre barrios, campos y quebradas.",
@@ -24,6 +28,8 @@
   {
     "id": "jipiro",
     "order": 3,
+    "priority": "high",
+    "ecoPriority": "high",
     "name": "Río Jipiro",
     "shortName": "Jipiro",
     "summary": "El Jipiro baja desde el oriente y llega al río Zamora. En su camino cruza el Parque Jipiro, uno de los lugares más conocidos de Loja.",

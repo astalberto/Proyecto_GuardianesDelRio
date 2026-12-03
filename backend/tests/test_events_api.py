@@ -19,6 +19,8 @@ RULES = golden_cases()["rules"]
 NOW = datetime(2026, 11, 18, 15, 0, tzinfo=UTC)  # miércoles 18, 10:00 en Ecuador
 ACCOUNT = CurrentUser(uid="u1", role="user", is_anonymous=False, email_verified=True, provider="password")
 QUIZ = {"id": "u1_leccion-a_quiz_completed_20261118", "type": "quiz_completed", "refId": "leccion-a"}
+LOGIN = {"id": "u1_app_daily_login_20261118", "type": "daily_login", "refId": "app"}
+VIEW = {"id": "u1_A1_content_viewed", "type": "content_viewed", "refId": "A1", "payload": {"contentType": "river_story"}}
 
 
 @pytest.fixture
@@ -111,6 +113,18 @@ def test_sending_the_same_event_again_is_a_duplicate(client: TestClient) -> None
     }
 
 
+@pytest.mark.parametrize(("event", "points"), [(LOGIN, 5), (VIEW, 10)], ids=["daily_login", "content_viewed"])
+def test_informative_activity_counts_once(client: TestClient, store: MemoryProgressStore, event: dict[str, Any], points: int) -> None:
+    # ADR-0027: el segundo ingreso del día y la segunda lectura no suman.
+    first = client.post("/events", json=event)
+    again = client.post("/events", json=event)
+
+    assert (first.status_code, first.json()["status"], first.json()["pointsAwarded"]) == (200, "processed", points)
+    assert (again.status_code, again.json()["status"], again.json()["pointsAwarded"]) == (200, "duplicate", 0)
+    assert store.progress["u1"]["totalPoints"] == points
+    assert store.events[event["id"]]["payload"] == event.get("payload", {})
+
+
 def test_a_game_activity_that_exists_is_processed(client: TestClient) -> None:
     response = client.post(
         "/events", json={"id": "u1_A5-sopa_game_completed_20261118", "type": "game_completed", "refId": "A5-sopa"}
@@ -135,6 +149,11 @@ def test_dates_inside_the_window_are_accepted(client: TestClient, day: str) -> N
         ({**QUIZ, "id": "u1_leccion-a_quiz_completed_20261110"}, "invalid_event"),
         ({**QUIZ, "id": "u1_leccion-a_quiz_completed_20261120"}, "invalid_event"),
         ({"id": "u1_A5-nada_game_completed_20261118", "type": "game_completed", "refId": "A5-nada"}, "unknown_activity"),
+        ({"id": "u1_home_daily_login_20261118", "type": "daily_login", "refId": "home"}, "invalid_event"),
+        ({**VIEW, "id": "u1_A1_content_viewed_20261118"}, "invalid_event"),
+        ({**VIEW, "id": "u1_B1_content_viewed", "refId": "B1"}, "unknown_content"),
+        ({**VIEW, "payload": {"contentType": "eco_report"}}, "unknown_content"),
+        ({**VIEW, "payload": {}}, "unknown_content"),
         ({**QUIZ, "points": 999}, "invalid_request"),
         ({"type": "quiz_completed", "refId": "leccion-a"}, "invalid_request"),
     ],
@@ -145,6 +164,11 @@ def test_dates_inside_the_window_are_accepted(client: TestClient, day: str) -> N
         "8 días atrás",
         "2 días adelante",
         "actividad que no existe",
+        "ingreso diario con otro refId",
+        "contenido con fecha",
+        "contenido sin premio",
+        "contentType que no coincide",
+        "contenido sin contentType",
         "el cliente envía puntos",
         "sin ID",
     ],

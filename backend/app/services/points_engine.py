@@ -70,6 +70,9 @@ class Rules:
     levels: list[Level]
     badges: list[BadgeRule]
     missions: list[MissionRule]
+    #: Contenido que da Gotas XP la primera vez que se consulta: `{refId: contentType}`
+    #: (ADR-0027). Lo deriva `export_app_content.py` de `priority: high`.
+    content_rewards: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def from_json(cls, data: dict[str, Any]) -> Rules:
@@ -108,7 +111,13 @@ class Rules:
             )
             for mission in data["missions"]
         ]
-        return cls(points=dict(data["points"]), levels=levels, badges=badges, missions=missions)
+        return cls(
+            points=dict(data["points"]),
+            levels=levels,
+            badges=badges,
+            missions=missions,
+            content_rewards=dict(data.get("contentRewards") or {}),
+        )
 
 
 @dataclass

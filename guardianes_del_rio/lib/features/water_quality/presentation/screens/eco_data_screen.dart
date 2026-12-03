@@ -64,7 +64,16 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
                     (item) => item.river.id == _selectedRiverId,
                     orElse: () => rivers.first,
                   ),
-                  onSelect: (id) => setState(() => _selectedRiverId = id),
+                  onSelect: (id) {
+                    setState(() => _selectedRiverId = id);
+                    ref
+                        .read(ecoDataViewModelProvider.notifier)
+                        .viewed(
+                          rivers
+                              .firstWhere((item) => item.river.id == id)
+                              .river,
+                        );
+                  },
                 ),
         ),
         const InfoBox(

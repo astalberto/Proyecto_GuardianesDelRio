@@ -8,20 +8,27 @@ import 'package:guardianes_del_rio/core/domain/repositories/river_repository.dar
 import 'package:guardianes_del_rio/core/error/failure.dart';
 
 /// Río de prueba; [order] y [lng] solo importan si el test los compara.
-River testRiver(String id, String name, {int order = 1, double lng = -79.2}) =>
-    River(
-      id: id,
-      order: order,
-      name: name,
-      shortName: name.replaceFirst('Río ', ''),
-      summary: 'Resumen de $name.',
-      funFact: 'Dato de $name.',
-      careTip: 'Cuida $name.',
-      moreInfo: 'Más sobre $name.',
-      course: [
-        [GeoPoint(lat: -4.03, lng: lng), GeoPoint(lat: -3.97, lng: lng)],
-      ],
-    );
+River testRiver(
+  String id,
+  String name, {
+  int order = 1,
+  double lng = -79.2,
+  bool highPriority = false,
+}) => River(
+  id: id,
+  order: order,
+  name: name,
+  shortName: name.replaceFirst('Río ', ''),
+  summary: 'Resumen de $name.',
+  funFact: 'Dato de $name.',
+  careTip: 'Cuida $name.',
+  moreInfo: 'Más sobre $name.',
+  highPriority: highPriority,
+  ecoHighPriority: highPriority,
+  course: [
+    [GeoPoint(lat: -4.03, lng: lng), GeoPoint(lat: -3.97, lng: lng)],
+  ],
+);
 
 /// Sector de prueba: cada test fija solo lo que le importa.
 Sector testSector(
@@ -37,6 +44,7 @@ Sector testSector(
   List<SectorTestimony> testimonies = const [
     SectorTestimony(quote: 'Me gusta el río.'),
   ],
+  bool highPriority = false,
 }) => Sector(
   id: id,
   zone: zone,
@@ -53,6 +61,7 @@ Sector testSector(
   coverage: {for (final service in BasicService.values) service: true},
   species: species,
   testimonies: testimonies,
+  highPriority: highPriority,
 );
 
 /// Catálogo pequeño para pruebas, sin leer assets.

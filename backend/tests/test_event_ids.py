@@ -53,8 +53,11 @@ def test_types_the_app_cannot_send_are_rejected(event_type: str) -> None:
         ("game_completed", "A5", "u1_A5_game_completed_20261118"),
         ("quiz_completed", "a/b", "u1_a/b_quiz_completed_20261118"),
         ("quiz_completed", "leccion-a", "u1_leccion-a_quiz_completed_2026111"),
+        ("daily_login", "inicio", "u1_inicio_daily_login_20261118"),
+        ("daily_login", "app", "u1_app_daily_login"),
+        ("content_viewed", "A1", "u1_A1_content_viewed_20261118"),
     ],
-    ids=["lección con fecha", "juego sin actividad", "refId con barra", "fecha corta"],
+    ids=["lección con fecha", "juego sin actividad", "refId con barra", "fecha corta", "ingreso con otro refId", "ingreso sin fecha", "contenido con fecha"],
 )
 def test_malformed_ids_are_rejected(event_type: str, ref_id: str, event_id: str) -> None:
     assert check_event_id(uid="u1", event_type=event_type, ref_id=ref_id, event_id=event_id, now=NOW) is not None
@@ -70,6 +73,17 @@ def test_a_lesson_is_once_in_a_lifetime() -> None:
     )
 
     assert problem is None
+
+
+def test_the_daily_login_is_once_a_day_and_content_once_in_a_lifetime() -> None:
+    # ADR-0027
+    login = check_event_id(
+        uid="u1", event_type="daily_login", ref_id="app", event_id="u1_app_daily_login_20261118", now=NOW
+    )
+    view = check_event_id(uid="u1", event_type="content_viewed", ref_id="A1", event_id="u1_A1_content_viewed", now=NOW)
+
+    assert (login, view) == (None, None)
+
 
 
 def test_server_event_id_has_no_date() -> None:

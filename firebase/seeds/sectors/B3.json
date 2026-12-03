@@ -2,6 +2,7 @@
   "id": "B3",
   "zoneId": "centro",
   "order": 3,
+  "priority": "high",
   "name": "Sector El Mayorista",
   "rivers": [
     "zamora"
