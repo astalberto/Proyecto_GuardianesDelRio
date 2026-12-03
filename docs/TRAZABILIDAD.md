@@ -441,3 +441,19 @@ Rama `feature/learning-lecciones-sectores`. Como en §8.9, una prueba temporal d
 | Misiones | Las 7 misiones, con las 4 nuevas y su "Empezar →" hacia la lección | ✅ Se corrigió "0 / 1 lecciones" y "0 / 1 trivias": con meta 1, el avance va en singular |
 
 **Sin probar:** en un teléfono y contra `dev`, que falta recargar con las lecciones nuevas.
+
+### 8.11 Cuentas con Google real en un teléfono, contra `dev` (2026-12-03)
+
+Pixel 8 por USB, `main` (con #21). `dev` recién recargado con el seed de `main` (`SCHEMA_VERSION` 3) y con las reglas de `main` desplegadas el mismo día. La API corrió en local con `uvicorn` contra el `dev` real (service account, sin emuladores), alcanzada con `adb reverse tcp:8000 tcp:8000`. App con `--dart-define=API_BASE_URL=http://127.0.0.1:8000`, sin `FIREBASE_EMULATOR_HOST`. Los datos se comprobaron con el Admin SDK.
+
+| Paso | Qué se vio | Resultado |
+|---|---|---|
+| Google en el AVD | Con la SHA-1 de debug de Alberto registrada y `GOOGLE_SERVER_CLIENT_ID` en `.env`, "Continuar con Google" abre el selector de cuentas de Google ("to continue to Guardianes del Río") | ✅ |
+| Google en el teléfono | Entrar con una cuenta de Google real crea el usuario en Auth de `dev`, con el correo verificado y sin claims | ✅ |
+| Perfil sin la API | Con una instalación anterior que no alcanzaba la API, Perfil decía "Tu cuenta" pero el saludo seguía siendo "Inti": sin `POST /me` no existe `users/{uid}`, y la app no avisa nada | ⚠️ Ver la observación |
+| Perfil con la API | `POST /me` 201; `users/{uid}` = `{alias, role, provider, createdAt}`, sin correo ni nombre; Inicio saluda "¡Hola, Martín Pescador 1684!"; `POST /progress/refresh` 200 | ✅ |
+| Alias | `PATCH /me` 200 | ✅ |
+| Retos con cuenta | "¿Cuánto crees?": `POST /events` 200, `progress_events/{uid}_GDR-estimar_game_completed_20261203`, `progress/{uid}` con `totalPoints` 30, `gamesCompleted` 1 y `streakDays` 1 | ✅ |
+| Reportar | `POST /reports/new` 201; `reports/{uid}_{id}` con `category: sewage`, `sectorId: A1` y `status: received` | ✅ |
+
+**Observado:** si la API no responde, una cuenta nueva se queda con el alias de relleno ("Inti") sin ningún aviso. `AccountRepositoryImpl` reintenta `POST /me` cuando otra pantalla vuelve a escuchar la cuenta, y con la API alcanzable se corrigió sola. El selector de Google muestra el ícono de Flutter, porque la app todavía usa el ícono por defecto. **Sin probar:** los correos reales de verificación y de restablecimiento, las plantillas en español de la consola, la SHA-1 de Cody y Josué, la API en Render e iOS.
