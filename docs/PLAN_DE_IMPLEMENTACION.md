@@ -326,6 +326,10 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 
 **Criterio de salida:** una lección descargada se completa sin señal y se sincroniza después (F4.2) · el flujo principal (onboarding → lección → trivia → perfil) se puede usar solo con TalkBack y con el texto al 130 %.
 **Dependencias nuevas:** `firebase_messaging`, `flutter_tts`.
+**Avance (2026-12-03, rama `feature/learning-lecciones-sectores`), contenido de Josué:** 4 lecciones nuevas, de sectores que no tenían una: El Capulí (A2), la Puerta de la Ciudad (B2), el Mayorista (B3) y Sauces Norte (C6). Explora pasa de 3 a 7 lecciones, agrupadas por zona de sur a norte.
+- Cada lección tiene 3 pasos que citan el periódico, una trivia de 3 preguntas (opción múltiple y verdadero o falso) y una misión especial.
+- El exportador rechaza una pregunta repetida en dos lecciones y una misión que pide una lección que no existe.
+- Faltan los otros 7 sectores, las tres dificultades por sector, la revisión docente y recargar `dev` (TODOS).
 
 ### Sprint 9 — Estabilización y publicación (F5.1 · F5.2 · F5.3)
 
