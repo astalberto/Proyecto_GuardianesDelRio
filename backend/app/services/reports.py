@@ -1,4 +1,4 @@
-"""Crear y listar reportes ciudadanos (RF-07, `POST /reports/new` y `GET /reports`).
+"""Crear, listar y moderar reportes ciudadanos (RF-07, `POST /reports/new` y `/admin/reports`).
 
 El `uid`, el estado y la fecha los pone el servidor; del cliente solo llega
 `ReportIn`. Todo reporte nace `received` y solo la moderación lo cambia.
@@ -8,26 +8,20 @@ reenviarlo) y el documento es `reports/{uid}_{id}`, creado una sola vez. Un
 reenvío devuelve el reporte ya guardado; el prefijo del uid impide que un
 usuario choque con el ID de otro.
 
-Listado (`GET /reports/all`): todos los reportes, con cualquier estado, sin nada
-que identifique a quien los hizo.
+Moderación (`PATCH /admin/reports/{id}`, ADR-0030): un admin cambia el estado. Al
+aprobar el reporte de una cuenta se registra `report_approved` por la vía de servidor
+del motor de progreso, una sola vez en la vida del reporte.
 """
 
 from __future__ import annotations
 
-import hashlib
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Protocol
 
 from app.auth.firebase_auth import CurrentUser
 from app.errors import ApiError
-from app.schemas.reports import (
-    PublicReport,
-    Report,
-    ReportCategory,
-    ReportIn,
-    ReportStatus,
-)
+from app.schemas.reports import Report, ReportIn, ReportStatus
 
 #: Cuántos documentos lee como máximo un listado. Firestore cobra por documento
 #: leído y el listado se ordena aquí (sin índice compuesto): es el techo de cuota.
@@ -57,6 +51,22 @@ class ReportStore(Protocol):
         """Borra `reports/{report_id}`. `False` si no existía."""
         ...
 
+    def get(self, report_id: str) -> dict[str, Any] | None:
+        """`reports/{report_id}`, o `None` si no existe."""
+        ...
+
+    def update(self, report_id: str, fields: dict[str, Any]) -> None:
+        """Cambia solo esos campos de un reporte que existe."""
+        ...
+
+
+class ServerEvents(Protocol):
+    """La vía de servidor del motor de progreso (`ProgressService.record_server_event`)."""
+
+    def record_server_event(
+        self, *, uid: str, event_type: str, ref_id: str, now: datetime
+    ) -> Any: ...
+
 
 @dataclass(frozen=True)
 class CreatedReport:
@@ -69,14 +79,17 @@ def report_doc_id(uid: str, client_id: str) -> str:
     return f"{uid}_{client_id}"
 
 
-def public_id(doc_id: str) -> str:
-    """ID estable que no deja ver el `uid` del documento (`{uid}_{id}`)."""
-    return hashlib.sha256(doc_id.encode()).hexdigest()[:20]
+def client_id(report_id: str, uid: str) -> str:
+    """El `id` que generó el teléfono: el ID del documento sin el prefijo `{uid}_`.
+    Es el `refId` de `report_approved` (ADR-0030)."""
+    return report_id.removeprefix(f"{uid}_")
 
 
 class ReportService:
-    def __init__(self, store: ReportStore) -> None:
+    def __init__(self, store: ReportStore, events: ServerEvents | None = None) -> None:
+        """`events` solo hace falta para moderar (aprobar registra `report_approved`)."""
         self._store = store
+        self._events = events
 
     def create(
         self,
@@ -108,28 +121,6 @@ class ReportService:
             return CreatedReport(Report(id=report_id, **existing), created=False)
         return CreatedReport(Report(id=report_id, **data), created=True)
 
-    def list_public(self, *, sector_id: str | None, limit: int) -> list[PublicReport]:
-        """Todos los reportes, con cualquier estado, del más nuevo al más viejo. Un
-        documento con datos que no se entienden se salta: no tumba el listado entero."""
-        found = self._store.list_reports(sector_id=sector_id, max_docs=MAX_SCAN)
-        reports: list[PublicReport] = []
-        for doc_id, data in found:
-            try:
-                reports.append(
-                    PublicReport(
-                        id=public_id(doc_id),
-                        category=ReportCategory(data["category"]),
-                        sectorId=data["sectorId"],
-                        description=data.get("description"),
-                        status=ReportStatus(data["status"]),
-                        createdAt=data["createdAt"],
-                    )
-                )
-            except (KeyError, ValueError):
-                continue
-        reports.sort(key=lambda report: report.createdAt, reverse=True)
-        return reports[:limit]
-
     def list_admin(
         self, *, sector_id: str | None, status: ReportStatus | None, limit: int
     ) -> list[Report]:
@@ -151,6 +142,35 @@ class ReportService:
         """Borra el reporte del todo (decisión del equipo, 2026-11-28)."""
         if not self._store.delete(report_id):
             raise ApiError(404, "report_not_found", "Ese reporte no existe")
+
+    def moderate(
+        self, report_id: str, *, status: ReportStatus, admin_uid: str, now: datetime
+    ) -> Report:
+        """Pone el estado con quién y cuándo. Si ya tenía ese estado no reescribe nada.
+
+        Aprobar el reporte de una cuenta registra `report_approved` después de guardar el
+        estado. Se intenta también si ya estaba aprobado: así un reintento repara un evento
+        que falló (p. ej. `RulesUnavailable`), y el ID determinista impide sumar dos veces.
+        Un invitado no suma progreso (ADR-0026): su reporte aprobado no emite el evento.
+        """
+        data = self._store.get(report_id)
+        if data is None:
+            raise ApiError(404, "report_not_found", "Ese reporte no existe")
+        if data.get("status") != status.value:
+            fields = {"status": status.value, "moderatedBy": admin_uid, "moderatedAt": now}
+            self._store.update(report_id, fields)
+            data = {**data, **fields}
+        report = Report(id=report_id, **data)
+        if status is ReportStatus.APPROVED and not report.anonymous:
+            if self._events is None:
+                raise RuntimeError("ReportService necesita `events` para aprobar")
+            self._events.record_server_event(
+                uid=report.uid,
+                event_type="report_approved",
+                ref_id=client_id(report_id, report.uid),
+                now=now,
+            )
+        return report
 
     @staticmethod
     def _check_photo(

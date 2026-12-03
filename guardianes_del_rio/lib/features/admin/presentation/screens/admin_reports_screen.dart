@@ -16,7 +16,8 @@ import '../../domain/entities/admin_entities.dart';
 import '../viewmodels/admin_viewmodels.dart';
 import '../widgets/admin_widgets.dart';
 
-/// Todos los reportes, con quién los hizo, y la opción de eliminarlos.
+/// Todos los reportes, con quién los hizo, y la opción de moderarlos
+/// (ADR-0030) o eliminarlos.
 class AdminReportsScreen extends StatefulWidget {
   const AdminReportsScreen({super.key});
 
@@ -111,6 +112,32 @@ class _ReportCard extends ConsumerWidget {
   final AdminReport report;
   final String? status;
 
+  Future<void> _moderate(BuildContext context, WidgetRef ref) async {
+    final chosen = await chooseReportStatus(context, report.status);
+    if (chosen == null || !context.mounted) return;
+    final label = reportStatusLabel(chosen);
+    final confirmed = await confirmAdminAction(
+      context,
+      title: '¿Marcar como "$label"?',
+      message:
+          '${reportCategoryLabel(report.category)} en el sector '
+          '${report.sectorId}. ${moderationConsequence(chosen)}',
+      confirmLabel: 'Marcar como "$label"',
+    );
+    if (!confirmed || !context.mounted) return;
+    final failure = await ref
+        .read(adminReportsViewModelProvider(status).notifier)
+        .moderate(report.id, chosen);
+    if (!context.mounted) return;
+    if (failure != null) {
+      showAdminFailure(context, failure, 'No se pudo cambiar el estado.');
+      return;
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Reporte marcado como "$label".')));
+  }
+
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final confirmed = await confirmAdminAction(
       context,
@@ -161,6 +188,11 @@ class _ReportCard extends ConsumerWidget {
           Text(
             'Cuenta: ${report.uid}',
             style: AppText.helper.copyWith(color: AppColors.textMuted),
+          ),
+          const SizedBox(height: AppSpace.md),
+          GdrButton.secondary(
+            label: 'Cambiar estado',
+            onPressed: () => _moderate(context, ref),
           ),
           const SizedBox(height: AppSpace.sm),
           GdrTextLink(

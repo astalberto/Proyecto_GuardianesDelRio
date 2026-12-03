@@ -13,6 +13,13 @@ final class AdminApiDataSource {
   Future<void> deleteReport(String reportId) =>
       _client.delete('/admin/reports/${Uri.encodeComponent(reportId)}');
 
+  /// Cambia el estado (ADR-0030). Devuelve el reporte completo.
+  Future<Map<String, dynamic>> moderateReport(String reportId, String status) =>
+      _client.patch(
+        '/admin/reports/${Uri.encodeComponent(reportId)}',
+        body: {'status': status},
+      );
+
   Future<Map<String, dynamic>> users() =>
       _client.get('/admin/users', query: {'limit': '1000'});
 

@@ -88,6 +88,56 @@ void main() {
     expect(find.text('1 reporte'), findsOneWidget);
   });
 
+  testWidgets('el admin cambia el estado de un reporte tras confirmarlo', (
+    tester,
+  ) async {
+    final admin = FakeAdminRepository();
+    await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.adminReports,
+      session: _signedIn(),
+      accounts: FakeAccountRepository(role: 'admin'),
+      admin: admin,
+    );
+
+    // El segundo reporte (Basura, Recibido).
+    await _tap(tester, find.widgetWithText(GdrButton, 'Cambiar estado').last);
+    expect(find.text('Cambiar estado'), findsWidgets);
+    expect(find.widgetWithText(GdrButton, 'Recibido'), findsNothing);
+
+    await _tap(tester, find.widgetWithText(GdrButton, 'Aprobado'));
+    expect(find.text('¿Marcar como "Aprobado"?'), findsOneWidget);
+
+    await _tap(
+      tester,
+      find.widgetWithText(GdrButton, 'Marcar como "Aprobado"'),
+    );
+
+    expect(admin.moderations, [('cuenta-1_r1', 'approved')]);
+    expect(find.text('Reporte marcado como "Aprobado".'), findsOneWidget);
+    expect(
+      find.text('Recibido'),
+      findsOneWidget,
+    ); // solo queda la pastilla del filtro
+  });
+
+  testWidgets('cancelar la confirmación no cambia el estado', (tester) async {
+    final admin = FakeAdminRepository();
+    await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.adminReports,
+      session: _signedIn(),
+      accounts: FakeAccountRepository(role: 'admin'),
+      admin: admin,
+    );
+
+    await _tap(tester, find.widgetWithText(GdrButton, 'Cambiar estado').last);
+    await _tap(tester, find.widgetWithText(GdrButton, 'No publicado'));
+    await _tap(tester, find.widgetWithText(GdrButton, 'Cancelar'));
+
+    expect(admin.moderations, isEmpty);
+  });
+
   testWidgets('el filtro muestra solo los reportes de ese estado', (
     tester,
   ) async {

@@ -21,6 +21,25 @@ final class DeleteReportUseCase {
   Future<void> call(String reportId) => _admin.deleteReport(reportId);
 }
 
+/// Los estados a los que la moderación puede llevar un reporte. "Recibido"
+/// no está: un reporte moderado no vuelve atrás (la API también lo rechaza).
+const moderationStatuses = ['in_review', 'approved', 'resolved', 'rejected'];
+
+/// Cambia el estado de un reporte. Rechaza antes de enviar un estado que la
+/// API no acepta.
+final class ModerateReportUseCase {
+  const ModerateReportUseCase(this._admin);
+
+  final AdminRepository _admin;
+
+  Future<AdminReport> call(String reportId, String status) async {
+    if (!moderationStatuses.contains(status)) {
+      throw const ValidationFailure('invalid_status');
+    }
+    return _admin.moderateReport(reportId, status);
+  }
+}
+
 final class GetAdminUsersUseCase {
   const GetAdminUsersUseCase(this._admin);
 

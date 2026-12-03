@@ -51,6 +51,14 @@ class FirestoreReportStore:
             )
         return [(doc.id, doc.to_dict() or {}) for doc in query.limit(max_docs).stream()]
 
+    def get(self, report_id: str) -> dict[str, Any] | None:
+        snapshot = self._db.document(f"reports/{report_id}").get()
+        return snapshot.to_dict() if snapshot.exists else None
+
+    def update(self, report_id: str, fields: dict[str, Any]) -> None:
+        # update() falla si el documento no existe: nunca crea un reporte a medias.
+        self._db.document(f"reports/{report_id}").update(fields)
+
     def delete(self, report_id: str) -> bool:
         ref = self._db.document(f"reports/{report_id}")
         if not ref.get().exists:

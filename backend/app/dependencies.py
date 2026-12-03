@@ -27,7 +27,7 @@ def get_progress_service() -> ProgressService:
 
 @lru_cache
 def get_report_service() -> ReportService:
-    return ReportService(FirestoreReportStore(get_firestore()))
+    return ReportService(FirestoreReportStore(get_firestore()), get_progress_service())
 
 
 @lru_cache

@@ -229,6 +229,7 @@ ROUTES = [
     ("DELETE", "/admin/users/cuenta-2", None),
     ("GET", "/admin/reports", None),
     ("DELETE", "/admin/reports/cuenta-2_r1", None),
+    ("PATCH", "/admin/reports/cuenta-2_r1", {"status": "approved"}),
     ("GET", "/admin/quizzes", None),
     ("PATCH", "/admin/quizzes/leccion-a/questions/q1", {"text": "Otra"}),
     ("GET", "/admin/games", None),

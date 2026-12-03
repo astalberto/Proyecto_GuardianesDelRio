@@ -13,6 +13,8 @@
 
 **Privacidad:** la ubicación es el sector elegido, nunca el GPS; no hay foto: la firma de Cloudinary ya existe en el backend (ADR-0023), pero está apagada hasta que existan el consentimiento (D3) y la moderación; las reglas dejan leer a cada uno solo sus reportes; el formulario dice qué no se guarda (nombre, foto, ubicación).
 
-**Siguiente:** la moderación (`PATCH /admin/reports/{id}`, Alberto), la foto con Cloudinary y la capa de reportes aprobados en el mapa, sin `uid` (Sprint 6). Pendientes en [docs/TODOS.md](../../../../docs/TODOS.md).
+**Moderación:** un admin cambia el estado desde `/perfil/admin/reportes` (`PATCH /admin/reports/{id}`, ADR-0030) y "Mis reportes" lo ve en vivo, sin código en esta feature.
+
+**Siguiente:** la foto con Cloudinary y la capa de reportes aprobados en el mapa, sin `uid` (Sprint 6). Pendientes en [docs/TODOS.md](../../../../docs/TODOS.md).
 
 Estado y pruebas: [docs/TRAZABILIDAD.md](../../../../docs/TRAZABILIDAD.md) §3.
