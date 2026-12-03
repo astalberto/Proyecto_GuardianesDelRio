@@ -99,7 +99,7 @@ class _WordSearchViewState extends ConsumerState<WordSearchView> {
         _say('¡Encontraste ${move.word}!', FeedbackTone.good);
       case WordSearchResult.alreadyFound:
         _say(
-          '${move.word} ya la encontraste. ¡Busca otra!',
+          '${move.word} ya la encontraste. Busca otra.',
           FeedbackTone.neutral,
         );
       case WordSearchResult.notAWord:

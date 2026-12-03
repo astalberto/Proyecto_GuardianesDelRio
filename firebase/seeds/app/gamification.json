@@ -39,7 +39,7 @@
     {
       "id": "lector-del-rio",
       "name": "Lector del río",
-      "description": "Termina las 3 lecciones de Explora.",
+      "description": "Termina 3 lecciones de Explora.",
       "icon": "book",
       "rule": { "eventType": "lesson_completed", "count": 3 }
     },
@@ -82,6 +82,38 @@
       "description": "Completa la trivia del río Zamora.",
       "goal": { "eventType": "quiz_completed", "count": 1, "refId": "leccion-zamora-1" },
       "rewardPoints": 75
+    },
+    {
+      "id": "mision-conoce-capuli",
+      "kind": "special",
+      "title": "Conoce las laderas del Capulí",
+      "description": "Completa la lección de El Capulí.",
+      "goal": { "eventType": "lesson_completed", "count": 1, "refId": "leccion-capuli-1" },
+      "rewardPoints": 100
+    },
+    {
+      "id": "mision-puerta-ciudad",
+      "kind": "special",
+      "title": "Conoce la Puerta de la Ciudad",
+      "description": "Completa la lección de la crecida de 2025.",
+      "goal": { "eventType": "lesson_completed", "count": 1, "refId": "leccion-puerta-ciudad-1" },
+      "rewardPoints": 100
+    },
+    {
+      "id": "mision-mayorista",
+      "kind": "special",
+      "title": "Conoce el Mayorista",
+      "description": "Completa la lección del Mayorista.",
+      "goal": { "eventType": "lesson_completed", "count": 1, "refId": "leccion-mayorista-1" },
+      "rewardPoints": 100
+    },
+    {
+      "id": "mision-sauces-norte",
+      "kind": "special",
+      "title": "Sigue el agua de Sauces Norte",
+      "description": "Completa la lección de Sauces Norte.",
+      "goal": { "eventType": "lesson_completed", "count": 1, "refId": "leccion-sauces-1" },
+      "rewardPoints": 100
     }
   ],
   "sampleRanking": [

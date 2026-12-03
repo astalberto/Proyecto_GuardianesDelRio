@@ -557,6 +557,7 @@ def lesson_errors(
     *raw_lessons: dict[str, Any],
     trivia: dict[str, str] | None = None,
     rivers: dict[str, str] | None = None,
+    missions: dict[str, tuple[str, str]] | None = None,
 ) -> list[str]:
     return export.validate_lessons(
         [export.build_lesson(raw, LIBRARY) for raw in raw_lessons],
@@ -564,7 +565,19 @@ def lesson_errors(
         river_ids={"malacatos"},
         trivia_lessons=trivia or {},
         river_lessons=rivers or {},
+        mission_lessons=missions or {},
     )
+
+
+def lesson_b(**fields: Any) -> dict[str, Any]:
+    """Otra lección válida, con su propia pregunta."""
+    base = {
+        "id": "leccion-b",
+        "order": 2,
+        "steps": [TEXT_STEP, {"type": "question_block", "questionIds": ["q-2"]}],
+        "questions": [question(id="q-2")],
+    }
+    return raw_lesson(**{**base, **fields})
 
 
 def test_minimal_lesson_is_valid() -> None:
@@ -671,10 +684,31 @@ def test_validate_lessons_reports_each_check(lesson: dict[str, Any], fragment: s
 
 
 def test_two_lessons_cannot_share_their_id_or_order() -> None:
+    assert lesson_errors(raw_lesson(), lesson_b()) == []
     assert_single_error(lesson_errors(raw_lesson(), raw_lesson(order=2)), "leccion-a: ID de lección repetido")
     assert_single_error(
-        lesson_errors(raw_lesson(), raw_lesson(id="leccion-b")),
+        lesson_errors(raw_lesson(), lesson_b(order=1)),
         "leccion-b: otra lección ya tiene el orden 1",
+    )
+
+
+def test_a_question_belongs_to_a_single_lesson() -> None:
+    # El ID de la pregunta es el refId de question_answered: repetido, la segunda no suma.
+    assert_single_error(
+        lesson_errors(raw_lesson(), lesson_b(steps=[TEXT_STEP, QUESTIONS_STEP], questions=[question()])),
+        "leccion-b: la pregunta q-1 ya está en la lección leccion-a",
+    )
+
+
+def test_missions_point_to_lessons_that_exist() -> None:
+    assert lesson_errors(raw_lesson(), missions={"mision-a": ("quiz_completed", "leccion-a")}) == []
+    assert_single_error(
+        lesson_errors(raw_lesson(), missions={"mision-z": ("lesson_completed", "leccion-z")}),
+        "app/gamification.json: la misión mision-z pide la lección leccion-z, que no existe",
+    )
+    assert_single_error(
+        lesson_errors(raw_lesson(steps=[TEXT_STEP], questions=[]), missions={"mision-a": ("quiz_completed", "leccion-a")}),
+        "la misión mision-a pide la trivia de leccion-a, que no tiene preguntas",
     )
 
 
@@ -845,8 +879,8 @@ def test_upload_is_valid_and_complete() -> None:
         "content": 2,
         "sectors": 13,
         "games": 4,
-        "lessons": 3,
-        "lessons/*/questions": 9,
+        "lessons": 7,
+        "lessons/*/questions": 21,
         "config": 1,
     }
 

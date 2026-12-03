@@ -68,7 +68,7 @@ class _TriviaBodyState extends ConsumerState<_TriviaBody> {
 
   void _next() {
     _viewModel.next();
-    // La pregunta nueva queda arriba: el niño no se queda mirando el botón.
+    // La pregunta nueva queda arriba: nadie se queda mirando el botón.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = _questionKey.currentContext;
       if (target == null || !mounted) return;

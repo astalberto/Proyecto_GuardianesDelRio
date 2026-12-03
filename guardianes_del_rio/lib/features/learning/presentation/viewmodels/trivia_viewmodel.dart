@@ -165,8 +165,8 @@ class TriviaViewModel extends AsyncNotifier<TriviaState> {
   }
 
   /// Envía la trivia y guarda el resultado en [lastQuizOutcomeProvider].
-  /// Devuelve `false` si no se pudo enviar: el niño puede reintentar sin
-  /// perder sus respuestas.
+  /// Devuelve `false` si no se pudo enviar: la persona puede reintentar
+  /// sin perder sus respuestas.
   Future<bool> finish() async {
     final current = state.value;
     if (current == null || !current.isComplete || current.finishing) {

@@ -1,0 +1,64 @@
+{
+  "id": "leccion-capuli-1",
+  "title": "El Capulí y sus laderas",
+  "riverId": "malacatos",
+  "sectorId": "A2",
+  "difficulty": "easy",
+  "order": 4,
+  "steps": [
+    {
+      "type": "text",
+      "text": "El sur de Loja tiene laderas muy inclinadas que bajan hasta el río Malacatos. Ese relieve da buenas vistas, pero complica construir con seguridad. Con la lluvia, el agua corre por la superficie y provoca pequeños deslizamientos en las riberas.",
+      "source": { "sectorId": "A2", "sectionId": "estructura-del-suelo", "paragraphs": [0, 1] }
+    },
+    {
+      "type": "text",
+      "text": "Cuando se talan los árboles, el suelo se debilita y se erosiona más. La lluvia arrastra entonces tierra y basura hasta el río. Eso empeora los deslizamientos y la contaminación del río.",
+      "source": { "sectorId": "A2", "sectionId": "descuido-de-la-flora" }
+    },
+    {
+      "type": "text",
+      "text": "Hay que construir respetando el terreno, sin rellenar ni cortar laderas sin control técnico. Cuidar los árboles y plantas de la ladera también ayuda. Si ves una ladera que se desliza, repórtala desde un lugar seguro.",
+      "source": { "sectorId": "A2", "sectionId": "estructura-del-suelo", "paragraphs": [2] }
+    },
+    { "type": "question_block", "questionIds": ["q-capuli-lluvia", "q-capuli-arboles", "q-capuli-sendero"] }
+  ],
+  "questions": [
+    {
+      "id": "q-capuli-lluvia",
+      "type": "multiple_choice",
+      "text": "Según el periódico, ¿qué provoca la lluvia en las riberas del sur de Loja?",
+      "options": ["Pequeños deslizamientos", "Que el suelo se vuelva más firme", "Nada, porque el relieve es plano"],
+      "correctIndex": 0,
+      "feedbackCorrect": "El agua que corre por la superficie acelera la erosión y provoca deslizamientos menores en las riberas.",
+      "feedbackWrong": "Provoca pequeños deslizamientos: el agua que corre por la superficie acelera la erosión de las riberas.",
+      "difficulty": "easy",
+      "tags": ["malacatos", "A2"],
+      "source": { "sectorId": "A2", "sectionId": "estructura-del-suelo", "paragraphs": [1] }
+    },
+    {
+      "id": "q-capuli-arboles",
+      "type": "true_false",
+      "text": "Talar los árboles de una ladera ayuda a que el suelo resista mejor la lluvia.",
+      "options": ["Verdadero", "Falso"],
+      "correctIndex": 1,
+      "feedbackCorrect": "Sin árboles, el suelo se debilita y se erosiona más, y la lluvia arrastra tierra y basura al río.",
+      "feedbackWrong": "Es falso: sin árboles, el suelo se debilita, se erosiona más y los deslizamientos empeoran.",
+      "difficulty": "easy",
+      "tags": ["malacatos", "A2"],
+      "source": { "sectorId": "A2", "sectionId": "descuido-de-la-flora" }
+    },
+    {
+      "id": "q-capuli-sendero",
+      "type": "multiple_choice",
+      "text": "¿Qué causó desbordamientos y destruyó parte del sendero junto al río en El Capulí?",
+      "options": ["Los residuos y escombros que obstruyen el cauce", "Una sequía muy larga", "El paso de ganado por la orilla"],
+      "correctIndex": 0,
+      "feedbackCorrect": "Además, la extracción de piedra y arena del río erosiona sus orillas.",
+      "feedbackWrong": "Fueron los residuos y escombros que obstruyen el cauce: provocaron desbordamientos y destruyeron parte del sendero.",
+      "difficulty": "medium",
+      "tags": ["malacatos", "A2"],
+      "source": { "sectorId": "A2", "sectionId": "topografia" }
+    }
+  ]
+}

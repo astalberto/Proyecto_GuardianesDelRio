@@ -130,8 +130,8 @@ class LessonViewModel extends AsyncNotifier<LessonState> {
     state = AsyncData(current._copy(step: current.step - 1));
   }
 
-  /// Termina la lección. Devuelve `false` si no se pudo guardar: el niño
-  /// puede reintentar sin perder nada.
+  /// Termina la lección. Devuelve `false` si no se pudo guardar: la
+  /// persona puede reintentar sin perder nada.
   Future<bool> complete() async {
     final current = state.value;
     if (current == null ||

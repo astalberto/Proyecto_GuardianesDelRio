@@ -84,7 +84,7 @@ class _CrosswordViewState extends ConsumerState<CrosswordView> {
     setState(() {
       switch (result) {
         case CrosswordAnswerResult.correct:
-          _feedback = '¡Muy bien! ${entry.answer} va en el ${entry.number}.';
+          _feedback = '¡Correcto! ${entry.answer} va en el ${entry.number}.';
           _tone = FeedbackTone.good;
           _answer.clear();
           _selected = _firstUnsolved(

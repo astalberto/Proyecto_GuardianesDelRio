@@ -1,0 +1,64 @@
+{
+  "id": "leccion-mayorista-1",
+  "title": "El Mayorista: comercio a orillas del Zamora",
+  "riverId": "zamora",
+  "sectorId": "B3",
+  "difficulty": "medium",
+  "order": 6,
+  "steps": [
+    {
+      "type": "text",
+      "text": "El Mayorista es uno de los barrios más activos de Loja desde los años 60. Antes había una plaza de ganado y cultivos a orillas del río Zamora.",
+      "source": { "sectorId": "B3", "sectionId": "memorias-y-abandono", "paragraphs": [0, 1] }
+    },
+    {
+      "type": "text",
+      "text": "Desde los años 60, el río Zamora se canalizó en parte. Junto a él se construyó la avenida Orillas del Zamora, y se perdieron muchas áreas agrícolas. Cada invierno, las crecidas cubren de lodo calles, comercios y viviendas.",
+      "source": { "sectorId": "B3", "sectionId": "memorias-y-abandono", "paragraphs": [2, 3] }
+    },
+    {
+      "type": "text",
+      "text": "Hoy el río recibe aguas servidas y desechos del comercio. Faltan áreas verdes que le den espacio para crecer. Tú puedes ayudar: en el mercado, bota cada desecho en su lugar.",
+      "source": { "sectorId": "B3", "sectionId": "conflictos-del-habitar" }
+    },
+    { "type": "question_block", "questionIds": ["q-mayorista-agricola", "q-mayorista-contaminacion", "q-mayorista-comercio"] }
+  ],
+  "questions": [
+    {
+      "id": "q-mayorista-agricola",
+      "type": "multiple_choice",
+      "text": "¿Qué se perdió con la canalización del río Zamora desde los años 60?",
+      "options": ["Amplias áreas agrícolas", "El mercado Gran Colombia", "El agua potable del barrio"],
+      "correctIndex": 0,
+      "feedbackCorrect": "El cauce pasó a ser un eje de expansión de la ciudad, la «Loja moderna».",
+      "feedbackWrong": "Se perdieron amplias áreas agrícolas, y el cauce pasó a ser un eje de expansión de la ciudad.",
+      "difficulty": "medium",
+      "tags": ["zamora", "B3"],
+      "source": { "sectorId": "B3", "sectionId": "memorias-y-abandono", "paragraphs": [2] }
+    },
+    {
+      "id": "q-mayorista-contaminacion",
+      "type": "multiple_choice",
+      "text": "¿Qué contamina hoy el río Zamora junto al Mayorista?",
+      "options": ["Aguas servidas y desechos del comercio", "Solo las hojas de los árboles", "Nada: el río está limpio"],
+      "correctIndex": 0,
+      "feedbackCorrect": "Los olores, el ruido y la falta de limpieza y mantenimiento agravan el panorama.",
+      "feedbackWrong": "Lo contaminan las aguas servidas y los desechos del comercio.",
+      "difficulty": "easy",
+      "tags": ["zamora", "B3"],
+      "source": { "sectorId": "B3", "sectionId": "conflictos-del-habitar" }
+    },
+    {
+      "id": "q-mayorista-comercio",
+      "type": "true_false",
+      "text": "El crecimiento del comercio en el Mayorista también trajo problemas para el río.",
+      "options": ["Verdadero", "Falso"],
+      "correctIndex": 0,
+      "feedbackCorrect": "Redujo el verde público y trajo el embaulamiento del río (cubrir su cauce), que con la lluvia se desborda.",
+      "feedbackWrong": "Es verdadero: redujo el verde público y trajo el embaulamiento del río (cubrir su cauce), que con la lluvia se desborda.",
+      "difficulty": "medium",
+      "tags": ["zamora", "B3"],
+      "source": { "sectorId": "B3", "sectionId": "influencia-del-comercio", "paragraphs": [2] }
+    }
+  ]
+}
