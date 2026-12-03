@@ -9,6 +9,7 @@ import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_chip.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../admin_providers.dart';
+import '../../domain/usecases/admin_usecases.dart';
 
 /// Muestra [builder] solo a un admin; a cualquier otra cuenta le explica que
 /// la sección no es para ella. Es solo lo que se ve: la API vuelve a comprobar
@@ -77,6 +78,57 @@ Future<bool> confirmAdminAction(
   return confirmed ?? false;
 }
 
+/// Hoja para elegir el nuevo estado de un reporte: todos los de la
+/// moderación menos el que ya tiene. `null` si se cierra sin elegir.
+Future<String?> chooseReportStatus(BuildContext context, String current) =>
+    showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.xxxl,
+            0,
+            AppSpace.xxxl,
+            AppSpace.xxxl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Cambiar estado', style: AppText.titleCard),
+              const SizedBox(height: AppSpace.xs),
+              Text(
+                'Ahora está en "${reportStatusLabel(current)}". '
+                'Quien lo hizo verá el cambio en "Mis reportes".',
+                style: AppText.bodyLead,
+              ),
+              const SizedBox(height: AppSpace.xxl),
+              for (final status in moderationStatuses)
+                if (status != current) ...[
+                  GdrButton.secondary(
+                    label: reportStatusLabel(status),
+                    onPressed: () => Navigator.of(sheetContext).pop(status),
+                  ),
+                  const SizedBox(height: AppSpace.sm),
+                ],
+            ],
+          ),
+        ),
+      ),
+    );
+
+/// Qué pasa al pasar un reporte a [status], para la confirmación.
+String moderationConsequence(String status) => switch (status) {
+  'in_review' => 'Queda marcado como que lo estás revisando.',
+  'approved' =>
+    'Queda aprobado. Si lo hizo una cuenta, recibe el reconocimiento por '
+        'reportar, una sola vez.',
+  'resolved' => 'Queda como atendido: el problema ya se resolvió.',
+  'rejected' => 'Queda como no publicado: no se mostrará a nadie más.',
+  _ => '',
+};
+
 /// Explica en una barra inferior por qué no se pudo.
 void showAdminFailure(BuildContext context, Failure failure, String what) {
   ScaffoldMessenger.of(context).showSnackBar(
@@ -94,6 +146,8 @@ String adminFailureMessage(Failure failure) => switch (failure) {
     'Necesita de 2 a 6 opciones, ninguna vacía.',
   ValidationFailure(message: 'invalid_correct_index') =>
     'Marca cuál opción es la correcta.',
+  ValidationFailure(message: 'invalid_status') =>
+    'Elige uno de los estados de la lista.',
   NotFoundFailure() => 'Ya no existe: quizá alguien lo borró antes.',
   AuthFailure() => 'Tu cuenta ya no es de administrador.',
   _ => friendlyError(failure).message,

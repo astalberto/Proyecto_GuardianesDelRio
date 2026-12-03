@@ -1,0 +1,225 @@
+"""PATCH /admin/reports/{id}: moderar un reporte y registrar `report_approved` (ADR-0030).
+
+El acceso (401 sin token, 403 sin rol admin) está en `test_admin_management_api.py`.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterator
+from datetime import UTC, datetime
+from typing import Any
+
+import pytest
+from fakes import MemoryProgressStore, golden_cases
+from fastapi.testclient import TestClient
+
+from app.auth.firebase_auth import CurrentUser, current_user
+from app.dependencies import get_now, get_progress_service, get_report_service
+from app.main import app as api
+from app.services.progress import ProgressService
+from app.services.reports import ReportService
+
+RULES = golden_cases()["rules"]
+NOW = datetime(2026, 12, 3, 15, 0, tzinfo=UTC)
+CREATED = datetime(2026, 12, 1, 15, 0, tzinfo=UTC)
+ADMIN = CurrentUser(uid="admin-1", role="admin", is_anonymous=False, email_verified=True)
+AUTHOR = "cuenta-1"
+REPORT_ID = f"{AUTHOR}_telefono_0001"  # el id del teléfono también puede llevar «_»
+EVENT_ID = f"{AUTHOR}_telefono_0001_report_approved"
+
+
+class MemoryReportStore:
+    def __init__(self, reports: dict[str, dict[str, Any]]) -> None:
+        self.reports = reports
+        self.updates: list[tuple[str, dict[str, Any]]] = []
+
+    def get(self, report_id: str) -> dict[str, Any] | None:
+        found = self.reports.get(report_id)
+        return dict(found) if found is not None else None
+
+    def update(self, report_id: str, fields: dict[str, Any]) -> None:
+        self.updates.append((report_id, dict(fields)))
+        self.reports[report_id].update(fields)
+
+
+def report(uid: str = AUTHOR, *, anonymous: bool = False, status: str = "received") -> dict[str, Any]:
+    return {
+        "uid": uid,
+        "anonymous": anonymous,
+        "category": "trash",
+        "sectorId": "A1",
+        "description": "Bolsas en la orilla",
+        "status": status,
+        "createdAt": CREATED,
+    }
+
+
+@pytest.fixture
+def reports() -> MemoryReportStore:
+    return MemoryReportStore(
+        {
+            REPORT_ID: report(),
+            "invitado-1_r-0002": report("invitado-1", anonymous=True),
+        }
+    )
+
+
+@pytest.fixture
+def progress() -> MemoryProgressStore:
+    return MemoryProgressStore(RULES)
+
+
+@pytest.fixture
+def patch(reports: MemoryReportStore, progress: MemoryProgressStore) -> Iterator[Callable[..., Any]]:
+    service = ProgressService(progress)
+    api.dependency_overrides[get_report_service] = lambda: ReportService(reports, service)
+    api.dependency_overrides[get_progress_service] = lambda: service
+    api.dependency_overrides[current_user] = lambda: ADMIN
+    api.dependency_overrides[get_now] = lambda: NOW
+
+    def send(report_id: str, body: Any) -> Any:
+        return TestClient(api).patch(f"/admin/reports/{report_id}", json=body)
+
+    yield send
+    api.dependency_overrides.clear()
+
+
+def error_code(response: Any) -> str:
+    return response.json()["error"]["code"]
+
+
+def approved_events(progress: MemoryProgressStore) -> list[str]:
+    return [event_id for event_id, event in progress.events.items() if event["type"] == "report_approved"]
+
+
+def test_changes_the_status_with_who_and_when(patch: Callable[..., Any], reports: MemoryReportStore) -> None:
+    response = patch(REPORT_ID, {"status": "in_review"})
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert (body["id"], body["status"], body["moderatedBy"]) == (REPORT_ID, "in_review", "admin-1")
+    assert datetime.fromisoformat(body["moderatedAt"]) == NOW
+    assert body["description"] == "Bolsas en la orilla"  # devuelve el reporte completo
+    saved = reports.reports[REPORT_ID]
+    assert (saved["status"], saved["moderatedBy"], saved["moderatedAt"]) == ("in_review", "admin-1", NOW)
+
+
+@pytest.mark.parametrize("status", ["in_review", "resolved", "rejected"])
+def test_other_statuses_emit_no_event(
+    patch: Callable[..., Any], progress: MemoryProgressStore, status: str
+) -> None:
+    assert patch(REPORT_ID, {"status": status}).status_code == 200
+    assert progress.events == {}
+
+
+def test_the_same_status_rewrites_nothing(patch: Callable[..., Any], reports: MemoryReportStore) -> None:
+    reports.reports[REPORT_ID].update(status="rejected", moderatedBy="admin-0", moderatedAt=CREATED)
+
+    response = patch(REPORT_ID, {"status": "rejected"})
+
+    assert response.status_code == 200
+    assert response.json()["moderatedBy"] == "admin-0"
+    assert reports.updates == []
+
+
+def test_an_unknown_report_is_404(patch: Callable[..., Any]) -> None:
+    response = patch(f"{AUTHOR}_no-existe", {"status": "approved"})
+
+    assert (response.status_code, error_code(response)) == (404, "report_not_found")
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"status": "received"},  # un reporte no vuelve a "Recibido"
+        {"status": "publicado"},
+        {},
+        {"status": "approved", "moderatedBy": "otro"},  # quién y cuándo los pone el servidor
+    ],
+    ids=["received", "desconocido", "vacio", "campo-de-mas"],
+)
+def test_rejects_an_invalid_body(
+    patch: Callable[..., Any], reports: MemoryReportStore, body: dict[str, Any]
+) -> None:
+    assert patch(REPORT_ID, body).status_code == 422
+    assert reports.updates == []
+
+
+def test_approving_records_report_approved_for_the_author(
+    patch: Callable[..., Any], progress: MemoryProgressStore
+) -> None:
+    response = patch(REPORT_ID, {"status": "approved"})
+
+    assert response.status_code == 200
+    assert approved_events(progress) == [EVENT_ID]
+    event = progress.events[EVENT_ID]
+    assert (event["uid"], event["refId"], event["source"]) == (AUTHOR, "telefono_0001", "server")
+    assert AUTHOR in progress.progress  # el progreso que se recalcula es el del autor
+    assert "admin-1" not in progress.progress
+
+
+def test_approving_twice_counts_once(patch: Callable[..., Any], progress: MemoryProgressStore) -> None:
+    patch(REPORT_ID, {"status": "approved"})
+    again = patch(REPORT_ID, {"status": "approved"})
+
+    assert again.status_code == 200
+    assert approved_events(progress) == [EVENT_ID]
+
+
+def test_approve_reject_approve_counts_once(patch: Callable[..., Any], progress: MemoryProgressStore) -> None:
+    for status in ("approved", "rejected", "approved"):
+        assert patch(REPORT_ID, {"status": status}).status_code == 200
+
+    assert approved_events(progress) == [EVENT_ID]
+
+
+def test_approving_does_not_advance_the_authors_streak(
+    patch: Callable[..., Any], progress: MemoryProgressStore
+) -> None:
+    patch(REPORT_ID, {"status": "approved"})
+
+    assert progress.progress[AUTHOR]["streakDays"] == 0
+
+
+def test_a_guest_report_is_approved_without_an_event(
+    patch: Callable[..., Any], progress: MemoryProgressStore
+) -> None:
+    response = patch("invitado-1_r-0002", {"status": "approved"})
+
+    assert (response.status_code, response.json()["status"]) == (200, "approved")
+    assert progress.events == {}
+
+
+def test_without_rules_it_is_503_and_a_retry_repairs_the_event(
+    patch: Callable[..., Any], reports: MemoryReportStore, progress: MemoryProgressStore
+) -> None:
+    progress.rules = None
+
+    failed = patch(REPORT_ID, {"status": "approved"})
+
+    assert (failed.status_code, error_code(failed)) == (503, "rules_unavailable")
+    assert reports.reports[REPORT_ID]["status"] == "approved"  # el estado ya quedó guardado
+    assert progress.events == {}
+
+    progress.rules = RULES
+    retried = patch(REPORT_ID, {"status": "approved"})
+
+    assert retried.status_code == 200
+    assert approved_events(progress) == [EVENT_ID]
+    assert len(reports.updates) == 1  # el reintento no reescribe el estado
+
+
+def test_the_app_still_cannot_send_report_approved(progress: MemoryProgressStore) -> None:
+    author = CurrentUser(uid=AUTHOR, role="user", is_anonymous=False, email_verified=True)
+    api.dependency_overrides[get_progress_service] = lambda: ProgressService(progress)
+    api.dependency_overrides[current_user] = lambda: author
+    api.dependency_overrides[get_now] = lambda: NOW
+    try:
+        response = TestClient(api).post(
+            "/events", json={"id": EVENT_ID, "type": "report_approved", "refId": "telefono_0001"}
+        )
+    finally:
+        api.dependency_overrides.clear()
+
+    assert response.status_code == 422
+    assert progress.events == {}

@@ -262,7 +262,7 @@ La app usa el contenido empaquetado si algún documento no trae el `schemaVersio
 
 | Documento | Campos |
 |---|---|
-| `progress_events/{id}` | `uid`, `type`, `refId`, `payload`, `clientCreatedAt`, `day` (yyyymmdd, hora de Ecuador), `points`, `processedAt`. Create-only: el ID determinista es la idempotencia. También guarda los `mission_completed` derivados. |
+| `progress_events/{id}` | `uid`, `type`, `refId`, `payload`, `clientCreatedAt`, `day` (yyyymmdd, hora de Ecuador), `points`, `processedAt` y `source: "server"` en los que registra el backend (`report_approved`, ADR-0030). Create-only: el ID determinista es la idempotencia. También guarda los `mission_completed` derivados. |
 | `progress/{uid}` | `state`: `totalPoints`, `counts` (eventos por tipo), `refs` (`refId` distintos por tipo), `streak` (`lastDay`, `run`) y `missions` (por regla: `window` y `count`). Además, el resumen con la forma de `PlayerProgress`: `totalPoints`, `level` (`number`, `name`, `minPoints`, `nextMinPoints`), `streakDays`, `lessonsCompleted`, `quizzesCompleted`, `gamesCompleted`, `missionsCompleted`, `badges[]`, `missions[]` y `computedAt`. Solo lo escribe el backend; lo lee el propio usuario. |
 
 ### Tótems (ADR-0009, D1 sin aprobar)

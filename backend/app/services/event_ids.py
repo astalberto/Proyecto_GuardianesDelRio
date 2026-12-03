@@ -25,6 +25,10 @@ CLIENT_TYPES = {
 #: `refId` fijo de `daily_login`: uno por día para toda la app (ADR-0027).
 DAILY_LOGIN_REF = "app"
 
+#: Tipos que registra solo el backend (nunca llegan por `POST /events`). Todos son
+#: uno en la vida: `{uid}_{refId}_{type}`, sin fecha (ADR-0030).
+SERVER_TYPES = frozenset({"report_approved"})
+
 #: Un evento puede esperar sin conexión hasta una semana (decisión D7).
 DAYS_BEHIND = 7
 DAYS_AHEAD = 1
@@ -53,6 +57,16 @@ def check_event_id(*, uid: str, event_type: str, ref_id: str, event_id: str, now
     except ValueError:
         return "la fecha del ID no existe"
     return _check_day(event_day, local_day(now))
+
+
+def server_event_id(*, uid: str, event_type: str, ref_id: str) -> str:
+    """ID de un evento que registra el backend. `ValueError` si el tipo no es de servidor
+    o el `refId` no sirve: es un error de programación, no del usuario."""
+    if event_type not in SERVER_TYPES:
+        raise ValueError(f"{event_type!r} no es un evento de servidor")
+    if not uid or not ref_id or "/" in uid or "/" in ref_id:
+        raise ValueError("uid o refId vacío o con «/»")
+    return f"{uid}_{ref_id}_{event_type}"
 
 
 def _check_day(event_day: date, today: date) -> str | None:

@@ -22,6 +22,10 @@ final class AdminRepositoryImpl implements AdminRepository {
       _guard(() => _api.deleteReport(reportId));
 
   @override
+  Future<AdminReport> moderateReport(String reportId, String status) =>
+      _guard(() async => _report(await _api.moderateReport(reportId, status)));
+
+  @override
   Future<List<AdminUser>> users() => _guard(() async {
     final json = await _api.users();
     return [for (final item in _list(json, 'users')) _user(item)];

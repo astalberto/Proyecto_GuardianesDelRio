@@ -17,6 +17,9 @@ from typing import Any
 
 ECUADOR = timezone(timedelta(hours=-5))
 MISSION_COMPLETED = "mission_completed"
+#: Eventos que no avanzan la racha: los registra el backend por algo que hizo otra
+#: persona (ADR-0030). Coincide con `event_ids.SERVER_TYPES`.
+NO_STREAK_TYPES = frozenset({"report_approved"})
 
 
 def day_key(day: date) -> str:
@@ -194,7 +197,9 @@ def _record(state: State, rules: Rules, event: RecordedEvent, today: date) -> No
     refs = state.refs.setdefault(event.type, [])
     if event.ref_id not in refs:
         refs.append(event.ref_id)
-    _advance_streak(state, event.day)
+    # La racha cuenta días en que la persona hizo algo; aprobar su reporte lo hace un admin.
+    if event.type not in NO_STREAK_TYPES:
+        _advance_streak(state, event.day)
     for rule in rules.missions:
         if rule.event_type != event.type or (rule.ref_id is not None and rule.ref_id != event.ref_id):
             continue

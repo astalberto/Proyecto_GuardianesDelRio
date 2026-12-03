@@ -294,6 +294,8 @@ el plan manda.
 
 **Context:** Dueño: Alberto (plan, Sprint 6). API_CONTRACTS §4, SECURITY §9 (nada público sin moderación). El rol sale del custom claim (`CurrentUser.role`); desde ADR-0029 solo existe `admin`, y el guardián `admin_user` de `routers/admin.py` ya sirve. El panel de reportes (`/perfil/admin/reportes`) es donde iría el cambio de estado. El evento `report_approved` usa el ID determinista de §3.2 con el `refId` del reporte. Avisar del cambio por FCM es del Sprint 7.
 
+**Estado (2026-12-03):** hecho en la rama `feature/admin-moderacion-reportes` ([ADR-0030](adr/0030-moderacion-de-reportes-y-retiro-de-reports-all.md)): `PATCH /admin/reports/{id}`, `report_approved` por la vía de servidor (idempotente, sin evento para invitados y sin avanzar la racha) y "Cambiar estado" en el panel. Falta la aprobación de los tres, el valor en Gotas XP (D6) y probarlo en un teléfono.
+
 **Effort:** M
 **Priority:** P1
 **Depends on:** roles por custom claims en `dev`
@@ -320,7 +322,7 @@ el plan manda.
 
 **Effort:** M
 **Priority:** P2
-**Depends on:** Moderación de reportes
+**Depends on:** Moderación de reportes (ya hecha, ADR-0030)
 
 ### Desplegar la regla de `reports` en `dev`
 
@@ -352,7 +354,7 @@ el plan manda.
 
 **What:** Que `test_concurrent_events_of_one_user_add_up` (`backend/tests/test_emulator.py`) pase siempre, o explicar por qué no puede.
 
-**Why:** El 2026-11-22 falló una de dos veces, también corrido solo y sin los cambios de reportes: `ValueError: Failed to commit transaction in 5 attempts`. Volvió a fallar una de dos veces el 2026-11-24, en la rama de cuentas. Una prueba que falla al azar deja de creerse, y esta es la que cuida que dos eventos simultáneos no se pisen.
+**Why:** El 2026-11-22 falló una de dos veces, también corrido solo y sin los cambios de reportes: `ValueError: Failed to commit transaction in 5 attempts`. Volvió a fallar una de dos veces el 2026-11-24, en la rama de cuentas. El 2026-12-03 falló **siempre** (4 de 4), también con una copia del `backend/` de `main`: ya no es solo intermitente en esta máquina. Una prueba que falla al azar deja de creerse, y esta es la que cuida que dos eventos simultáneos no se pisen.
 
 **Context:** Varios eventos del mismo usuario en paralelo compiten por `progress/{uid}` en una transacción. El cliente de Python reintenta 5 veces por defecto; con muchos hilos contra el emulador, puede no alcanzar. Opciones: subir `max_attempts` en `FirestoreProgressStore.submit`, o bajar la concurrencia de la prueba a lo que la app hace de verdad (la cola envía de a uno).
 
@@ -395,6 +397,8 @@ el plan manda.
 **Why:** Hoy cualquier sesión, también un invitado, lee todos los reportes, incluidos los sin moderar con su descripción en texto libre. Choca con "nada público sin moderación" (regla 7; TRAZABILIDAD, desviación 49). No expone el `uid`.
 
 **Context:** La pidió el equipo antes del panel. Si la capa del mapa la necesita, que liste solo `approved` y `resolved` (lo que hacía su primera versión) en vez de abrir todo.
+
+**Estado (2026-12-03):** retirada en la rama `feature/admin-moderacion-reportes` ([ADR-0030](adr/0030-moderacion-de-reportes-y-retiro-de-reports-all.md)): ninguna pantalla la usaba y `GET /admin/reports` cubre al admin. Pendiente de la aprobación del equipo.
 
 **Effort:** S
 **Priority:** P1

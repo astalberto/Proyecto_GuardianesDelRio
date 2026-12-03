@@ -1,4 +1,4 @@
-"""Contra los emuladores: crear y listar reportes con Firestore y tokens reales (ADR-0025).
+"""Contra los emuladores: crear y moderar reportes con Firestore y tokens reales (ADR-0025, ADR-0030).
 
 Se salta sin el emulador. Desde `firebase/` (en Windows, con barras invertidas):
 
@@ -16,6 +16,7 @@ import firebase_admin
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from google.api_core.exceptions import NotFound
 from google.auth.credentials import AnonymousCredentials
 from google.cloud import firestore
 
@@ -207,32 +208,23 @@ def test_a_guest_or_an_unverified_account_saves_nothing(
     assert _saved(db, unverified_uid) == []
 
 
-@needs_auth
-def test_the_public_list_reads_real_firestore(
-    db: firestore.Client, emulator_admin: None
-) -> None:
-    # La consulta de verdad (`==` sobre sectorId, sin índice compuesto) y que un
-    # invitado ve todos los reportes, con cualquier estado, pero nunca el uid.
+
+def test_the_store_moderates_a_real_report(db: firestore.Client) -> None:
+    # `get` y `update` de verdad: cambia solo esos campos y no crea un reporte que no existe.
+    store = FirestoreReportStore(db)
     owner = f"e2e-{uuid.uuid4().hex[:12]}"
-    sector = f"S{uuid.uuid4().hex[:6]}"  # un sector solo de esta prueba
-    base = {"uid": owner, "anonymous": False, "category": "flood", "sectorId": sector}
-    db.document(f"reports/{owner}_r1").set(
-        {**base, "status": "approved", "createdAt": NOW}
-    )
-    db.document(f"reports/{owner}_r2").set(
-        {**base, "status": "received", "createdAt": NOW}
-    )
-    db.document(f"reports/{owner}_r3").set(
-        {**base, "status": "resolved", "createdAt": datetime(2026, 11, 23, tzinfo=UTC)}
-    )
-    _, guest_token = _token()
+    report_id = f"{owner}_r1"
+    data = {"uid": owner, "anonymous": False, "category": "trash", "sectorId": "A1",
+            "status": "received", "createdAt": NOW, "description": "Bolsas"}
+    db.document(f"reports/{report_id}").set(data)
 
-    response = _call(
-        db, "GET", "/reports/all", guest_token, params={"sectorId": sector}
-    )
+    store.update(report_id, {"status": "in_review", "moderatedBy": "admin-1", "moderatedAt": NOW})
 
-    assert response.status_code == 200, response.text
-    reports = response.json()["reports"]
-    assert sorted(r["status"] for r in reports) == ["approved", "received", "resolved"]
-    assert reports[0]["status"] == "resolved"  # el más nuevo primero
-    assert owner not in response.text
+    saved = store.get(report_id)
+    assert saved is not None
+    assert (saved["status"], saved["moderatedBy"], saved["moderatedAt"]) == ("in_review", "admin-1", NOW)
+    assert saved["description"] == "Bolsas"
+    assert store.get(f"{owner}_no-existe") is None
+    with pytest.raises(NotFound):
+        store.update(f"{owner}_no-existe", {"status": "approved"})
+    assert store.get(f"{owner}_no-existe") is None

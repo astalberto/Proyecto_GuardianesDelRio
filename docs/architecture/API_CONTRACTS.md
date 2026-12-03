@@ -156,7 +156,7 @@ abstract interface class NotificationRepository {
 | IngresoDiario *(propuesta, ADR-0027; implementada)* | `daily_login` | home (A) | `{uid}_app_daily_login_{yyyymmdd}` |
 | ContenidoConsultado *(propuesta, ADR-0027; implementada)* | `content_viewed` | rivers, water_quality (C); Eco-Datos con `refId` `eco-{riverId}` | `{uid}_{contentId}_content_viewed` |
 | MisionCompletada | `mission_completed` | backend (derivado) | `{uid}_{missionId}_mission_completed` |
-| ReporteAprobado | `report_approved` | backend (moderación) | `{uid}_{reportId}_report_approved` |
+| ReporteAprobado | `report_approved` | backend (moderación, ADR-0030) | `{uid}_{reportId}_report_approved`, con `reportId` = el `id` que generó el teléfono (sin el prefijo `{uid}_` del documento). No avanza la racha. `POST /events` lo rechaza: solo lo registra `PATCH /admin/reports/{id}` |
 | TótemEscaneado *(propuesta, ADR-0009; D1 sin aprobar)* | `totem_scanned` | escáner | `{uid}_{totemId}_totem_scanned` |
 | PuntosOtorgados | — | **solo backend** | resultado, no evento de entrada: campo `pointsAwarded` en el evento procesado + update de `user_points` |
 | InsigniaDesbloqueada | — | **solo backend** | documento en `user_badges` con `eventId` causa |
@@ -224,7 +224,7 @@ Base: `{API_BASE_URL}` (por flavor). Auth: header `Authorization: Bearer <Fireba
 | `POST /notify/register` | usuario | Registra token FCM del dispositivo |
 | `POST /notify/daily-reminders` | **secret del cron** (header `X-Cron-Key`) | Dispara recordatorios (GitHub Actions schedule) |
 | `POST /admin/water-quality/refresh` | admin o cron | Refresca caché desde la API externa |
-| `GET /reports/all` *(propuesta)* | cualquier sesión, también un invitado | Todos los reportes, con cualquier estado, del más nuevo al más viejo: `{reports: [{id, category, sectorId, description?, status, createdAt}]}`. Sin `uid`, sin el ID del documento (`id` es opaco) y sin foto. Filtros `sectorId` y `limit` (1–100). Lee como máximo 500. Ver ADR-0029: conviene cerrarla |
+| ~~`GET /reports/all`~~ | — | **Retirada** (ADR-0030): mostraba reportes sin moderar a cualquier sesión (regla 7) y nadie la usaba. El admin usa `GET /admin/reports`; la capa del mapa tendrá su propio diseño |
 | `GET /admin/reports` *(propuesta, ADR-0029)* | admin | `{reports: [Report]}` con todos los campos, también el `uid`. Filtros `sectorId`, `status` y `limit` (1–500) |
 | `DELETE /admin/reports/{reportId}` *(propuesta, ADR-0029)* | admin | Borra el reporte del todo: 204, o 404 `report_not_found` |
 | `GET /admin/users` *(propuesta, ADR-0029)* | admin | `{users: [{uid, alias, role, provider, createdAt?}]}`, de la más nueva a la más vieja. Sin correo. Los invitados no tienen perfil y no aparecen. `limit` 1–1000 |
@@ -233,7 +233,7 @@ Base: `{API_BASE_URL}` (por flavor). Auth: header `Authorization: Bearer <Fireba
 | `PATCH /admin/quizzes/{lessonId}/questions/{questionId}` *(propuesta, ADR-0029)* | admin | Cambia solo los campos enviados: `text` (1–300), `options` (2–6, sin vacías), `correctIndex`, `feedbackCorrect`, `feedbackWrong`. Un campo de más o un cuerpo vacío es 422; 422 `invalid_correct_index` si la correcta no apunta a una opción; 404 `question_not_found` |
 | `GET /admin/games` *(propuesta, ADR-0029)* | admin | `{activities: [{gameId, activityId, type, title, enabled}]}`. Sin el campo `enabled`, la actividad está habilitada |
 | `PATCH /admin/games/activities/{activityId}` *(propuesta, ADR-0029)* | admin | `{enabled: bool}`: habilita o deshabilita la actividad; 404 `activity_not_found` |
-| `PATCH /admin/reports/{id}` | `admin` *(desde ADR-0029; antes `moderator`)* | Moderación: cambia estado; si `approved` → evento `report_approved`. Sin hacer |
+| `PATCH /admin/reports/{reportId}` *(propuesta, ADR-0030)* | admin | `{status}` ∈ `in_review`, `approved`, `resolved`, `rejected` (`received` o un campo de más: 422). Guarda `moderatedBy` y `moderatedAt` y devuelve el `Report` completo; si ya tenía ese estado, 200 sin reescribir. 404 `report_not_found`. Aprobar el reporte de una cuenta (no de un invitado) registra `report_approved` por la vía de servidor, una vez en la vida del reporte; sin `config/gamification`, 503 `rules_unavailable` con el estado ya guardado, y reintentar repara el evento |
 | `POST /admin/users/{uid}/role` | admin (el claim del token; si no, 403 `forbidden`) | `{role}` ∈ `user`, `admin` (ADR-0029; ADR-0026 tenía también `moderator`): pone el custom claim, conservando los demás, y lo copia en `users/{uid}.role` si el perfil existe. 404 `user_not_found` si la cuenta no existe. Llega a la app al renovar el token |
 | `POST /me` *(propuesta, ADR-0026)* | usuario con cuenta | Crea `users/{uid}` si no existe, con un alias que propone el servidor (fauna de Loja y cuatro cifras, como `Colibrí 4821`), el rol del token y `provider`; idempotente: 201 al crear, 200 con el guardado si ya existía. Sin cuerpo. Devuelve `{alias, role, provider}` |
 | `PATCH /me` *(propuesta, ADR-0026)* | usuario con cuenta | `{alias}` (un campo de más es 422 `invalid_request`): de 3 a 20 caracteres (letras, números, espacio, `_`, `-`), sin correos, teléfonos (más de 6 cifras) ni URLs y fuera de la lista de `backend/app/data/blocked_words.txt`; si no, 422 `invalid_alias`. Sin perfil, 404 `profile_not_found` |

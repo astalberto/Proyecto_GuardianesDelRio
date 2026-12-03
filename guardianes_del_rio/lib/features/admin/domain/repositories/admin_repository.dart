@@ -12,6 +12,11 @@ abstract interface class AdminRepository {
   /// Lo borra del todo.
   Future<void> deleteReport(String reportId);
 
+  /// Cambia el estado a [status] (uno de [moderationStatuses]) y devuelve el
+  /// reporte como quedó. Aprobar el de una cuenta le suma `report_approved` en
+  /// el servidor, una sola vez (ADR-0030).
+  Future<AdminReport> moderateReport(String reportId, String status);
+
   /// De la más nueva a la más vieja.
   Future<List<AdminUser>> users();
 
