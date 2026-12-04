@@ -116,6 +116,62 @@
       "description": "Completa la lección de Sauces Norte.",
       "goal": { "eventType": "lesson_completed", "count": 1, "refId": "leccion-sauces-1" },
       "rewardPoints": 100
+    },
+    {
+      "id": "mision-conoce-capuli-2",
+      "kind": "special",
+      "title": "Conoce El Capulí II",
+      "description": "Completa la lección de El Capulí II.",
+      "goal": { "eventType": "lesson_completed", "count": 1, "refId": "leccion-capuli-2" },
+      "rewardPoints": 100
+    },
+    {
+      "id": "mision-supermaxi",
+      "kind": "special",
+      "title": "Recorre los tramos del Malacatos",
+      "description": "Completa la lección del sector Supermaxi.",
+      "goal": { "eventType": "lesson_completed", "count": 1, "refId": "leccion-supermaxi-1" },
+      "rewardPoints": 100
+    },
+    {
+      "id": "mision-el-leon",
+      "kind": "special",
+      "title": "Conoce El León",
+      "description": "Completa la lección de El León.",
+      "goal": { "eventType": "lesson_completed", "count": 1, "refId": "leccion-leon-1" },
+      "rewardPoints": 100
+    },
+    {
+      "id": "mision-la-paz",
+      "kind": "special",
+      "title": "Conoce La Paz",
+      "description": "Completa la lección de La Paz.",
+      "goal": { "eventType": "lesson_completed", "count": 1, "refId": "leccion-la-paz-1" },
+      "rewardPoints": 100
+    },
+    {
+      "id": "mision-amable-maria",
+      "kind": "special",
+      "title": "Sigue el agua de Amable María",
+      "description": "Completa la lección de Amable María.",
+      "goal": { "eventType": "lesson_completed", "count": 1, "refId": "leccion-amable-maria-1" },
+      "rewardPoints": 100
+    },
+    {
+      "id": "mision-comil",
+      "kind": "special",
+      "title": "Recuerda el Zamora de El Comil",
+      "description": "Completa la lección de El Comil.",
+      "goal": { "eventType": "lesson_completed", "count": 1, "refId": "leccion-comil-1" },
+      "rewardPoints": 100
+    },
+    {
+      "id": "mision-sauces-norte-1",
+      "kind": "special",
+      "title": "Conoce Sauces Norte I",
+      "description": "Completa la lección de Sauces Norte I.",
+      "goal": { "eventType": "lesson_completed", "count": 1, "refId": "leccion-sauces-norte-1" },
+      "rewardPoints": 100
     }
   ],
   "sampleRanking": [

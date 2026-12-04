@@ -1,0 +1,115 @@
+{
+  "id": "leccion-capuli-2",
+  "title": "El Capulí II, campo junto a la ciudad",
+  "riverId": "malacatos",
+  "sectorId": "A1",
+  "difficulty": "easy",
+  "order": 8,
+  "steps": [
+    {
+      "type": "text",
+      "text": "Hasta los años noventa, El Capulí era una zona verde junto a Loja. En 1997 la ciudad creció y lo incorporó sin una planificación clara. En 2008 fue declarado reserva urbana para conservar sus espacios naturales.",
+      "source": {
+        "sectorId": "A1",
+        "sectionId": "evolucion-urbana",
+        "paragraphs": [
+          0
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "text": "Antes de los servicios públicos, el río regaba los huertos y cultivos del barrio. También se usaba para las necesidades de cada casa. Por eso el río fue el centro de la vida en El Capulí.",
+      "source": {
+        "sectorId": "A1",
+        "sectionId": "fuente-de-vida"
+      }
+    },
+    {
+      "type": "text",
+      "text": "Las laderas del sector tienen pendientes muy fuertes, de hasta 47 %. Por eso hay zonas propensas a deslizamientos, justo donde están las casas. Si ves tierra que se desliza, repórtala desde un lugar seguro.",
+      "source": {
+        "sectorId": "A1",
+        "sectionId": "geografia-del-borde"
+      }
+    },
+    {
+      "type": "question_block",
+      "questionIds": [
+        "q-capuli2-reserva",
+        "q-capuli2-riego",
+        "q-capuli2-pendientes"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-capuli2-reserva",
+      "type": "multiple_choice",
+      "text": "¿Qué se declaró El Capulí en 2008?",
+      "options": [
+        "Área de reserva urbana",
+        "Zona industrial",
+        "Terminal de buses"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Se declaró área de reserva urbana, para conservar los espacios naturales cercanos a la ciudad.",
+      "feedbackWrong": "Fue declarado área de reserva urbana, para conservar los espacios naturales cercanos a Loja.",
+      "difficulty": "easy",
+      "tags": [
+        "malacatos",
+        "A1"
+      ],
+      "source": {
+        "sectorId": "A1",
+        "sectionId": "evolucion-urbana",
+        "paragraphs": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "q-capuli2-riego",
+      "type": "true_false",
+      "text": "Antes de los servicios públicos, el río servía para regar los huertos del barrio.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "El río regaba huertos y cultivos, y también cubría las necesidades de cada casa.",
+      "feedbackWrong": "Es verdadero: el río regaba los huertos y cultivos, y se usaba en las casas.",
+      "difficulty": "easy",
+      "tags": [
+        "malacatos",
+        "A1"
+      ],
+      "source": {
+        "sectorId": "A1",
+        "sectionId": "fuente-de-vida"
+      }
+    },
+    {
+      "id": "q-capuli2-pendientes",
+      "type": "multiple_choice",
+      "text": "¿Por qué hay zonas propensas a deslizamientos en El Capulí II?",
+      "options": [
+        "Por sus pendientes muy inclinadas",
+        "Porque el terreno es plano",
+        "Porque casi no llueve"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Las pendientes llegan hasta el 47 % y hacen que algunas zonas se deslicen.",
+      "feedbackWrong": "Es por sus pendientes muy inclinadas, de hasta el 47 %, que hacen que algunas zonas se deslicen.",
+      "difficulty": "medium",
+      "tags": [
+        "malacatos",
+        "A1"
+      ],
+      "source": {
+        "sectorId": "A1",
+        "sectionId": "geografia-del-borde"
+      }
+    }
+  ]
+}

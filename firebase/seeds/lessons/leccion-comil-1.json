@@ -1,0 +1,122 @@
+{
+  "id": "leccion-comil-1",
+  "title": "El Comil y la memoria del Zamora",
+  "riverId": "zamora",
+  "sectorId": "C4",
+  "difficulty": "easy",
+  "order": 13,
+  "steps": [
+    {
+      "type": "text",
+      "text": "Antes, las orillas del Zamora en La Banda tenían huertas y cañaverales. Las familias usaban el agua para regar y para recrearse. El río era un lugar de encuentro para el barrio.",
+      "source": {
+        "sectorId": "C4",
+        "sectionId": "rio-de-memoria",
+        "paragraphs": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "text": "Los muros de hormigón hicieron perder la vegetación de las orillas. Además, el agua corre más rápido cuando llueve fuerte. Hoy el río recibe jabones, basura doméstica y escombros.",
+      "source": {
+        "sectorId": "C4",
+        "sectionId": "rio-de-memoria",
+        "paragraphs": [
+          4
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "text": "La Banda tiene agua potable, alcantarillado y recolección de basura. Aun así, hay descargas de aguas residuales directo al río. Si ves una, repórtala desde un lugar seguro, sin acercarte al agua.",
+      "source": {
+        "sectorId": "C4",
+        "sectionId": "servicios-limitados"
+      }
+    },
+    {
+      "type": "question_block",
+      "questionIds": [
+        "q-comil-huertas",
+        "q-comil-muros",
+        "q-comil-descargas"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-comil-huertas",
+      "type": "multiple_choice",
+      "text": "¿Qué había antes junto al río en el barrio La Banda?",
+      "options": [
+        "Huertas y cañaverales",
+        "Fábricas grandes",
+        "Un aeropuerto"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Las familias cultivaban maíz, fréjol y hortalizas junto al río.",
+      "feedbackWrong": "Había huertas y cañaverales: las familias aprovechaban la tierra fértil junto al río.",
+      "difficulty": "easy",
+      "tags": [
+        "zamora",
+        "C4"
+      ],
+      "source": {
+        "sectorId": "C4",
+        "sectionId": "rio-de-memoria",
+        "paragraphs": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "q-comil-muros",
+      "type": "true_false",
+      "text": "Los muros de hormigón hicieron que el agua corra más despacio durante las lluvias.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "correctIndex": 1,
+      "feedbackCorrect": "Al contrario: el agua corre más rápido y se perdió la vegetación de las orillas.",
+      "feedbackWrong": "Es falso: con los muros el agua corre más rápido en las lluvias intensas.",
+      "difficulty": "medium",
+      "tags": [
+        "zamora",
+        "C4"
+      ],
+      "source": {
+        "sectorId": "C4",
+        "sectionId": "rio-de-memoria",
+        "paragraphs": [
+          4
+        ]
+      }
+    },
+    {
+      "id": "q-comil-descargas",
+      "type": "multiple_choice",
+      "text": "Aunque La Banda tiene servicios básicos, ¿qué sigue contaminando el río?",
+      "options": [
+        "Las descargas directas de aguas residuales",
+        "La lluvia",
+        "Los árboles de la orilla"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Esas descargas contaminan el cauce y afectan la salud del sector.",
+      "feedbackWrong": "Son las descargas directas de aguas residuales, que contaminan el cauce.",
+      "difficulty": "easy",
+      "tags": [
+        "zamora",
+        "C4"
+      ],
+      "source": {
+        "sectorId": "C4",
+        "sectionId": "servicios-limitados"
+      }
+    }
+  ]
+}

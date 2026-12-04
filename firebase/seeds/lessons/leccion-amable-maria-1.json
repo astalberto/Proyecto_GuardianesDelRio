@@ -1,0 +1,129 @@
+{
+  "id": "leccion-amable-maria-1",
+  "title": "Amable María, donde el agua se empoza",
+  "riverId": "zamora",
+  "sectorId": "C3",
+  "difficulty": "easy",
+  "order": 12,
+  "steps": [
+    {
+      "type": "text",
+      "text": "En Amable María, la lluvia baja por el terreno hacia las partes más bajas. Allí el agua se empoza y llega a las viviendas. El sistema de aguas lluvias no alcanza y colapsa con cada lluvia.",
+      "source": {
+        "sectorId": "C3",
+        "sectionId": "colapso",
+        "paragraphs": [
+          0
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "text": "La basura tapa el cauce y, con la crecida, erosiona las riberas. La quebrada Bellavista arrastra lodo y piedras hasta las vías. Eso pone en riesgo a quienes caminan por ahí.",
+      "source": {
+        "sectorId": "C3",
+        "sectionId": "colapso",
+        "paragraphs": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "text": "El corredor verde del río da sombra y baja el calor. Puede ser un lugar para caminar, trotar o descansar. Disfrútalo por los senderos, lejos de la orilla y desde un lugar seguro.",
+      "source": {
+        "sectorId": "C3",
+        "sectionId": "bajo-la-sombra",
+        "paragraphs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "type": "question_block",
+      "questionIds": [
+        "q-amable-empoza",
+        "q-amable-bellavista",
+        "q-amable-corredor"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-amable-empoza",
+      "type": "multiple_choice",
+      "text": "¿Por qué el agua de lluvia se empoza en la parte baja de Amable María?",
+      "options": [
+        "Porque el sistema de aguas lluvias colapsa",
+        "Porque nunca llueve",
+        "Porque el río está seco"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "El terreno lleva el agua hacia abajo y el sistema de aguas lluvias no alcanza.",
+      "feedbackWrong": "Es porque el sistema de aguas lluvias colapsa con cada lluvia y el agua se queda en la parte baja.",
+      "difficulty": "medium",
+      "tags": [
+        "zamora",
+        "C3"
+      ],
+      "source": {
+        "sectorId": "C3",
+        "sectionId": "colapso",
+        "paragraphs": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "q-amable-bellavista",
+      "type": "multiple_choice",
+      "text": "¿Qué arrastra la quebrada Bellavista hacia las vías en época de lluvias?",
+      "options": [
+        "Lodo y piedras",
+        "Agua limpia",
+        "Peces del río"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Ese lodo y esas piedras afectan a los carros y a la seguridad de los peatones.",
+      "feedbackWrong": "Arrastra lodo y piedras, que afectan a los carros y a los peatones.",
+      "difficulty": "easy",
+      "tags": [
+        "zamora",
+        "C3"
+      ],
+      "source": {
+        "sectorId": "C3",
+        "sectionId": "colapso",
+        "paragraphs": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "q-amable-corredor",
+      "type": "true_false",
+      "text": "El corredor verde del río ayuda a mitigar el calor.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "También reduce el ruido y puede ser un lugar de encuentro.",
+      "feedbackWrong": "Es verdadero: el corredor verde da sombra, mitiga el calor y reduce el ruido.",
+      "difficulty": "easy",
+      "tags": [
+        "zamora",
+        "C3"
+      ],
+      "source": {
+        "sectorId": "C3",
+        "sectionId": "bajo-la-sombra",
+        "paragraphs": [
+          0
+        ]
+      }
+    }
+  ]
+}
