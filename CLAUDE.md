@@ -85,6 +85,16 @@ Al 2026-12-04, `main` integra lo siguiente:
 - las alertas de crecida de ADR-0031 y ADR-0032 (#29), marcadas como *(alertas)*;
 - el refinamiento de UI (#30), marcado como *(ui)*.
 
+**Rama `feature/mvp-cierre` (2026-12-04, sin integrar):** el cierre del MVP, un commit por pieza, marcado como *(cierre)*.
+- **Juegos deshabilitados:** Retos oculta las actividades con `enabled: false` y `POST /events` da 422 `activity_disabled` (cierra la desviación 56). Revisa Josué.
+- **Alertas y Eco-Datos:** `SafetyDisclaimer` ("Esto no garantiza que el agua sea segura…", "Llamar al 911") y "Qué hacer" en cada alerta activa, con la instrucción del INAMHI y el boletín. Los enlaces se abren con `OpenExternalLinkUseCase` (`url_launcher` en `core/data/links/`).
+- **Ciclo del reporte (ADR-0034):** `history[]` con fechas, y push al tema opaco de la cuenta (`acct-` + HMAC con `PUSH_TOPIC_SECRET`; `pushTopic` sale de `POST /me`). Sin tokens guardados.
+- **Capa de aprobados (ADR-0035):** `publicReports/{publicId}` sin `uid` ni foto, que escribe el backend al moderar, con su regla, y el filtro «Reportes» del mapa. `ReportCategory` pasó a `core/domain/`. Revisa Cody.
+- **Lecciones:** las 7 que faltaban (A1, A4, B1, C2, C3, C4 y C5). Son 14 lecciones y 42 preguntas. Revisa Josué.
+- **Foto (ADR-0023):** `image_picker`, obligatoria salvo en `smell`, subida con la firma (`public_id` = `reports/{uid}/{id}`) antes de `POST /reports/new`. `PhotoStore` la borra con el reporte y con la cuenta. Solo la ve la moderación. Revisa Cody.
+- **Verificado:** 504 de Flutter, 528 del backend y 41 de reglas.
+- **Falta:** `PUSH_TOPIC_SECRET`, el secret y el preset de Cloudinary con `PHOTO_UPLOADS_ENABLED=true` en `dev`, el handler `onMessage`, el recorrido en un teléfono, recargar `dev` y la aprobación de los tres (ADR-0034, ADR-0035 y los contratos). Ver TODOS.
+
 **Rama `feature/rivers-fotos-libres` (2026-12-04, sin integrar):** fotos de los ríos con licencia libre (ADR-0033), marcadas como *(fotos)*, como apoyo a la parte de Cody.
 - **Fotos:** 3 del Malacatos y 3 del Jipiro de Wikimedia Commons, con CC BY y CC BY-SA, en `assets/images/img_rio_<riverId>_<n>.webp` (1,7 MB en total). Son assets de la app, no van a Firestore ni a Cloudinary.
 - **Datos:** `photos[]` con autor, licencia y fuente en `firebase/seeds/app/rivers.json`, que `export_app_content.py` valida (lista blanca de licencias, ≤ 350 KB).

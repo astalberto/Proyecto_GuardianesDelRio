@@ -10,7 +10,7 @@
 
 ---
 
-## Estado y lo que sigue (2026-12-03)
+## Estado y lo que sigue (2026-12-04)
 
 El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4 y §5, y el avance por historia, en [TRAZABILIDAD.md](TRAZABILIDAD.md). Esta sección solo dice qué queda abierto y de quién es; el detalle está en cada ítem.
 
@@ -18,11 +18,14 @@ El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4
 - el MVP local, las cuentas con correo y Google (#18), los Retos (#19), el panel de administración (#21) y las lecciones de sectores (#22);
 - la moderación de reportes (#24) y las Gotas XP por actividad informativa (#25).
 
+**En la rama `feature/mvp-cierre` (2026-12-04, sin integrar):** el cierre del MVP. Cada pieza va en su propio commit: Retos respeta los juegos deshabilitados, el aviso honesto y "Qué hacer" en las alertas, el historial y el push del reporte (ADR-0034), la capa de reportes aprobados (ADR-0035), las 7 lecciones que faltaban y la foto del reporte.
+
 **`dev`** se recargó el 2026-12-03 con el seed de `main`: 51 documentos y `config/gamification` con `contentRewards`. Las reglas de `main` también se desplegaron ese día. La API todavía no está en Render: para probar en un teléfono, se corre en la computadora y se usa `adb reverse`.
 
 ### Alberto
 
 - **Alertas de crecida** (ADR-0031 y ADR-0032): en revisión, en la rama `feature/notifications-alertas-crecida`. Falta probarlas en un teléfono contra `dev`, crear el secret del cron y la aprobación de los tres. Ver "Alertas de crecida: probar y cerrar".
+- **Cierre del MVP** (`feature/mvp-cierre`): encender la foto en `dev` y poner `PUSH_TOPIC_SECRET`. Ver "Encender la foto de los reportes en `dev`" y "Aviso por push del cambio de estado de un reporte: cerrar".
 - **Recorrido en un teléfono:** el panel de admin, la moderación y las Gotas XP informativas, contra `dev`. Ver "Recorrido del panel de administración en un teléfono".
 - Validar el `refId` de lecciones y trivias en `POST /events`.
 - `pointsRule` y los valores finales de D6, con el tope diario. Ver "Topes anti-farming".
@@ -37,22 +40,22 @@ El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4
 - Desplegar la API en Render.
 - El CI y `CODEOWNERS`. Ver "Esquema ejecutable del contenido y primera puerta de CI".
 - Revisar las Gotas XP informativas en `rivers` y `water_quality` (#25).
-- Foto en los reportes y capa de reportes aprobados en el mapa: van en el cierre del MVP.
-- Quitar "con una persona adulta" de sus textos (E-02).
+- Revisar la foto del reporte y la capa de reportes aprobados del mapa (`feature/mvp-cierre`).
+- Quitar "con una persona adulta" de sus textos (E-02). Eco-Datos ya se corrigió en `feature/mvp-cierre`.
 - `rivers` y `species` como colecciones.
 - Revisar las fotos de los ríos (ADR-0033, rama `feature/rivers-fotos-libres`) y fotografiar el Zamora en Loja. Ver "Fotos del Zamora en Loja".
 
 ### Josué
 
-- Que Retos respete los juegos deshabilitados.
-- Lecciones de los sectores que no tienen una.
+- Revisar en `feature/mvp-cierre` los juegos deshabilitados y las 7 lecciones nuevas.
+- Las tres dificultades por sector (Sprint 8).
 - Repetir el recorrido en un Android de gama básica y a 360 de ancho.
 
 ### Los tres
 
 - **Decidir cómo proteger `main`.** GitHub no lo permite en este repo privado del plan gratuito, así que hace falta otra solución. No hacerlo público mientras las claves viejas sigan en el historial, aunque ya estén rotadas.
 - **Aprobar lo pendiente:**
-  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0025, ADR-0028 a ADR-0030 y ADR-0033;
+  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0025, ADR-0028 a ADR-0030 y ADR-0033 a ADR-0035;
   - las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY;
   - las enmiendas E-01, E-03 y E-06 del estándar.
 - La revisión docente de las lecciones, las trivias y los retos.
@@ -80,27 +83,21 @@ El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4
 
 ## Contenido y modelo de datos
 
-### Lecciones de los sectores que no tienen una
+### Las tres dificultades por sector (Sprint 8)
 
-**What:** Escribir una lección para A1, A4, B1, C2, C3, C4 y C5, cada una con su trivia y su misión, y después las tres dificultades por sector que pide el Sprint 8.
+**What:** Con las 14 lecciones ya escritas (una por sector, más la de inundaciones), sumar las tres dificultades por sector que pide el Sprint 8.
 
-**Why:** Explora tiene 7 lecciones: 6 de sectores (A2, A3, B2, B3, C1 y C6) y la de inundaciones, de toda la ciudad. El periódico documenta 13 sectores.
+**Why:** Desde el 2026-12-04 (commit `9eb9fee`) los 13 sectores tienen lección, trivia y misión. Falta la progresión por dificultad.
 
 **Context:**
-- **Cómo:** una lección es un archivo en `firebase/seeds/lessons/` y su misión, una entrada en `firebase/seeds/app/gamification.json`.
-- **Validación:** `export_app_content.py` valida el nivel 1 (2 a 4 frases de hasta 16 palabras), las fuentes y que los IDs de pregunta no se repitan entre lecciones, porque son el `refId` de `question_answered`. También valida que cada misión pida una lección que existe.
-- **Cuidado al escribir:**
-  - Citar solo párrafos del periódico, no infografías.
-  - Evitar abreviaturas con punto ("Av."), que el validador cuenta como fin de frase.
-  - Dar el aviso de seguridad "desde un lugar seguro" (E-02).
-- **Revisiones pendientes:**
-  - Las 4 lecciones del 2026-12-03 esperan la revisión docente.
-  - La recompensa de sus misiones (100 Gotas XP, como la del Malacatos) es un valor provisional de D6, de Alberto.
-- **Después:** recargar `dev`.
+- Las 7 lecciones nuevas (A1, A4, B1, C2, C3, C4 y C5) esperan la revisión docente, igual que las 4 del 2026-12-03.
+- Sus misiones dan 100 Gotas XP, un valor provisional de D6.
+- Recargar `dev` con el seed de la rama.
+- Mismos cuidados al escribir: citar solo párrafos, sin "Av.", "desde un lugar seguro" (E-02).
 
 **Effort:** M
 **Priority:** P2
-**Depends on:** la revisión docente de las 4 lecciones nuevas, para escribir las siguientes con lo que corrija
+**Depends on:** la revisión docente de las lecciones nuevas
 
 ### Fotos del Zamora en Loja
 
@@ -182,7 +179,7 @@ Cada foto va como `img_rio_zamora_<n>.webp` (1440 px, sin EXIF, ≤ 350 KB); des
 - **retención de `alerts/`:** nada borra las alertas viejas. Purgar las de `expiresAt` de más de 30 días en `flood_check.py`, o documentar la retención;
 - **workflow:** fijar las actions por SHA y las dependencias con un lock, porque el job maneja la service account. GitHub apaga los `schedule` tras 60 días sin actividad en repos públicos: revisarlo antes de marzo.
 
-- *(ADR-0032)* **Advertencias del INAMHI:** un `Cancel` del feed CAP no apaga la alerta ya creada (queda hasta su `expires`); abrir el PDF oficial (`url`) desde la tarjeta, con `url_launcher` detrás de un DataSource; evaluar verificar la firma XMLDSig de los mensajes; revisar con la temporada si `pushMinSeverity: Severe` suena demasiado o muy poco.
+- *(ADR-0032)* **Advertencias del INAMHI:** un `Cancel` del feed CAP no apaga la alerta ya creada (queda hasta su `expires`); *(hecho el 2026-12-04, commit `1ac39fc`: la tarjeta abre el boletín con `OpenExternalLinkUseCase`)*; evaluar verificar la firma XMLDSig de los mensajes; revisar con la temporada si `pushMinSeverity: Severe` suena demasiado o muy poco.
 
 HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretaría de Gestión de Riesgos no tienen una fuente legible por máquina (ADR-0032).
 
@@ -190,29 +187,31 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 **Priority:** P1
 **Depends on:** aprobar ADR-0031 y ADR-0032
 
-### Foto en los reportes
+### Encender la foto de los reportes en `dev`
 
-**What:** Encender `PHOTO_UPLOADS_ENABLED`, subir la foto desde la app con la firma de `POST /reports/upload-signature` y mandar su `photoUrl` en `POST /reports/new`.
+**What:** Poner `CLOUDINARY_API_SECRET` y `CLOUDINARY_UPLOAD_PRESET` en `backend/.env` (y en Render), crear en Cloudinary el *upload preset* firmado con límite de tamaño, y encender `PHOTO_UPLOADS_ENABLED=true`. Después, recorrerlo en el Pixel 8: reportar con foto, verla en el panel de admin, borrar el reporte y "Eliminar mi cuenta".
 
-**Why:** RF-07 la pide y DATA_MODEL la exige salvo en `smell`. El backend ya valida la carpeta `reports/{uid}` y la exige cuando está encendida (ADR-0025).
+**Why:** El código está (commit `2ef846c`), pero apagado por defecto (ADR-0023, D9).
 
-**Context:** ADR-0023: sin invitados y apagado hasta la moderación (D3 ya no aplica, ADR-0026). El tamaño necesita un *upload preset* de Cloudinary. Ojo con el envío sin conexión: la foto se sube antes que el reporte, así que un reporte "Por enviar" tiene que guardar también la foto pendiente.
+**Context:** Dueño: Alberto, con la revisión de Cody. Con las fotos apagadas, la app envía el reporte sin foto. Falta también una prueba de `CloudinaryPhotoStore` contra la API real.
 
-**Effort:** M
-**Priority:** P2
-**Depends on:** la moderación
+**Effort:** S
+**Priority:** P1
+**Depends on:** None
 
-### Capa de reportes aprobados y `GET /reports`
+### Aviso por push del cambio de estado de un reporte: cerrar
 
-**What:** Un listado público de reportes `approved` para la capa del mapa, sin `uid` ni `anonymous`.
+**What:**
+- Poner `PUSH_TOPIC_SECRET` en `backend/.env` y en Render.
+- Escuchar `FirebaseMessaging.onMessage` para mostrar el aviso con la app abierta.
+- Agregar una prueba contra el emulador de `delete_all` con `publicReports`.
+- Recorrerlo en un teléfono.
 
-**Why:** La regla de `reports` deja leer solo los propios: abrir los aprobados a todos expondría el `uid` (regla 7). El equipo reservó `GET /reports` para este listado.
+**Why:** ADR-0034 (commit `3c473a8`): sin el secret no hay tema por cuenta y no llega el aviso. Android no muestra la notificación con la app en primer plano.
 
-**Context:** Dos salidas: `GET /reports` en la API con un modelo público (`category`, `sectorId`, `status`, fecha, foto ya moderada), o un documento agregado que regenere el backend al moderar, como el ranking. Decidirlo con la moderación.
-
-**Effort:** M
-**Priority:** P2
-**Depends on:** Moderación de reportes (ya hecha, ADR-0030)
+**Effort:** S
+**Priority:** P1
+**Depends on:** aprobar ADR-0034 y ADR-0035
 
 ### Limitar la frecuencia de llamadas a la API
 
@@ -265,18 +264,6 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 ---
 
 ## Administración (ADR-0029)
-
-### Que Retos respete los juegos deshabilitados
-
-**What:** Que la feature `games` no muestre (o muestre como "No disponible") una actividad con `enabled: false`, y que `POST /events` no dé Gotas XP por ella.
-
-**Why:** El admin ya puede deshabilitar un juego desde `/perfil/admin/juegos`, pero hoy no pasa nada: Jugar lo sigue ofreciendo y el backend sigue sumando por él (TRAZABILIDAD, desviación 50).
-
-**Context:** Dueño: Josué. El campo vive en `games/{gameId}.activities[].enabled` y vale `true` si falta (DATA_MODEL). En la app, el mapeo de `FirestoreContentSource` y `GameActivity`; en el backend, `FirestoreProgressStore.activity_exists`, que guarda en caché las actividades por juego (5 min). El contenido empaquetado no trae el campo, así que en el modo local todo sigue habilitado.
-
-**Effort:** S
-**Priority:** P1
-**Depends on:** None
 
 ### Que el seed no deshaga lo que cambió el admin
 
@@ -530,6 +517,68 @@ Cada cambio necesita la revisión de su dueño, y los de contenido, también la 
 ## Completed
 
 _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregando la fecha y el commit o PR que lo cerró._
+
+### Foto en los reportes
+
+**What:** Encender `PHOTO_UPLOADS_ENABLED`, subir la foto desde la app con la firma de `POST /reports/upload-signature` y mandar su `photoUrl` en `POST /reports/new`.
+
+**Why:** RF-07 la pide y DATA_MODEL la exige salvo en `smell`. El backend ya valida la carpeta `reports/{uid}` y la exige cuando está encendida (ADR-0025).
+
+**Context:** ADR-0023: sin invitados y apagado hasta la moderación (D3 ya no aplica, ADR-0026). El tamaño necesita un *upload preset* de Cloudinary. Ojo con el envío sin conexión: la foto se sube antes que el reporte, así que un reporte "Por enviar" tiene que guardar también la foto pendiente.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** la moderación
+**Cerrado (2026-12-04):** en la rama `feature/mvp-cierre`, sin integrar. Commit `2ef846c`. La app toma o elige la foto y la sube antes del reporte; el backend firma `public_id` y borra las fotos con el reporte y con la cuenta. Falta encenderla en `dev` (ver "Encender la foto de los reportes en `dev`").
+
+### Capa de reportes aprobados y `GET /reports`
+
+**What:** Un listado público de reportes `approved` para la capa del mapa, sin `uid` ni `anonymous`.
+
+**Why:** La regla de `reports` deja leer solo los propios: abrir los aprobados a todos expondría el `uid` (regla 7). El equipo reservó `GET /reports` para este listado.
+
+**Context:** Dos salidas: `GET /reports` en la API con un modelo público (`category`, `sectorId`, `status`, fecha, foto ya moderada), o un documento agregado que regenere el backend al moderar, como el ranking. Decidirlo con la moderación.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** Moderación de reportes (ya hecha, ADR-0030)
+**Cerrado (2026-12-04):** en la rama `feature/mvp-cierre`, sin integrar. Commit `bfec7f8`, ADR-0035: colección `publicReports` que escribe el backend al moderar, sin `uid` ni foto, y el filtro «Reportes» del mapa.
+
+### Que Retos respete los juegos deshabilitados
+
+**What:** Que la feature `games` no muestre (o muestre como "No disponible") una actividad con `enabled: false`, y que `POST /events` no dé Gotas XP por ella.
+
+**Why:** El admin ya puede deshabilitar un juego desde `/perfil/admin/juegos`, pero hoy no pasa nada: Jugar lo sigue ofreciendo y el backend sigue sumando por él (TRAZABILIDAD, desviación 56).
+
+**Context:** Dueño: Josué. El campo vive en `games/{gameId}.activities[].enabled` y vale `true` si falta (DATA_MODEL). En la app, el mapeo de `FirestoreContentSource` y `GameActivity`; en el backend, `FirestoreProgressStore.activity_exists`, que guarda en caché las actividades por juego (5 min). El contenido empaquetado no trae el campo, así que en el modo local todo sigue habilitado.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** None
+**Cerrado (2026-12-04):** en la rama `feature/mvp-cierre`, sin integrar. Commit `b615f45`: la app oculta las actividades con `enabled: false` y `POST /events` responde 422 `activity_disabled`. Cierra la desviación 56.
+
+### Lecciones de los sectores que no tienen una
+
+**What:** Escribir una lección para A1, A4, B1, C2, C3, C4 y C5, cada una con su trivia y su misión, y después las tres dificultades por sector que pide el Sprint 8.
+
+**Why:** Explora tiene 7 lecciones: 6 de sectores (A2, A3, B2, B3, C1 y C6) y la de inundaciones, de toda la ciudad. El periódico documenta 13 sectores.
+
+**Context:**
+- **Cómo:** una lección es un archivo en `firebase/seeds/lessons/` y su misión, una entrada en `firebase/seeds/app/gamification.json`.
+- **Validación:** `export_app_content.py` valida el nivel 1 (2 a 4 frases de hasta 16 palabras), las fuentes y que los IDs de pregunta no se repitan entre lecciones, porque son el `refId` de `question_answered`. También valida que cada misión pida una lección que existe.
+- **Cuidado al escribir:**
+  - Citar solo párrafos del periódico, no infografías.
+  - Evitar abreviaturas con punto ("Av."), que el validador cuenta como fin de frase.
+  - Dar el aviso de seguridad "desde un lugar seguro" (E-02).
+- **Revisiones pendientes:**
+  - Las 4 lecciones del 2026-12-03 esperan la revisión docente.
+  - La recompensa de sus misiones (100 Gotas XP, como la del Malacatos) es un valor provisional de D6, de Alberto.
+- **Después:** recargar `dev`.
+
+**Effort:** M
+**Priority:** P2
+**Depends on:** la revisión docente de las 4 lecciones nuevas, para escribir las siguientes con lo que corrija
+**Cerrado (2026-12-04):** en la rama `feature/mvp-cierre`, sin integrar. Commit `9eb9fee`: 14 lecciones y 42 preguntas. Sigue en "Las tres dificultades por sector (Sprint 8)".
 
 ### El entity `Game` no puede representar los juegos reales del periódico
 

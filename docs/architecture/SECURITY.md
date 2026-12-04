@@ -77,6 +77,13 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if false;
     }
+
+    // Propuesta (ADR-0035): la capa del mapa. Copia de los reportes approved y
+    // resolved sin uid, descripción ni foto; solo la escribe el backend.
+    match /publicReports/{publicId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
   }
 }
 ```
@@ -88,9 +95,9 @@ Las reglas se **prueban** con el Emulator Suite (tests de reglas en CI, ver TEST
 - **No se recolecta en Firestore**: nombre legal, fecha de nacimiento, rango de edad, dirección, teléfono ni geolocalización continua. El correo vive solo en Firebase Auth (para entrar y verificar) y nunca se copia a `users/{uid}` ni a nada que vean otros (ADR-0026).
 - **Alias regulado**: lo valida la API (`PATCH /me`): de 3 a 20 caracteres, sin correos, teléfonos ni URLs y contra una lista de palabras bloqueadas.
 - **Geolocalización**: solo on-demand (centrar mapa, adjuntar a un reporte) y con consentimiento explícito del sistema operativo + explicación en lenguaje claro. Los reportes pueden ser anónimos (RNF-07).
-- **Fotos**: solo en reportes; se instruye no fotografiar personas; la moderación rechaza fotos con menores identificables antes de publicarlas en el mapa.
+- **Fotos** *(ADR-0023, encendidas en el MVP)*: solo en reportes; se instruye no fotografiar personas. **La foto solo la ve la moderación** en el panel de admin: nunca se publica ni va a `publicReports`. La app la achica (1600 px) y la copia en el teléfono solo hasta enviarla. Borrar el reporte borra su foto, y "Eliminar mi cuenta" borra `reports/{uid}/` en Cloudinary antes que los datos.
 - **Ranking** (D12, solo si se decide necesario): solo `alias` + `avatarId` + puntos (F3.3). El documento agregado jamás contiene `uid` ni permite correlacionar con `users` (que no es legible por terceros).
-- **Marco legal**: LOPDP de Ecuador (Ley Orgánica de Protección de Datos Personales, 2021) — base de licitud, derechos ARCO (acceso/rectificación/cancelación: "Eliminar mi cuenta" llama a `DELETE /me`, que borra `users/{uid}`, `progress/{uid}`, sus `events` y sus `reports`, y después el usuario de Auth; ADR-0026). Sin anuncios ni tracking de terceros; la ficha de Google Play declara público de 13 años o más y liga la política de privacidad (F5.3).
+- **Marco legal**: LOPDP de Ecuador (Ley Orgánica de Protección de Datos Personales, 2021) — base de licitud, derechos ARCO (acceso/rectificación/cancelación: "Eliminar mi cuenta" llama a `DELETE /me`, que borra las fotos de Cloudinary, `users/{uid}`, `progress/{uid}`, sus `events`, sus `reports` y sus copias en `publicReports`, y después el usuario de Auth; ADR-0026, ADR-0023 y ADR-0035). Sin anuncios ni tracking de terceros; la ficha de Google Play declara público de 13 años o más y liga la política de privacidad (F5.3).
 
 ## 5. Integridad del juego (anti-trampa)
 
@@ -107,6 +114,7 @@ Las reglas se **prueban** con el Emulator Suite (tests de reglas en CI, ver TEST
 | Service account de Firebase (Admin SDK) | Variable de entorno del hosting (Render) / secret de GitHub Actions | Repo, imagen Docker, app |
 | Token de Mapbox | `.env` local o secret de CI, leído con `envied` ([ADR-0013](../adr/0013-configuracion-del-cliente-en-env.md)); restricción por aplicación en el dashboard de Mapbox | Hardcodeado en código commiteado |
 | API secret de Cloudinary (el nombre de la nube y la *key* no son secretos: viajan a la app en cada subida firmada) | Solo backend (env var); el cliente sube con **firmas de un solo uso** emitidas por la API (ADR-0023) | Repo y app |
+| `PUSH_TOPIC_SECRET` (ADR-0034) | Env var del backend (`.env` local o Render) | Repo y app |
 | `X-Cron-Key` (cron de notificaciones) | Secret de GitHub Actions + env var `CRON_KEY` del backend. Sin ella, `POST /notify/*` responde 503 | Repo |
 | Service account para el cron de crecidas (ADR-0031) | Secret `FIREBASE_SERVICE_ACCOUNT_DEV` de GitHub Actions; el workflow lo escribe en `$RUNNER_TEMP` y lo borra al terminar | Repo, logs |
 | Claves de API de Firebase del cliente (`google-services.json`, valores de `firebase_options_dev.dart`) | `.env` local y `google-services.json` descargado de Firebase Console; en CI, desde GitHub Secrets. La app las lee con `envied`, ofuscadas ([ADR-0013](../adr/0013-configuracion-del-cliente-en-env.md)). Cada clave, restringida en Google Cloud a su app y a las APIs de Firebase | Repo. *(Cambio del 2026-11-17: antes se commiteaban las de `dev`. Siguen en el historial de git, así que hay que restringirlas o rotarlas.)* |
@@ -124,8 +132,9 @@ Toda operación de esta lista pasa por la API con token verificado y validación
 - Las credenciales del proveedor (si las hay) viven solo en el backend.
 - *(ADR-0031)* El pronóstico de caudal de GEOGLOWS no pide clave. `GeoglowsClient` valida fechas con zona, caudales finitos entre 0 y 100 000 y unidades `cms`, con timeout. Un dato inválido nunca produce una alerta. La app dice que es un pronóstico de un modelo, no una medición ni una alerta oficial, y remite al ECU 911.
 - *(ADR-0031)* Las alertas van por un tema de FCM (`flood-alerts`): no se guarda ningún token ni identificador del teléfono.
+- *(ADR-0034)* El aviso de cambio de estado de un reporte va al tema opaco de la cuenta: `acct-` + HMAC-SHA256(`PUSH_TOPIC_SECRET`, uid). Sin el secret no se puede adivinar el tema de otra cuenta a partir de su uid. No se guarda: lo devuelve `POST /me` solo a su dueño. El mensaje no lleva la descripción del reporte. `PUSH_TOPIC_SECRET` es un secreto más (§6).
 - *(ADR-0032)* El feed CAP del INAMHI es XML de afuera. `InamhiCapClient` rechaza DTD y entidades (XXE, expansión de entidades), corta los documentos de más de 512 KB, no sigue redirecciones y solo pide los enlaces https de la misma carpeta del feed (sin `..`). Valida el CAP 1.2: identificador, fechas con zona, severidad, coordenadas y largo de los textos. El enlace al PDF se guarda solo si es https. La firma XML de los mensajes no se verifica (TODOS). En la app, cada alerta dice si es «Oficial · INAMHI» o «Pronóstico».
 
 ## 9. Moderación de contenido de usuarios
 
-Único contenido generado por usuarios en v1: reportes (foto + texto) y alias. Flujo: nada es público sin pasar por `approved` (RF-07); filtro de palabras para alias y descripciones; modera un `admin` (ADR-0029); auditoría con `moderatedBy`/`moderatedAt`.
+Único contenido generado por usuarios en v1: reportes (foto + texto) y alias. Flujo: nada es público sin pasar por `approved` (RF-07); filtro de palabras para alias y descripciones; modera un `admin` (ADR-0029); auditoría con `moderatedBy`/`moderatedAt`. *(ADR-0034)* El `history` que lee el autor no guarda quién moderó. *(ADR-0035)* Lo aprobado llega al mapa como `publicReports` (categoría, sector, estado y fecha), con un `publicId` al azar que no se deriva del uid.

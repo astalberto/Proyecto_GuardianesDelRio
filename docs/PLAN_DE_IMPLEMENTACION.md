@@ -133,7 +133,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 |---|---|---|
 | Estabilización | 19 nov – 2 dic | `main` coherente (#16), el giro de producto en los documentos (ADR-0026 y ADR-0027), CI mínimo, recargar `dev` y desplegar las reglas |
 | Cuentas | 3 – 16 dic | Registro con correo y Google, CRUD de la cuenta, acceso con cuenta (ADR-0026), API en Render, recorrido en un teléfono físico. Josué: propuesta y ADR de D11 *(2026-11-25: hechos, ADR-0028, en `feature/games-retos-concientizacion`)*. *(2026-11-24: el código de las cuentas está en `feature/auth-cuentas`, con sus pruebas; faltan integrarlo, el recorrido en el AVD y en un teléfono, y la API en Render.)* |
-| Cierre del MVP | 17 – 31 dic | Gotas XP por actividad informativa (ADR-0027), moderación de reportes, foto en reportes, capa de reportes aprobados en el mapa, prueba en un Android de gama básica |
+| Cierre del MVP | 17 – 31 dic | Gotas XP por actividad informativa (ADR-0027), moderación de reportes, foto en reportes, capa de reportes aprobados en el mapa, prueba en un Android de gama básica. *(2026-12-04, adelantado en `feature/mvp-cierre`, sin integrar: Retos respeta los juegos deshabilitados, el aviso honesto y "Qué hacer" en las alertas, el historial y el push del reporte (ADR-0034), la capa de aprobados (ADR-0035), la foto (ADR-0023, falta encenderla en `dev`) y las 7 lecciones que faltaban. Quedan el recorrido en un teléfono, el Android de gama básica y la revisión de los dueños.)* |
 
 **Tabla original (referencia):**
 
@@ -337,6 +337,8 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 - Cada lección tiene 3 pasos que citan el periódico, una trivia de 3 preguntas (opción múltiple y verdadero o falso) y una misión especial.
 - El exportador rechaza una pregunta repetida en dos lecciones y una misión que pide una lección que no existe.
 - Faltan los otros 7 sectores, las tres dificultades por sector, la revisión docente y recargar `dev` (TODOS).
+
+**Avance (2026-12-04, rama `feature/mvp-cierre`):** los 7 sectores que faltaban (A1, A4, B1, C2, C3, C4 y C5) tienen su lección, su trivia y su misión. Explora tiene 14 lecciones y 42 preguntas. Faltan las tres dificultades por sector, la revisión docente y recargar `dev`.
 
 ### Sprint 9 — Estabilización y publicación (F5.1 · F5.2 · F5.3)
 
