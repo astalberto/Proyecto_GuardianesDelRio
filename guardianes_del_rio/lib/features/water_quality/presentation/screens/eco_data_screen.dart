@@ -14,6 +14,7 @@ import '../../../../core/widgets/gdr_chip.dart';
 import '../../../../core/widgets/gdr_common.dart';
 import '../../../../core/widgets/gdr_progress_bar.dart';
 import '../../../../core/widgets/gdr_segmented_filters.dart';
+import '../../../../core/widgets/safety_disclaimer.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/river_eco_data.dart';
@@ -46,6 +47,7 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
               'Lo que el periódico del taller documenta de cada río. Todavía '
               'no hay sensores: no son datos en vivo.',
         ),
+        const SafetyDisclaimer(),
         AsyncValueView(
           value: data,
           onRetry: () => ref.invalidate(ecoDataViewModelProvider),
@@ -81,7 +83,7 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
           title: 'Desde un lugar seguro',
           message:
               'Nunca te acerques al agua para medirla ni la toques. Mira el '
-              'río desde un lugar seguro y con una persona adulta.',
+              'río desde un lugar seguro, sin acercarte a la orilla.',
         ),
       ],
     );

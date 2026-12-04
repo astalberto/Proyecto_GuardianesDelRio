@@ -71,6 +71,10 @@ abstract final class AppIcons {
   static const reportDone = LucideIcons.clipboardCheck;
   static const warning = LucideIcons.triangleAlert;
   static const shield = LucideIcons.shieldCheck;
+
+  /// Llamar al 911 y abrir una página oficial fuera de la app.
+  static const phone = LucideIcons.phone;
+  static const externalLink = LucideIcons.externalLink;
   static const recycle = LucideIcons.recycle;
 
   /// Ícono de un dato que llega por nombre (insignias en `gamification.json`).

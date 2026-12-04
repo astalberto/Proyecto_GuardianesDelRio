@@ -14,6 +14,8 @@ typedef ServerFloodAlert = ({
   DateTime? peakAt,
   DateTime? startsAt,
   String? issuer,
+  String? instruction,
+  String? url,
   DateTime createdAt,
   DateTime expiresAt,
   List<String> sectorIds,
@@ -74,6 +76,7 @@ final class FloodAlertFirestoreDataSource {
       data['issuer'],
       data['sectorIds'],
     );
+    final (instruction, url) = (data['instruction'], data['url']);
     return (
       id: id,
       source: source,
@@ -84,6 +87,10 @@ final class FloodAlertFirestoreDataSource {
       peakAt: peakAt is Timestamp ? peakAt.toDate() : null,
       startsAt: startsAt is Timestamp ? startsAt.toDate() : null,
       issuer: issuer is String ? issuer : null,
+      instruction: instruction is String && instruction.trim().isNotEmpty
+          ? instruction.trim()
+          : null,
+      url: url is String ? url : null,
       createdAt: createdAt.toDate(),
       expiresAt: expiresAt.toDate(),
       sectorIds: sectors is List ? [...sectors.whereType<String>()] : const [],

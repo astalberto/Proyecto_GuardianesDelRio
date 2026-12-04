@@ -36,6 +36,8 @@ final class FloodAlert {
     this.peakAt,
     this.startsAt,
     this.issuer,
+    this.instruction,
+    this.url,
     this.sectorIds = const [],
     this.sectorNames = const [],
     this.active = false,
@@ -57,6 +59,11 @@ final class FloodAlert {
   /// Solo en una advertencia oficial: desde cuándo rige y quién la emite.
   final DateTime? startsAt;
   final String? issuer;
+
+  /// Solo en una advertencia oficial: qué pide hacer el INAMHI y el enlace a
+  /// su boletín (`https`), si los trae.
+  final String? instruction;
+  final Uri? url;
 
   final DateTime createdAt;
 
@@ -87,6 +94,8 @@ final class FloodAlert {
     peakAt: peakAt,
     startsAt: startsAt,
     issuer: issuer,
+    instruction: instruction,
+    url: url,
     createdAt: createdAt,
     expiresAt: expiresAt,
     sectorIds: sectorIds,
