@@ -38,6 +38,14 @@ enum ReportStatus {
   );
 }
 
+/// Un paso del historial: a qué estado pasó y cuándo (ADR-0034).
+final class ReportStatusChange {
+  const ReportStatusChange({required this.status, required this.at});
+
+  final ReportStatus status;
+  final DateTime at;
+}
+
 /// Reporte ciudadano (RF-07). Ubicación por sector, no GPS: no guarda dónde
 /// está el niño (plan §2.4, privacidad).
 final class Report {
@@ -50,6 +58,7 @@ final class Report {
     required this.status,
     this.description,
     this.pending = false,
+    this.history = const [],
   });
 
   final String id;
@@ -64,6 +73,19 @@ final class Report {
 
   /// Guardado en el teléfono, esperando conexión para llegar al servidor.
   final bool pending;
+
+  /// Cada cambio de estado con su fecha, del más viejo al más nuevo. Un
+  /// reporte anterior al historial (ADR-0034) solo trae "Recibido".
+  final List<ReportStatusChange> history;
+
+  /// Cuándo lo cambió la moderación por última vez; `null` si sigue como
+  /// llegó.
+  DateTime? get updatedAt {
+    final last = history.lastOrNull;
+    return last == null || last.status == ReportStatus.received
+        ? null
+        : last.at;
+  }
 }
 
 /// Lo que se envía al crear un reporte.

@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 from app.auth.firebase_auth import CurrentUser, current_user
 from app.dependencies import get_now, get_progress_service, get_report_service
 from app.main import app as api
+from app.schemas.reports import ReportStatus
 from app.services.progress import ProgressService
 from app.services.reports import ReportService
 
@@ -40,6 +41,17 @@ class MemoryReportStore:
     def update(self, report_id: str, fields: dict[str, Any]) -> None:
         self.updates.append((report_id, dict(fields)))
         self.reports[report_id].update(fields)
+
+
+class RecordingNotifier:
+    def __init__(self, *, fails: bool = False) -> None:
+        self.calls: list[tuple[str, str, str]] = []
+        self.fails = fails
+
+    def status_changed(self, *, uid: str, report_id: str, status: Any) -> None:
+        if self.fails:
+            raise RuntimeError("FCM no respondió")
+        self.calls.append((uid, report_id, str(status)))
 
 
 def report(uid: str = AUTHOR, *, anonymous: bool = False, status: str = "received") -> dict[str, Any]:
@@ -70,9 +82,16 @@ def progress() -> MemoryProgressStore:
 
 
 @pytest.fixture
-def patch(reports: MemoryReportStore, progress: MemoryProgressStore) -> Iterator[Callable[..., Any]]:
+def notifier() -> RecordingNotifier:
+    return RecordingNotifier()
+
+
+@pytest.fixture
+def patch(
+    reports: MemoryReportStore, progress: MemoryProgressStore, notifier: RecordingNotifier
+) -> Iterator[Callable[..., Any]]:
     service = ProgressService(progress)
-    api.dependency_overrides[get_report_service] = lambda: ReportService(reports, service)
+    api.dependency_overrides[get_report_service] = lambda: ReportService(reports, service, notifier)
     api.dependency_overrides[get_progress_service] = lambda: service
     api.dependency_overrides[current_user] = lambda: ADMIN
     api.dependency_overrides[get_now] = lambda: NOW
@@ -223,3 +242,50 @@ def test_the_app_still_cannot_send_report_approved(progress: MemoryProgressStore
 
     assert response.status_code == 422
     assert progress.events == {}
+
+
+def test_each_change_adds_a_dated_step_to_the_history(
+    patch: Callable[..., Any], reports: MemoryReportStore
+) -> None:
+    reports.reports[REPORT_ID]["history"] = [{"status": "received", "at": CREATED}]
+
+    patch(REPORT_ID, {"status": "in_review"})
+    response = patch(REPORT_ID, {"status": "approved"})
+
+    history = response.json()["history"]
+    assert [step["status"] for step in history] == ["received", "in_review", "approved"]
+    assert datetime.fromisoformat(history[-1]["at"]) == NOW
+    assert all("moderatedBy" not in step for step in history)  # lo lee el autor
+
+
+def test_a_report_without_history_starts_it_at_the_first_change(
+    patch: Callable[..., Any], reports: MemoryReportStore
+) -> None:
+    response = patch(REPORT_ID, {"status": "rejected"})
+
+    assert [step["status"] for step in response.json()["history"]] == ["rejected"]
+
+
+def test_the_author_is_notified_only_when_the_status_changes(
+    patch: Callable[..., Any], notifier: RecordingNotifier
+) -> None:
+    patch(REPORT_ID, {"status": "approved"})
+    patch(REPORT_ID, {"status": "approved"})  # el mismo estado: no avisa otra vez
+
+    assert notifier.calls == [(AUTHOR, "telefono_0001", "approved")]
+
+
+def test_a_guest_report_is_not_notified(patch: Callable[..., Any], notifier: RecordingNotifier) -> None:
+    assert patch("invitado-1_r-0002", {"status": "approved"}).status_code == 200
+    assert notifier.calls == []
+
+
+def test_a_failed_push_does_not_undo_the_moderation(
+    reports: MemoryReportStore, progress: MemoryProgressStore
+) -> None:
+    service = ReportService(reports, ProgressService(progress), RecordingNotifier(fails=True))
+
+    moderated = service.moderate(REPORT_ID, status=ReportStatus.REJECTED, admin_uid="admin-1", now=NOW)
+
+    assert moderated.status is ReportStatus.REJECTED
+    assert reports.reports[REPORT_ID]["status"] == "rejected"

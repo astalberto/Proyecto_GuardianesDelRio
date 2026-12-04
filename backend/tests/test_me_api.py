@@ -54,7 +54,7 @@ def test_post_me_creates_the_profile_with_a_proposed_alias(call: Callable[..., A
 
     assert response.status_code == 201
     body = response.json()
-    assert set(body) == {"alias", "role", "provider"}
+    assert set(body) == {"alias", "role", "provider", "pushTopic"}
     assert (body["role"], body["provider"]) == ("user", "password")
     saved = store.users["cuenta-1"]
     assert saved == {"alias": body["alias"], "role": "user", "provider": "password", "createdAt": NOW}

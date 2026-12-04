@@ -150,6 +150,47 @@ void main() {
     expect(statuses.last, ReportStatus.rejected);
   });
 
+  test('el historial llega con sus fechas; sin él, se arma desde la '
+      'creación (ADR-0034)', () async {
+    final created = DateTime.utc(2026, 12, 1, 15);
+    final approved = DateTime.utc(2026, 12, 3, 15);
+    await firestore.doc('reports/u1_con-historial').set({
+      'uid': 'u1',
+      'category': 'trash',
+      'sectorId': 'A3',
+      'status': 'approved',
+      'createdAt': Timestamp.fromDate(created),
+      'history': [
+        {'status': 'received', 'at': Timestamp.fromDate(created)},
+        {'status': 'approved', 'at': Timestamp.fromDate(approved)},
+        {'status': 'desconocido', 'at': Timestamp.fromDate(approved)},
+      ],
+    });
+    await firestore.doc('reports/u1_sin-historial').set({
+      'uid': 'u1',
+      'category': 'smell',
+      'sectorId': 'B2',
+      'status': 'in_review',
+      'createdAt': Timestamp.fromDate(created),
+    });
+
+    final reports = {
+      for (final report in await mine((list) => list.length == 2))
+        report.id: report,
+    };
+
+    final withHistory = reports['con-historial']!;
+    expect(withHistory.history.map((step) => step.status), [
+      ReportStatus.received,
+      ReportStatus.approved,
+    ]);
+    expect(withHistory.updatedAt, approved.toLocal());
+    final without = reports['sin-historial']!;
+    expect(without.history.single.status, ReportStatus.received);
+    expect(without.history.single.at, created.toLocal());
+    expect(without.updatedAt, isNull);
+  });
+
   test('solo aparecen los reportes propios', () async {
     await firestore.doc('reports/u2_otro12345').set({
       'uid': 'u2',

@@ -21,6 +21,7 @@ from app.services.hydrology import GeoglowsClient
 from app.services.official_alerts import InamhiCapClient
 from app.services.progress import ProgressService
 from app.services.push import LogMessenger, PushMessenger
+from app.services.report_notifier import PushReportNotifier
 from app.services.reports import ReportService
 
 
@@ -34,7 +35,11 @@ def get_progress_service() -> ProgressService:
 
 @lru_cache
 def get_report_service() -> ReportService:
-    return ReportService(FirestoreReportStore(get_firestore()), get_progress_service())
+    return ReportService(
+        FirestoreReportStore(get_firestore()),
+        get_progress_service(),
+        PushReportNotifier(get_push_messenger(), get_settings().push_topic_secret),
+    )
 
 
 @lru_cache

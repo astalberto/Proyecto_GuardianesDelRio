@@ -71,6 +71,11 @@ class ReportCard extends StatelessWidget {
                   '${report.sectorName} · ${formatLongDate(report.createdAt)}',
                   style: AppText.helper,
                 ),
+                if (report.updatedAt case final updatedAt?)
+                  Text(
+                    'Actualizado el ${formatLongDate(updatedAt)}',
+                    style: AppText.helper,
+                  ),
                 const SizedBox(height: AppSpace.xs),
                 ReportStatusChip(report.status, pending: report.pending),
               ],
@@ -83,6 +88,33 @@ class ReportCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Cada cambio de estado con su fecha (ADR-0034): cierra el ciclo del
+/// reporte, quien reporta ve qué pasó y cuándo.
+class ReportHistoryList extends StatelessWidget {
+  const ReportHistoryList(this.history, {super.key});
+
+  final List<ReportStatusChange> history;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Historial', style: AppText.label),
+        const SizedBox(height: AppSpace.xs),
+        for (final step in history.reversed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.xxs),
+            child: Text(
+              '${step.status.label} · ${formatLongDate(step.at)}',
+              style: AppText.body,
+            ),
+          ),
+      ],
     );
   }
 }

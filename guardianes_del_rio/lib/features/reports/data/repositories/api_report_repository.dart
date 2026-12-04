@@ -168,6 +168,7 @@ final class ApiReportRepository implements ReportRepository {
           description: item.description,
           createdAt: (item.clientCreatedAt ?? item.createdAt).toLocal(),
           status: status,
+          history: _history(item, status),
         ),
       );
     }
@@ -175,6 +176,35 @@ final class ApiReportRepository implements ReportRepository {
       ..addAll(local.where((report) => !seen.contains(report.id)))
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return merged;
+  }
+
+  /// El historial del servidor. Un reporte anterior a ADR-0034 no lo trae:
+  /// entonces se arma con lo que se sabe, "Recibido" y el estado actual.
+  static List<ReportStatusChange> _history(
+    ServerReport item,
+    ReportStatus status,
+  ) {
+    final steps = [
+      for (final step in item.history)
+        if (_statusOrNull(step.status) case final status?)
+          ReportStatusChange(status: status, at: step.at.toLocal()),
+    ];
+    final received = ReportStatusChange(
+      status: ReportStatus.received,
+      at: (item.clientCreatedAt ?? item.createdAt).toLocal(),
+    );
+    if (steps.isEmpty) return [received];
+    return steps.first.status == ReportStatus.received
+        ? steps
+        : [received, ...steps];
+  }
+
+  static ReportStatus? _statusOrNull(String id) {
+    try {
+      return ReportStatus.fromId(id);
+    } on ArgumentError {
+      return null;
+    }
   }
 
   /// Borra la copia del teléfono de los enviados que Firestore ya trae.

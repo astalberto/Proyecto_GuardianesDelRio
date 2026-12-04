@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     #: Render o en los secrets de GitHub. Sin ella, esas rutas responden 503.
     cron_key: str = ""
 
+    #: Clave del HMAC que arma el tema de FCM de cada cuenta (ADR-0034). Secreta: sin
+    #: ella no hay aviso de cambio de estado de un reporte.
+    push_topic_secret: str = ""
+
     #: Pronóstico de caudal de GEOGLOWS (ADR-0031): público y sin clave.
     geoglows_base_url: str = "https://geoglows.ecmwf.int/api/v2"
     geoglows_timeout_seconds: float = 10

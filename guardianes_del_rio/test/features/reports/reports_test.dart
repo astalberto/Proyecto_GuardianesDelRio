@@ -4,12 +4,40 @@ import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
 import 'package:guardianes_del_rio/features/reports/data/repositories/local_report_repository.dart';
 import 'package:guardianes_del_rio/features/reports/domain/entities/report.dart';
 import 'package:guardianes_del_rio/features/reports/domain/usecases/report_usecases.dart';
+import 'package:guardianes_del_rio/features/reports/presentation/widgets/report_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
+  testWidgets('el historial muestra cada estado con su fecha, lo último '
+      'arriba (ADR-0034)', (tester) async {
+    await pumpScreen(
+      tester,
+      ReportHistoryList([
+        ReportStatusChange(
+          status: ReportStatus.received,
+          at: DateTime(2026, 12, 1, 10),
+        ),
+        ReportStatusChange(
+          status: ReportStatus.approved,
+          at: DateTime(2026, 12, 3, 10),
+        ),
+      ]),
+    );
+
+    expect(find.text('Historial'), findsOneWidget);
+    final approved = find.text('Aprobado · 3 de diciembre de 2026');
+    final received = find.text('Recibido · 1 de diciembre de 2026');
+    expect(approved, findsOneWidget);
+    expect(received, findsOneWidget);
+    expect(
+      tester.getTopLeft(approved).dy,
+      lessThan(tester.getTopLeft(received).dy),
+    );
+  });
+
   late LocalReportRepository repository;
 
   setUp(() async {

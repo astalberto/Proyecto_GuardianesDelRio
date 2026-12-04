@@ -72,6 +72,14 @@ class ReportIn(BaseModel):
         return self.category is not ReportCategory.SMELL
 
 
+class StatusChange(BaseModel):
+    """Un paso del historial del reporte: a qué estado pasó y cuándo (ADR-0034). No dice
+    quién lo cambió: el historial lo lee el autor."""
+
+    status: ReportStatus
+    at: datetime
+
+
 class Report(BaseModel):
     """Documento `reports/{reportId}`; también la respuesta de la API."""
 
@@ -89,6 +97,9 @@ class Report(BaseModel):
     clientCreatedAt: datetime | None = None
     moderatedBy: str | None = None
     moderatedAt: datetime | None = None
+    #: Cada cambio de estado con su fecha, desde "Recibido". Un reporte anterior a
+    #: ADR-0034 no lo trae.
+    history: list[StatusChange] = Field(default_factory=list)
 
 
 class UploadSignatureOut(BaseModel):

@@ -25,6 +25,9 @@ class Profile(BaseModel):
     alias: str
     role: str
     provider: str
+    #: Tema de FCM de la cuenta para el aviso de sus reportes (ADR-0034). `None` si el
+    #: servidor no tiene `PUSH_TOPIC_SECRET`.
+    pushTopic: str | None = None
 
 
 class AliasIn(BaseModel):
