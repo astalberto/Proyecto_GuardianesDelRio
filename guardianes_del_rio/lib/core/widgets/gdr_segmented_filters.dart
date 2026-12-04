@@ -29,22 +29,39 @@ class GdrSegmentedFilters<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
   final EdgeInsetsGeometry padding;
 
+  /// Ancho del desvanecido del borde final.
+  static const _fade = AppSpace.xxxl;
+
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: padding,
-      child: Row(
-        children: [
-          for (final (index, option) in options.indexed) ...[
-            if (index > 0) const SizedBox(width: AppSpace.xs),
-            _FilterPill(
-              option: option,
-              selected: option.value == selected,
-              onTap: () => onSelected(option.value),
-            ),
+    // Si las píldoras no caben, la que queda en el borde se desvanece en vez
+    // de cortarse en seco: se lee como "desliza para ver más". Al final hay
+    // aire para que la última salga entera del desvanecido.
+    final resolved = padding.resolve(Directionality.of(context));
+    final scrollPadding = resolved.right < _fade
+        ? resolved.copyWith(right: _fade)
+        : resolved;
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => LinearGradient(
+        colors: [AppColors.navy, AppColors.navy, AppColors.navy.withAlpha(0)],
+        stops: [0, bounds.width > _fade ? 1 - _fade / bounds.width : 0, 1],
+      ).createShader(bounds),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: scrollPadding,
+        child: Row(
+          children: [
+            for (final (index, option) in options.indexed) ...[
+              if (index > 0) const SizedBox(width: AppSpace.xs),
+              _FilterPill(
+                option: option,
+                selected: option.value == selected,
+                onTap: () => onSelected(option.value),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

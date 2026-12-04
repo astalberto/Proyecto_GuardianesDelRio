@@ -16,6 +16,9 @@ abstract final class AppIcons {
   static const profile = LucideIcons.userRound;
   static const chevronRight = LucideIcons.chevronRight;
   static const chevronDown = LucideIcons.chevronDown;
+
+  /// Regreso del encabezado interno (§8.3).
+  static const back = LucideIcons.arrowLeft;
   static const close = LucideIcons.x;
 
   // Marca y progreso

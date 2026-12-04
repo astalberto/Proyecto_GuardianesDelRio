@@ -30,7 +30,12 @@ class FloodAlertsScreen extends ConsumerWidget {
     final alerts = ref.watch(recentFloodAlertsViewModelProvider);
     return GdrScreen(
       children: [
-        const ScreenHeader(overline: 'Seguridad', title: 'Alertas de crecida'),
+        const ScreenHeader(
+          backLabel: 'Perfil y progreso',
+          backLocation: AppRoutes.profile,
+          overline: 'Seguridad',
+          title: 'Alertas de crecida',
+        ),
         const InfoBox(
           tone: InfoBoxTone.safety,
           title: 'Si el río crece',

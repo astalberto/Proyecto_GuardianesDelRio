@@ -134,15 +134,11 @@ class _RiverBody extends StatelessWidget {
         ),
         gap,
         SectionTitle('Lo que documenta el periódico', bottom: true),
-        for (final topic in SectorTopic.values)
-          if ((detail.sectorsByTopic[topic] ?? 0) > 0)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpace.xs),
-              child: _TopicRow(
-                topic: topic,
-                count: detail.sectorsByTopic[topic]!,
-              ),
-            ),
+        _TopicsCard({
+          for (final topic in SectorTopic.values)
+            if ((detail.sectorsByTopic[topic] ?? 0) > 0)
+              topic: detail.sectorsByTopic[topic]!,
+        }),
         const SizedBox(height: AppSpace.md),
         InfoBox(
           tone: InfoBoxTone.safety,
@@ -193,6 +189,36 @@ class _RiverBody extends StatelessWidget {
   }
 }
 
+/// Los temas que documenta el periódico, en una sola tarjeta con la línea de
+/// borde entre fila y fila (§6.2).
+class _TopicsCard extends StatelessWidget {
+  const _TopicsCard(this.sectorsByTopic);
+
+  final Map<SectorTopic, int> sectorsByTopic;
+
+  @override
+  Widget build(BuildContext context) {
+    if (sectorsByTopic.isEmpty) return const SizedBox.shrink();
+    return GdrCard.compact(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (index, MapEntry(key: topic, value: count))
+              in sectorsByTopic.entries.indexed) ...[
+            if (index > 0)
+              const SizedBox(
+                height: 1,
+                child: ColoredBox(color: AppColors.border),
+              ),
+            _TopicRow(topic: topic, count: count),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _TopicRow extends StatelessWidget {
   const _TopicRow({required this.topic, required this.count});
 
@@ -202,8 +228,8 @@ class _TopicRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sectors = count == 1 ? '1 sector' : '$count sectores';
-    return GdrCard.compact(
-      padding: const EdgeInsets.all(AppSpace.md),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
       child: Row(
         children: [
           GdrIconBadge(

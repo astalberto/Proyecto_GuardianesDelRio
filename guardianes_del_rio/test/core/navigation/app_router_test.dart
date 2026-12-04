@@ -47,7 +47,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('← Explora'));
+    await tester.tap(find.bySemanticsLabel('Volver a Explora'));
     await tester.pumpAndSettle();
 
     expect(app.location, AppRoutes.explore);

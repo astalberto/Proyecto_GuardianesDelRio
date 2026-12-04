@@ -466,3 +466,18 @@ D11 reorienta los juegos hacia la concientización ambiental para jóvenes y adu
 - **§8.14, HUD de juego:** con contrarreloj, el HUD muestra el tiempo, lo logrado y el récord. Un objetivo que se toca dentro del panel de juego sigue teniendo al menos 44×44 (los objetos del Limpiador miden 64).
 - **§9, patrón Pregunta / Juego:** al responder, la retroalimentación dice cuál era la respuesta y por qué, sin rojo (§12), y debajo va la fuente del dato en el periódico ("Fuente: periódico del taller · Puerta de la Ciudad (B2)").
 - **Un solo botón primario por pantalla (plan §2.1):** en el resultado de "¿Esto se reporta?", "Hacer un reporte" va como secundario, junto al recordatorio de seguridad.
+
+### E-04 · Lista de destinos en una tarjeta y retícula de Retos adaptable — *propuesta (2026-12-04, rama `feature/ui-refinamiento`)*
+
+Sale de la auditoría de UI (`docs/ui-refinamiento/UI_AUDIT.md`, hallazgos A4 y A5). Compone valores ya declarados; no agrega colores, radios ni sombras.
+
+- **§8.4, lista de destinos (`GdrNavList`):** varios accesos seguidos a otras pantallas van en una sola tarjeta compacta, con una fila de al menos 60 por destino: ícono en círculo de 36 (§7.1), nombre en `AppText.button` y chevron teal. Las filas se separan con la línea de borde (§6.2), que arranca donde empieza el texto. Las acciones (guardar, cerrar sesión, eliminar) siguen siendo botones. Se usa en Perfil.
+- **§5, retícula de Retos:** las dos columnas de 169–170 se usan donde caben, cuando cada columna mide al menos 168 y el texto no supera el 115 %. Si no, los retos van en una columna, con la misma tarjeta en horizontal: ícono a la izquierda y, debajo del texto, los chips y "Jugar →" en una fila. En la retícula, el pie de la tarjeta se alinea abajo.
+
+### E-05 · Enlace de regreso más visible — *propuesta (2026-12-04, rama `feature/ui-refinamiento`)*
+
+A 12 Bold, con una flecha de texto, el regreso se perdía bajo el título de 27 y se confundía con el sobretítulo, que es del mismo teal (`docs/ui-refinamiento/UI_AUDIT.md`, hallazgo A14). Cambia el punto 1 de §8.3 y el token `type.link.back` de §4.2. El orden del encabezado y el texto, que es el nombre del padre (§13), siguen igual.
+
+- **§8.3, enlace de regreso:** el ícono `arrow-left` de Lucide, de 18 y en teal, va dentro de un círculo de 32 de `color.surface` con la línea de borde (§6.2). Al lado, a 8, va el nombre del padre. Todo el control mide 44 de alto (§12) y al presionar se resalta como una píldora. El sobretítulo va justo debajo de esa fila.
+- **§4.2, `type.link.back`:** 14 ExtraBold (el tamaño de `type.button`), interlineado de 130 %, en teal, en una línea.
+- **Accesibilidad:** el lector de pantalla lo anuncia como "Volver a {Padre}", como un botón aparte del sobretítulo.

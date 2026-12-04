@@ -16,6 +16,7 @@ import '../../../../core/widgets/badge_tile.dart';
 import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_common.dart';
 import '../../../../core/widgets/gdr_form.dart';
+import '../../../../core/widgets/gdr_nav_list.dart';
 import '../../../../core/widgets/player_hero_card.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/section_title.dart';
@@ -96,8 +97,8 @@ class _GuestBody extends StatelessWidget {
           label: 'Ya tengo cuenta',
           onPressed: () => context.go(AppRoutes.account),
         ),
-        const SizedBox(height: AppSpace.md),
-        const _FloodAlertsLink(),
+        const SizedBox(height: AppSpace.block),
+        GdrNavList(items: [_floodAlertsItem(context)]),
         const SizedBox(height: AppSpace.block),
         const InfoBox(
           tone: InfoBoxTone.safety,
@@ -161,20 +162,22 @@ class _ProfileBody extends StatelessWidget {
           count: '${progress.unlockedBadges} de ${badges.length}',
         ),
         BadgeGrid(badges),
-        const SizedBox(height: AppSpace.sm),
-        GdrButton.secondary(
-          label: 'Ver todas las insignias',
-          arrow: true,
-          onPressed: () => context.go(AppRoutes.badges),
-        ),
         const SizedBox(height: AppSpace.md),
-        GdrButton.secondary(
-          label: 'Ver misiones',
-          arrow: true,
-          onPressed: () => context.go(AppRoutes.missions),
+        GdrNavList(
+          items: [
+            GdrNavItem(
+              label: 'Ver todas las insignias',
+              icon: AppIcons.medal,
+              onTap: () => context.go(AppRoutes.badges),
+            ),
+            GdrNavItem(
+              label: 'Ver misiones',
+              icon: AppIcons.target,
+              onTap: () => context.go(AppRoutes.missions),
+            ),
+            _floodAlertsItem(context),
+          ],
         ),
-        const SizedBox(height: AppSpace.md),
-        const _FloodAlertsLink(),
         if (!user.isGuest) ...[
           const SizedBox(height: AppSpace.block),
           _AccountSection(user: user),
@@ -203,19 +206,11 @@ class _ProfileBody extends StatelessWidget {
 }
 
 /// Alertas de crecida (ADR-0031): para todos, con cuenta o sin ella.
-class _FloodAlertsLink extends StatelessWidget {
-  const _FloodAlertsLink();
-
-  @override
-  Widget build(BuildContext context) {
-    return GdrButton.secondary(
-      label: 'Alertas de crecida',
-      icon: AppIcons.flood,
-      arrow: true,
-      onPressed: () => context.go(AppRoutes.floodAlerts),
-    );
-  }
-}
+GdrNavItem _floodAlertsItem(BuildContext context) => GdrNavItem(
+  label: 'Alertas de crecida',
+  icon: AppIcons.flood,
+  onTap: () => context.go(AppRoutes.floodAlerts),
+);
 
 /// Acceso al panel de administración, solo para una cuenta con el rol `admin`
 /// (ADR-0029). Para las demás no ocupa lugar.
@@ -232,10 +227,14 @@ class _AdminLink extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionTitle('Administración'),
-          GdrButton.secondary(
-            label: 'Panel de administración',
-            arrow: true,
-            onPressed: () => context.go(AppRoutes.admin),
+          GdrNavList(
+            items: [
+              GdrNavItem(
+                label: 'Panel de administración',
+                icon: AppIcons.shield,
+                onTap: () => context.go(AppRoutes.admin),
+              ),
+            ],
           ),
         ],
       ),

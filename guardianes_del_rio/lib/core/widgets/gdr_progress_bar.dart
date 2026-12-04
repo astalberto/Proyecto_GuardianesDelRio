@@ -66,6 +66,11 @@ class GdrSegmentedProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // El segmento que se completa cambia de color con un fundido corto: es
+    // la confirmación del avance. Sin animación con "reducir movimiento".
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppMotion.fast;
     return Semantics(
       label: semanticLabel,
       child: ExcludeSemantics(
@@ -74,7 +79,9 @@ class GdrSegmentedProgress extends StatelessWidget {
             for (var i = 0; i < total; i++) ...[
               if (i > 0) const SizedBox(width: AppSpace.xxs),
               Expanded(
-                child: Container(
+                child: AnimatedContainer(
+                  duration: duration,
+                  curve: AppMotion.easeOut,
                   height: 7,
                   decoration: BoxDecoration(
                     color: i < completed ? AppColors.teal : AppColors.border,

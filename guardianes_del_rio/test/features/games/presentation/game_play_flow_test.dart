@@ -51,7 +51,7 @@ void main() {
 
     expect(find.text('0 de 2 palabras'), findsOneWidget);
     expect(find.text('+30 Gotas XP al terminar'), findsOneWidget);
-    expect(find.text('← Retos'), findsOneWidget);
+    expect(find.bySemanticsLabel('Volver a Retos'), findsOneWidget);
     await scrollTo(tester, find.byKey(const Key('word-search-board')));
 
     // Primera y última letra.

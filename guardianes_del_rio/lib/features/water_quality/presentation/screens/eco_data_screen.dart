@@ -257,20 +257,28 @@ class _StatusHero extends StatelessWidget {
             label:
                 '${data.pollutionSectors} de $total sectores documentan '
                 'contaminación',
+            // Valor y unidad en dos bloques (§4.3): si la unidad no cabe al
+            // lado del número, baja entera en vez de partirse bajo él.
             child: ExcludeSemantics(
-              child: Text.rich(
-                TextSpan(
-                  text: '${data.pollutionSectors} de $total',
-                  style: AppText.display.copyWith(color: AppColors.lime),
-                  children: [
-                    TextSpan(
-                      text: '  sectores documentan contaminación',
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: AppSpace.xs,
+                children: [
+                  Text(
+                    '${data.pollutionSectors} de $total',
+                    style: AppText.display.copyWith(color: AppColors.lime),
+                  ),
+                  Padding(
+                    // Lleva la unidad a la línea base del número.
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      'sectores documentan contaminación',
                       style: AppText.unit.copyWith(
                         color: AppColors.onDarkMuted,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
