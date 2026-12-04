@@ -286,6 +286,29 @@ el plan manda.
 **Priority:** P1
 **Depends on:** cuenta de Render y recargar `dev`
 
+### Alertas de crecida: probar y cerrar (ADR-0031)
+
+**What:** La rama `feature/notifications-alertas-crecida` tiene las alertas de crecida con el pronóstico de GEOGLOWS: el backend, la regla de `alerts/`, el seed `config/flood_watch`, el cron y la pantalla `/perfil/alertas`. Falta:
+- probarla en un teléfono contra `dev`: recargar el seed y desplegar la regla;
+- crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` (y, cuando exista Render, `CRON_KEY`) en GitHub;
+- conseguir la aprobación de los tres.
+
+**Why:** RF-10 pide alertas de lluvias intensas o crecidas, y la temporada crítica es de marzo a mayo.
+
+**Context:** Dueño: Alberto. Pendientes:
+- el push en iOS necesita APNs, que requiere cuenta de Apple;
+- revisar los umbrales (2 y 5 años de periodo de retorno, provisionales) cuando llegue la temporada de marzo a mayo;
+- el workflow vive en `.github/workflows/`, que lidera Cody (PROJECT_STRUCTURE), así que hay que avisarle;
+- **aviso con la app abierta:** Android no muestra la notificación en primer plano. Falta escuchar `FirebaseMessaging.onMessage` y mostrar un aviso global de seguridad, o una notificación local con canal de importancia alta;
+- **retención de `alerts/`:** nada borra las alertas viejas. Purgar las de `expiresAt` de más de 30 días en `flood_check.py`, o documentar la retención;
+- **workflow:** fijar las actions por SHA y las dependencias con un lock, porque el job maneja la service account. GitHub apaga los `schedule` tras 60 días sin actividad en repos públicos: revisarlo antes de marzo.
+
+HydroMet (UNL) y CKAN quedaron descartados: no se usan.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** aprobar ADR-0031
+
 ### Moderación de reportes
 
 **What:** `PATCH /admin/reports/{id}` para que un admin cambie el estado (`in_review`, `approved`, `resolved`, `rejected`), con `moderatedBy` y `moderatedAt`, y emitir `report_approved` al aprobar.

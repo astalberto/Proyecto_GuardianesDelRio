@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- El mapa necesita internet para descargar sus teselas. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Avisos de crecida (ADR-0031). Android 13+ lo pide en contexto, solo al
+         tocar "Activar avisos" en Perfil > Alertas de crecida. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <application
         android:label="Guardianes del Río"

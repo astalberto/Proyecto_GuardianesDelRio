@@ -41,6 +41,13 @@ beforeEach(async () => {
     for (const { collection, id, data } of EDITORIAL) {
       await setDoc(doc(ctx.firestore(), `${collection}/${id}`), data);
     }
+    await setDoc(doc(ctx.firestore(), 'alerts/20261203_jipiro_warning'), {
+      riverId: 'jipiro',
+      level: 'warning',
+      peakFlow: 31.2,
+      source: 'geoglows',
+    });
+    await setDoc(doc(ctx.firestore(), 'config/flood_watch'), { enabled: true, reaches: [] });
     await setDoc(doc(ctx.firestore(), 'users/kid-1'), { alias: 'Nube', role: 'user', provider: 'password' });
     await setDoc(doc(ctx.firestore(), 'progress/kid-1'), { totalPoints: 35 });
     await setDoc(doc(ctx.firestore(), 'progress_events/kid-1_leccion-a_lesson_completed'), {
@@ -197,5 +204,36 @@ describe('reports', () => {
       await assertFails(setDoc(doc(db, 'reports/kid-1_abc12345'), { uid: 'kid-1', status: 'approved' }));
       await assertFails(setDoc(doc(db, 'reports/kid-1_nuevo123'), { uid: 'kid-1', status: 'received' }));
     }
+  });
+});
+
+describe('alerts', () => {
+  test('cualquiera con sesión, invitado incluido, lee y lista las alertas', async () => {
+    const guest = env.authenticatedContext('guest-1', { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+    const kid = env.authenticatedContext('kid-1').firestore();
+    for (const db of [guest, kid]) {
+      await assertSucceeds(getDoc(doc(db, 'alerts/20261203_jipiro_warning')));
+      await assertSucceeds(getDocs(collection(db, 'alerts')));
+    }
+  });
+
+  test('sin sesión no se leen alertas', async () => {
+    const db = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(db, 'alerts/20261203_jipiro_warning')));
+  });
+
+  test('nadie crea, cambia ni borra alertas desde la app, ni admin', async () => {
+    const kid = env.authenticatedContext('kid-1').firestore();
+    const admin = env.authenticatedContext('admin-1', { role: 'admin' }).firestore();
+    for (const db of [kid, admin]) {
+      await assertFails(setDoc(doc(db, 'alerts/20261203_jipiro_warning'), { level: 'watch' }));
+      await assertFails(setDoc(doc(db, 'alerts/falsa'), { level: 'warning' }));
+      await assertFails(deleteDoc(doc(db, 'alerts/20261203_jipiro_warning')));
+    }
+  });
+
+  test('los tramos y umbrales de config/flood_watch no se leen desde la app', async () => {
+    const db = env.authenticatedContext('kid-1').firestore();
+    await assertFails(getDoc(doc(db, 'config/flood_watch')));
   });
 });

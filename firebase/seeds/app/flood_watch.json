@@ -1,0 +1,54 @@
+{
+  "enabled": true,
+  "horizonHours": 72,
+  "source": {
+    "name": "GEOGLOWS ECMWF Streamflow Service",
+    "url": "https://geoglows.ecmwf.int",
+    "license": "CC BY 4.0",
+    "attribution": "Contiene información del GEOGLOWS ECMWF Streamflow Service, disponible con la licencia Creative Commons CC BY 4.0.",
+    "kind": "caudal modelado, no son sensores"
+  },
+  "thresholdMethod": "Periodos de retorno de la simulación retrospectiva de GEOGLOWS (distribución de Gumbel, return-periods.zarr): watch = 2 años y warning = 5 años, en m³/s. Calculados el 2026-12-03; provisionales hasta revisarlos con la temporada de lluvias de marzo a mayo.",
+  "reaches": [
+    {
+      "id": "malacatos-sur",
+      "riverId": "malacatos",
+      "label": "río Malacatos (sur)",
+      "geoglowsRiverId": 620694002,
+      "sectorIds": ["A2"],
+      "thresholds": { "watch": 21.9, "warning": 30.0 }
+    },
+    {
+      "id": "malacatos-centro",
+      "riverId": "malacatos",
+      "label": "río Malacatos (centro)",
+      "geoglowsRiverId": 620783441,
+      "sectorIds": ["A3", "A4", "B1"],
+      "thresholds": { "watch": 21.8, "warning": 30.6 }
+    },
+    {
+      "id": "zamora-centro",
+      "riverId": "zamora",
+      "label": "río Zamora (centro)",
+      "geoglowsRiverId": 620860495,
+      "sectorIds": ["B2", "B3"],
+      "thresholds": { "watch": 37.7, "warning": 52.7 }
+    },
+    {
+      "id": "jipiro",
+      "riverId": "jipiro",
+      "label": "río Jipiro",
+      "geoglowsRiverId": 620593550,
+      "sectorIds": ["C1"],
+      "thresholds": { "watch": 20.4, "warning": 26.0 }
+    },
+    {
+      "id": "zamora-norte",
+      "riverId": "zamora",
+      "label": "río Zamora (norte)",
+      "geoglowsRiverId": 620830221,
+      "sectorIds": ["C3", "C4", "C5", "C6"],
+      "thresholds": { "watch": 58.7, "warning": 82.5 }
+    }
+  ]
+}

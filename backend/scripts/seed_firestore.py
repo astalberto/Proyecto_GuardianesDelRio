@@ -19,7 +19,8 @@ así que correrlo varias veces sobrescribe en lugar de duplicar.
 export_app_content.py: con la privacidad aplicada, los textos de nivel 1 y
 `schemaVersion`. Las preguntas de cada lección van en `lessons/{id}/questions`
 (ADR-0019). También sube `config/gamification`, las reglas provisionales de Gotas
-XP que lee el backend. `zones` y `content` van tal cual (ADR-0021).
+XP que lee el backend, y `config/flood_watch`, los tramos y umbrales de las alertas
+de crecida (ADR-0031). `zones` y `content` van tal cual (ADR-0021).
 """
 
 from __future__ import annotations
@@ -138,6 +139,10 @@ def app_documents(seed_dir: Path, raw_docs: list[tuple[str, str, dict]]) -> tupl
         docs.append(("lessons", lesson["id"], {k: v for k, v in lesson.items() if k != "questions"}))
         docs += [(f"lessons/{lesson['id']}/questions", q["id"], q) for q in lesson["questions"]]
     docs.append(("config", "gamification", content["gamification.json"]))
+    # Tramos y umbrales de las alertas de crecida (ADR-0031). Solo los lee el backend.
+    flood_watch = seed_dir / "app" / "flood_watch.json"
+    if flood_watch.exists():
+        docs.append(("config", "flood_watch", load_json(flood_watch)))
     return docs, errors
 
 

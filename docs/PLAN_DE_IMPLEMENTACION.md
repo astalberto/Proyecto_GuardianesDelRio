@@ -74,7 +74,7 @@ Sin cuenta se explora lo informativo; para participar hace falta una cuenta (ADR
 | Reportar | — | ✅ (correo verificado) |
 | Jugar, trivias, misiones, Gotas XP, insignias | — | ✅ |
 
-Para todos: no se envían notificaciones entre las 20:00 y las 07:00.
+Para todos: no se envían notificaciones entre las 20:00 y las 07:00. La excepción son las alertas de crecida, que son un aviso de seguridad (ADR-0031).
 
 ### 2.4 Lo que la app nunca tendrá
 
@@ -320,7 +320,7 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 
 | Quién | Historia | Tareas |
 |---|---|---|
-| Alberto | F4.1, F4.4 | FCM y bandeja de notificaciones · recordatorios por cron de GitHub Actions con horario silencioso de 20:00 a 07:00 · aviso de cambio de estado de reporte · lectura en voz alta en lecciones, fichas y trivia · ajuste del tamaño de texto en Perfil · auditoría con TalkBack |
+| Alberto | F4.1, F4.4 | FCM y bandeja de notificaciones · *(adelantado, ADR-0031: alertas de crecida con el pronóstico de GEOGLOWS, FCM por tema y cron cada 3 horas, implementadas en la rama `feature/notifications-alertas-crecida`, en pruebas)* · recordatorios por cron de GitHub Actions con horario silencioso de 20:00 a 07:00 · aviso de cambio de estado de reporte · lectura en voz alta en lecciones, fichas y trivia · ajuste del tamaño de texto en Perfil · auditoría con TalkBack |
 | Cody | F4.2 | Persistencia offline de Firestore · descarga de lecciones · caché del mapa · sincronización de la `EventQueue` · prueba en modo avión |
 | Cody + Alberto | F4.3 | Vista docente y familia dentro de la app: crear aula con código, ver el progreso del aula o de los hijos vinculados (solo lo propio, garantizado por reglas) |
 | Josué | Contenido | Lecciones y banco de preguntas de los 12 sectores en tres dificultades · revisión docente · tercer juego (crucigrama o detective) solo si sobra tiempo |

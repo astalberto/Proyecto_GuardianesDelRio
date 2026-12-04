@@ -76,6 +76,15 @@ firebase deploy --only firestore:rules        # solo desde main
 
 Al 2026-11-30, `main` integra el MVP local y las ramas de cimientos (#13), juegos y lecciones (#14), reportes (#15), las cuentas de ADR-0026 (#18), marcadas abajo como *(cuentas)*, los Retos de ADR-0028 (D11, #19), marcados abajo como *(retos)*, y el perfil de administración de ADR-0029 (#21), marcado como *(admin)*. Todo lo de abajo está en `main` salvo que se diga otra cosa. **Rama `feature/learning-lecciones-sectores` (2026-12-03, sin integrar):** recupera el microcopy de #20, que no llegó a `main` (desde la rama de retos, contra el §10 y la enmienda E-02; falta el de Cody y `core/`, TODOS), y suma 4 lecciones de sectores, marcadas abajo como *(lecciones)*.
 
+**Rama `feature/notifications-alertas-crecida` (2026-12-03, en pruebas, sin integrar):** las alertas de crecida de ADR-0031, marcadas como *(alertas)*. Va todo en la rama:
+- **Fuente única:** el pronóstico de caudal de GEOGLOWS. HydroMet y CKAN se descartaron.
+- **Backend:** `POST /notify/flood-check` con `X-Cron-Key`, `scripts/flood_check.py` y `config/flood_watch`, con 5 tramos y umbrales de 2 y 5 años.
+- **Firebase:** la colección `alerts/` y su regla.
+- **Push:** FCM por el tema `flood-alerts`, sin tokens.
+- **Cron:** `.github/workflows/flood-check.yml`.
+- **App:** `features/notifications` con `/perfil/alertas`.
+- **Tests:** 454 del backend (más 1 contra el emulador), 38 de reglas y 17 de Flutter nuevos.
+
 - **App (`guardianes_del_rio/`)**
   - **Dos modos** (ADR-0020). El **modo local** funciona sin cuenta ni backend (ADR-0015 y ADR-0016): contenido empaquetado en `assets/content/` (generado desde `firebase/seeds/` con `backend/scripts/export_app_content.py`), progreso con `SimulatedProgressRepository` y las reglas provisionales de D6 en `gamification.json`, y reportes en el teléfono. El **modo servidor** se activa con `--dart-define=API_BASE_URL` y Firebase: sesión con Firebase Auth (invitado anónimo, cuenta por correo, cerrar sesión y `/cargando` mientras se restaura; *(cuentas)* registro con correo y verificación, "Olvidé mi contraseña" y Google, que vinculan al invitado, alias de `users/{uid}`, y un invitado solo lee: no envía eventos y ve "Necesitas una cuenta" en reportes, Retos, Misiones e Insignias), sectores, juegos y lecciones desde Firestore cuando traen el `schemaVersion` del empaquetado (que queda de respaldo, ADR-0021), Gotas XP del backend (`POST /events` con una cola por usuario, `EventStatus.pending` sin conexión, y escucha de `progress/{uid}`, ADR-0022) y reportes con `POST /reports/new`, "Por enviar" sin conexión y "Mis reportes" desde `reports where uid == yo` (ADR-0025).
   - **Paquetes:** Firebase `dev` con la config en `.env` (`envied`), `firebase_auth`, Riverpod, go_router, `http`, `flutter_localizations` (`es_EC`), `mapbox_maps_flutter`, `shared_preferences`, `lucide_icons_flutter` y *(cuentas)* `google_sign_in` (con `GOOGLE_SERVER_CLIENT_ID`, opcional, en `.env`); solo `android/`, `ios/` y `web/` (desarrollo), en vertical.

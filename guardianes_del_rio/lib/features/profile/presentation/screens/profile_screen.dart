@@ -9,6 +9,7 @@ import '../../../../core/domain/usecases/account_usecases.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/badge_tile.dart';
@@ -95,6 +96,8 @@ class _GuestBody extends StatelessWidget {
           label: 'Ya tengo cuenta',
           onPressed: () => context.go(AppRoutes.account),
         ),
+        const SizedBox(height: AppSpace.md),
+        const _FloodAlertsLink(),
         const SizedBox(height: AppSpace.block),
         const InfoBox(
           tone: InfoBoxTone.safety,
@@ -170,6 +173,8 @@ class _ProfileBody extends StatelessWidget {
           arrow: true,
           onPressed: () => context.go(AppRoutes.missions),
         ),
+        const SizedBox(height: AppSpace.md),
+        const _FloodAlertsLink(),
         if (!user.isGuest) ...[
           const SizedBox(height: AppSpace.block),
           _AccountSection(user: user),
@@ -193,6 +198,21 @@ class _ProfileBody extends StatelessWidget {
           const _DeleteAccountButton(),
         ],
       ],
+    );
+  }
+}
+
+/// Alertas de crecida (ADR-0031): para todos, con cuenta o sin ella.
+class _FloodAlertsLink extends StatelessWidget {
+  const _FloodAlertsLink();
+
+  @override
+  Widget build(BuildContext context) {
+    return GdrButton.secondary(
+      label: 'Alertas de crecida',
+      icon: AppIcons.flood,
+      arrow: true,
+      onPressed: () => context.go(AppRoutes.floodAlerts),
     );
   }
 }
