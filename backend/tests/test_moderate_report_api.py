@@ -33,6 +33,7 @@ class MemoryReportStore:
     def __init__(self, reports: dict[str, dict[str, Any]]) -> None:
         self.reports = reports
         self.updates: list[tuple[str, dict[str, Any]]] = []
+        self.public: dict[str, dict[str, Any]] = {}
 
     def get(self, report_id: str) -> dict[str, Any] | None:
         found = self.reports.get(report_id)
@@ -41,6 +42,12 @@ class MemoryReportStore:
     def update(self, report_id: str, fields: dict[str, Any]) -> None:
         self.updates.append((report_id, dict(fields)))
         self.reports[report_id].update(fields)
+
+    def publish(self, public_id: str, data: dict[str, Any]) -> None:
+        self.public[public_id] = dict(data)
+
+    def unpublish(self, public_id: str) -> None:
+        self.public.pop(public_id, None)
 
 
 class RecordingNotifier:
@@ -289,3 +296,38 @@ def test_a_failed_push_does_not_undo_the_moderation(
 
     assert moderated.status is ReportStatus.REJECTED
     assert reports.reports[REPORT_ID]["status"] == "rejected"
+
+
+def test_approving_publishes_only_what_the_map_needs(
+    patch: Callable[..., Any], reports: MemoryReportStore
+) -> None:
+    patch(REPORT_ID, {"status": "approved"})
+
+    (public_id, public), = reports.public.items()
+    assert public == {"category": "trash", "sectorId": "A1", "status": "approved", "updatedAt": NOW}
+    assert AUTHOR not in public_id  # el ID público no lleva el uid (regla 7)
+    assert reports.reports[REPORT_ID]["publicId"] == public_id
+
+
+def test_resolving_keeps_it_on_the_map_and_rejecting_removes_it(
+    patch: Callable[..., Any], reports: MemoryReportStore
+) -> None:
+    patch(REPORT_ID, {"status": "approved"})
+    public_id = reports.reports[REPORT_ID]["publicId"]
+
+    patch(REPORT_ID, {"status": "resolved"})
+    assert reports.public[public_id]["status"] == "resolved"
+    assert reports.reports[REPORT_ID]["publicId"] == public_id  # el mismo punto del mapa
+
+    patch(REPORT_ID, {"status": "rejected"})
+    assert reports.public == {}
+
+
+@pytest.mark.parametrize("status", ["in_review", "rejected"])
+def test_a_report_never_approved_is_not_published(
+    patch: Callable[..., Any], reports: MemoryReportStore, status: str
+) -> None:
+    patch(REPORT_ID, {"status": status})
+
+    assert reports.public == {}
+    assert "publicId" not in reports.reports[REPORT_ID]

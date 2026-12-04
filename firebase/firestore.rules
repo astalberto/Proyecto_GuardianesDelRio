@@ -39,6 +39,14 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Capa de reportes aprobados del mapa (ADR-0035): la escribe el backend al moderar,
+    // solo con categoría, sector, estado y fecha. Sin uid, sin descripción y sin foto
+    // (regla 7), así que la lee cualquiera con sesión, invitado incluido.
+    match /publicReports/{publicId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
     // Alertas de crecida (ADR-0031): las crea el backend con el pronóstico de GEOGLOWS.
     // No llevan ningún dato personal (tramo, nivel, caudal, fechas), así que las lee
     // cualquiera con sesión, invitado incluido: es información de seguridad.

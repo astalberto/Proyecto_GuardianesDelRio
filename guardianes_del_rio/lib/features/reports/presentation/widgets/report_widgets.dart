@@ -8,16 +8,10 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
 import '../../../../core/widgets/gdr_common.dart';
+import '../../../../core/widgets/report_category_icon.dart';
 import '../../domain/entities/report.dart';
 
-IconData reportCategoryIcon(ReportCategory category) => switch (category) {
-  ReportCategory.trash => AppIcons.pollution,
-  ReportCategory.sewage => AppIcons.sewage,
-  ReportCategory.debris => AppIcons.debris,
-  ReportCategory.smell => AppIcons.smell,
-  ReportCategory.flood => AppIcons.flood,
-  ReportCategory.landslide => AppIcons.landslide,
-};
+export '../../../../core/widgets/report_category_icon.dart';
 
 /// Estado en texto, nunca solo en color (§12).
 class ReportStatusChip extends StatelessWidget {

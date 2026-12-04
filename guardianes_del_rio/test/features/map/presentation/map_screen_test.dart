@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guardianes_del_rio/core/domain/entities/report_category.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
 import 'package:guardianes_del_rio/core/widgets/map/river_map.dart';
+import 'package:guardianes_del_rio/features/map/domain/public_report.dart';
 
 import '../../../helpers/pump_app.dart';
 
@@ -107,4 +109,55 @@ void main() {
     final mapHeight = tester.getSize(find.byType(_ProbeMap)).height;
     expect(probe.props.bottomInset / mapHeight, lessThanOrEqualTo(0.62));
   });
+
+  testWidgets('el filtro Reportes muestra los aprobados sin decir quién los '
+      'envió (ADR-0035)', (tester) async {
+    await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.map,
+      mapBuilder: (props) => _ProbeMap(props: props, probe: probe),
+      publicReports: _Reports([
+        PublicReport(
+          category: ReportCategory.trash,
+          sectorId: 'A3',
+          resolved: true,
+          updatedAt: DateTime(2026, 12, 3),
+        ),
+      ]),
+    );
+
+    // El filtro va al final de la fila, que se desplaza en horizontal.
+    await tester.dragUntilVisible(
+      find.text('Reportes'),
+      find.byType(Scrollable).first,
+      const Offset(-120, 0),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reportes'));
+    await tester.pumpAndSettle();
+
+    await scrollTo(tester, find.text('Sectores con reportes aprobados'));
+    expect(find.text('Sectores con reportes aprobados'), findsOneWidget);
+    expect(probe.props.emphasizedSpotIds, {'A3'});
+    expect(find.textContaining('Nunca se muestra quién'), findsOneWidget);
+
+    await scrollAndTap(tester, find.text('La Tebaida').last);
+    await scrollTo(
+      tester,
+      find.text('Basura · Atendido · 3 de diciembre de 2026'),
+    );
+    expect(
+      find.text('Basura · Atendido · 3 de diciembre de 2026'),
+      findsOneWidget,
+    );
+  });
+}
+
+final class _Reports implements PublicReportRepository {
+  const _Reports(this.reports);
+
+  final List<PublicReport> reports;
+
+  @override
+  Future<List<PublicReport>> getApproved() async => reports;
 }

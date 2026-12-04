@@ -20,6 +20,8 @@ import 'package:guardianes_del_rio/features/games/domain/repositories/game_repos
 import 'package:guardianes_del_rio/features/games/games_providers.dart';
 import 'package:guardianes_del_rio/features/learning/domain/repositories/lesson_repository.dart';
 import 'package:guardianes_del_rio/features/learning/learning_providers.dart';
+import 'package:guardianes_del_rio/features/map/domain/public_report.dart';
+import 'package:guardianes_del_rio/features/map/map_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_game_repository.dart';
@@ -53,6 +55,7 @@ Future<ProviderContainer> pumpGuardianesApp(
   RiverRepository? rivers,
   ProgressRules? rules,
   RiverMapBuilder? mapBuilder,
+  PublicReportRepository? publicReports,
 }) async {
   _useSmallPhone(tester);
 
@@ -89,6 +92,8 @@ Future<ProviderContainer> pumpGuardianesApp(
         lessons ?? packagedLessonRepository(),
       ),
       gameRepositoryProvider.overrideWithValue(games ?? FakeGameRepository()),
+      if (publicReports != null)
+        publicReportRepositoryProvider.overrideWithValue(publicReports),
     ],
   );
   addTearDown(container.dispose);

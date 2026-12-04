@@ -1,15 +1,37 @@
 import '../../../core/domain/entities/river.dart';
 import '../../../core/domain/entities/sector.dart';
 import '../../../core/domain/repositories/river_repository.dart';
+import 'public_report.dart';
 
-/// Ríos y sectores del mapa.
+/// Ríos, sectores y reportes aprobados del mapa.
 final class MapContent {
-  MapContent({required List<River> rivers, required List<Sector> sectors})
-    : rivers = List.unmodifiable(rivers),
-      sectors = List.unmodifiable(sectors);
+  MapContent({
+    required List<River> rivers,
+    required List<Sector> sectors,
+    List<PublicReport> reports = const [],
+  }) : rivers = List.unmodifiable(rivers),
+       sectors = List.unmodifiable(sectors),
+       reports = List.unmodifiable(reports);
 
   final List<River> rivers;
   final List<Sector> sectors;
+
+  /// La capa de reportes aprobados (ADR-0035), los más recientes primero.
+  final List<PublicReport> reports;
+
+  List<PublicReport> reportsOf(String sectorId) => [
+    for (final report in reports)
+      if (report.sectorId == sectorId) report,
+  ];
+
+  /// Sectores con al menos un reporte aprobado, en el orden de [sectors].
+  List<Sector> get sectorsWithReports {
+    final ids = {for (final report in reports) report.sectorId};
+    return [
+      for (final sector in sectors)
+        if (ids.contains(sector.id)) sector,
+    ];
+  }
 
   River? riverById(String id) {
     for (final river in rivers) {
@@ -40,12 +62,24 @@ final class MapContent {
 }
 
 final class GetMapContentUseCase {
-  const GetMapContentUseCase(this._repository);
+  const GetMapContentUseCase(this._repository, this._reports);
 
   final RiverRepository _repository;
+  final PublicReportRepository _reports;
 
-  Future<MapContent> call() async => MapContent(
-    rivers: await _repository.getRivers(),
-    sectors: await _repository.getSectors(),
-  );
+  /// La capa de reportes es un extra: si no se puede leer (sin conexión ni
+  /// caché), el mapa se muestra igual, sin ella.
+  Future<MapContent> call() async {
+    List<PublicReport> reports;
+    try {
+      reports = await _reports.getApproved();
+    } on Object {
+      reports = const [];
+    }
+    return MapContent(
+      rivers: await _repository.getRivers(),
+      sectors: await _repository.getSectors(),
+      reports: reports,
+    );
+  }
 }

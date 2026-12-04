@@ -4,6 +4,9 @@ import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/domain/entities/sector.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/river_repository.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
+import 'package:guardianes_del_rio/core/domain/entities/report_category.dart';
+import 'package:guardianes_del_rio/features/map/domain/public_report.dart';
+import 'package:guardianes_del_rio/features/map/map_providers.dart';
 import 'package:guardianes_del_rio/features/map/presentation/viewmodels/map_viewmodel.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -11,14 +14,28 @@ import '../../../helpers/fixtures.dart';
 
 class _MockRiverRepository extends Mock implements RiverRepository {}
 
+final class _Reports implements PublicReportRepository {
+  const _Reports(this.reports);
+
+  final List<PublicReport> reports;
+
+  @override
+  Future<List<PublicReport>> getApproved() async => reports;
+}
+
 void main() {
   late ProviderContainer container;
 
-  ProviderContainer containerWith(RiverRepository repository) =>
-      ProviderContainer.test(
-        overrides: [riverRepositoryProvider.overrideWithValue(repository)],
-        retry: (_, _) => null,
-      );
+  ProviderContainer containerWith(
+    RiverRepository repository, {
+    List<PublicReport> reports = const [],
+  }) => ProviderContainer.test(
+    overrides: [
+      riverRepositoryProvider.overrideWithValue(repository),
+      publicReportRepositoryProvider.overrideWithValue(_Reports(reports)),
+    ],
+    retry: (_, _) => null,
+  );
 
   MapViewModel viewModel() => container.read(mapViewModelProvider.notifier);
   MapUiState state() => container.read(mapViewModelProvider).requireValue;
@@ -46,6 +63,38 @@ void main() {
     expect(state().hasSelection, isFalse);
     expect(state().emphasizedIds, isNull, reason: 'Sin filtro no se atenúa');
     expect(state().visibleSectors, hasLength(2));
+  });
+
+  test('el filtro Reportes resalta solo los sectores con reportes '
+      'aprobados (ADR-0035)', () async {
+    container = containerWith(
+      FakeRiverRepository(
+        sectors: [
+          testSector('A3', 'La Tebaida'),
+          testSector('C1', 'Parque Jipiro', riverIds: const ['zamora']),
+        ],
+      ),
+      reports: [
+        PublicReport(
+          category: ReportCategory.trash,
+          sectorId: 'C1',
+          resolved: false,
+          updatedAt: DateTime(2026, 12, 3),
+        ),
+      ],
+    );
+    await container.read(mapViewModelProvider.future);
+    viewModel().selectSector('A3');
+
+    viewModel().showReports();
+
+    expect(state().reportsOnly, isTrue);
+    expect(state().topic, isNull);
+    expect(state().emphasizedIds, {'C1'});
+    expect(state().selectedSectorId, isNull, reason: 'A3 no tiene reportes');
+
+    viewModel().setTopic(SectorTopic.pollution);
+    expect(state().reportsOnly, isFalse);
   });
 
   test('elegir un sector reemplaza al río elegido, y al revés', () {

@@ -10,12 +10,17 @@ final class MapUiState {
   const MapUiState({
     required this.content,
     this.topic,
+    this.reportsOnly = false,
     this.selectedSectorId,
     this.selectedRiverId,
   });
 
   final MapContent content;
   final SectorTopic? topic;
+
+  /// El filtro "Reportes": resalta los sectores con reportes aprobados
+  /// (ADR-0035). Excluye a [topic].
+  final bool reportsOnly;
   final String? selectedSectorId;
   final String? selectedRiverId;
 
@@ -32,11 +37,13 @@ final class MapUiState {
   bool get hasSelection => selectedSectorId != null || selectedRiverId != null;
 
   /// Sectores que deja ver el filtro actual.
-  List<Sector> get visibleSectors => content.sectorsFor(topic);
+  List<Sector> get visibleSectors =>
+      reportsOnly ? content.sectorsWithReports : content.sectorsFor(topic);
 
   /// Hitos resaltados por el filtro; `null` si no hay filtro.
-  Set<String>? get emphasizedIds =>
-      topic == null ? null : {for (final s in visibleSectors) s.id};
+  Set<String>? get emphasizedIds => topic == null && !reportsOnly
+      ? null
+      : {for (final s in visibleSectors) s.id};
 }
 
 /// ViewModel del mapa. Conserva la selección al cambiar de pestaña.
@@ -54,6 +61,7 @@ class MapViewModel extends AsyncNotifier<MapUiState> {
     (current) => MapUiState(
       content: current.content,
       topic: current.topic,
+      reportsOnly: current.reportsOnly,
       selectedSectorId: sectorId,
     ),
   );
@@ -62,13 +70,32 @@ class MapViewModel extends AsyncNotifier<MapUiState> {
     (current) => MapUiState(
       content: current.content,
       topic: current.topic,
+      reportsOnly: current.reportsOnly,
       selectedRiverId: riverId,
     ),
   );
 
   void clearSelection() => _update(
-    (current) => MapUiState(content: current.content, topic: current.topic),
+    (current) => MapUiState(
+      content: current.content,
+      topic: current.topic,
+      reportsOnly: current.reportsOnly,
+    ),
   );
+
+  /// El filtro "Reportes" (ADR-0035). Si el sector elegido no tiene reportes,
+  /// se deselecciona.
+  void showReports() => _update((current) {
+    final sector = current.selectedSector;
+    final keepsSector =
+        sector != null && current.content.reportsOf(sector.id).isNotEmpty;
+    return MapUiState(
+      content: current.content,
+      reportsOnly: true,
+      selectedSectorId: keepsSector ? sector.id : null,
+      selectedRiverId: current.selectedRiverId,
+    );
+  });
 
   /// Si el sector elegido no pertenece al nuevo filtro, se deselecciona.
   void setTopic(SectorTopic? topic) => _update((current) {

@@ -228,3 +228,22 @@ def test_the_store_moderates_a_real_report(db: firestore.Client) -> None:
     with pytest.raises(NotFound):
         store.update(f"{owner}_no-existe", {"status": "approved"})
     assert store.get(f"{owner}_no-existe") is None
+
+
+def test_publishing_and_deleting_a_report_keeps_the_public_copy_in_step(db: firestore.Client) -> None:
+    # ADR-0035: borrar el reporte también borra su copia de publicReports.
+    store = FirestoreReportStore(db)
+    owner = f"e2e-{uuid.uuid4().hex[:12]}"
+    report_id = f"{owner}_r2"
+    public_id = uuid.uuid4().hex
+    db.document(f"reports/{report_id}").set(
+        {"uid": owner, "anonymous": False, "category": "trash", "sectorId": "A1",
+         "status": "approved", "createdAt": NOW, "publicId": public_id}
+    )
+
+    store.publish(public_id, {"category": "trash", "sectorId": "A1", "status": "approved", "updatedAt": NOW})
+    assert db.document(f"publicReports/{public_id}").get().to_dict()["status"] == "approved"
+
+    assert store.delete(report_id) is True
+    assert not db.document(f"publicReports/{public_id}").get().exists
+    store.unpublish(public_id)  # ya no existía: no es un error

@@ -16,6 +16,7 @@ del motor de progreso, una sola vez en la vida del reporte.
 from __future__ import annotations
 
 import logging
+import uuid
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Protocol
@@ -25,6 +26,21 @@ from app.errors import ApiError
 from app.schemas.reports import Report, ReportIn, ReportStatus
 
 logger = logging.getLogger("guardianes.reports")
+
+#: Los estados que se ven en la capa pública del mapa (ADR-0035).
+PUBLIC_STATUSES = frozenset({ReportStatus.APPROVED, ReportStatus.RESOLVED})
+
+
+def public_report(data: dict[str, Any]) -> dict[str, Any]:
+    """Lo único que se publica de un reporte (regla 7): ni `uid`, ni `anonymous`, ni la
+    descripción, ni la foto, ni el ID del reporte, que empieza por el `uid`."""
+    return {
+        "category": data["category"],
+        "sectorId": data["sectorId"],
+        "status": data["status"],
+        "updatedAt": data["moderatedAt"],
+    }
+
 
 #: Cuántos documentos lee como máximo un listado. Firestore cobra por documento
 #: leído y el listado se ordena aquí (sin índice compuesto): es el techo de cuota.
@@ -60,6 +76,14 @@ class ReportStore(Protocol):
 
     def update(self, report_id: str, fields: dict[str, Any]) -> None:
         """Cambia solo esos campos de un reporte que existe."""
+        ...
+
+    def publish(self, public_id: str, data: dict[str, Any]) -> None:
+        """Escribe (o reescribe) `publicReports/{public_id}`."""
+        ...
+
+    def unpublish(self, public_id: str) -> None:
+        """Borra `publicReports/{public_id}`; si no existía, no hace nada."""
         ...
 
 
@@ -176,14 +200,18 @@ class ReportService:
         changed = data.get("status") != status.value
         if changed:
             history = [*data.get("history", []), {"status": status.value, "at": now}]
-            fields = {
+            fields: dict[str, Any] = {
                 "status": status.value,
                 "moderatedBy": admin_uid,
                 "moderatedAt": now,
                 "history": history,
             }
+            if status in PUBLIC_STATUSES and not data.get("publicId"):
+                # Al azar: el ID del reporte empieza por el uid y no se puede publicar.
+                fields["publicId"] = uuid.uuid4().hex
             self._store.update(report_id, fields)
             data = {**data, **fields}
+        self._sync_public(data)
         report = Report(id=report_id, **data)
         if changed and not report.anonymous:
             self._notify(report)
@@ -197,6 +225,18 @@ class ReportService:
                 now=now,
             )
         return report
+
+    def _sync_public(self, data: dict[str, Any]) -> None:
+        """La capa del mapa (ADR-0035): aprobado o atendido se publica; cualquier otro
+        estado lo retira. Sin cambio de estado se reescribe igual, para reparar una
+        escritura que falló."""
+        public_id = data.get("publicId")
+        if not public_id:
+            return
+        if ReportStatus(data["status"]) in PUBLIC_STATUSES:
+            self._store.publish(public_id, public_report(data))
+        else:
+            self._store.unpublish(public_id)
 
     def _notify(self, report: Report) -> None:
         """El aviso no es parte de la moderación: si FCM falla, el estado ya quedó guardado."""
