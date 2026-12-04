@@ -46,6 +46,9 @@ class MemoryReportStore:
             if sector_id is None or data["sectorId"] == sector_id
         ][:max_docs]
 
+    def get(self, report_id: str) -> dict[str, Any] | None:
+        return self.reports.get(report_id)
+
     def delete(self, report_id: str) -> bool:
         return self.reports.pop(report_id, None) is not None
 

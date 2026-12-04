@@ -17,6 +17,12 @@ from app.auth.firebase_auth import CurrentUser
 from app.errors import ApiError
 from app.schemas.accounts import AdminAccount, Profile, Role
 from app.services import alias as aliases
+from app.services.photos import (
+    NoPhotoStore,
+    PhotoDeleteFailed,
+    PhotoStore,
+    photo_delete_error,
+)
 
 #: Cuántos perfiles lee como máximo `GET /admin/users` (Firestore cobra por documento leído).
 MAX_USERS_SCAN = 1000
@@ -70,9 +76,12 @@ class EnsuredProfile:
 
 
 class AccountService:
-    def __init__(self, store: AccountStore, auth: AccountAuth) -> None:
+    def __init__(
+        self, store: AccountStore, auth: AccountAuth, photos: PhotoStore | None = None
+    ) -> None:
         self._store = store
         self._auth = auth
+        self._photos = photos or NoPhotoStore()
 
     def ensure(self, *, user: CurrentUser, now: datetime) -> EnsuredProfile:
         data = {
@@ -98,7 +107,12 @@ class AccountService:
 
     def delete(self, *, user: CurrentUser) -> None:
         # Primero los datos: si se borrara antes la cuenta, el token dejaría de servir y
-        # no se podría repetir la llamada para terminar.
+        # no se podría repetir la llamada para terminar. Las fotos de sus reportes van
+        # antes que los reportes, por lo mismo (ADR-0023).
+        try:
+            self._photos.delete_user_photos(user.uid)
+        except PhotoDeleteFailed as error:
+            raise photo_delete_error(error) from error
         self._store.delete_all(user.uid)
         self._auth.delete_user(user.uid)
 

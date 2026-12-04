@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     cloudinary_cloud_name: str = ""
     cloudinary_api_key: str = ""
     cloudinary_api_secret: str = ""
+    #: *Upload preset* firmado de Cloudinary que limita el tamaño de la foto (ADR-0023).
+    #: Se crea a mano en la consola; sin él la subida no tiene tope de tamaño.
+    cloudinary_upload_preset: str = ""
 
     #: Las fotos están apagadas hasta que existan D3, la moderación y POST /reports (D9).
     photo_uploads_enabled: bool = False

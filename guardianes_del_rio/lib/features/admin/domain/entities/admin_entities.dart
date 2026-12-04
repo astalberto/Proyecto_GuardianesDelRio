@@ -12,10 +12,15 @@ final class AdminReport {
     required this.status,
     required this.createdAt,
     this.description,
+    this.photoUrl,
   });
 
   final String id;
   final String uid;
+
+  /// La foto en Cloudinary (ADR-0023). Solo la ve la moderación: nunca se
+  /// publica.
+  final Uri? photoUrl;
 
   /// `trash`, `sewage`, `debris`, `smell`, `flood` o `landslide`.
   final String category;

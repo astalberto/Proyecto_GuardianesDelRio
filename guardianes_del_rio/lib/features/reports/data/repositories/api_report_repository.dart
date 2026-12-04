@@ -7,7 +7,9 @@ import '../../../../core/data/api/api_client.dart';
 import '../../../../core/domain/repositories/session_repository.dart';
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/report.dart';
+import '../../domain/repositories/report_photo_repository.dart';
 import '../../domain/repositories/report_repository.dart';
+import '../datasources/cloudinary_upload_datasource.dart';
 import '../datasources/report_api_datasource.dart';
 import '../datasources/report_firestore_datasource.dart';
 import 'local_report_repository.dart';
@@ -26,6 +28,10 @@ import 'local_report_repository.dart';
 ///   aparecen ahí. Cuando Firestore ya trae uno enviado, se borra su copia.
 /// - En la app el ID de un reporte es siempre el del teléfono: en el servidor
 ///   es `{uid}_{id}`, y las rutas abiertas siguen funcionando al sincronizar.
+/// - La foto (ADR-0023) se sube a Cloudinary justo antes de enviar el reporte,
+///   con el nombre del reporte: reintentar reemplaza la misma foto. Si las
+///   fotos están apagadas en el servidor, el reporte va sin ella. Enviado o
+///   rechazado, la copia del teléfono se borra.
 final class ApiReportRepository implements ReportRepository {
   ApiReportRepository(
     this._api,
@@ -33,6 +39,8 @@ final class ApiReportRepository implements ReportRepository {
     this._saved,
     this._session, {
     required this._sectorNames,
+    required this._uploads,
+    required this._photos,
     DateTime Function()? clock,
     Random? random,
     Duration Function(int attempt)? retryDelay,
@@ -47,6 +55,8 @@ final class ApiReportRepository implements ReportRepository {
 
   /// Nombre de cada sector por su ID: el servidor guarda solo el ID.
   final Future<Map<String, String>> Function() _sectorNames;
+  final CloudinaryUploadDataSource _uploads;
+  final ReportPhotoRepository _photos;
   final DateTime Function() _clock;
   final Random _random;
   final Duration Function(int attempt) _retryDelay;
@@ -69,6 +79,7 @@ final class ApiReportRepository implements ReportRepository {
       createdAt: _clock(),
       status: ReportStatus.received,
       pending: true,
+      photoPath: draft.photoPath,
     );
     // Primero se guarda: si no hay conexión o la app se cierra, no se pierde.
     await _saved.save(uid, pending);
@@ -239,12 +250,14 @@ final class ApiReportRepository implements ReportRepository {
     // Del más viejo al más nuevo, como se hicieron.
     for (final report in _saved.read(uid).reversed.where((r) => r.pending)) {
       try {
+        final photo = report.photoPath;
         final json = await _api.create(
           id: report.id,
           category: report.category.id,
           sectorId: report.sectorId,
           clientCreatedAt: report.createdAt,
           description: report.description,
+          photoUrl: photo == null ? null : await _uploadPhoto(report.id, photo),
         );
         // Se conserva el ID del teléfono: las rutas abiertas lo siguen usando
         // (en el servidor es `{uid}_{id}`). Del servidor se toma el estado.
@@ -261,6 +274,7 @@ final class ApiReportRepository implements ReportRepository {
             status: ReportStatus.fromId(json['status'] as String),
           ),
         );
+        if (photo != null) await _photos.discard(photo);
         _attempt = 0;
       } on ApiException catch (error) {
         if (error.isTemporary) {
@@ -270,12 +284,39 @@ final class ApiReportRepository implements ReportRepository {
           break;
         }
         await _saved.remove(uid, report.id);
+        if (report.photoPath case final photo?) await _photos.discard(photo);
         rejected[report.id] = error.toFailure(); // CLAUDE.md, regla 10
         debugPrint('Reporte ${report.id} rechazado: $error');
       }
     }
     return rejected;
   }
+
+  /// Sube la foto y devuelve su URL, o `null` si las fotos están apagadas en
+  /// el servidor (el reporte va sin ella) o la copia ya no está.
+  Future<String?> _uploadPhoto(String reportId, String path) async {
+    final Map<String, dynamic> signature;
+    try {
+      signature = await _api.uploadSignature(reportId);
+    } on ApiException catch (error) {
+      if (_photosOff.contains(error.code)) {
+        debugPrint('Fotos apagadas: el reporte $reportId va sin foto');
+        return null;
+      }
+      rethrow;
+    }
+    try {
+      return await _uploads.upload(signature: signature, path: path);
+    } on MissingPhotoException {
+      debugPrint('La foto del reporte $reportId ya no está: va sin ella');
+      return null;
+    }
+  }
+
+  static const _photosOff = {
+    'photo_uploads_disabled',
+    'photo_uploads_unconfigured',
+  };
 
   void _scheduleRetry(String uid) {
     if (_disposed || (_retry?.isActive ?? false)) return;

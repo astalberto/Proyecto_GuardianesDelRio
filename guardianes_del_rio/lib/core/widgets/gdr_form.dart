@@ -213,11 +213,15 @@ class GdrUploadZone extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.helper,
+    this.action,
   });
 
   final IconData icon;
   final String title;
   final String helper;
+
+  /// Botones debajo del texto, p. ej. "Tomar foto".
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -238,6 +242,10 @@ class GdrUploadZone extends StatelessWidget {
               Text(title, textAlign: TextAlign.center, style: AppText.label),
               const SizedBox(height: 2),
               Text(helper, textAlign: TextAlign.center, style: AppText.helper),
+              if (action case final action?) ...[
+                const SizedBox(height: AppSpace.md),
+                action,
+              ],
             ],
           ),
         ),

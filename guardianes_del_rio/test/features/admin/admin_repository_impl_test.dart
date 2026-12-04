@@ -114,6 +114,28 @@ void main() {
     expect(report.status, 'approved');
   });
 
+  test('la foto llega solo si es https de Cloudinary (ADR-0023)', () async {
+    Map<String, Object?> withPhoto(String url) => {
+      'id': 'cuenta-2_r1',
+      'uid': 'cuenta-2',
+      'anonymous': false,
+      'category': 'trash',
+      'sectorId': 'A1',
+      'status': 'received',
+      'createdAt': '2026-11-22T15:00:00Z',
+      'photoUrl': url,
+    };
+    const cloudinary =
+        'https://res.cloudinary.com/nube/image/upload/v1/reports/cuenta-2/r1.jpg';
+    server = (_) => json(withPhoto(cloudinary));
+    final good = await repository().moderateReport('cuenta-2_r1', 'in_review');
+    server = (_) => json(withPhoto('http://otro.test/foto.jpg'));
+    final other = await repository().moderateReport('cuenta-2_r1', 'in_review');
+
+    expect(good.photoUrl, Uri.parse(cloudinary));
+    expect(other.photoUrl, isNull);
+  });
+
   test('moderar un reporte que no existe da NotFoundFailure', () async {
     server = (_) => error(404, 'report_not_found');
 

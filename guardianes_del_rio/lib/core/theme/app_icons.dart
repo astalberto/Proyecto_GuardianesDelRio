@@ -53,6 +53,7 @@ abstract final class AppIcons {
   static const explore = LucideIcons.compass;
   static const help = LucideIcons.circleHelp;
   static const photo = LucideIcons.image;
+  static const camera = LucideIcons.camera;
 
   // Mapa
   static const zoomIn = LucideIcons.plus;

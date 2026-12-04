@@ -44,6 +44,7 @@ final class Report {
     this.description,
     this.pending = false,
     this.history = const [],
+    this.photoPath,
   });
 
   final String id;
@@ -63,6 +64,10 @@ final class Report {
   /// reporte anterior al historial (ADR-0034) solo trae "Recibido".
   final List<ReportStatusChange> history;
 
+  /// La foto en el teléfono: la del modo local, o la que espera subirse con
+  /// un reporte "Por enviar". Al enviarse se borra del teléfono (ADR-0023).
+  final String? photoPath;
+
   /// Cuándo lo cambió la moderación por última vez; `null` si sigue como
   /// llegó.
   DateTime? get updatedAt {
@@ -80,10 +85,19 @@ final class NewReport {
     required this.sectorId,
     required this.sectorName,
     this.description,
+    this.photoPath,
   });
 
   final ReportCategory category;
   final String sectorId;
   final String sectorName;
   final String? description;
+
+  /// La foto elegida, ya copiada al almacenamiento de la app.
+  final String? photoPath;
 }
+
+/// La foto es obligatoria salvo en "Mal olor", que no se fotografía
+/// (DATA_MODEL.md, Report.validations).
+bool reportNeedsPhoto(ReportCategory category) =>
+    category != ReportCategory.smell;

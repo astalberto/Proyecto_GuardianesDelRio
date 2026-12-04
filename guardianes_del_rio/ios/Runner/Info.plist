@@ -10,6 +10,10 @@
 	<array>
 		<string>es</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Para tomar la foto del problema que reportas en el río.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Para elegir la foto del problema que reportas en el río.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Guardianes Del Rio</string>
 	<key>CFBundleExecutable</key>

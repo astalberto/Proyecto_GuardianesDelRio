@@ -54,6 +54,7 @@ final class LocalReportRepository implements ReportRepository {
       description: draft.description,
       createdAt: now,
       status: ReportStatus.received,
+      photoPath: draft.photoPath,
     );
     await save(uid, report);
     return report;
@@ -93,6 +94,7 @@ final class LocalReportRepository implements ReportRepository {
     'createdAt': report.createdAt.toIso8601String(),
     'status': report.status.id,
     if (report.pending) 'pending': true,
+    'photoPath': ?report.photoPath,
   };
 
   static Report _fromJson(Map<String, dynamic> json) => Report(
@@ -104,5 +106,6 @@ final class LocalReportRepository implements ReportRepository {
     createdAt: DateTime.parse(json['createdAt'] as String),
     status: ReportStatus.fromId(json['status'] as String),
     pending: json['pending'] as bool? ?? false,
+    photoPath: json['photoPath'] as String?,
   );
 }

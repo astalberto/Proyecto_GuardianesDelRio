@@ -22,6 +22,9 @@ import 'package:guardianes_del_rio/features/learning/domain/repositories/lesson_
 import 'package:guardianes_del_rio/features/learning/learning_providers.dart';
 import 'package:guardianes_del_rio/features/map/domain/public_report.dart';
 import 'package:guardianes_del_rio/features/map/map_providers.dart';
+import 'package:guardianes_del_rio/features/reports/data/repositories/report_photo_repository_impl.dart';
+import 'package:guardianes_del_rio/features/reports/domain/repositories/report_photo_repository.dart';
+import 'package:guardianes_del_rio/features/reports/reports_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_game_repository.dart';
@@ -56,6 +59,8 @@ Future<ProviderContainer> pumpGuardianesApp(
   ProgressRules? rules,
   RiverMapBuilder? mapBuilder,
   PublicReportRepository? publicReports,
+  // Sin cámara por defecto: el test que prueba la foto pasa la suya.
+  ReportPhotoRepository photos = const NoReportPhotoRepository(),
 }) async {
   _useSmallPhone(tester);
 
@@ -92,6 +97,7 @@ Future<ProviderContainer> pumpGuardianesApp(
         lessons ?? packagedLessonRepository(),
       ),
       gameRepositoryProvider.overrideWithValue(games ?? FakeGameRepository()),
+      reportPhotoRepositoryProvider.overrideWithValue(photos),
       if (publicReports != null)
         publicReportRepositoryProvider.overrideWithValue(publicReports),
     ],

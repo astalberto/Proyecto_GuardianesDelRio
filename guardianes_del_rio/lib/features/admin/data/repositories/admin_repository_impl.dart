@@ -105,7 +105,18 @@ final class AdminRepositoryImpl implements AdminRepository {
     description: json['description'] as String?,
     status: json['status'] as String,
     createdAt: DateTime.parse(json['createdAt'] as String).toLocal(),
+    photoUrl: _photo(json['photoUrl']),
   );
+
+  /// Solo una URL https de Cloudinary: la API ya la valida al crear el reporte.
+  static Uri? _photo(Object? value) {
+    final uri = value is String ? Uri.tryParse(value) : null;
+    return uri != null &&
+            uri.scheme == 'https' &&
+            uri.host == 'res.cloudinary.com'
+        ? uri
+        : null;
+  }
 
   static AdminUser _user(Map<String, dynamic> json) {
     final createdAt = json['createdAt'] as String?;

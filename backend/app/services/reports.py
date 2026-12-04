@@ -24,6 +24,12 @@ from typing import Any, Protocol
 from app.auth.firebase_auth import CurrentUser
 from app.errors import ApiError
 from app.schemas.reports import Report, ReportIn, ReportStatus
+from app.services.photos import (
+    NoPhotoStore,
+    PhotoDeleteFailed,
+    PhotoStore,
+    photo_delete_error,
+)
 
 logger = logging.getLogger("guardianes.reports")
 
@@ -124,12 +130,14 @@ class ReportService:
         store: ReportStore,
         events: ServerEvents | None = None,
         notifier: StatusNotifier | None = None,
+        photos: PhotoStore | None = None,
     ) -> None:
         """`events` solo hace falta para moderar (aprobar registra `report_approved`);
-        sin `notifier` no se avisa por push."""
+        sin `notifier` no se avisa por push; sin `photos` no se borra ninguna foto."""
         self._store = store
         self._events = events
         self._notifier = notifier
+        self._photos = photos or NoPhotoStore()
 
     def create(
         self,
@@ -180,7 +188,17 @@ class ReportService:
         return reports[:limit]
 
     def delete(self, report_id: str) -> None:
-        """Borra el reporte del todo (decisión del equipo, 2026-11-28)."""
+        """Borra el reporte del todo (decisión del equipo, 2026-11-28), también su foto.
+        La foto va primero: si Cloudinary falla, el reporte sigue y se puede repetir."""
+        data = self._store.get(report_id)
+        if data is None:
+            raise ApiError(404, "report_not_found", "Ese reporte no existe")
+        if data.get("photoUrl"):
+            uid = data["uid"]
+            try:
+                self._photos.delete_report_photo(uid, client_id(report_id, uid))
+            except PhotoDeleteFailed as error:
+                raise photo_delete_error(error) from error
         if not self._store.delete(report_id):
             raise ApiError(404, "report_not_found", "Ese reporte no existe")
 

@@ -35,13 +35,15 @@ def settings(**overrides: Any) -> Settings:
 
 @pytest.fixture
 def ask() -> Callable[..., Any]:
-    def post(*, user: CurrentUser | None = ACCOUNT, config: Settings | None = None) -> Any:
+    def post(
+        *, user: CurrentUser | None = ACCOUNT, config: Settings | None = None, body: Any = None
+    ) -> Any:
         if user is not None:
             api.dependency_overrides[current_user] = lambda: user
         api.dependency_overrides[get_settings] = lambda: config or settings()
         api.dependency_overrides[get_now] = lambda: NOW
         try:
-            return TestClient(api).post("/reports/upload-signature")
+            return TestClient(api).post("/reports/upload-signature", json=body)
         finally:
             api.dependency_overrides.clear()
 
@@ -67,6 +69,29 @@ def test_an_account_gets_a_signature_for_its_own_folder(ask: Callable[..., Any])
     signed = f"allowed_formats=jpg,png,webp&folder=reports/cuenta-1&timestamp={int(NOW.timestamp())}"
     assert body["signature"] == hashlib.sha1(f"{signed}{SECRET}".encode()).hexdigest()
     assert SECRET not in response.text
+    assert body["publicId"] is None
+    assert body["uploadPreset"] is None
+
+
+def test_with_the_report_id_the_photo_is_named_after_the_report(ask: Callable[..., Any]) -> None:
+    # Reintentar la subida reemplaza la misma foto, y borrar el reporte sabe cuál borrar.
+    config = settings(cloudinary_upload_preset="reportes-firmados")
+    response = ask(config=config, body={"reportId": "abcdEFGH1234"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["publicId"] == "reports/cuenta-1/abcdEFGH1234"
+    assert body["uploadPreset"] == "reportes-firmados"
+    signed = (
+        f"allowed_formats=jpg,png,webp&public_id=reports/cuenta-1/abcdEFGH1234"
+        f"&timestamp={int(NOW.timestamp())}&upload_preset=reportes-firmados"
+    )
+    assert body["signature"] == hashlib.sha1(f"{signed}{SECRET}".encode()).hexdigest()
+
+
+@pytest.mark.parametrize("body", [{"reportId": "../otro/foto"}, {"reportId": "abcdEFGH1234", "uid": "x"}])
+def test_a_report_id_outside_the_pattern_is_a_422(ask: Callable[..., Any], body: dict[str, str]) -> None:
+    assert ask(body=body).status_code == 422
 
 
 def test_photos_are_off_by_default_even_with_the_keys_set(

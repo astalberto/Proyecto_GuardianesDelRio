@@ -8,6 +8,7 @@ from functools import lru_cache
 
 from app.config import get_settings
 from app.firebase import get_firestore
+from app.repositories.cloudinary_photos import CloudinaryPhotoStore
 from app.repositories.fcm_messenger import FcmMessenger
 from app.repositories.firestore_alerts import FirestoreAlertStore
 from app.repositories.firestore_content_admin import FirestoreContentStore
@@ -19,6 +20,7 @@ from app.services.content_admin import ContentAdminService
 from app.services.flood_watch import FloodWatchService
 from app.services.hydrology import GeoglowsClient
 from app.services.official_alerts import InamhiCapClient
+from app.services.photos import NoPhotoStore, PhotoStore
 from app.services.progress import ProgressService
 from app.services.push import LogMessenger, PushMessenger
 from app.services.report_notifier import PushReportNotifier
@@ -39,12 +41,28 @@ def get_report_service() -> ReportService:
         FirestoreReportStore(get_firestore()),
         get_progress_service(),
         PushReportNotifier(get_push_messenger(), get_settings().push_topic_secret),
+        get_photo_store(),
     )
 
 
 @lru_cache
 def get_account_service() -> AccountService:
-    return AccountService(FirestoreAccountStore(get_firestore()), FirebaseAccountAuth())
+    return AccountService(
+        FirestoreAccountStore(get_firestore()), FirebaseAccountAuth(), get_photo_store()
+    )
+
+
+def get_photo_store() -> PhotoStore:
+    """Con las claves de Cloudinary se borran las fotos; sin ellas no puede haber ninguna.
+    No depende de `PHOTO_UPLOADS_ENABLED`: apagar las subidas no deja fotos sin borrar."""
+    settings = get_settings()
+    if settings.cloudinary_cloud_name and settings.cloudinary_api_key and settings.cloudinary_api_secret:
+        return CloudinaryPhotoStore(
+            cloud_name=settings.cloudinary_cloud_name,
+            api_key=settings.cloudinary_api_key,
+            api_secret=settings.cloudinary_api_secret,
+        )
+    return NoPhotoStore()
 
 
 @lru_cache

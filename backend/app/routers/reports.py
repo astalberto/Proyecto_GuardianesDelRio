@@ -12,7 +12,7 @@ from app.auth.firebase_auth import CurrentUser, current_user, verified_user
 from app.config import Settings, get_settings
 from app.dependencies import get_now, get_report_service
 from app.errors import ApiError
-from app.schemas.reports import Report, ReportIn, UploadSignatureOut
+from app.schemas.reports import Report, ReportIn, UploadSignatureIn, UploadSignatureOut
 from app.services.reports import ReportService
 from app.services.upload_signature import sign_report_upload
 
@@ -26,7 +26,9 @@ Now = Annotated[datetime, Depends(get_now)]
 
 
 @router.post("/reports/upload-signature", response_model=UploadSignatureOut)
-def upload_signature(user: User, settings: Config, now: Now) -> UploadSignatureOut:
+def upload_signature(
+    user: User, settings: Config, now: Now, body: UploadSignatureIn | None = None
+) -> UploadSignatureOut:
     # Apagado por defecto (D9): ni con las claves puestas se firma hasta que existan
     # la moderación y la foto en la app.
     if not settings.photo_uploads_enabled:
@@ -59,6 +61,8 @@ def upload_signature(user: User, settings: Config, now: Now) -> UploadSignatureO
             api_key=settings.cloudinary_api_key,
             api_secret=settings.cloudinary_api_secret,
             now=now,
+            report_id=body.reportId if body else None,
+            upload_preset=settings.cloudinary_upload_preset,
         )
     )
 
