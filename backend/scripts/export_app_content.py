@@ -16,7 +16,8 @@ Además de copiar, protege a los lectores:
 - marca los testimonios y las actividades sensibles, que no se muestran en el nivel 1 (plan §2.2);
 - de los juegos exporta solo lo que la app usa: nunca las respuestas de los quizzes del periódico;
 - arma el "Saber más" de cada lección con el texto del periódico que cita, sin copiarlo a mano
-  (firebase/seeds/lessons/, ADR-0019).
+  (firebase/seeds/lessons/, ADR-0019);
+- solo acepta fotos de ríos con licencia libre, autor, fuente y un peso acotado (ADR-0033).
 """
 
 from __future__ import annotations
@@ -34,6 +35,13 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 SEEDS = ROOT / "firebase" / "seeds"
 OUTPUT = ROOT / "guardianes_del_rio" / "assets" / "content"
+APP_DIR = ROOT / "guardianes_del_rio"
+
+# Fotos de los ríos (ADR-0033): licencias que permiten cualquier uso con crédito; NC y ND no.
+PHOTO_REQUIRED_FIELDS = ("asset", "alt", "author", "license", "licenseUrl", "sourceUrl")
+PHOTO_FIELDS = {*PHOTO_REQUIRED_FIELDS, "changes"}
+PHOTO_LICENSE = re.compile(r"^(CC0 1\.0|Dominio público|CC BY(-SA)? \d\.\d)$")
+PHOTO_MAX_BYTES = 350 * 1024
 
 LOJA_BBOX = {"lat": (-4.10, -3.88), "lng": (-79.28, -79.15)}
 FULL_NAME_TO_FIRST_NAME = {"Katherine Ruiz": "Katherine", "Wilson Cabrera": "Wilson"}
@@ -462,6 +470,43 @@ def validate_priorities(rivers: list[Json], sectors: list[Json]) -> list[str]:
     return errors
 
 
+def validate_river_photos(rivers: list[Json], app_dir: Path | None = None) -> list[str]:
+    """Cada foto trae crédito completo, una licencia libre y un archivo liviano dentro de la app."""
+    app_dir = app_dir or APP_DIR
+    errors: list[str] = []
+    seen: set[str] = set()
+    for river in rivers:
+        for index, photo in enumerate(river.get("photos", []), start=1):
+            where = f"río {river['id']}, foto {index}"
+            missing = [field for field in PHOTO_REQUIRED_FIELDS if not photo.get(field)]
+            if missing:
+                errors.append(f"{where}: faltan {', '.join(missing)}")
+            unknown = sorted(set(photo) - PHOTO_FIELDS)
+            if unknown:
+                errors.append(f"{where}: campos desconocidos {', '.join(unknown)}")
+            license_name = photo.get("license", "")
+            if license_name and not PHOTO_LICENSE.match(license_name):
+                errors.append(f"{where}: la licencia «{license_name}» no permite cualquier uso (solo CC0, CC BY o CC BY-SA)")
+            for field in ("licenseUrl", "sourceUrl"):
+                if photo.get(field) and not photo[field].startswith("https://"):
+                    errors.append(f"{where}: «{field}» tiene que ser una URL https")
+            asset = photo.get("asset")
+            if not asset:
+                continue
+            if asset in seen:
+                errors.append(f"{where}: {asset} ya se usa en otra foto")
+            seen.add(asset)
+            if not (asset.startswith("assets/images/") and asset.endswith(".webp")):
+                errors.append(f"{where}: {asset} tiene que ser un .webp de assets/images/")
+                continue
+            path = app_dir / asset
+            if not path.is_file():
+                errors.append(f"{where}: no existe {asset}")
+            elif path.stat().st_size > PHOTO_MAX_BYTES:
+                errors.append(f"{where}: {asset} supera los {PHOTO_MAX_BYTES // 1024} KB (gama básica, RNF-03)")
+    return errors
+
+
 def validate_games(games: list[Json], seeds: Path | None = None) -> list[str]:
     errors: list[str] = []
     seeds = seeds or SEEDS
@@ -783,6 +828,7 @@ def validate(content: dict[str, Any], seeds: Path | None = None) -> list[str]:
         *validate_game_sources(content["games.json"], library),
         *validate_minors(raw_sectors),
         *validate_priorities(rivers, content["sectors.json"]),
+        *validate_river_photos(rivers),
         *validate_lessons(
             content["lessons.json"],
             library,

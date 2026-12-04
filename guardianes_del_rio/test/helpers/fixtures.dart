@@ -1,4 +1,5 @@
 import 'package:guardianes_del_rio/core/data/progress/progress_rules.dart';
+import 'package:guardianes_del_rio/core/domain/entities/content_photo.dart';
 import 'package:guardianes_del_rio/core/domain/entities/player_progress.dart';
 import 'package:guardianes_del_rio/core/domain/entities/river.dart';
 import 'package:guardianes_del_rio/core/domain/entities/sector.dart';
@@ -14,6 +15,7 @@ River testRiver(
   int order = 1,
   double lng = -79.2,
   bool highPriority = false,
+  List<ContentPhoto> photos = const [],
 }) => River(
   id: id,
   order: order,
@@ -25,9 +27,25 @@ River testRiver(
   moreInfo: 'Más sobre $name.',
   highPriority: highPriority,
   ecoHighPriority: highPriority,
+  photos: photos,
   course: [
     [GeoPoint(lat: -4.03, lng: lng), GeoPoint(lat: -3.97, lng: lng)],
   ],
+);
+
+/// Foto de prueba con un asset real de la app y crédito completo.
+ContentPhoto testPhoto({
+  int n = 1,
+  String author = 'Martín Vasco',
+  String? changes,
+}) => ContentPhoto(
+  asset: 'assets/images/img_rio_malacatos_$n.webp',
+  alt: 'Foto $n del río entre muros y árboles.',
+  author: author,
+  license: 'CC BY-SA 4.0',
+  licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rio_$n.jpg',
+  changes: changes,
 );
 
 /// Sector de prueba: cada test fija solo lo que le importa.

@@ -11,6 +11,7 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/content_photo_view.dart';
 import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
@@ -93,11 +94,22 @@ class _FeaturedRiverCard extends StatelessWidget {
     final river = content.featuredRiver;
     final species = content.featuredSpeciesCount;
     final sectors = content.featuredSectorCount;
+    final cover = river.photos.isEmpty ? null : river.photos.first;
     return GdrCard(
       onTap: () => context.go(AppRoutes.river(river.id)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (cover != null) ...[
+            ContentPhotoView(
+              photo: cover,
+              aspectRatio: 16 / 9,
+              borderRadius: AppRadius.brLg,
+            ),
+            const SizedBox(height: AppSpace.xs),
+            PhotoCredit(cover),
+            const SizedBox(height: AppSpace.md),
+          ],
           const GdrChip('Río destacado', icon: AppIcons.waves),
           const SizedBox(height: AppSpace.md),
           Text(river.name, style: AppText.titleFeature),

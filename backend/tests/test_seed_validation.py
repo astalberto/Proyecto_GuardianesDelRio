@@ -727,6 +727,59 @@ def test_trivias_and_rivers_point_to_lessons_that_exist() -> None:
     )
 
 
+# --- export_app_content: fotos de los ríos (ADR-0033) -------------------------
+
+
+def photo(**changes: Any) -> dict[str, Any]:
+    return {
+        "asset": "assets/images/img_rio_prueba_1.webp",
+        "alt": "El río entre árboles.",
+        "author": "Ana",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rio.jpg",
+        **changes,
+    }
+
+
+def photo_errors(tmp_path: Path, *photos: dict[str, Any], size: int = 1024) -> list[str]:
+    image = tmp_path / "assets" / "images" / "img_rio_prueba_1.webp"
+    image.parent.mkdir(parents=True, exist_ok=True)
+    image.write_bytes(b"0" * size)
+    return export.validate_river_photos([{"id": "malacatos", "photos": list(photos)}], app_dir=tmp_path)
+
+
+@pytest.mark.parametrize("license_name", ["CC BY-SA 4.0", "CC BY 2.0", "CC0 1.0", "Dominio público"])
+def test_free_licenses_with_credit_are_accepted(tmp_path: Path, license_name: str) -> None:
+    assert photo_errors(tmp_path, photo(license=license_name, changes="Recortada")) == []
+
+
+def test_a_river_without_photos_is_valid() -> None:
+    assert export.validate_river_photos([{"id": "zamora"}]) == []
+
+
+@pytest.mark.parametrize(
+    ("bad", "fragment"),
+    [
+        ({"license": "CC BY-NC-SA 2.0"}, "no permite cualquier uso"),
+        ({"license": "CC BY-ND 4.0"}, "no permite cualquier uso"),
+        ({"author": ""}, "faltan author"),
+        ({"alt": None}, "faltan alt"),
+        ({"sourceUrl": "http://flickr.com/x"}, "«sourceUrl» tiene que ser una URL https"),
+        ({"asset": "assets/images/img_rio_otra.webp"}, "no existe assets/images/img_rio_otra.webp"),
+        ({"asset": "assets/content/rio.jpg"}, "tiene que ser un .webp de assets/images/"),
+        ({"credit": "Ana"}, "campos desconocidos credit"),
+    ],
+)
+def test_validate_river_photos_reports_each_check(tmp_path: Path, bad: dict[str, Any], fragment: str) -> None:
+    assert_single_error(photo_errors(tmp_path, photo(**bad)), fragment)
+
+
+def test_a_photo_cannot_be_too_heavy_or_repeated(tmp_path: Path) -> None:
+    assert_single_error(photo_errors(tmp_path, photo(), size=export.PHOTO_MAX_BYTES + 1), "supera los 350 KB")
+    assert_single_error(photo_errors(tmp_path, photo(), photo()), "ya se usa en otra foto")
+
+
 def test_dry_run_exits_zero_without_credentials() -> None:
     result = run_seed("--project", "demo-guardianes", "--dry-run")
 

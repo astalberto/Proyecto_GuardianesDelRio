@@ -30,6 +30,7 @@ El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4
 - Limitar la frecuencia de llamadas a la API.
 - Resumen al vincular un invitado y qué hacer con los anónimos huérfanos (P3).
 - Correos de la cuenta en español. Lo puede hacer otro integrante.
+- El test de alias propuestos falla a veces. Ver "Un alias propuesto puede caer en una palabra bloqueada".
 
 ### Cody
 
@@ -39,6 +40,7 @@ El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4
 - Foto en los reportes y capa de reportes aprobados en el mapa: van en el cierre del MVP.
 - Quitar "con una persona adulta" de sus textos (E-02).
 - `rivers` y `species` como colecciones.
+- Revisar las fotos de los ríos (ADR-0033, rama `feature/rivers-fotos-libres`) y fotografiar el Zamora en Loja. Ver "Fotos del Zamora en Loja".
 
 ### Josué
 
@@ -50,9 +52,9 @@ El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4
 
 - **Decidir cómo proteger `main`.** GitHub no lo permite en este repo privado del plan gratuito, así que hace falta otra solución. No hacerlo público mientras las claves viejas sigan en el historial, aunque ya estén rotadas.
 - **Aprobar lo pendiente:**
-  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0025 y ADR-0028 a ADR-0030;
+  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0025, ADR-0028 a ADR-0030 y ADR-0033;
   - las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY;
-  - las enmiendas E-01 y E-03 del estándar.
+  - las enmiendas E-01, E-03 y E-06 del estándar.
 - La revisión docente de las lecciones, las trivias y los retos.
 - Decidir si se redacta el nombre de la persona menor en la transcripción del periódico.
 - La cirugía de los documentos de contenido y ADR-0014.
@@ -99,6 +101,27 @@ El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4
 **Effort:** M
 **Priority:** P2
 **Depends on:** la revisión docente de las 4 lecciones nuevas, para escribir las siguientes con lo que corrija
+
+### Fotos del Zamora en Loja
+
+**What:** Sumar de 2 a 4 fotos del río Zamora en su tramo de Loja a `photos[]` en `firebase/seeds/app/rivers.json`. Pueden ser, por ejemplo, de Zamora Huayco, de la confluencia con el Malacatos o del norte de la ciudad.
+
+**Why:** El Malacatos y el Jipiro ya tienen fotos en su ficha y en Inicio (ADR-0033), y el Zamora, que es el río más caudaloso del valle, se ve sin ninguna.
+
+**Context:** El 2026-12-04 no había ninguna foto libre del Zamora en Loja:
+- la categoría de Commons es de Zamora-Chinchipe, río abajo;
+- las de Flickr tituladas "Rio Zamora" (CC BY-SA 2.0) muestran un río ancho entre selva;
+- las de la UTPL son CC BY-NC-SA.
+
+Hay dos salidas:
+- **Fotos propias del equipo**, publicadas como CC BY 4.0 con crédito "Equipo Guardianes del Río": sin personas identificables, desde un lugar seguro y sin nadie dentro del río.
+- **Un permiso por escrito de la UTPL** para sus fotos.
+
+Cada foto va como `img_rio_zamora_<n>.webp` (1440 px, sin EXIF, ≤ 350 KB); después se corre `export_app_content.py`, y el validador revisa la licencia y el peso.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** Que alguien del equipo pueda ir a tomarlas
 
 ### `rivers` y `species` como colecciones de primer nivel
 
@@ -210,6 +233,18 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 **Why:** El 2026-11-22 falló una de dos veces, también corrido solo y sin los cambios de reportes: `ValueError: Failed to commit transaction in 5 attempts`. Volvió a fallar una de dos veces el 2026-11-24, en la rama de cuentas. El 2026-12-03 falló **siempre** (4 de 4), también con una copia del `backend/` de `main`: ya no es solo intermitente en esta máquina. Una prueba que falla al azar deja de creerse, y esta es la que cuida que dos eventos simultáneos no se pisen.
 
 **Context:** Varios eventos del mismo usuario en paralelo compiten por `progress/{uid}` en una transacción. El cliente de Python reintenta 5 veces por defecto; con muchos hilos contra el emulador, puede no alcanzar. Opciones: subir `max_attempts` en `FirestoreProgressStore.submit`, o bajar la concurrencia de la prueba a lo que la app hace de verdad (la cola envía de a uno).
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+### Un alias propuesto puede caer en una palabra bloqueada
+
+**What:** Que `test_a_proposed_alias_always_passes` (`backend/tests/test_alias.py`) no falle nunca: `alias.propose()` no debería poder armar un alias que `alias.validate()` rechace.
+
+**Why:** El 2026-12-04 falló una vez en `verify.mjs --scope=all`, con `InvalidAlias: Ese alias no está permitido`, en una rama que no toca el backend. Después pasó 5 de 5 veces corriéndolo solo. Si pasa en la app, el alias que propone el servidor no se puede guardar.
+
+**Context:** La prueba pide 200 alias al azar. Por el traceback, lo más probable es que alguna combinación de las palabras de `propose()` forme por dentro una palabra bloqueada de 5 letras o más, porque `validate()` busca esas palabras también dentro del texto unido. No se reprodujo con una semilla fija. La solución puede ser que `propose()` valide lo que arma y reintente, o que las listas de palabras de `propose()` se prueben contra la lista de bloqueadas.
 
 **Effort:** S
 **Priority:** P2
