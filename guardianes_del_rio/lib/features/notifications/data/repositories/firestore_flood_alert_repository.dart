@@ -5,7 +5,8 @@ import '../../domain/entities/flood_alert.dart';
 import '../../domain/repositories/flood_alert_repository.dart';
 import '../datasources/flood_alert_firestore_datasource.dart';
 
-/// Alertas de crecida desde Firestore. Un nivel desconocido se salta.
+/// Alertas de crecida desde Firestore. Un nivel o un origen desconocido se
+/// salta.
 final class FirestoreFloodAlertRepository implements FloodAlertRepository {
   const FirestoreFloodAlertRepository(this._source);
 
@@ -30,14 +31,22 @@ final class FirestoreFloodAlertRepository implements FloodAlertRepository {
       'warning' => FloodLevel.warning,
       _ => null,
     };
-    if (level == null) return null;
+    final source = switch (alert.source) {
+      'geoglows' => FloodAlertSource.forecast,
+      'inamhi' => FloodAlertSource.official,
+      _ => null,
+    };
+    if (level == null || source == null) return null;
     return FloodAlert(
       id: alert.id,
-      riverId: alert.riverId,
+      source: source,
       label: alert.label,
       level: level,
+      riverId: alert.riverId,
       peakFlow: alert.peakFlow,
       peakAt: alert.peakAt,
+      startsAt: alert.startsAt,
+      issuer: alert.issuer,
       createdAt: alert.createdAt,
       expiresAt: alert.expiresAt,
       sectorIds: alert.sectorIds,

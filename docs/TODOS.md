@@ -303,11 +303,13 @@ el plan manda.
 - **retención de `alerts/`:** nada borra las alertas viejas. Purgar las de `expiresAt` de más de 30 días en `flood_check.py`, o documentar la retención;
 - **workflow:** fijar las actions por SHA y las dependencias con un lock, porque el job maneja la service account. GitHub apaga los `schedule` tras 60 días sin actividad en repos públicos: revisarlo antes de marzo.
 
-HydroMet (UNL) y CKAN quedaron descartados: no se usan.
+- *(ADR-0032)* **Advertencias del INAMHI:** un `Cancel` del feed CAP no apaga la alerta ya creada (queda hasta su `expires`); abrir el PDF oficial (`url`) desde la tarjeta, con `url_launcher` detrás de un DataSource; evaluar verificar la firma XMLDSig de los mensajes; revisar con la temporada si `pushMinSeverity: Severe` suena demasiado o muy poco.
+
+HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretaría de Gestión de Riesgos no tienen una fuente legible por máquina (ADR-0032).
 
 **Effort:** S
 **Priority:** P1
-**Depends on:** aprobar ADR-0031
+**Depends on:** aprobar ADR-0031 y ADR-0032
 
 ### Moderación de reportes
 

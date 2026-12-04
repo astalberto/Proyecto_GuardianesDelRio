@@ -1,5 +1,5 @@
-# Alertas de crecida (ADR-0031): cada 3 horas revisa el pronóstico de caudal de
-# GEOGLOWS y crea y avisa las alertas. Corre el script con el Admin SDK, así que
+# Alertas de crecida (ADR-0031 y ADR-0032): cada 3 horas revisa el pronóstico de
+# caudal de GEOGLOWS y las advertencias del INAMHI (CAP), y crea y avisa las alertas. Corre el script con el Admin SDK, así que
 # no necesita la API en Render. Es idempotente: repetirlo el mismo día no duplica.
 #
 # Requiere el secret FIREBASE_SERVICE_ACCOUNT_DEV (el JSON de la service account de

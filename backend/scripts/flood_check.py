@@ -1,4 +1,4 @@
-"""Una pasada de vigilancia de crecidas (ADR-0031) fuera de la API.
+"""Una pasada de vigilancia de crecidas (ADR-0031) y de advertencias del INAMHI (ADR-0032) fuera de la API.
 
 Hace lo mismo que `POST /notify/flood-check`. Lo usa el cron de GitHub Actions mientras
 la API no esté en Render, y sirve para probar a mano.
@@ -54,7 +54,7 @@ class FileConfigStore:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Revisa el pronóstico de GEOGLOWS y crea las alertas de crecida.")
+    parser = argparse.ArgumentParser(description="Revisa el pronóstico de GEOGLOWS y el feed CAP del INAMHI, y crea las alertas de crecida.")
     parser.add_argument("--project", help="ID del proyecto Firebase (ej. guardianes-del-rio-dev)")
     parser.add_argument("--emulator", action="store_true", help=f"Usar el emulador ({DEFAULT_EMULATOR_HOST})")
     parser.add_argument("--dry-run", action="store_true", help="Calcular niveles sin escribir ni enviar")
@@ -75,15 +75,19 @@ def main() -> int:
         os.environ.setdefault("FIRESTORE_EMULATOR_HOST", DEFAULT_EMULATOR_HOST)
 
     from app.config import get_settings
-    from app.services.flood_watch import PUSH_FAILED, FloodWatchService
+    from app.services.flood_watch import OFFICIAL_SOURCE, PUSH_FAILED, FloodWatchService
     from app.services.hydrology import GeoglowsClient
+    from app.services.official_alerts import InamhiCapClient
     from app.services.push import LogMessenger
 
     settings = get_settings()
     provider = GeoglowsClient(settings.geoglows_base_url, timeout_seconds=settings.geoglows_timeout_seconds)
+    official = InamhiCapClient(settings.inamhi_cap_feed_url, timeout_seconds=settings.inamhi_timeout_seconds)
     use_file = args.dry_run and (args.config is not None or not args.project)
     if use_file:
-        service = FloodWatchService(provider, FileConfigStore(args.config or DEFAULT_CONFIG), LogMessenger())
+        service = FloodWatchService(
+            provider, FileConfigStore(args.config or DEFAULT_CONFIG), LogMessenger(), official
+        )
     else:
         if not args.project:
             parser.error("--project es obligatorio salvo con --dry-run")
@@ -96,16 +100,17 @@ def main() -> int:
         print("La vigilancia está apagada o no hay config/flood_watch.")
         return 0
     for result in summary.results:
-        flow = f"{result.peak_flow:.1f} m3/s" if result.peak_flow is not None else "-"
         when = result.peak_at.isoformat() if result.peak_at else "-"
-        print(
-            f"{result.reach_id:18} {result.status:13} nivel={result.level or '-':8} pico={flow:12} "
-            f"a las {when} {result.detail or ''}"
-        )
+        if result.reach_id == OFFICIAL_SOURCE:  # advertencia del INAMHI: no hay caudal, hay inicio
+            what = f"desde {when}"
+        else:
+            flow = f"{result.peak_flow:.1f} m3/s" if result.peak_flow is not None else "-"
+            what = f"pico={flow:12} a las {when}"
+        print(f"{result.reach_id:18} {result.status:13} nivel={result.level or '-':8} {what} {result.detail or ''}")
     failed = summary.count("failed")
     unsent = sum(1 for result in summary.results if (result.detail or "").startswith(PUSH_FAILED))
     print(
-        f"Tramos: {len(summary.results)} | creadas: {summary.count('created')} | "
+        f"Revisados: {len(summary.results)} | creadas: {summary.count('created')} | "
         f"reenviadas: {summary.count('resent')} | fallidos: {failed} | push sin enviar: {unsent}"
     )
     # Un tramo sin pronóstico o un aviso sin enviar deja el job en rojo: es un aviso de

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
+import 'package:guardianes_del_rio/core/utils/formatters.dart';
 import 'package:guardianes_del_rio/features/notifications/data/datasources/fcm_topic_datasource.dart';
 import 'package:guardianes_del_rio/features/notifications/data/datasources/flood_alert_firestore_datasource.dart';
 import 'package:guardianes_del_rio/features/notifications/data/repositories/fcm_alert_subscription_repository.dart';
@@ -24,6 +25,10 @@ import '../../helpers/pump_app.dart';
 
 final _now = DateTime(2026, 12, 3, 15);
 
+String _hhmm(DateTime date) =>
+    '${date.hour.toString().padLeft(2, '0')}:'
+    '${date.minute.toString().padLeft(2, '0')}';
+
 FloodAlert _alert(
   String id, {
   FloodLevel level = FloodLevel.warning,
@@ -40,6 +45,19 @@ FloodAlert _alert(
   createdAt: createdAt ?? _now,
   expiresAt: expiresAt ?? DateTime(2026, 12, 5, 7),
   sectorIds: sectorIds,
+);
+
+/// Una advertencia oficial del INAMHI, como la del 1 de diciembre (ADR-0032).
+FloodAlert _official(String id, {DateTime? expiresAt}) => FloodAlert(
+  id: id,
+  source: FloodAlertSource.official,
+  label: 'Lluvias y tormentas eléctricas',
+  level: FloodLevel.warning,
+  startsAt: DateTime(2026, 12, 1, 19),
+  issuer: 'INAMHI',
+  createdAt: _now.subtract(const Duration(hours: 1)),
+  expiresAt: expiresAt ?? DateTime(2026, 12, 4, 19),
+  sectorIds: const ['A3'],
 );
 
 class _MockAlerts extends Mock implements FloodAlertRepository {}
@@ -273,7 +291,46 @@ void main() {
       expect(alert.level, FloodLevel.warning);
       expect(alert.peakFlow, 31.0);
       expect(alert.sectorIds, ['C1']);
+      expect(alert.source, FloodAlertSource.forecast);
     });
+
+    test(
+      'lee las advertencias del INAMHI y salta un origen desconocido',
+      () async {
+        final firestore = FakeFirebaseFirestore();
+        Map<String, Object?> doc(String source) => {
+          'source': source,
+          'official': true,
+          'label': 'Lluvias y tormentas eléctricas',
+          'level': 'warning',
+          'severity': 'Severe',
+          'issuer': 'INAMHI',
+          'startsAt': Timestamp.fromDate(DateTime(2026, 12, 1, 19)),
+          'expiresAt': Timestamp.fromDate(DateTime(2026, 12, 4, 19)),
+          'createdAt': Timestamp.fromDate(_now),
+          'sectorIds': ['A3', 'B2'],
+        };
+        await firestore
+            .doc('alerts/20261201_inamhi_warning')
+            .set(doc('inamhi'));
+        await firestore.doc('alerts/20261201_otro_warning').set(doc('otro'));
+        final repository = FirestoreFloodAlertRepository(
+          FloodAlertFirestoreDataSource(firestore),
+        );
+
+        final alerts = await repository
+            .watchSince(_now.subtract(recentAlertsWindow))
+            .first;
+
+        final alert = alerts.single;
+        expect(alert.id, '20261201_inamhi_warning');
+        expect(alert.isOfficial, isTrue);
+        expect(alert.issuer, 'INAMHI');
+        expect(alert.startsAt, DateTime(2026, 12, 1, 19));
+        expect(alert.peakFlow, isNull);
+        expect(alert.sectorIds, ['A3', 'B2']);
+      },
+    );
   });
 
   group('FloodAlertsViewModel', () {
@@ -339,6 +396,7 @@ void main() {
       tester,
     ) async {
       final subscription = _FakeSubscription();
+      final officialUntil = DateTime.now().add(const Duration(days: 1));
       await pumpScreen(
         tester,
         const FloodAlertsScreen(),
@@ -350,6 +408,7 @@ void main() {
                 '20261203_malacatos-centro_warning',
                 expiresAt: DateTime.now().add(const Duration(hours: 6)),
               ),
+              _official('20261201_inamhi_warning', expiresAt: officialUntil),
             ]),
           ),
           alertSubscriptionRepositoryProvider.overrideWithValue(subscription),
@@ -375,18 +434,30 @@ void main() {
       expect(find.text('Activar avisos'), findsOneWidget);
 
       await scrollTo(tester, find.text('Río Malacatos (centro)'));
-      expect(find.text('Alerta'), findsOneWidget);
-      expect(find.text('Vigente'), findsOneWidget);
+      expect(find.text('Alerta'), findsNWidgets(2));
+      expect(find.text('Vigente'), findsNWidgets(2));
+      expect(find.text('Pronóstico'), findsOneWidget);
       expect(
         find.textContaining('Pico pronosticado: 31,3 m³/s el 4 de diciembre'),
         findsOneWidget,
       );
       expect(find.text('Sectores cercanos: La Tebaida, X9.'), findsOneWidget);
 
-      await scrollTo(
-        tester,
-        find.text('Es un pronóstico, no una alerta oficial'),
+      // La advertencia del INAMHI dice que es oficial, su plazo y qué cubre.
+      await scrollTo(tester, find.text('Lluvias y tormentas eléctricas'));
+      expect(find.text('Oficial · INAMHI'), findsOneWidget);
+      expect(
+        find.text(
+          'Advertencia desde el 1 de diciembre de 2026 a las 19:00 hasta el '
+          '${formatLongDate(officialUntil)} a '
+          'las ${_hhmm(officialUntil)}.',
+        ),
+        findsOneWidget,
       );
+      expect(find.text('Cubre: La Tebaida.'), findsOneWidget);
+
+      await scrollTo(tester, find.text('De dónde salen las alertas'));
+      expect(find.textContaining('INAMHI'), findsWidgets);
       expect(find.textContaining('CC BY 4.0'), findsOneWidget);
     });
 
@@ -432,6 +503,45 @@ void main() {
       );
       expect(find.text('Activar avisos'), findsNothing);
     });
+
+    testWidgets(
+      'una advertencia oficial de toda la ciudad dice cuántos sectores',
+      (tester) async {
+        final official = _official('20261201_inamhi_warning');
+        await pumpScreen(
+          tester,
+          const FloodAlertsScreen(),
+          overrides: [
+            riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
+            floodAlertRepositoryProvider.overrideWithValue(
+              _FixedAlerts([
+                FloodAlert(
+                  id: official.id,
+                  source: official.source,
+                  label: official.label,
+                  level: official.level,
+                  startsAt: official.startsAt,
+                  issuer: official.issuer,
+                  createdAt: official.createdAt,
+                  expiresAt: official.expiresAt,
+                  sectorIds: const ['A2', 'A3', 'A4', 'B1', 'B2'],
+                ),
+              ]),
+            ),
+            alertSubscriptionRepositoryProvider.overrideWithValue(
+              const NoPushSubscriptionRepository(),
+            ),
+          ],
+        );
+
+        await scrollTo(tester, find.text('Lluvias y tormentas eléctricas'));
+        expect(
+          find.text('Cubre 5 sectores de Loja con riesgo de inundación.'),
+          findsOneWidget,
+        );
+        expect(find.text('Pronóstico'), findsNothing);
+      },
+    );
 
     testWidgets('Perfil lleva a las alertas, también a un invitado', (
       tester,

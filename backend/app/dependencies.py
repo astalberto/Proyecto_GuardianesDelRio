@@ -18,6 +18,7 @@ from app.services.accounts import AccountService
 from app.services.content_admin import ContentAdminService
 from app.services.flood_watch import FloodWatchService
 from app.services.hydrology import GeoglowsClient
+from app.services.official_alerts import InamhiCapClient
 from app.services.progress import ProgressService
 from app.services.push import LogMessenger, PushMessenger
 from app.services.reports import ReportService
@@ -60,6 +61,7 @@ def get_flood_watch_service() -> FloodWatchService:
         GeoglowsClient(settings.geoglows_base_url, timeout_seconds=settings.geoglows_timeout_seconds),
         FirestoreAlertStore(get_firestore()),
         get_push_messenger(),
+        InamhiCapClient(settings.inamhi_cap_feed_url, timeout_seconds=settings.inamhi_timeout_seconds),
     )
 
 

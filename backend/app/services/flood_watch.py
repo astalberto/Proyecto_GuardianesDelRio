@@ -12,6 +12,16 @@ Cada pasada (cron cada 3 horas) hace esto con cada tramo de `config/flood_watch`
 Una `watch` no se envía si hay `warning` para el mismo día de pico o el anterior. El
 fallo de un tramo no detiene a los demás. Las alertas no llevan ningún dato personal (regla 7) y salen a
 cualquier hora: son la excepción al horario silencioso de 20:00 a 07:00.
+
+**Advertencias oficiales del INAMHI (ADR-0032).** Si `config/flood_watch.official` está
+encendido, la misma pasada lee el feed CAP del INAMHI:
+- toma solo los mensajes vigentes cuyo polígono cubre algún sector de Loja con riesgo
+  de inundación (`official.points`);
+- por cada día de inicio, en hora de Ecuador, se queda con el de mayor severidad;
+- crea una sola vez `alerts/{yyyymmdd}_inamhi_{nivel}`: Moderate es `watch` y Severe o
+  Extreme es `warning`;
+- solo envía push desde `official.pushMinSeverity` (Severe por defecto); una Moderate
+  se ve en la app, pero no suena.
 """
 
 from __future__ import annotations
@@ -24,7 +34,13 @@ from typing import Any, Protocol
 
 from app.errors import ApiError
 from app.services.hydrology import FlowPoint, ProviderError, StreamflowProvider
-from app.services.points_engine import local_day
+from app.services.official_alerts import (
+    SEVERITY_RANK,
+    CapAlert,
+    OfficialAlertProvider,
+    contains,
+)
+from app.services.points_engine import ECUADOR, local_day
 from app.services.push import PushMessenger
 
 logger = logging.getLogger("guardianes.flood_watch")
@@ -38,6 +54,10 @@ _VALID_AFTER_PEAK = timedelta(hours=12)
 LEVELS = ("watch", "warning")
 #: Marca del detalle de un resultado cuyo push falló (el script la usa para fallar).
 PUSH_FAILED = "push no enviado"
+#: "Tramo" con el que se reportan las advertencias del INAMHI en el resumen y en el ID.
+OFFICIAL_SOURCE = "inamhi"
+#: Nivel de la app para cada severidad de CAP. Minor no se muestra.
+_LEVEL_FOR_SEVERITY = {"Moderate": "watch", "Severe": "warning", "Extreme": "warning"}
 
 
 @dataclass(frozen=True)
@@ -52,10 +72,25 @@ class Reach:
 
 
 @dataclass(frozen=True)
+class SectorPoint:
+    sector_id: str
+    lat: float
+    lon: float
+
+
+@dataclass(frozen=True)
+class OfficialConfig:
+    enabled: bool
+    push_min_severity: str
+    points: tuple[SectorPoint, ...]
+
+
+@dataclass(frozen=True)
 class FloodWatchConfig:
     enabled: bool
     horizon_hours: int
     reaches: tuple[Reach, ...]
+    official: OfficialConfig | None = None
 
 
 @dataclass
@@ -136,7 +171,44 @@ def parse_config(data: dict[str, Any]) -> FloodWatchConfig:
         if warning <= watch:
             raise ValueError(f"{where}: el umbral warning debe ser mayor que watch")
         reaches.append(Reach(reach_id, river_id, label, geoglows_id, tuple(sectors), watch, warning))
-    return FloodWatchConfig(enabled=data.get("enabled") is True, horizon_hours=horizon, reaches=tuple(reaches))
+    return FloodWatchConfig(
+        enabled=data.get("enabled") is True,
+        horizon_hours=horizon,
+        reaches=tuple(reaches),
+        official=_parse_official(data.get("official")),
+    )
+
+
+def _coordinate(value: Any, where: str, limit: float) -> float:
+    if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value) or abs(value) > limit:
+        raise ValueError(f"{where} debe ser una coordenada válida")
+    return float(value)
+
+
+def _parse_official(raw: Any) -> OfficialConfig | None:
+    """La sección `official` es opcional: sin ella no se lee el feed del INAMHI."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise TypeError("official no es un objeto")
+    push_min = raw.get("pushMinSeverity", "Severe")
+    if push_min not in SEVERITY_RANK:
+        raise ValueError(f"official.pushMinSeverity debe ser una de {sorted(SEVERITY_RANK)}")
+    raw_points = raw.get("points")
+    if not isinstance(raw_points, list) or not raw_points:
+        raise ValueError("official.points debe ser una lista con al menos un sector")
+    points: list[SectorPoint] = []
+    for index, point in enumerate(raw_points):
+        where = f"official.points[{index}]"
+        if not isinstance(point, dict):
+            raise TypeError(f"{where} no es un objeto")
+        sector_id = point.get("sectorId")
+        if not isinstance(sector_id, str) or not sector_id:
+            raise ValueError(f"{where}.sectorId falta")
+        points.append(
+            SectorPoint(sector_id, _coordinate(point.get("lat"), f"{where}.lat", 90), _coordinate(point.get("lon"), f"{where}.lon", 180))
+        )
+    return OfficialConfig(enabled=raw.get("enabled") is True, push_min_severity=push_min, points=tuple(points))
 
 
 def peak(points: list[FlowPoint], now: datetime, horizon_hours: int) -> FlowPoint | None:
@@ -173,11 +245,40 @@ def message_for(reach: Reach, level: str) -> tuple[str, str]:
     )
 
 
+def official_level(severity: str) -> str | None:
+    return _LEVEL_FOR_SEVERITY.get(severity)
+
+
+def official_label(alert: CapAlert) -> str:
+    """"LLUVIAS Y TORMENTAS ELÉCTRICAS" → "Lluvias y tormentas eléctricas"."""
+    text = alert.headline or alert.event
+    return text[:1].upper() + text[1:].lower() if text.isupper() else text
+
+
+def official_message(alert: CapAlert, level: str) -> tuple[str, str]:
+    """Primero la seguridad. Dice de quién es la advertencia y hasta cuándo va."""
+    until = alert.expires.astimezone(ECUADOR)
+    title = f"Advertencia del INAMHI: {official_label(alert).lower()}"
+    lead = "Lluvias fuertes en Loja" if level == "warning" else "Más lluvia de lo habitual en Loja"
+    body = (
+        f"{lead} hasta el {until.day}/{until.month} a las {until:%H:%M}. Aléjate de la orilla y no "
+        "cruces el río ni las quebradas. Ante una emergencia llama al 911."
+    )
+    return title, body
+
+
 class FloodWatchService:
-    def __init__(self, provider: StreamflowProvider, store: AlertStore, messenger: PushMessenger) -> None:
+    def __init__(
+        self,
+        provider: StreamflowProvider,
+        store: AlertStore,
+        messenger: PushMessenger,
+        official: OfficialAlertProvider | None = None,
+    ) -> None:
         self._provider = provider
         self._store = store
         self._messenger = messenger
+        self._official = official
 
     def load_config(self) -> FloodWatchConfig | None:
         data = self._store.get_config()
@@ -199,6 +300,13 @@ class FloodWatchService:
             except ProviderError as exc:
                 logger.warning("Tramo %s sin pronóstico: %s", reach.id, exc)
                 summary.results.append(ReachResult(reach.id, "failed", detail=str(exc)))
+        official = config.official
+        if official is not None and official.enabled and self._official is not None:
+            try:
+                summary.results.extend(self._check_official(official, now, dry_run))
+            except ProviderError as exc:
+                logger.warning("Sin advertencias del INAMHI: %s", exc)
+                summary.results.append(ReachResult(OFFICIAL_SOURCE, "failed", detail=str(exc)))
         return summary
 
     def _check_reach(self, reach: Reach, config: FloodWatchConfig, now: datetime, dry_run: bool) -> ReachResult:
@@ -241,25 +349,107 @@ class FloodWatchService:
                 "pushedAt": None,
             },
         )
+        title, body = message_for(reach, level)
+        data = {"type": "flood_alert", "alertId": alert_id, "riverId": reach.river_id, "level": level}
+        return self._push_once(result, created, title, body, data, now)
+
+    def _push_once(
+        self, result: ReachResult, created: bool, title: str, body: str, data: dict[str, str], now: datetime
+    ) -> ReachResult:
+        alert_id = result.alert_id or ""
         if not created and self._store.was_pushed(alert_id):
             result.status = "skipped"
             return result
         # Recién creada, o creada en una pasada anterior cuyo push falló: se (re)envía.
         result.status = "created" if created else "resent"
-        title, body = message_for(reach, level)
         try:
-            self._messenger.send_to_topic(
-                FLOOD_TOPIC,
-                title=title,
-                body=body,
-                data={"type": "flood_alert", "alertId": alert_id, "riverId": reach.river_id, "level": level},
-            )
+            self._messenger.send_to_topic(FLOOD_TOPIC, title=title, body=body, data=data)
         except Exception as exc:  # la alerta ya quedó en Firestore y la app la ve igual
             logger.exception("No se pudo enviar el push de %s", alert_id)
             result.detail = f"{PUSH_FAILED}: {exc}"
             return result
         self._store.mark_pushed(alert_id, now)
         return result
+
+    def _check_official(self, config: OfficialConfig, now: datetime, dry_run: bool) -> list[ReachResult]:
+        """Una alerta por día de inicio con la mayor severidad que cubre algún sector."""
+        assert self._official is not None
+        strongest: dict[date, tuple[CapAlert, tuple[str, ...]]] = {}
+        for alert in self._official.recent(now):
+            if alert.status != "Actual" or alert.msg_type == "Cancel" or alert.expires <= now:
+                continue
+            if official_level(alert.severity) is None:
+                continue
+            sectors = tuple(
+                point.sector_id
+                for point in config.points
+                if any(contains(polygon, point.lat, point.lon) for polygon in alert.polygons)
+            )
+            if not sectors:
+                continue
+            day = local_day(alert.onset)
+            current = strongest.get(day)
+            if current is None or SEVERITY_RANK[alert.severity] > SEVERITY_RANK[current[0].severity]:
+                strongest[day] = (alert, sectors)
+        return [
+            self._official_result(alert, sectors, day, config, now, dry_run)
+            for day, (alert, sectors) in sorted(strongest.items())
+        ]
+
+    def _official_result(
+        self,
+        alert: CapAlert,
+        sectors: tuple[str, ...],
+        day: date,
+        config: OfficialConfig,
+        now: datetime,
+        dry_run: bool,
+    ) -> ReachResult:
+        level = official_level(alert.severity) or "watch"
+        alert_id = f"{day:%Y%m%d}_{OFFICIAL_SOURCE}_{level}"
+        result = ReachResult(
+            OFFICIAL_SOURCE, "quiet", level=level, peak_at=alert.onset, alert_id=alert_id, detail=alert.severity
+        )
+        if level == "watch" and any(
+            self._store.exists(f"{day - timedelta(days=back):%Y%m%d}_{OFFICIAL_SOURCE}_warning") for back in (0, 1)
+        ):
+            result.status, result.detail = "skipped", "ya hay una advertencia mayor para estos días"
+            return result
+        if dry_run:
+            result.status = "would_create"
+            return result
+        notify = SEVERITY_RANK[alert.severity] >= SEVERITY_RANK[config.push_min_severity]
+        created = self._store.create_once(
+            alert_id,
+            {
+                "source": OFFICIAL_SOURCE,
+                "official": True,
+                "modelled": False,
+                "issuer": alert.sender_name,
+                "capId": alert.identifier,
+                "sentAt": alert.sent,
+                "label": official_label(alert),
+                "event": alert.event,
+                "severity": alert.severity,
+                "level": level,
+                "areaDesc": alert.area_desc,
+                "instruction": alert.instruction,
+                "url": alert.web,
+                "sectorIds": list(sectors),
+                "startsAt": alert.onset,
+                "expiresAt": alert.expires,
+                "createdAt": now,
+                "notify": notify,
+                "pushedAt": None,
+            },
+        )
+        if not notify:
+            result.status = "created" if created else "skipped"
+            result.detail = f"{alert.severity}: se muestra en la app, sin push"
+            return result
+        title, body = official_message(alert, level)
+        data = {"type": "flood_alert", "alertId": alert_id, "source": OFFICIAL_SOURCE, "level": level}
+        return self._push_once(result, created, title, body, data, now)
 
     def _warning_near(self, reach: Reach, peak_day: date) -> bool:
         """Una `watch` no se avisa si hay `warning` para el mismo día de pico o el anterior:

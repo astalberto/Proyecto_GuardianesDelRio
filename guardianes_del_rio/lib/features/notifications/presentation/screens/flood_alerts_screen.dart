@@ -17,9 +17,11 @@ import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/flood_alert.dart';
 import '../viewmodels/flood_alerts_viewmodel.dart';
 
-/// Alertas de crecida (RF-10, ADR-0031): primero qué hacer si el río crece,
-/// luego los avisos en el teléfono y las alertas de los últimos 7 días. Es
-/// información de seguridad: la ve cualquiera, también un invitado.
+/// Alertas de crecida (RF-10, ADR-0031 y ADR-0032): primero qué hacer si el
+/// río crece, luego los avisos en el teléfono y las alertas de los últimos 7
+/// días, cada una con su origen: advertencia oficial del INAMHI o pronóstico
+/// de GEOGLOWS. Es información de seguridad: la ve cualquiera, también un
+/// invitado.
 class FloodAlertsScreen extends ConsumerWidget {
   const FloodAlertsScreen({super.key});
 
@@ -53,8 +55,9 @@ class FloodAlertsScreen extends ConsumerWidget {
                   ? const EmptyView(
                       title: 'Sin alertas en los últimos 7 días',
                       message:
-                          'Revisamos el pronóstico del caudal de los ríos '
-                          'Malacatos, Zamora y Jipiro cada 3 horas.',
+                          'Revisamos cada 3 horas las advertencias del INAMHI '
+                          'y el pronóstico del caudal de los ríos Malacatos, '
+                          'Zamora y Jipiro.',
                     )
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -69,16 +72,19 @@ class FloodAlertsScreen extends ConsumerWidget {
           ],
         ),
         const InfoBox(
-          title: 'Es un pronóstico, no una alerta oficial',
+          title: 'De dónde salen las alertas',
           message:
-              'Las alertas salen del caudal que calcula un modelo con el '
-              'pronóstico del clima, no de sensores en el río. Sigue siempre '
-              'las indicaciones de la Secretaría de Gestión de Riesgos y del '
-              'ECU 911.',
+              'Las marcadas «Oficial» son advertencias del INAMHI. Las '
+              'marcadas «Pronóstico» salen del caudal que calcula un modelo '
+              'con el pronóstico del clima, no de sensores en el río, y no son '
+              'alertas oficiales. Sigue siempre las indicaciones de la '
+              'Secretaría de Gestión de Riesgos y del ECU 911.',
         ),
         const GdrFootnote(
-          'Contiene información del GEOGLOWS ECMWF Streamflow Service, '
-          'disponible con la licencia Creative Commons CC BY 4.0.',
+          'Advertencias oficiales del Instituto Nacional de Meteorología e '
+          'Hidrología (INAMHI). Contiene información del GEOGLOWS ECMWF '
+          'Streamflow Service, disponible con la licencia Creative Commons '
+          'CC BY 4.0.',
         ),
       ],
     );
@@ -117,8 +123,9 @@ class _PushSection extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpace.sm),
           Text(
-            'Te avisaremos si el pronóstico muestra una crecida, a cualquier '
-            'hora: es un aviso de seguridad.',
+            'Te avisaremos si el INAMHI emite una advertencia fuerte para '
+            'Loja o si el pronóstico muestra una crecida, a cualquier hora: '
+            'es un aviso de seguridad.',
             style: AppText.body,
           ),
           const SizedBox(height: AppSpace.md),
@@ -178,7 +185,6 @@ class _AlertCard extends StatelessWidget {
       FloodLevel.warning => ('Alerta', GdrChipVariant.warning),
       FloodLevel.watch => ('Vigilancia', GdrChipVariant.info),
     };
-    final peak = alert.peakAt.toLocal();
     return GdrCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -188,6 +194,13 @@ class _AlertCard extends StatelessWidget {
             runSpacing: AppSpace.xs,
             children: [
               GdrChip(levelLabel, variant: variant, icon: AppIcons.warning),
+              if (alert.isOfficial)
+                GdrChip(
+                  'Oficial · ${alert.issuer ?? 'INAMHI'}',
+                  icon: AppIcons.checkCircle,
+                )
+              else
+                const GdrChip('Pronóstico', variant: GdrChipVariant.locked),
               GdrChip(
                 active ? 'Vigente' : 'Terminó',
                 variant: active
@@ -199,15 +212,11 @@ class _AlertCard extends StatelessWidget {
           const SizedBox(height: AppSpace.sm),
           Text(_capitalized(alert.label), style: AppText.titleCard),
           const SizedBox(height: AppSpace.xxs),
-          Text(
-            'Pico pronosticado: ${_flow(alert.peakFlow)} m³/s el '
-            '${formatLongDate(peak)} a las ${_time(peak)}.',
-            style: AppText.body,
-          ),
+          Text(_summary(alert), style: AppText.body),
           if (alert.sectorNames.isNotEmpty) ...[
             const SizedBox(height: AppSpace.xxs),
             Text(
-              'Sectores cercanos: ${alert.sectorNames.join(', ')}.',
+              _sectors(alert),
               style: AppText.helper.copyWith(color: AppColors.textMuted),
             ),
           ],
@@ -215,6 +224,35 @@ class _AlertCard extends StatelessWidget {
       ),
     );
   }
+
+  /// Qué dice la alerta: el pico pronosticado, o el plazo de la advertencia.
+  static String _summary(FloodAlert alert) {
+    final peakFlow = alert.peakFlow;
+    final peakAt = alert.peakAt?.toLocal();
+    if (!alert.isOfficial && peakFlow != null && peakAt != null) {
+      return 'Pico pronosticado: ${_flow(peakFlow)} m³/s el '
+          '${_when(peakAt)}.';
+    }
+    final until = alert.expiresAt.toLocal();
+    final since = alert.startsAt?.toLocal();
+    return since == null
+        ? 'Advertencia vigente hasta el ${_when(until)}.'
+        : 'Advertencia desde el ${_when(since)} hasta el ${_when(until)}.';
+  }
+
+  /// Una advertencia oficial suele cubrir toda la ciudad: si son más de 3
+  /// sectores, se dice cuántos en vez de listarlos todos.
+  static String _sectors(FloodAlert alert) {
+    final names = alert.sectorNames;
+    if (!alert.isOfficial) return 'Sectores cercanos: ${names.join(', ')}.';
+    if (names.length > 3) {
+      return 'Cubre ${names.length} sectores de Loja con riesgo de inundación.';
+    }
+    return 'Cubre: ${names.join(', ')}.';
+  }
+
+  static String _when(DateTime date) =>
+      '${formatLongDate(date)} a las ${_time(date)}';
 
   static String _capitalized(String text) =>
       text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);

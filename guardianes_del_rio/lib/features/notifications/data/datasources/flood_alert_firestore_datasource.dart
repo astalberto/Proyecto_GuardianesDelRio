@@ -1,13 +1,19 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// Una alerta de `alerts/{id}` tal como la guardó el backend (ADR-0031).
+/// Una alerta de `alerts/{id}` tal como la guardó el backend. `source` es
+/// `geoglows` para un pronóstico de caudal (ADR-0031) e `inamhi` para una
+/// advertencia oficial (ADR-0032); los campos del pico solo vienen en el
+/// primero y los de la advertencia solo en el segundo.
 typedef ServerFloodAlert = ({
   String id,
-  String riverId,
+  String source,
   String label,
   String level,
-  double peakFlow,
-  DateTime peakAt,
+  String? riverId,
+  double? peakFlow,
+  DateTime? peakAt,
+  DateTime? startsAt,
+  String? issuer,
   DateTime createdAt,
   DateTime expiresAt,
   List<String> sectorIds,
@@ -38,34 +44,46 @@ final class FloodAlertFirestoreDataSource {
   /// `null` si el documento no tiene la forma esperada: se salta, no rompe la
   /// lista entera.
   static ServerFloodAlert? _fromDoc(String id, Map<String, dynamic> data) {
-    final (riverId, label, level, peakFlow) = (
-      data['riverId'],
+    final (label, level, createdAt, expiresAt) = (
       data['label'],
       data['level'],
-      data['peakFlow'],
-    );
-    final (peakAt, createdAt, expiresAt) = (
-      data['peakAt'],
       data['createdAt'],
       data['expiresAt'],
     );
-    if (riverId is! String ||
-        label is! String ||
+    if (label is! String ||
         level is! String ||
-        peakFlow is! num ||
-        peakAt is! Timestamp ||
         createdAt is! Timestamp ||
         expiresAt is! Timestamp) {
       return null;
     }
-    final sectors = data['sectorIds'];
+    final source = data['source'] is String
+        ? data['source'] as String
+        : 'geoglows';
+    final (riverId, peakFlow, peakAt) = (
+      data['riverId'],
+      data['peakFlow'],
+      data['peakAt'],
+    );
+    // Un pronóstico sin su pico no se puede explicar: se salta.
+    if (source == 'geoglows' &&
+        (riverId is! String || peakFlow is! num || peakAt is! Timestamp)) {
+      return null;
+    }
+    final (startsAt, issuer, sectors) = (
+      data['startsAt'],
+      data['issuer'],
+      data['sectorIds'],
+    );
     return (
       id: id,
-      riverId: riverId,
+      source: source,
       label: label,
       level: level,
-      peakFlow: peakFlow.toDouble(),
-      peakAt: peakAt.toDate(),
+      riverId: riverId is String ? riverId : null,
+      peakFlow: peakFlow is num ? peakFlow.toDouble() : null,
+      peakAt: peakAt is Timestamp ? peakAt.toDate() : null,
+      startsAt: startsAt is Timestamp ? startsAt.toDate() : null,
+      issuer: issuer is String ? issuer : null,
       createdAt: createdAt.toDate(),
       expiresAt: expiresAt.toDate(),
       sectorIds: sectors is List ? [...sectors.whereType<String>()] : const [],

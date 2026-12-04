@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     #: Pronóstico de caudal de GEOGLOWS (ADR-0031): público y sin clave.
     geoglows_base_url: str = "https://geoglows.ecmwf.int/api/v2"
     geoglows_timeout_seconds: float = 10
+    # Advertencias oficiales del INAMHI en CAP (ADR-0032): feed público registrado en la OMM.
+    inamhi_cap_feed_url: str = "https://cap-sources.s3.amazonaws.com/ec-inamhi-es/rss.xml"
+    inamhi_timeout_seconds: float = 10
 
 
 @lru_cache

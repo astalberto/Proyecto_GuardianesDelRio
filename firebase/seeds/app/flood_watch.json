@@ -50,5 +50,31 @@
       "sectorIds": ["C3", "C4", "C5", "C6"],
       "thresholds": { "watch": 58.7, "warning": 82.5 }
     }
-  ]
+  ],
+  "official": {
+    "enabled": true,
+    "provider": "inamhi-cap",
+    "source": {
+      "name": "Instituto Nacional de Meteorología e Hidrología (INAMHI)",
+      "url": "https://www.inamhi.gob.ec",
+      "feed": "https://cap-sources.s3.amazonaws.com/ec-inamhi-es/rss.xml",
+      "license": "dominio público (registro de autoridades de alerta de la OMM)",
+      "kind": "advertencias meteorológicas oficiales en CAP 1.2"
+    },
+    "pushMinSeverity": "Severe",
+    "pointsSource": "anchor de cada sector en firebase/seeds/app/sector_overlay.json; los 11 sectores de los tramos",
+    "points": [
+      { "sectorId": "A2", "lat": -4.036, "lon": -79.20193 },
+      { "sectorId": "A3", "lat": -4.01829, "lon": -79.20297 },
+      { "sectorId": "A4", "lat": -4.01264, "lon": -79.20236 },
+      { "sectorId": "B1", "lat": -4.00149, "lon": -79.20488 },
+      { "sectorId": "B2", "lat": -3.98955, "lon": -79.20414 },
+      { "sectorId": "B3", "lat": -3.9867, "lon": -79.2034 },
+      { "sectorId": "C1", "lat": -3.97164, "lon": -79.20399 },
+      { "sectorId": "C3", "lat": -3.95857, "lon": -79.20974 },
+      { "sectorId": "C4", "lat": -3.96039, "lon": -79.21738 },
+      { "sectorId": "C5", "lat": -3.93879, "lon": -79.2244 },
+      { "sectorId": "C6", "lat": -3.9295, "lon": -79.2265 }
+    ]
+  }
 }

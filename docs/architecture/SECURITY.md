@@ -124,6 +124,7 @@ Toda operación de esta lista pasa por la API con token verificado y validación
 - Las credenciales del proveedor (si las hay) viven solo en el backend.
 - *(ADR-0031)* El pronóstico de caudal de GEOGLOWS no pide clave. `GeoglowsClient` valida fechas con zona, caudales finitos entre 0 y 100 000 y unidades `cms`, con timeout. Un dato inválido nunca produce una alerta. La app dice que es un pronóstico de un modelo, no una medición ni una alerta oficial, y remite al ECU 911.
 - *(ADR-0031)* Las alertas van por un tema de FCM (`flood-alerts`): no se guarda ningún token ni identificador del teléfono.
+- *(ADR-0032)* El feed CAP del INAMHI es XML de afuera. `InamhiCapClient` rechaza DTD y entidades (XXE, expansión de entidades), corta los documentos de más de 512 KB, no sigue redirecciones y solo pide los enlaces https de la misma carpeta del feed (sin `..`). Valida el CAP 1.2: identificador, fechas con zona, severidad, coordenadas y largo de los textos. El enlace al PDF se guarda solo si es https. La firma XML de los mensajes no se verifica (TODOS). En la app, cada alerta dice si es «Oficial · INAMHI» o «Pronóstico».
 
 ## 9. Moderación de contenido de usuarios
 
