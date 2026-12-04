@@ -26,6 +26,7 @@ quiz_attempts/{attemptId}            # Intentos de quiz (escribe backend al proc
 rankings/{scope}                     # Documento agregado por ámbito (global, aula...)
 reports/{reportId}                   # Reportes ciudadanos (crea backend; estados)
 notifications/{uid}/items/{notifId}  # Bandeja de notificaciones del usuario
+alerts/{yyyymmdd}_{tramo}_{nivel}    # Alertas de crecida (crea backend; propuesta, ADR-0031; tramo `inamhi` = advertencia oficial, ADR-0032)
 ```
 
 ## 1. Entidades
@@ -254,6 +255,7 @@ Todos los documentos llevan `updatedAt` (timestamp del servidor). `dataQuality` 
 |---|---|
 | `sectors/{sectorId}` | Se sube el mismo documento que genera `export_app_content.build_all()`: textos de nivel 1 y ubicación del overlay, testimonios sin edades y con solo el nombre de pila de los adultos, sin `dataQuality`. Lleva `schemaVersion`. |
 | `games/{gameId}` | Igual: actividades con el texto del overlay y la lección de cada trivia, sin las respuestas de los quizzes del periódico. Lleva `schemaVersion` (2 desde ADR-0024, 3 desde ADR-0028). Del overlay se suman `difficulty` (`easy` o `medium`) e `instructions` cuando reemplaza la del periódico; una actividad marcada `retired` no se sube. La página `GDR` (de `app/app_games.json`) va sin `zoneId`, con `featured: true` y los datos de cada reto en `play`: `categories[]` (`id`, `label`, `icon`), `cards[]` (`text`, `answer`, `explanation`, `source`, `sourceLabel`) y `followUp?` para clasificar; `questions[]` (`prompt`, `unit`, `min`, `max`, `step`, `answer`, `explanation`, `source`, `sourceLabel`) para estimar; o `goal`, `items[]`, `timeLimitSeconds?` y `penaltySeconds?` del Limpiador. `source` tiene la forma de las lecciones (ADR-0019) y el exportador valida que exista. |
+| `config/flood_watch` *(ADR-0031)* | Tramos y umbrales de las alertas de crecida, desde `firebase/seeds/app/flood_watch.json`: `enabled`, `horizonHours` (72), `source` (atribución de GEOGLOWS), `thresholdMethod` y `reaches[]` con `id` (sin `_` ni `/`), `riverId`, `label`, `geoglowsRiverId` (el `LINKNO`), `sectorIds` y `thresholds` (`watch` y `warning`, en m³/s, periodos de retorno de 2 y 5 años). *(ADR-0032)* `official` opcional: `enabled`, `provider: "inamhi-cap"`, `source` (atribución), `pushMinSeverity` (`Severe`) y `points[]` con `sectorId`, `lat` y `lon` (el `anchor` de los 11 sectores de los tramos en `sector_overlay.json`). Solo lo escribe el seed y solo lo lee el backend. |
 | `config/gamification` | Reglas provisionales de Gotas XP (D6): puntos por tipo, niveles, insignias y misiones; *(ADR-0027)* `contentRewards`, el contenido que da Gotas XP la primera vez que se consulta (`{refId: contentType}`, derivado de `priority: high` en los seeds de ríos y sectores y de `ecoPriority: high` en los ríos). Solo lo escribe el seed y solo lo lee el backend. |
 
 La app usa el contenido empaquetado si algún documento no trae el `schemaVersion` esperado. La constante vive en `export_app_content.py`.
@@ -264,6 +266,12 @@ La app usa el contenido empaquetado si algún documento no trae el `schemaVersio
 |---|---|
 | `progress_events/{id}` | `uid`, `type`, `refId`, `payload`, `clientCreatedAt`, `day` (yyyymmdd, hora de Ecuador), `points`, `processedAt` y `source: "server"` en los que registra el backend (`report_approved`, ADR-0030). Create-only: el ID determinista es la idempotencia. También guarda los `mission_completed` derivados. |
 | `progress/{uid}` | `state`: `totalPoints`, `counts` (eventos por tipo), `refs` (`refId` distintos por tipo), `streak` (`lastDay`, `run`) y `missions` (por regla: `window` y `count`). Además, el resumen con la forma de `PlayerProgress`: `totalPoints`, `level` (`number`, `name`, `minPoints`, `nextMinPoints`), `streakDays`, `lessonsCompleted`, `quizzesCompleted`, `gamesCompleted`, `missionsCompleted`, `badges[]`, `missions[]` y `computedAt`. Solo lo escribe el backend; lo lee el propio usuario. |
+
+### Alertas de crecida (ADR-0031, propuesta)
+
+`alerts/{yyyymmdd}_{tramo}_{nivel}`: `reachId`, `riverId`, `label`, `sectorIds`, `level` (`watch` o `warning`), `peakFlow` (m³/s), `peakAt`, `threshold`, `unit: "m3/s"`, `source: "geoglows"`, `modelled: true`, `createdAt`, `expiresAt` (12 horas después del pico) y `pushedAt` (`null` hasta que FCM acepta el aviso; la pasada siguiente reintenta). La fecha del ID es la del pico pronosticado, en hora de Ecuador. Create-only: el ID es la idempotencia, así que el mismo pico visto en varias pasadas no duplica. No lleva ningún dato personal. La lee cualquiera con sesión; solo la crea el backend.
+
+*(ADR-0032)* `alerts/{yyyymmdd}_inamhi_{nivel}`, una advertencia oficial del INAMHI que cubre algún sector de Loja (el día es el de inicio, en hora de Ecuador; una por día, la de mayor severidad): `source: "inamhi"`, `official: true`, `modelled: false`, `issuer`, `capId`, `sentAt`, `label` (titular), `event`, `severity` (`Moderate` → `watch`; `Severe` o `Extreme` → `warning`), `level`, `areaDesc`, `instruction`, `url` (PDF oficial, https o `null`), `sectorIds` (los sectores dentro del polígono), `startsAt`, `expiresAt` (el `expires` del INAMHI), `createdAt`, `notify` (si suena, desde `pushMinSeverity`) y `pushedAt`. Sin campos de caudal.
 
 ### Tótems (ADR-0009, D1 sin aprobar)
 

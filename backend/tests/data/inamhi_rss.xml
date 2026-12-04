@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="https://cap-sources.s3.amazonaws.com/ec-inamhi-es/rss-style.xsl"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <atom:link rel="hub" href="//alert-hub.appspot.com" />
+    <atom:link rel="self" href="https://cap-sources.s3.amazonaws.com/ec-inamhi-es/rss.xml" type="application/rss+xml" />
+    <title>Últimas alertas de Instituto Nacional de Meteorología e Hidrología</title>
+    <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/rss.xml</link>
+    <description>Últimas alertas de  Instituto Nacional de Meteorología e Hidrología</description>
+    <language>en</language>
+    <copyright>public domain</copyright>
+    <pubDate>Tue, 01 Dec 2026 20:36:33 +0000</pubDate>
+    <lastBuildDate>Tue, 01 Dec 2026 20:36:33 +0000</lastBuildDate>
+    <docs>http://blogs.law.harvard.edu/tech/rss</docs>
+    <image>
+      <title>Últimas alertas de Instituto Nacional de Meteorología e Hidrología</title>
+      <url>https://alert-hub.s3.amazonaws.com/images/ec-inamhi-es.png</url>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/rss.xml</link>
+    </image>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-12-01-20-21-53.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destaca: divergencia de vientos en niveles altos, aporte de humedad y convergencia de vientos en niveles bajos de la atmósfera provenientes de la ZCIT, así como las elevadas temperaturas de la superficie del mar por el desarrollo del evento cálido “El Niño”. En la Amazonía, a estos factores se suman, transporte eventual de humedad en niveles medios desde la cuenca Amazónica.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.12.1.20.21.53</guid>
+      <pubDate>Tue, 01 Dec 2026 20:21:53 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-12-01-20-20-00.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destaca: divergencia de vientos en niveles altos, aporte de humedad y convergencia de vientos en niveles bajos de la atmósfera provenientes de la ZCIT, así como las elevadas temperaturas de la superficie del mar por el desarrollo del evento cálido “El Niño”. En la Amazonía, a estos factores se suman, transporte eventual de humedad en niveles medios desde la cuenca Amazónica.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.12.1.20.20.0</guid>
+      <pubDate>Tue, 01 Dec 2026 20:20:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-12-01-20-18-15.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destaca: divergencia de vientos en niveles altos, aporte de humedad y convergencia de vientos en niveles bajos de la atmósfera provenientes de la ZCIT, así como las elevadas temperaturas de la superficie del mar por el desarrollo del evento cálido “El Niño”. En la Amazonía, a estos factores se suman, transporte eventual de humedad en niveles medios desde la cuenca Amazónica.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.12.1.20.18.15</guid>
+      <pubDate>Tue, 01 Dec 2026 20:18:15 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-12-01-20-16-26.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destaca: divergencia de vientos en niveles altos, aporte de humedad y convergencia de vientos en niveles bajos de la atmósfera provenientes de la ZCIT, así como las elevadas temperaturas de la superficie del mar por el desarrollo del evento cálido “El Niño”. En la Amazonía, a estos factores se suman, transporte eventual de humedad en niveles medios desde la cuenca Amazónica.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.12.1.20.16.26</guid>
+      <pubDate>Tue, 01 Dec 2026 20:16:26 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-12-01-20-15-29.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destaca: divergencia de vientos en niveles altos, aporte de humedad y convergencia de vientos en niveles bajos de la atmósfera provenientes de la ZCIT, así como las elevadas temperaturas de la superficie del mar por el desarrollo del evento cálido “El Niño”. En la Amazonía, a estos factores se suman, transporte eventual de humedad en niveles medios desde la cuenca Amazónica.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.12.1.20.15.29</guid>
+      <pubDate>Tue, 01 Dec 2026 20:15:29 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-12-01-20-13-49.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destaca: divergencia de vientos en niveles altos, aporte de humedad y convergencia de vientos en niveles bajos de la atmósfera provenientes de la ZCIT, así como las elevadas temperaturas de la superficie del mar por el desarrollo del evento cálido “El Niño”. En la Amazonía, a estos factores se suman, transporte eventual de humedad en niveles medios desde la cuenca Amazónica.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.12.1.20.13.49</guid>
+      <pubDate>Tue, 01 Dec 2026 20:13:49 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-24-22-14-51.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destacan la divergencia de vientos en los niveles altos de la atmósfera, el aporte de humedad y la convergencia de vientos en los niveles bajos, el paso de ondas ecuatoriales troposféricas, la incidencia de la Zona de Convergencia Intertropical (ZCIT), así como las elevadas temperaturas de la superficie del mar, asociadas al desarrollo del evento cálido denominado «El Niño».</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.24.22.14.51</guid>
+      <pubDate>Tue, 24 Nov 2026 22:14:51 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-24-22-05-14.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destacan la divergencia de vientos en los niveles altos de la atmósfera, el aporte de humedad y la convergencia de vientos en los niveles bajos, el paso de ondas ecuatoriales troposféricas, la incidencia de la Zona de Convergencia Intertropical (ZCIT), así como las elevadas temperaturas de la superficie del mar, asociadas al desarrollo del evento cálido denominado «El Niño».</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.24.22.5.14</guid>
+      <pubDate>Tue, 24 Nov 2026 22:05:14 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-24-21-40-00.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destacan la divergencia de vientos en los niveles altos de la atmósfera, el aporte de humedad y la convergencia de vientos en los niveles bajos, el paso de ondas ecuatoriales troposféricas, la incidencia de la Zona de Convergencia Intertropical (ZCIT), así como las elevadas temperaturas de la superficie del mar, asociadas al desarrollo del evento cálido denominado «El Niño».</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.24.21.40.0</guid>
+      <pubDate>Tue, 24 Nov 2026 21:40:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-24-21-37-47.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destacan la divergencia de vientos en los niveles altos de la atmósfera, el aporte de humedad y la convergencia de vientos en los niveles bajos, el paso de ondas ecuatoriales troposféricas, la incidencia de la Zona de Convergencia Intertropical (ZCIT), así como las elevadas temperaturas de la superficie del mar, asociadas al desarrollo del evento cálido denominado «El Niño».</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.24.21.37.47</guid>
+      <pubDate>Tue, 24 Nov 2026 21:37:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-24-21-35-47.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destacan la divergencia de vientos en los niveles altos de la atmósfera, el aporte de humedad y la convergencia de vientos en los niveles bajos, el paso de ondas ecuatoriales troposféricas, la incidencia de la Zona de Convergencia Intertropical (ZCIT), así como las elevadas temperaturas de la superficie del mar, asociadas al desarrollo del evento cálido denominado «El Niño».</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.24.21.35.47</guid>
+      <pubDate>Tue, 24 Nov 2026 21:35:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-24-21-34-32.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destacan la divergencia de vientos en los niveles altos de la atmósfera, el aporte de humedad y la convergencia de vientos en los niveles bajos, el paso de ondas ecuatoriales troposféricas, la incidencia de la Zona de Convergencia Intertropical (ZCIT), así como las elevadas temperaturas de la superficie del mar, asociadas al desarrollo del evento cálido denominado «El Niño».</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.24.21.34.32</guid>
+      <pubDate>Tue, 24 Nov 2026 21:34:32 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-24-21-32-51.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destacan la divergencia de vientos en los niveles altos de la atmósfera, el aporte de humedad y la convergencia de vientos en los niveles bajos, el paso de ondas ecuatoriales troposféricas, la incidencia de la Zona de Convergencia Intertropical (ZCIT), así como las elevadas temperaturas de la superficie del mar, asociadas al desarrollo del evento cálido denominado «El Niño».</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.24.21.32.51</guid>
+      <pubDate>Tue, 24 Nov 2026 21:32:51 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-24-21-31-51.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destacan la divergencia de vientos en los niveles altos de la atmósfera, el aporte de humedad y la convergencia de vientos en los niveles bajos, el paso de ondas ecuatoriales troposféricas, la incidencia de la Zona de Convergencia Intertropical (ZCIT), así como las elevadas temperaturas de la superficie del mar, asociadas al desarrollo del evento cálido denominado «El Niño».</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.24.21.31.51</guid>
+      <pubDate>Tue, 24 Nov 2026 21:31:51 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-24-21-30-44.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destacan la divergencia de vientos en los niveles altos de la atmósfera, el aporte de humedad y la convergencia de vientos en los niveles bajos, el paso de ondas ecuatoriales troposféricas, la incidencia de la Zona de Convergencia Intertropical (ZCIT), así como las elevadas temperaturas de la superficie del mar, asociadas al desarrollo del evento cálido denominado «El Niño».</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.24.21.30.44</guid>
+      <pubDate>Tue, 24 Nov 2026 21:30:44 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-24-21-29-43.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destacan la divergencia de vientos en los niveles altos de la atmósfera, el aporte de humedad y la convergencia de vientos en los niveles bajos, el paso de ondas ecuatoriales troposféricas, la incidencia de la Zona de Convergencia Intertropical (ZCIT), así como las elevadas temperaturas de la superficie del mar, asociadas al desarrollo del evento cálido denominado «El Niño».</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.24.21.29.43</guid>
+      <pubDate>Tue, 24 Nov 2026 21:29:43 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-22-16-15-56.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, zonas de la cordillera occidental y norte de la Sierra.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.22.16.15.56</guid>
+      <pubDate>Sun, 22 Nov 2026 16:15:56 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-22-16-14-51.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, zonas de la cordillera occidental y norte de la Sierra.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.22.16.14.51</guid>
+      <pubDate>Sun, 22 Nov 2026 16:14:51 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-22-16-14-00.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, zonas de la cordillera occidental y norte de la Sierra.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.22.16.14.0</guid>
+      <pubDate>Sun, 22 Nov 2026 16:14:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-22-16-12-01.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, zonas de la cordillera occidental y norte de la Sierra.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.22.16.12.1</guid>
+      <pubDate>Sun, 22 Nov 2026 16:12:01 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-17-22-01-53.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, zonas de la cordillera occidental y norte de la Sierra. Los eventos de mayor intensidad se registrarán durante el miércoles 18 y jueves 19 de noviembre.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.17.22.1.53</guid>
+      <pubDate>Tue, 17 Nov 2026 22:01:53 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-17-22-00-11.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, zonas de la cordillera occidental y norte de la Sierra. Los eventos de mayor intensidad se registrarán durante el miércoles 18 y jueves 19 de noviembre.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.17.22.0.11</guid>
+      <pubDate>Tue, 17 Nov 2026 22:00:11 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-17-21-57-45.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, zonas de la cordillera occidental y norte de la Sierra. Los eventos de mayor intensidad se registrarán durante el miércoles 18 y jueves 19 de noviembre.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.17.21.57.45</guid>
+      <pubDate>Tue, 17 Nov 2026 21:57:45 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-17-21-52-26.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, zonas de la cordillera occidental y norte de la Sierra. Los eventos de mayor intensidad se registrarán durante el miércoles 18 y jueves 19 de noviembre.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.17.21.52.26</guid>
+      <pubDate>Tue, 17 Nov 2026 21:52:26 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-17-21-51-35.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, zonas de la cordillera occidental y norte de la Sierra. Los eventos de mayor intensidad se registrarán durante el miércoles 18 y jueves 19 de noviembre.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.17.21.51.35</guid>
+      <pubDate>Tue, 17 Nov 2026 21:51:35 +0000</pubDate>
+    </item>
+    <item>
+      <title>LLUVIAS Y TORMENTAS ELÉCTRICAS</title>
+      <link>https://cap-sources.s3.amazonaws.com/ec-inamhi-es/2026-11-17-21-50-25.xml</link>
+      <description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, zonas de la cordillera occidental y norte de la Sierra. Los eventos de mayor intensidad se registrarán durante el miércoles 18 y jueves 19 de noviembre.</description>
+      <author>prediccion@inamhi.gob.ec (INAMHI)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.218.0.2026.11.17.21.50.25</guid>
+      <pubDate>Tue, 17 Nov 2026 21:50:25 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

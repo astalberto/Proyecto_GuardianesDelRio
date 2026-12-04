@@ -93,6 +93,19 @@ abstract interface class NotificationRepository {
   Future<void> markRead(String notificationId);
   Future<void> registerDeviceToken(String fcmToken);         // POST /notify/register
 }
+
+// Propuesta (ADR-0031 y ADR-0032), implementada en la rama feature/notifications-alertas-crecida.
+// Las alertas de crecida no usan la bandeja ni tokens: se leen de `alerts/` y el
+// push va al tema de FCM `flood-alerts`. FloodAlert.source: forecast (GEOGLOWS) u official (INAMHI).
+abstract interface class FloodAlertRepository {
+  Stream<List<FloodAlert>> watchSince(DateTime since);       // alerts/ en Firestore
+}
+abstract interface class AlertSubscriptionRepository {
+  bool get isSupported;
+  Future<bool> isEnabled();
+  Future<AlertSubscriptionResult> enable();                  // permiso + subscribeToTopic('flood-alerts')
+  Future<void> disable();
+}
 ```
 
 ### 2.1 Tipos y estado de los contratos en el MVP
@@ -223,6 +236,7 @@ Base: `{API_BASE_URL}` (por flavor). Auth: header `Authorization: Bearer <Fireba
 | `GET /water-quality/{riverId}` | usuario | Estado actual (proxy+caché de la API externa) |
 | `POST /notify/register` | usuario | Registra token FCM del dispositivo |
 | `POST /notify/daily-reminders` | **secret del cron** (header `X-Cron-Key`) | Dispara recordatorios (GitHub Actions schedule) |
+| `POST /notify/flood-check` *(propuesta, ADR-0031)* | **secret del cron** (header `X-Cron-Key`): 503 `cron_not_configured` sin `CRON_KEY`, 401 `invalid_cron_key` | Una pasada de vigilancia de crecidas con el pronóstico de GEOGLOWS: por cada tramo de `config/flood_watch`, crea una sola vez `alerts/{yyyymmdd}_{tramo}_{nivel}` (día del pico, hora de Ecuador) y avisa al tema de FCM `flood-alerts`; un aviso que falló se reintenta en la pasada siguiente (`resent`). *(ADR-0032)* Si `config/flood_watch.official` está encendido, también lee el feed CAP del INAMHI y crea `alerts/{yyyymmdd}_inamhi_{nivel}` (día de inicio) para las advertencias vigentes que cubren algún sector de Loja; esas filas van con `reachId: "inamhi"`, `peakAt` = inicio y `detail` = severidad, y solo avisan desde Severe. Idempotente. Sin cuerpo. Responde `{enabled, dryRun, checked, created, resent, skipped, failed, reaches: [{reachId, status, level?, peakFlow?, peakAt?, alertId?, detail?}]}`; 500 `flood_config_invalid` si la configuración está mal. Mientras la API no esté en Render, el cron corre lo mismo con `backend/scripts/flood_check.py` |
 | `POST /admin/water-quality/refresh` | admin o cron | Refresca caché desde la API externa |
 | ~~`GET /reports/all`~~ | — | **Retirada** (ADR-0030): mostraba reportes sin moderar a cualquier sesión (regla 7) y nadie la usaba. El admin usa `GET /admin/reports`; la capa del mapa tendrá su propio diseño |
 | `GET /admin/reports` *(propuesta, ADR-0029)* | admin | `{reports: [Report]}` con todos los campos, también el `uid`. Filtros `sectorId`, `status` y `limit` (1–500) |
@@ -254,6 +268,22 @@ Lo único que el sistema asume (adaptador `water_quality.py` lo normaliza; si el
 
 Mientras no exista proveedor confirmado: `FakeWaterQualityProvider` en el backend sirve datos del seed con `source: "editorial"`. **El módulo de Cody no cambia en ningún caso** — consume `WaterQualityRepository`.
 
+### 5.1 Pronóstico de caudal de GEOGLOWS (alertas de crecida, ADR-0031)
+
+Es una de las dos fuentes de las alertas; la otra es el INAMHI (§5.2). HydroMet (UNL, sin API pública) y los portales CKAN (solo datos estáticos) se descartaron.
+
+- `GET https://geoglows.ecmwf.int/api/v2/forecast/{river_id}?format=json`, sin clave ni cabeceras. `river_id` es el `LINKNO` del tramo, de 9 cifras.
+- Respuesta: `datetime[]` (ISO-8601 con zona, cada 3 horas, 15 días), `flow_median[]`, `flow_uncertainty_lower[]`, `flow_uncertainty_upper[]` y `metadata.units.short == "cms"` (m³/s). Puede traer `""` como relleno.
+- Es **caudal modelado**, no una medición. Licencia CC BY 4.0: la app muestra la atribución.
+- `GeoglowsClient` (`backend/app/services/hydrology.py`) la valida como entrada no confiable (SECURITY §8) y, ante cualquier problema, lanza `ProviderError`, que nunca produce una alerta.
+
+### 5.2 Advertencias oficiales del INAMHI en CAP (ADR-0032)
+
+- Feed RSS `https://cap-sources.s3.amazonaws.com/ec-inamhi-es/rss.xml` (registro de autoridades de alerta de la OMM), sin clave y de dominio público. Cada `item.link` apunta a un mensaje CAP 1.2 en la misma carpeta.
+- Cada advertencia sale como varios mensajes, uno por severidad (`Moderate`, `Severe`, `Extreme`), con `onset`, `expires`, `headline`, `instruction`, `web` (el PDF oficial) y un `polygon` (`"lat,lon lat,lon …"`).
+- `InamhiCapClient` (`backend/app/services/official_alerts.py`) la valida como entrada no confiable (SECURITY §8): sin DTD ni entidades, con tope de tamaño, solo enlaces de la carpeta del feed y de los últimos 7 días. Un mensaje inválido se salta; si el feed falla, `ProviderError`.
+- El ECU 911 y la Secretaría de Gestión de Riesgos no tienen una fuente legible por máquina (ADR-0032).
+
 ## 6. Matriz de acceso a Firestore (resumen; reglas completas en `firebase/firestore.rules`)
 
 | Colección | Cliente lee | Cliente escribe | Backend (Admin SDK) |
@@ -267,6 +297,8 @@ Mientras no exista proveedor confirmado: `FakeWaterQualityProvider` en el backen
 | `rankings/{scope}` | ✅ | ❌ | regenera |
 | `reports` | propios (ADR-0025; los `approved` esperan un modelo público sin `uid`) | ❌ (van por API) | crea/modera |
 | `notifications/{uid}/**` | solo el propio | solo `read: true` | crea |
+| `alerts/{alertId}` *(propuesta, ADR-0031 y ADR-0032)* | ✅ con sesión, invitado incluido (sin datos personales) | ❌ | create-only (vigilancia de crecidas y advertencias del INAMHI) |
+| `config/flood_watch` *(propuesta, ADR-0031)* | ❌ | ❌ | escribe el seed; lo lee el backend |
 
 ## 7. Responsabilidad sobre los datos (por integrante)
 
@@ -274,5 +306,5 @@ Mientras no exista proveedor confirmado: `FakeWaterQualityProvider` en el backen
 |---|---|
 | `rivers`, `sectors`, `species`, `water_quality` | Cody |
 | `lessons`, `questions`, `games`, `missions` | Josué |
-| `users`, `progress*`, `user_points`, `badges`, `rankings`, `notifications`, `reports` | Alberto |
+| `users`, `progress*`, `user_points`, `badges`, `rankings`, `notifications`, `alerts`, `config/flood_watch`, `reports` | Alberto |
 | `progress_events` (esquema §3) | Compartido — cambio solo por PR de los tres |

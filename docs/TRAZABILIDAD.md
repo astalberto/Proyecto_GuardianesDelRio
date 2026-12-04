@@ -37,7 +37,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 | RF-07 Misiones y acción ciudadana | F3.4 (Cody + Josué) · reportes (Cody) | DATA_MODEL Mission y Report · Estándar §10 · ADR-0016 | 🟡 Misiones con avance real; reporte con seguridad primero y seguimiento. En el modo local se guarda en el teléfono; en el modo servidor va a `POST /reports/new`, espera conexión como "Por enviar" y "Mis reportes" lo sigue desde Firestore (ADR-0025). La firma de fotos existe en el backend, apagada (ADR-0023). Faltan la foto en la app, la moderación, la capa del mapa y las jornadas |
 | RF-08 Gamificación y perfil | F2.2, F2.3, F3.2, F3.3 (Alberto) | ADR-0006 · ADR-0015 · ADR-0022 · API_CONTRACTS §3 | 🟡 Puntos, niveles, racha, insignias y misiones los calcula el backend (`POST /events`) en el modo servidor y el simulado en el modo local; los mismos casos prueban que coinciden. El ranking sigue de muestra y falta desplegar la API |
 | RF-09 Navegación | F0.5 (Josué) · F0.2 (Alberto) | **D2 reemplaza la barra de RF-09** · Estándar §8.2 y §13 | ✅ Cuatro pestañas y Escanear en lima; todas las rutas del §13 |
-| RF-10 Notificaciones `F2` | F4.1 (Alberto) | ARCHITECTURE §1.5 | ⏳ Sprint 8 |
+| RF-10 Notificaciones `F2` | F4.1 (Alberto) | ARCHITECTURE §1.5 · ADR-0031 · ADR-0032 | 🟡 Alertas de crecida (pronóstico de GEOGLOWS y advertencias oficiales del INAMHI) implementadas en la rama `feature/notifications-alertas-crecida`, en pruebas (no está en `main`); faltan los recordatorios y el aviso de cambio de estado de un reporte (Sprint 8) |
 | RF-11 Compartir y comunidad `F2` | — | — | ⏳ Fuera de la v1 |
 
 ## 2. Requerimientos no funcionales
@@ -90,6 +90,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 | RF-05 Eco-Datos (Cody) | 🟡 | `lib/features/water_quality/`: `GetEcoDataUseCase`, `EcoDataScreen` | `eco_data_test.dart` · falta el proveedor (D5) |
 | RF-07 Reportes (Cody) | 🟡 | `lib/features/reports/`: `CreateReportUseCase`, `LocalReportRepository` (modo local), `ApiReportRepository` con `ReportApiDataSource` y `ReportFirestoreDataSource` (modo servidor, ADR-0025), 4 pantallas · backend: `POST /reports/new` (`services/reports.py`, `repositories/firestore_reports.py`) y `POST /reports/upload-signature`, apagado (ADR-0023) · regla de `reports` en `firebase/firestore.rules` | `reports_test.dart` (validación, guardado y flujo completo) · `api_report_repository_test.dart` (envío, "Por enviar" y reenvío con el mismo ID, rechazo, estado en vivo, solo los propios) · `backend/tests/test_create_report_api.py` · `test_report_schemas.py` · `test_emulator_reports.py` (un reenvío no duplica, contra el emulador) · `test_reports_api.py` · `firebase/tests/` (6 pruebas de `reports`) · `test_moderate_report_api.py` (estados, idempotencia de `report_approved`, invitado, 503 y reparación, `POST /events` lo sigue rechazando) · `test/features/admin/` (moderar en cada capa) · faltan la foto en la app y la capa del mapa |
 | Administración (Cody) · ADR-0029 | 🟡 | `lib/features/admin/`: `AdminRepository` con `AdminApiDataSource`, 8 use cases, 4 ViewModels, `AdminGate` y 6 pantallas · `ApiClient.get` en `core/` · backend: `routers/admin.py`, `services/content_admin.py`, `repositories/firestore_content_admin.py` y los listados y borrados de `services/reports.py` y `services/accounts.py` | `test/features/admin/` (use cases, repositorio, ViewModels y pantallas a 360 de ancho) · `backend/tests/test_admin_management_api.py` (solo un admin entra a cada ruta; cada acción) · `test_emulator_admin.py` (transacciones, borrado y un token real de admin) · `test_list_reports_api.py` · falta que Retos respete `enabled` |
+| F4.1 Alertas de crecida (Alberto) · ADR-0031 · ADR-0032 | 🟡 En la rama, en pruebas | Backend: `services/hydrology.py` (`GeoglowsClient`), `services/official_alerts.py` (`InamhiCapClient`, CAP 1.2), `services/flood_watch.py`, `repositories/firestore_alerts.py`, `repositories/fcm_messenger.py`, `routers/notifications.py` (`POST /notify/flood-check`), `scripts/flood_check.py` y `.github/workflows/flood-check.yml` · `firebase/seeds/app/flood_watch.json` (5 tramos de GEOGLOWS) · regla de `alerts/` · app: `lib/features/notifications/` (`FloodAlertsScreen`, `FloodAlertsViewModel`, 3 use cases, FCM por tema) | `test_flood_watch.py` (idempotencia, reintento del push, mismo pico en 3 días) · `test_flood_check_api.py` · `test_emulator_alerts.py` · tests de reglas `alerts` · `flood_alerts_test.dart` · `test_official_alerts.py` (con mensajes CAP reales del INAMHI) · `flood_check.py --dry-run` contra GEOGLOWS y el INAMHI reales (2026-12-03) |
 
 ---
 
@@ -123,6 +124,7 @@ Implementación: `lib/core/navigation/app_routes.dart` y `app_router.dart`. "Pr�
 | Minijuego (un reto) | `/jugar/minijuego/:activityId` | Retos | games (Josué) | ✅ 7 retos (las trivias usan su propia ruta) |
 | Perfil y progreso | `/perfil` | Perfil | profile (Alberto) | ✅ |
 | Premios e insignias | `/perfil/insignias` | Perfil | gamification (Alberto) | ✅ |
+| Alertas de crecida | `/perfil/alertas` | Perfil | notifications (Alberto) | 🟡 En la rama `feature/notifications-alertas-crecida`: para todos, también un invitado (ADR-0031) |
 | Ranking ³ | `/perfil/ranking` | Perfil | gamification (Alberto) | 🟡 De muestra y sin enlace desde Perfil hasta decidir D12 (ADR-0026) |
 | Panel de administración | `/perfil/admin` | Perfil | admin (Cody) | ✅ Solo con el rol `admin`; el acceso aparece en Perfil (ADR-0029) |
 | Reportes (admin) | `/perfil/admin/reportes` | Perfil | admin (Cody) | ✅ Filtro por estado y eliminar con confirmación |
@@ -175,6 +177,8 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 | ADR-0028 Retos de concientización para jóvenes y adultos (D11) | [adr/0028](adr/0028-retos-de-concientizacion-para-jovenes-y-adultos.md) | `retired` en `app/game_overlay.json` · retos en `app/app_games.json` · `export_app_content.py` (fuentes y tipos que la app juega) · `classify_play.dart`, `estimate_play.dart`, `river_cleaner_play.dart` · pestaña Retos (enmienda E-03) | Propuesta de Josué; falta la aprobación del grupo y la revisión docente |
 | ADR-0027 Gotas XP por actividad informativa | [adr/0027](adr/0027-gotas-xp-por-actividad-informativa.md) | API_CONTRACTS §3 (`daily_login`, `content_viewed`) · `priority`/`ecoPriority` en los seeds y `contentRewards` en `export_app_content.py` · `event_ids.py`, `points_engine.py` y `progress.py` · `RecordDailyVisitUseCase` y `RecordContentViewUseCase` en `core/domain/usecases/`, emitidos por Inicio, las fichas de río y sector, y Eco-Datos | Aceptada por el grupo; código en `main` (#25); esquema en propuesta hasta la aprobación de los tres |
 | ADR-0029 Perfil de administración y dos roles | [adr/0029](adr/0029-perfil-de-administracion-y-dos-roles.md) | `features/admin/` · `backend/app/routers/admin.py` · `Role` con `user` y `admin` | Propuesta |
+| ADR-0031 Alertas de crecida con GEOGLOWS | [adr/0031](adr/0031-alertas-de-crecida-con-el-pronostico-de-geoglows.md) | `features/notifications/` · `backend/app/services/flood_watch.py` · `routers/notifications.py` · regla de `alerts/` · `.github/workflows/flood-check.yml` | Propuesta; en la rama `feature/notifications-alertas-crecida`, en pruebas |
+| ADR-0032 Advertencias oficiales del INAMHI (CAP) | [adr/0032](adr/0032-advertencias-oficiales-del-inamhi-en-cap.md) | `backend/app/services/official_alerts.py` · `services/flood_watch.py` · `config/flood_watch.official` · tarjeta «Oficial · INAMHI» en `features/notifications/` | Propuesta; en la rama `feature/notifications-alertas-crecida`, en pruebas |
 | ADR-0009 Tótems QR (D1) | [adr/0009](adr/0009-totems-qr.md) | Sin código: el escáner sigue en "Próximamente" | Propuesta |
 
 ADR-0010 queda reservada para D3 (plan §3) y ADR-0014, para la cirugía de los documentos de contenido (TODOS.md). ADR-0009 ya es la propuesta de D1.
@@ -263,6 +267,11 @@ ADR-0010 queda reservada para D3 (plan §3) y ADR-0014, para la cirugía de los 
 | 55 | ~~`GET /reports/all` deja ver a cualquier sesión todos los reportes, también los sin moderar~~ | Resuelta el 2026-12-03: la ruta se retiró (ADR-0030) | ADR-0030 · regla 7 | Cerrada |
 | 56 | Un juego deshabilitado sigue apareciendo en Retos y sumando con `POST /events` | El campo `enabled` ya existe, pero la app y el motor todavía no lo leen | ADR-0029 · TODOS.md | Temporal |
 | 57 | El apodo lo elige la persona al registrarse ("Crear cuenta" con correo o con Google) y el invitado se llama "Anónimo" | Lo pidió el equipo: el nombre que se ve en Inicio, Perfil y el ranking es el que la persona eligió. La app revisa largo y caracteres antes de crear la cuenta y lo guarda con `POST /me` y `PATCH /me`, sin cambiar el contrato; la API sigue validándolo. `POST /me` conserva el alias propuesto como respaldo (Google desde la Bienvenida o "Necesitas una cuenta", o si el `PATCH` falla). Una cuenta cuyo perfil no llegó se muestra como "Guardián", y Perfil avisa con "Intentar otra vez" | ADR-0026 · API_CONTRACTS §4 · `core/domain/usecases/session_usecases.dart` · `core/data/account/` | Propuesta; código en `feature/auth-apodo-registro` |
+| 58 | Las alertas de crecida salen a cualquier hora, aunque el plan prohíbe notificaciones de 20:00 a 07:00 | Son un aviso de seguridad; los recordatorios siguen respetando el horario | ADR-0031 · plan §2.3 | Propuesta |
+| 59 | Las alertas van por un tema de FCM (`flood-alerts`), sin `POST /notify/register` ni tokens guardados, y se leen de `alerts/`, no de la bandeja `notifications/{uid}` | Es un aviso para todos: no hace falta identificar el teléfono (minimización, regla 7) | ADR-0031 · API_CONTRACTS §2 y §4 | Propuesta |
+| 60 | La fuente es el caudal modelado de GEOGLOWS, no sensores. HydroMet (UNL) y CKAN se descartaron | HydroMet no tiene API pública y CKAN solo tiene datos estáticos | ADR-0031 · API_CONTRACTS §5.1 | Propuesta |
+| 61 | La regla de `alerts/` pide sesión (`signedIn()`), no lectura abierta | Igual que el resto del contenido; la app siempre tiene sesión, aunque sea de invitado | ADR-0031 · `firestore.rules` | Propuesta |
+| 62 | Las alertas suman una segunda fuente, las advertencias oficiales del INAMHI en CAP; el ECU 911 y la SGR no se integran | El INAMHI publica CAP 1.2 abierto; el ECU 911 y la SGR no tienen una fuente legible por máquina | ADR-0032 · API_CONTRACTS §5.2 | Propuesta |
 
 ---
 
@@ -463,3 +472,30 @@ Pixel 8 por USB, `main` (con #21). `dev` recién recargado con el seed de `main`
 | Reportar | `POST /reports/new` 201; `reports/{uid}_{id}` con `category: sewage`, `sectorId: A1` y `status: received` | ✅ |
 
 **Observado:** si la API no responde, una cuenta nueva se queda con el alias de relleno ("Inti") sin ningún aviso. `AccountRepositoryImpl` reintenta `POST /me` cuando otra pantalla vuelve a escuchar la cuenta, y con la API alcanzable se corrigió sola. El selector de Google muestra el ícono de Flutter, porque la app todavía usa el ícono por defecto. **Sin probar:** los correos reales de verificación y de restablecimiento, las plantillas en español de la consola, la SHA-1 de Cody y Josué, la API en Render e iOS.
+
+### 8.12 Alertas de crecida en el modo servidor, en el emulador de Android (2026-12-03)
+
+AVD `Pixel_7` (zona horaria GMT), rama `feature/notifications-alertas-crecida`. Emulator Suite (`auth`, `firestore`) con `--project guardianes-del-rio-dev`, sembrado con `seed_firestore.py --emulator`, que carga `config/flood_watch`. La API corrió con `uvicorn` contra los emuladores y `CRON_KEY` local. La app se lanzó con `--dart-define=API_BASE_URL=http://10.0.2.2:8000 --dart-define=FIREBASE_EMULATOR_HOST=10.0.2.2` y se manejó con `adb`. El pronóstico es el GEOGLOWS real del día. Para que hubiera alertas, se bajaron a propósito los umbrales en el `config/flood_watch` del emulador: malacatos-centro con `watch` en 1 m³/s, y zamora-norte con `watch` en 1 y `warning` en 2. El seed no cambió.
+
+| Paso | Qué se vio | Resultado |
+|---|---|---|
+| `X-Cron-Key` | Sin cabecera o con una clave errada: 401 `invalid_cron_key` | ✅ |
+| `POST /notify/flood-check` | 5 tramos revisados, 2 creados y ninguno fallido. Se crearon `20261203_malacatos-centro_watch` (pico de 6,5 m³/s el 2026-12-04T03:00Z, el 3 en hora de Ecuador) y `20261204_zamora-norte_warning` (15,7 m³/s); los otros 3 tramos quedaron `quiet`. Ambas alertas tienen `pushedAt`, porque con emuladores el envío va a `LogMessenger` | ✅ |
+| Repetir con `flood_check.py --emulator` | Los 2 tramos quedan `skipped`: no se creó ni se reenvió nada, y el script salió con 0 | ✅ |
+| Invitado con una sesión vieja | La app recuperó un invitado de una corrida anterior que el emulador de Auth ya no tenía. Firestore respondió `UNAUTHENTICATED` (`INVALID_REFRESH_TOKEN`) y la pantalla mostró "Sin alertas en los últimos 7 días" en lugar de un error | ⚠️ Ver la observación |
+| Crear cuenta con correo, sin Google | Datos de la app borrados. Bienvenida → "Crear cuenta" con un correo aleatorio de `example.com`: entra como "Nutria 6471" con 5 Gotas XP por `daily_login` | ✅ |
+| Perfil → "Alertas de crecida" | Arriba, el aviso de seguridad. Después, "Alertas recientes 2": Río Zamora (norte) con "Alerta" y "Vigente", y sus 4 sectores (Amable María, Comil, Sauces Norte I y II); Río Malacatos (centro) con "Vigilancia" y "Vigente", y La Tebaida, Supermaxi y El León. Al final, el aviso de que no es oficial y la atribución CC BY 4.0 | ✅ |
+| "Activar avisos" | El permiso de Android 13+ aparece solo al tocar el botón. Con "Allow", queda en "Avisos activados" y "a cualquier hora: es un aviso de seguridad" | ✅ |
+| "Desactivar avisos" | La hoja "¿Desactivar los avisos?" se abre, y "Mantener activados" la cierra sin cambiar nada | ✅ |
+| *(ADR-0032)* INAMHI con el feed real | Con el seed nuevo (`official`), `POST /notify/flood-check` revisó 6 fuentes: los 5 tramos `quiet` y `inamhi` `created`. La advertencia "LLUVIAS Y TORMENTAS ELÉCTRICAS" del 1 de diciembre (mensaje Severe, vigente hasta el 4 a las 19:00) cubre los 11 sectores y creó `20261201_inamhi_warning`, con `official: true`, `notify: true` y `pushedAt`. Al repetir con el script, queda `skipped` | ✅ |
+| *(ADR-0032)* Tarjeta oficial | Arriba de la lista, "Alerta", "Oficial · INAMHI" y "Vigente"; "Lluvias y tormentas eléctricas", el plazo de la advertencia y los sectores. Las de GEOGLOWS llevan "Pronóstico", y el recuadro final pasa a "De dónde salen las alertas" | ✅ Se corrigió: el chip "Pronóstico" no se distinguía de la tarjeta, y una advertencia de toda la ciudad listaba los 11 sectores (ahora dice cuántos) |
+
+**Observado:**
+- La hora del pico sale en la zona horaria del teléfono. En el AVD (GMT) dice "5 de diciembre a las 00:00"; en un teléfono de Ecuador diría el 4 a las 19:00.
+- Con una sesión rechazada por Firestore, la lista muestra la caché vacía como si no hubiera alertas. En la app pasa lo mismo con las otras lecturas.
+
+**Sin probar:**
+- la notificación real de FCM, que necesita `dev` y un teléfono;
+- iOS (APNs);
+- el cron de GitHub Actions;
+- un Android de gama básica.

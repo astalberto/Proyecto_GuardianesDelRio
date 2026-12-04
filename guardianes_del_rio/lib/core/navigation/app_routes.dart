@@ -71,6 +71,9 @@ abstract final class AppRoutes {
   static const badges = '/perfil/insignias';
   static const ranking = '/perfil/ranking';
 
+  /// Alertas de crecida (ADR-0031): para todos, también un invitado.
+  static const floodAlerts = '/perfil/alertas';
+
   // Administración (ADR-0029): solo la ve una cuenta con el rol `admin`.
   static const admin = '/perfil/admin';
   static const adminReports = '/perfil/admin/reportes';

@@ -3,7 +3,7 @@
 # (TESTING_DEPLOYMENT.md §2: pip install -r requirements.txt, ruff check, pytest).
 fastapi>=0.165
 uvicorn>=0.54
-httpx>=0.28             # fastapi.testclient y el emulador de Auth en las pruebas
+httpx>=0.28             # el pronóstico de GEOGLOWS (ADR-0031), fastapi.testclient y el emulador de Auth
 firebase-admin>=7.8     # la API (tokens y Firestore) y scripts/seed_firestore.py
 pydantic-settings>=2.16 # configuración desde el entorno o backend/.env (app/config.py)
 cloudinary>=1.47        # firma de subidas de fotos, sin red (ADR-0023)

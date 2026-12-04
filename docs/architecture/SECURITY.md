@@ -69,6 +69,14 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
       allow create, delete: if false;
     }
+
+    // Propuesta (ADR-0031): alertas de crecida sin datos personales; las lee
+    // cualquiera con sesión (invitado incluido) y solo las crea el backend.
+    // config/flood_watch cae en el deny por defecto.
+    match /alerts/{alertId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
   }
 }
 ```
@@ -99,7 +107,8 @@ Las reglas se **prueban** con el Emulator Suite (tests de reglas en CI, ver TEST
 | Service account de Firebase (Admin SDK) | Variable de entorno del hosting (Render) / secret de GitHub Actions | Repo, imagen Docker, app |
 | Token de Mapbox | `.env` local o secret de CI, leído con `envied` ([ADR-0013](../adr/0013-configuracion-del-cliente-en-env.md)); restricción por aplicación en el dashboard de Mapbox | Hardcodeado en código commiteado |
 | API secret de Cloudinary (el nombre de la nube y la *key* no son secretos: viajan a la app en cada subida firmada) | Solo backend (env var); el cliente sube con **firmas de un solo uso** emitidas por la API (ADR-0023) | Repo y app |
-| `X-Cron-Key` (cron de notificaciones) | Secret de GitHub Actions + env var del backend | Repo |
+| `X-Cron-Key` (cron de notificaciones) | Secret de GitHub Actions + env var `CRON_KEY` del backend. Sin ella, `POST /notify/*` responde 503 | Repo |
+| Service account para el cron de crecidas (ADR-0031) | Secret `FIREBASE_SERVICE_ACCOUNT_DEV` de GitHub Actions; el workflow lo escribe en `$RUNNER_TEMP` y lo borra al terminar | Repo, logs |
 | Claves de API de Firebase del cliente (`google-services.json`, valores de `firebase_options_dev.dart`) | `.env` local y `google-services.json` descargado de Firebase Console; en CI, desde GitHub Secrets. La app las lee con `envied`, ofuscadas ([ADR-0013](../adr/0013-configuracion-del-cliente-en-env.md)). Cada clave, restringida en Google Cloud a su app y a las APIs de Firebase | Repo. *(Cambio del 2026-11-17: antes se commiteaban las de `dev`. Siguen en el historial de git, así que hay que restringirlas o rotarlas.)* |
 
 `.gitignore` incluye `.env` (con la excepción de la plantilla `.env.example`), `env.g.dart`, `google-services.json`, `GoogleService-Info.plist`, `*.serviceaccount.json`. Prohibido commitear secretos: si ocurre, se rota la credencial (no basta borrar el commit). Ofuscar una clave en la app solo la hace más difícil de leer: la protección real son las restricciones de la clave y las reglas.
@@ -113,6 +122,9 @@ Toda operación de esta lista pasa por la API con token verificado y validación
 - El backend trata la API externa como **entrada no confiable**: valida rangos (`index` 0–100, fechas no futuras), timeouts y fallback a último valor cacheado.
 - Todo dato mostrado lleva `source` (`official`/`estimated`/`editorial`) visible en la UI (observación §6.3 de requerimientos) para no presentar como oficial lo que no lo es.
 - Las credenciales del proveedor (si las hay) viven solo en el backend.
+- *(ADR-0031)* El pronóstico de caudal de GEOGLOWS no pide clave. `GeoglowsClient` valida fechas con zona, caudales finitos entre 0 y 100 000 y unidades `cms`, con timeout. Un dato inválido nunca produce una alerta. La app dice que es un pronóstico de un modelo, no una medición ni una alerta oficial, y remite al ECU 911.
+- *(ADR-0031)* Las alertas van por un tema de FCM (`flood-alerts`): no se guarda ningún token ni identificador del teléfono.
+- *(ADR-0032)* El feed CAP del INAMHI es XML de afuera. `InamhiCapClient` rechaza DTD y entidades (XXE, expansión de entidades), corta los documentos de más de 512 KB, no sigue redirecciones y solo pide los enlaces https de la misma carpeta del feed (sin `..`). Valida el CAP 1.2: identificador, fechas con zona, severidad, coordenadas y largo de los textos. El enlace al PDF se guarda solo si es https. La firma XML de los mensajes no se verifica (TODOS). En la app, cada alerta dice si es «Oficial · INAMHI» o «Pronóstico».
 
 ## 9. Moderación de contenido de usuarios
 

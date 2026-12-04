@@ -2,18 +2,25 @@
 
 from __future__ import annotations
 
+import os
 from datetime import UTC, datetime
 from functools import lru_cache
 
 from app.config import get_settings
 from app.firebase import get_firestore
+from app.repositories.fcm_messenger import FcmMessenger
+from app.repositories.firestore_alerts import FirestoreAlertStore
 from app.repositories.firestore_content_admin import FirestoreContentStore
 from app.repositories.firestore_repo import FirestoreProgressStore
 from app.repositories.firestore_reports import FirestoreReportStore
 from app.repositories.firestore_users import FirebaseAccountAuth, FirestoreAccountStore
 from app.services.accounts import AccountService
 from app.services.content_admin import ContentAdminService
+from app.services.flood_watch import FloodWatchService
+from app.services.hydrology import GeoglowsClient
+from app.services.official_alerts import InamhiCapClient
 from app.services.progress import ProgressService
+from app.services.push import LogMessenger, PushMessenger
 from app.services.reports import ReportService
 
 
@@ -38,6 +45,24 @@ def get_account_service() -> AccountService:
 @lru_cache
 def get_content_admin_service() -> ContentAdminService:
     return ContentAdminService(FirestoreContentStore(get_firestore()))
+
+
+def get_push_messenger() -> PushMessenger:
+    """FCM no tiene emulador: con el Emulator Suite el push solo queda en el log."""
+    if os.environ.get("FIRESTORE_EMULATOR_HOST"):
+        return LogMessenger()
+    return FcmMessenger()
+
+
+@lru_cache
+def get_flood_watch_service() -> FloodWatchService:
+    settings = get_settings()
+    return FloodWatchService(
+        GeoglowsClient(settings.geoglows_base_url, timeout_seconds=settings.geoglows_timeout_seconds),
+        FirestoreAlertStore(get_firestore()),
+        get_push_messenger(),
+        InamhiCapClient(settings.inamhi_cap_feed_url, timeout_seconds=settings.inamhi_timeout_seconds),
+    )
 
 
 def get_now() -> datetime:

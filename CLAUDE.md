@@ -83,6 +83,15 @@ Al 2026-12-03, `main` integra lo siguiente:
 - la moderación de ADR-0030 (#24), marcada como *(moderación)*;
 - las Gotas XP informativas de ADR-0027 (#25), marcadas como *(gotas)*.
 
+**Rama `feature/notifications-alertas-crecida` (2026-12-03, en pruebas, sin integrar):** las alertas de crecida de ADR-0031 y ADR-0032, marcadas como *(alertas)*. Va todo en la rama:
+- **Fuentes:** el pronóstico de caudal de GEOGLOWS (ADR-0031) y las advertencias oficiales del INAMHI en CAP 1.2 (ADR-0032), que solo cuentan si su polígono cubre un sector de Loja y solo suenan desde Severe. HydroMet y CKAN se descartaron; el ECU 911 y la SGR no tienen una fuente legible por máquina.
+- **Backend:** `POST /notify/flood-check` con `X-Cron-Key`, `scripts/flood_check.py` y `config/flood_watch`, con 5 tramos y umbrales de 2 y 5 años.
+- **Firebase:** la colección `alerts/` y su regla.
+- **Push:** FCM por el tema `flood-alerts`, sin tokens.
+- **Cron:** `.github/workflows/flood-check.yml`.
+- **App:** `features/notifications` con `/perfil/alertas`; cada tarjeta dice «Oficial · INAMHI» o «Pronóstico».
+- **Tests:** 492 del backend (más 1 contra el emulador), 38 de reglas y 19 de Flutter de la feature; recorrido en el AVD contra el Emulator Suite con una cuenta de correo nueva y con la advertencia real del INAMHI del 1 de diciembre (TRAZABILIDAD §8.12).
+
 Todo lo de abajo está en `main`.
 
 - **App (`guardianes_del_rio/`)**

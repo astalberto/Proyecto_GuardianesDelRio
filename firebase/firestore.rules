@@ -39,6 +39,15 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Alertas de crecida (ADR-0031): las crea el backend con el pronóstico de GEOGLOWS.
+    // No llevan ningún dato personal (tramo, nivel, caudal, fechas), así que las lee
+    // cualquiera con sesión, invitado incluido: es información de seguridad.
+    // `config/flood_watch` (tramos y umbrales) cae en el deny de abajo.
+    match /alerts/{alertId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
     // Todo lo demás: denegado por defecto
     match /{document=**} { allow read, write: if false; }
   }

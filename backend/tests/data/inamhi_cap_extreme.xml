@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="https://cap-sources.s3.amazonaws.com/ec-inamhi-es/alert-style.xsl" ?>
+<cap:alert xmlns:cap="urn:oasis:names:tc:emergency:cap:1.2">
+  <cap:identifier>urn:oid:2.49.0.1.218.0.2026.12.1.20.21.53</cap:identifier>
+  <cap:sender>prediccion@inamhi.gob.ec</cap:sender>
+  <cap:sent>2026-12-01T15:21:53-05:00</cap:sent>
+  <cap:status>Actual</cap:status>
+  <cap:msgType>Alert</cap:msgType>
+  <cap:scope>Public</cap:scope>
+  <cap:info>
+    <cap:language>es</cap:language>
+    <cap:category>Met</cap:category>
+    <cap:event>lluvia tormenta eléctrica</cap:event>
+    <cap:responseType>Monitor</cap:responseType>
+    <cap:urgency>Expected</cap:urgency>
+    <cap:severity>Extreme</cap:severity>
+    <cap:certainty>Likely</cap:certainty>
+    <cap:eventCode>
+      <cap:valueName>OET:v1.2</cap:valueName>
+      <cap:value>OET-159</cap:value>
+    </cap:eventCode>
+    <cap:onset>2026-12-01T19:00:00-05:00</cap:onset>
+    <cap:expires>2026-12-04T19:00:00-05:00</cap:expires>
+    <cap:senderName>INAMHI</cap:senderName>
+    <cap:headline>LLUVIAS Y TORMENTAS ELÉCTRICAS</cap:headline>
+    <cap:description>Se prevé un incremento de precipitaciones con tormentas y ráfagas de viento, con eventos muy fuertes en las provincias de la región Litoral, Galápagos, zonas de la cordillera occidental y norte de la Sierra.
+
+Entre los principales factores asociados al evento previsto se destaca: divergencia de vientos en niveles altos, aporte de humedad y convergencia de vientos en niveles bajos de la atmósfera provenientes de la ZCIT, así como las elevadas temperaturas de la superficie del mar por el desarrollo del evento cálido “El Niño”. En la Amazonía, a estos factores se suman, transporte eventual de humedad en niveles medios desde la cuenca Amazónica.</cap:description>
+    <cap:instruction>¿QUÉ PUEDE PASAR? 
+•Es probable que se produzca acumulación de agua en hogares, negocios y caminos susceptibles.
+•Las condiciones de las vías podrían verse afectadas por agua estancada, caída de árboles y niebla.
+•Descargas eléctricas y ráfagas de viento fuerte al generarse tormentas. 
+• Riesgo de crecidas y desbordamiento de cuerpos de agua en Esmeraldas, Santo Domingo T., Guayas, Los Ríos, El Oro y cordillera occidental de Pichincha, Cotopaxi, Bolívar, Cañar, Azuay y Loja.
+ZONAS AFECTADAS
+• Región Litoral: Lluvias entre fuertes e intensas en localidades de Esmeraldas, Santo Domingo, Los Ríos, Guayas, Manabí y El Oro.
+• Región Interandina: Mayor intensidad en zonas occidentales de: Pichincha, Cotopaxi, Bolívar y Loja.
+• Región Amazónica: Eventos moderados a lo largo de la región.
+• Región Insular: Eventos entre moderados  y puntualmente fuertes en las islas.</cap:instruction>
+    <cap:web>https://www.inamhi.gob.ec/pronostico/advertencia.pdf</cap:web>
+    <cap:contact>pronostico@inamhi.gob.ec</cap:contact>
+    <cap:area>
+      <cap:areaDesc>Galápagos</cap:areaDesc>
+      <cap:polygon>0.6042,-90.5493 0.9997,-91.0437 0.3296,-91.6150 -0.1758,-91.7358 -1.0656,-91.5820 -1.4061,-90.6482 -1.4940,-89.5825 -0.6921,-89.0662 0.3735,-89.8132 0.6042,-90.5493</cap:polygon>
+    </cap:area>
+  </cap:info>
+</cap:alert>

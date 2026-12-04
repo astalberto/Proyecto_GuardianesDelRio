@@ -23,6 +23,7 @@ import '../../features/learning/presentation/screens/trivia_result_screen.dart';
 import '../../features/learning/presentation/screens/trivia_screen.dart';
 import '../../features/map/presentation/screens/map_screen.dart';
 import '../../features/missions/presentation/screens/missions_screen.dart';
+import '../../features/notifications/presentation/screens/flood_alerts_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/reports/presentation/screens/new_report_screen.dart';
 import '../../features/reports/presentation/screens/report_screens.dart';
@@ -319,6 +320,11 @@ GoRoute _profileRoutes() => GoRoute(
     GoRoute(
       path: 'insignias',
       builder: (context, state) => _gated(_toCollect, const BadgesScreen()),
+    ),
+    // Alertas de crecida (ADR-0031): información de seguridad, sin cuenta.
+    GoRoute(
+      path: 'alertas',
+      builder: (context, state) => const FloodAlertsScreen(),
     ),
     // Ranking de muestra: nada lo enlaza hasta decidir D12 (ADR-0026).
     GoRoute(

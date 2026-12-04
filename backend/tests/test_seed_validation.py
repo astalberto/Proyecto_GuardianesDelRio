@@ -881,7 +881,7 @@ def test_upload_is_valid_and_complete() -> None:
         "games": 4,
         "lessons": 7,
         "lessons/*/questions": 21,
-        "config": 1,
+        "config": 2,
     }
 
 
@@ -923,8 +923,10 @@ def test_uploaded_sectors_carry_no_ages_or_review_notes() -> None:
 def test_gamification_rules_are_uploaded_for_the_backend() -> None:
     config = {doc_id: data for collection, doc_id, data in upload_documents() if collection == "config"}
 
-    assert set(config) == {"gamification"}
+    assert set(config) == {"gamification", "flood_watch"}
     assert {"points", "levels", "badges", "missions", "contentRewards"} <= set(config["gamification"])
+    # Los tramos de las alertas de crecida van tal cual (ADR-0031).
+    assert config["flood_watch"] == json.loads((seed.DEFAULT_SEED_DIR / "app" / "flood_watch.json").read_text(encoding="utf-8"))
     assert not any(key.startswith("_") for key in config["gamification"])
 
 
