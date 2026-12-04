@@ -352,7 +352,15 @@ class _Hud extends StatelessWidget {
             label.toUpperCase(),
             style: AppText.overline.copyWith(color: AppColors.onDarkMuted),
           ),
-          Text(value, style: AppText.titleFeature.copyWith(color: color)),
+          // Cifras de ancho fijo: el contrarreloj cambia cada segundo y no
+          // debe hacer bailar el texto.
+          Text(
+            value,
+            style: AppText.titleFeature.copyWith(
+              color: color,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
         ],
       ),
     );

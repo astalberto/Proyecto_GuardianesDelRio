@@ -303,7 +303,7 @@ class _QuickAccessRow extends StatelessWidget {
         ),
         _QuickAccess(
           icon: AppIcons.play,
-          label: 'Juegos',
+          label: 'Retos',
           onTap: () => context.go(AppRoutes.play),
         ),
       ],

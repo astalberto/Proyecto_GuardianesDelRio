@@ -148,8 +148,8 @@ void main() {
       rules: mvpProgressRules(),
     );
     final destinations = {
-      'Ver todas las insignias →': AppRoutes.badges,
-      'Ver misiones →': AppRoutes.missions,
+      'Ver todas las insignias': AppRoutes.badges,
+      'Ver misiones': AppRoutes.missions,
     };
 
     expect(find.text('Ver el ranking →'), findsNothing);

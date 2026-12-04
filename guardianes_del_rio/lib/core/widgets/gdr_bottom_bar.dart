@@ -83,32 +83,46 @@ class _BarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.navy : AppColors.textMuted;
+    // El cambio de pestaña es muy frecuente: solo un fundido corto del fondo
+    // y del color (≤ 150 ms), sin movimiento, y nada con "reducir
+    // movimiento". El peso de la etiqueta sigue marcando el activo sin color.
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppMotion.press;
     return GdrPressable(
       onTap: onTap,
       selected: selected,
-      pressedScale: 0.95,
+      pressedScale: 0.96,
       borderRadius: AppRadius.brMd,
-      decoration: BoxDecoration(
-        color: selected ? AppColors.tint : Colors.transparent,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: ConstrainedBox(
+      child: AnimatedContainer(
+        duration: duration,
+        curve: AppMotion.easeOut,
         constraints: const BoxConstraints(minHeight: 50),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 22, color: color),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              style: (selected ? AppText.navActive : AppText.nav).copyWith(
-                color: color,
+        decoration: BoxDecoration(
+          color: selected ? AppColors.tint : AppColors.tint.withAlpha(0),
+          borderRadius: AppRadius.brMd,
+        ),
+        child: TweenAnimationBuilder<Color?>(
+          tween: ColorTween(
+            end: selected ? AppColors.navy : AppColors.textMuted,
+          ),
+          duration: duration,
+          curve: AppMotion.easeOut,
+          builder: (context, color, _) => Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 22, color: color),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                style: (selected ? AppText.navActive : AppText.nav).copyWith(
+                  color: color,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -130,7 +144,7 @@ class _ScanButton extends StatelessWidget {
           dimension: 52,
           child: GdrPressable(
             onTap: onTap,
-            pressedScale: 0.94,
+            pressedScale: 0.96,
             semanticLabel: 'Escanear',
             borderRadius: AppRadius.brPill,
             decoration: const BoxDecoration(

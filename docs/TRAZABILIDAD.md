@@ -272,6 +272,7 @@ ADR-0010 queda reservada para D3 (plan §3) y ADR-0014, para la cirugía de los 
 | 60 | La fuente es el caudal modelado de GEOGLOWS, no sensores. HydroMet (UNL) y CKAN se descartaron | HydroMet no tiene API pública y CKAN solo tiene datos estáticos | ADR-0031 · API_CONTRACTS §5.1 | Propuesta |
 | 61 | La regla de `alerts/` pide sesión (`signedIn()`), no lectura abierta | Igual que el resto del contenido; la app siempre tiene sesión, aunque sea de invitado | ADR-0031 · `firestore.rules` | Propuesta |
 | 62 | Las alertas suman una segunda fuente, las advertencias oficiales del INAMHI en CAP; el ECU 911 y la SGR no se integran | El INAMHI publica CAP 1.2 abierto; el ECU 911 y la SGR no tienen una fuente legible por máquina | ADR-0032 · API_CONTRACTS §5.2 | Propuesta |
+| 63 | *(ui)* Refinamiento de UI sin cambiar comportamiento: sombras sin recortar en lo tocable; regreso con área de 44 y Alertas de crecida con regreso; Retos en una columna a 360 con el texto al 130 %; destinos de Perfil en una lista (`GdrNavList`); grupos de tarjetas en sector y cuenca; "Juegos" → "Retos" en Inicio. El detalle, en el registro de implementación | La auditoría (14/20) encontró defectos de acabado y medidas pensadas para 390 aplicadas a 360 | `docs/ui-refinamiento/` · enmienda E-04 del estándar | Propuesta; revisan Josué (`games`) y Cody (`rivers`, `water_quality`) |
 
 ---
 
@@ -499,3 +500,18 @@ AVD `Pixel_7` (zona horaria GMT), rama `feature/notifications-alertas-crecida`. 
 - iOS (APNs);
 - el cron de GitHub Actions;
 - un Android de gama básica.
+
+### 8.13 Refinamiento de UI en capturas a 360 de ancho (2026-12-04, rama `feature/ui-refinamiento`)
+
+**Cómo se probó:** un arnés local de `flutter test`, que no se commitea, capturó 33 pantallas del modo local antes y después de los cambios. Se capturaron a 360 de ancho con el texto al 100 % y al 130 %, Retos también a 412, con las fuentes reales y las sombras activadas (`debugDisableShadows = false`; si no, `flutter test` las pinta como bloques).
+
+| Paso | Qué se vio | Resultado |
+|---|---|---|
+| Sombras de lo tocable | "Río destacado" y Escanear: las esquinas grises cuadradas pasan a ser una sombra suave y redonda | ✅ |
+| Retos a 360 y 130 % | Una columna de tarjetas horizontales; a 412, dos columnas con "Jugar →" alineado abajo | ✅ |
+| Perfil | Insignias, Misiones y Alertas en una tarjeta con filas; "Cerrar sesión" sigue como botón | ✅ |
+| Filtros de Mapa y sector | La última píldora se desvanece en vez de cortarse | ✅ |
+| Eco-Datos | "6 de 6" con la unidad entera debajo | ✅ |
+| `verify.mjs --scope=app` | arch-lint, `dart format`, `flutter analyze` y 471 tests de Flutter en verde | ✅ |
+
+**Sin probar:** el recorrido en un Android físico (respuesta al tacto, el desvanecido al deslizar) y un Android de gama básica.

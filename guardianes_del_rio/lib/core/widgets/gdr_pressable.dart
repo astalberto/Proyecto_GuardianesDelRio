@@ -41,12 +41,22 @@ class _GdrPressableState extends State<GdrPressable> {
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final decoration = widget.decoration;
-    final inkWell = InkWell(
-      onTap: widget.onTap,
-      onHighlightChanged: _setPressed,
-      borderRadius: widget.borderRadius,
-      highlightColor: AppColors.navy.withValues(alpha: 0.05),
-      child: widget.child,
+    // La decoración va por fuera del Material: con `Ink`, el Material recorta
+    // lo que sale de sus límites y la sombra (§6.3) quedaba cortada en un
+    // rectángulo, con esquinas grises alrededor de las formas redondeadas. El
+    // resaltado del InkWell se sigue pintando encima del fondo, con su radio.
+    final Widget surface = Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: widget.onTap,
+        onHighlightChanged: _setPressed,
+        borderRadius: widget.borderRadius,
+        customBorder: decoration?.shape == BoxShape.circle
+            ? const CircleBorder()
+            : null,
+        highlightColor: AppColors.navy.withValues(alpha: 0.05),
+        child: widget.child,
+      ),
     );
     return Semantics(
       button: true,
@@ -57,12 +67,9 @@ class _GdrPressableState extends State<GdrPressable> {
         scale: _pressed && !reduceMotion ? widget.pressedScale : 1,
         duration: AppMotion.press,
         curve: AppMotion.easeOut,
-        child: Material(
-          type: MaterialType.transparency,
-          child: decoration == null
-              ? inkWell
-              : Ink(decoration: decoration, child: inkWell),
-        ),
+        child: decoration == null
+            ? surface
+            : DecoratedBox(decoration: decoration, child: surface),
       ),
     );
   }

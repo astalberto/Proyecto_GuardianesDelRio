@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/domain/entities/zone.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
@@ -99,14 +100,14 @@ void main() {
     );
   });
 
-  testWidgets('los retos se muestran de dos en dos', (tester) async {
+  group('retícula de retos', () {
     GameActivity crossword(String id) => GameActivity(
       id: 'A5-$id',
       type: GameActivityType.crossword,
       title: id,
       config: sampleCrossword(),
     );
-    await pumpGuardianesApp(
+    Future<void> pumpThree(WidgetTester tester) => pumpGuardianesApp(
       tester,
       location: AppRoutes.play,
       games: FakeGameRepository([
@@ -118,12 +119,36 @@ void main() {
         ),
       ]),
     );
+    double top(WidgetTester tester, String title) =>
+        tester.getTopLeft(find.text(title)).dy;
 
-    await scrollTo(tester, find.text('uno'));
-    double top(String title) => tester.getTopLeft(find.text(title)).dy;
-    expect(top('dos'), top('uno'));
-    await scrollTo(tester, find.text('tres'));
-    expect(top('tres'), greaterThan(top('uno')));
+    testWidgets('a 360 con el texto al 130 %, van en una sola columna', (
+      tester,
+    ) async {
+      await pumpThree(tester);
+
+      await scrollTo(tester, find.text('dos'));
+      expect(top(tester, 'dos'), greaterThan(top(tester, 'uno')));
+      expect(
+        tester.getTopLeft(find.text('dos')).dx,
+        tester.getTopLeft(find.text('uno')).dx,
+      );
+    });
+
+    testWidgets('donde caben dos columnas de 168, van de dos en dos', (
+      tester,
+    ) async {
+      await pumpThree(tester);
+      // Un teléfono de 412 de ancho con el texto al 100 %.
+      tester.view.physicalSize = const Size(412 * 3, 860 * 3);
+      tester.platformDispatcher.textScaleFactorTestValue = 1;
+      await tester.pumpAndSettle();
+
+      await scrollTo(tester, find.text('uno'));
+      expect(top(tester, 'dos'), top(tester, 'uno'));
+      await scrollTo(tester, find.text('tres'));
+      expect(top(tester, 'tres'), greaterThan(top(tester, 'uno')));
+    });
   });
 
   testWidgets('la trivia abre su ruta y el reto la suya', (tester) async {

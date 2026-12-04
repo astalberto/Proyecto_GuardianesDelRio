@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme/app_spacing.dart';
@@ -32,6 +33,12 @@ class ScreenHeader extends StatelessWidget {
   final String? backLabel;
   final String? backLocation;
 
+  /// Alto de la fila del enlace en el diseño.
+  static const _backRowHeight = 36.0;
+
+  /// Área táctil mínima del estándar (§12).
+  static const _minTarget = 44.0;
+
   @override
   Widget build(BuildContext context) {
     final (backLabel, backLocation, description) = (
@@ -39,32 +46,9 @@ class ScreenHeader extends StatelessWidget {
       this.backLocation,
       this.description,
     );
-    return Column(
+    final body = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (backLabel != null && backLocation != null)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: GdrPressable(
-              onTap: () => context.go(backLocation),
-              borderRadius: AppRadius.brMd,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 36, minWidth: 44),
-                child: Padding(
-                  padding: const EdgeInsets.only(right: AppSpace.xs),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: 1,
-                    child: Text(
-                      '← $backLabel',
-                      semanticsLabel: 'Volver a $backLabel',
-                      style: AppText.linkBack,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
         Text(
           overline.toUpperCase(),
           semanticsLabel: overline,
@@ -77,6 +61,70 @@ class ScreenHeader extends StatelessWidget {
           Text(description, style: AppText.bodyLead),
         ],
       ],
+    );
+    if (backLabel == null || backLocation == null) return body;
+    // El enlace ocupa su fila de 36, como en el diseño, pero su área táctil
+    // llega a 44: los 8 que faltan bajan sobre el sobretítulo, que no se
+    // toca. Así el encabezado no se mueve y el enlace se acierta con el
+    // pulgar. Va último en el Stack para recibir el toque primero, y con
+    // claves de orden para que el lector de pantalla lo lea antes.
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: _backRowHeight),
+            child: Semantics(
+              container: true,
+              sortKey: const OrdinalSortKey(1),
+              child: body,
+            ),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            right: 0,
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Semantics(
+                container: true,
+                sortKey: const OrdinalSortKey(0),
+                child: GdrPressable(
+                  onTap: () => context.go(backLocation),
+                  borderRadius: AppRadius.brMd,
+                  child: SizedBox(
+                    height: _minTarget,
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      widthFactor: 1,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: _backRowHeight,
+                          minWidth: _minTarget,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: AppSpace.xs),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            widthFactor: 1,
+                            child: Text(
+                              '← $backLabel',
+                              semanticsLabel: 'Volver a $backLabel',
+                              style: AppText.linkBack,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

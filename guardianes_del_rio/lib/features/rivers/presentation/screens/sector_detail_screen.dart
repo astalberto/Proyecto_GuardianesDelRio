@@ -175,12 +175,11 @@ class _StoryTab extends StatelessWidget {
         SectionTitle('Del periódico', count: '${sector.sections.length}'),
         Text(sector.headline, style: AppText.titleTile),
         const SizedBox(height: AppSpace.sm),
-        for (final section in sector.sections)
-          if (section.paragraphs.isNotEmpty || section.items.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpace.xs),
-              child: _SectionCard(section),
-            ),
+        _SectionsCard([
+          for (final section in sector.sections)
+            if (section.paragraphs.isNotEmpty || section.items.isNotEmpty)
+              section,
+        ]),
         if (sector.news.isNotEmpty) ...[
           const SizedBox(height: AppSpace.md),
           const SectionTitle('Titulares'),
@@ -209,15 +208,44 @@ class _StoryTab extends StatelessWidget {
   }
 }
 
-class _SectionCard extends StatelessWidget {
-  const _SectionCard(this.section);
+/// Las secciones del periódico, plegadas, en una sola tarjeta con la línea de
+/// borde entre una y otra (§6.2), en vez de una tarjeta por sección.
+class _SectionsCard extends StatelessWidget {
+  const _SectionsCard(this.sections);
+
+  final List<SectorSection> sections;
+
+  @override
+  Widget build(BuildContext context) {
+    if (sections.isEmpty) return const SizedBox.shrink();
+    return GdrCard.compact(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (index, section) in sections.indexed) ...[
+            if (index > 0)
+              const SizedBox(
+                height: 1,
+                child: ColoredBox(color: AppColors.border),
+              ),
+            _SectionItem(section),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionItem extends StatelessWidget {
+  const _SectionItem(this.section);
 
   final SectorSection section;
 
   @override
   Widget build(BuildContext context) {
-    return GdrCard.compact(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: 2),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: MoreInfo(
         title: section.title,
         child: Padding(
