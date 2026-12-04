@@ -254,10 +254,35 @@ class _AccountSection extends ConsumerWidget {
     final state = ref.watch(accountViewModelProvider);
     final viewModel = ref.read(accountViewModelProvider.notifier);
     final (notice, error, photo) = (state.notice, state.error, user.photoUrl);
+    // Sin perfil por un error (sin conexión, API dormida): se muestra el
+    // apodo de relleno, así que se avisa en vez de callarlo.
+    final profileFailed = ref.watch(
+      myAccountProvider.select(
+        (account) => account.hasError && account.value == null,
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SectionTitle('Tu cuenta'),
+        if (profileFailed) ...[
+          Semantics(
+            liveRegion: true,
+            child: InfoBox(
+              tone: InfoBoxTone.warning,
+              title: 'No pudimos cargar tu apodo',
+              message:
+                  'Revisa el wifi o los datos. Mientras tanto te llamamos '
+                  '"${user.alias}".',
+            ),
+          ),
+          const SizedBox(height: AppSpace.sm),
+          GdrButton.secondary(
+            label: 'Intentar otra vez',
+            onPressed: viewModel.retryProfile,
+          ),
+          const SizedBox(height: AppSpace.md),
+        ],
         Row(
           children: [
             if (photo != null) ...[

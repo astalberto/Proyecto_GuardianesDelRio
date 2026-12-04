@@ -57,7 +57,7 @@ void main() {
     tester,
   ) async {
     final routes = <String, String>{
-      AppRoutes.home: '¡Hola, Inti!',
+      AppRoutes.home: '¡Hola, Anónimo!',
       AppRoutes.waterQuality: 'Sensores y calidad del agua',
       AppRoutes.explore: 'Explora',
       AppRoutes.lesson('leccion-zamora-1'): 'El río Zamora y el Parque Jipiro',

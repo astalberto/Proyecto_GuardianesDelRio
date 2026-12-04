@@ -33,7 +33,7 @@ void main() {
           loadRules: () async => mvpProgressRules(),
           store: InMemoryProgressStore(),
         ),
-        session: const FakeSession(alias: 'Inti'),
+        session: const FakeSession(alias: 'Anónimo'),
       ).getRanking();
 
       expect(ranking.isSample, isTrue);

@@ -128,37 +128,78 @@ void main() {
   });
 
   group('RegisterWithEmailUseCase', () {
-    test('crea la cuenta con el correo sin espacios', () async {
-      final session = TestSession();
+    test(
+      'crea la cuenta con el correo sin espacios y el apodo elegido',
+      () async {
+        final session = TestSession();
+        final accounts = FakeAccountRepository();
 
-      final user = await RegisterWithEmailUseCase(session)(
-        email: '  nube@correo.ec ',
+        final user = await RegisterWithEmailUseCase(session, accounts)(
+          alias: '  Colibrí   Veloz ',
+          email: '  nube@correo.ec ',
+          password: 'secreta',
+        );
+
+        expect(user.isGuest, isFalse);
+        expect(user.alias, 'Colibrí Veloz');
+        expect(accounts.createdProfiles, ['Colibrí Veloz']);
+        expect(session.verificationEmails, 1);
+      },
+    );
+
+    test('un apodo inválido, una contraseña corta o un correo sin @ no llaman '
+        'a Firebase', () async {
+      final session = TestSession();
+      final accounts = FakeAccountRepository();
+      final register = RegisterWithEmailUseCase(session, accounts);
+
+      for (final (alias, email, password) in [
+        ('', 'nube@correo.ec', 'secreta'),
+        ('Yo', 'nube@correo.ec', 'secreta'),
+        ('nube@correo', 'nube@correo.ec', 'secreta'),
+        ('Un apodo larguísimo de verdad', 'nube@correo.ec', 'secreta'),
+        ('Nube', 'nube@correo.ec', '12345'),
+        ('Nube', 'nube', 'secreta'),
+        ('Nube', '', 'secreta'),
+      ]) {
+        await expectLater(
+          register(alias: alias, email: email, password: password),
+          throwsA(isA<ValidationFailure>()),
+          reason: '$alias · $email · $password',
+        );
+      }
+      expect(session.status, SessionStatus.signedOut);
+      expect(accounts.createdProfiles, isEmpty);
+    });
+
+    test('el apodo inválido se marca en su campo', () {
+      expect(
+        RegisterWithEmailUseCase(TestSession(), FakeAccountRepository())(
+          alias: 'Yo',
+          email: 'nube@correo.ec',
+          password: 'secreta',
+        ),
+        throwsA(
+          isA<ValidationFailure>().having((f) => f.field, 'field', 'alias'),
+        ),
+      );
+    });
+
+    test('si el apodo no se guarda, la cuenta queda creada igual', () async {
+      final session = TestSession();
+      final accounts = _MockAccounts();
+      when(() => accounts.createProfile(any()))
+          .thenThrow(const NetworkFailure());
+
+      final user = await RegisterWithEmailUseCase(session, accounts)(
+        alias: 'Nube',
+        email: 'nube@correo.ec',
         password: 'secreta',
       );
 
       expect(user.isGuest, isFalse);
-      expect(session.verificationEmails, 1);
+      expect(session.status, SessionStatus.signedIn);
     });
-
-    test(
-      'una contraseña corta o un correo sin @ no llaman a Firebase',
-      () async {
-        final session = TestSession();
-        final register = RegisterWithEmailUseCase(session);
-
-        for (final (email, password) in [
-          ('nube@correo.ec', '12345'),
-          ('nube', 'secreta'),
-          ('', 'secreta'),
-        ]) {
-          await expectLater(
-            register(email: email, password: password),
-            throwsA(isA<ValidationFailure>()),
-          );
-        }
-        expect(session.status, SessionStatus.signedOut);
-      },
-    );
 
     test('si el correo ya tiene cuenta, lo propaga', () {
       final session = TestSession(
@@ -166,7 +207,8 @@ void main() {
       );
 
       expect(
-        RegisterWithEmailUseCase(session)(
+        RegisterWithEmailUseCase(session, FakeAccountRepository())(
+          alias: 'Nube',
           email: 'nube@correo.ec',
           password: 'secreta',
         ),
@@ -178,17 +220,40 @@ void main() {
   group('SignInWithGoogleUseCase', () {
     test('entra y dice si Google está disponible', () async {
       final session = TestSession();
-      final google = SignInWithGoogleUseCase(session);
+      final accounts = FakeAccountRepository();
+      final google = SignInWithGoogleUseCase(session, accounts);
 
       expect(google.isAvailable, isTrue);
       expect((await google()).isEmailVerified, isTrue);
+      expect(accounts.createdProfiles, isEmpty);
+    });
+
+    test('desde "Crear cuenta" pone el apodo elegido', () async {
+      final accounts = FakeAccountRepository();
+
+      final user = await SignInWithGoogleUseCase(TestSession(), accounts)(
+        alias: 'Nutria Azul',
+      );
+
+      expect(user.alias, 'Nutria Azul');
+      expect(accounts.createdProfiles, ['Nutria Azul']);
+    });
+
+    test('un apodo inválido no abre la ventana de Google', () async {
+      final session = TestSession();
+
+      await expectLater(
+        SignInWithGoogleUseCase(session, FakeAccountRepository())(alias: 'x'),
+        throwsA(isA<ValidationFailure>()),
+      );
+      expect(session.status, SessionStatus.signedOut);
     });
 
     test('cerrar la ventana llega como CancelledFailure', () {
       final session = TestSession(googleFailure: const CancelledFailure());
 
       expect(
-        SignInWithGoogleUseCase(session)(),
+        SignInWithGoogleUseCase(session, FakeAccountRepository())(),
         throwsA(isA<CancelledFailure>()),
       );
     });

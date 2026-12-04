@@ -5,6 +5,7 @@ import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
 import 'package:guardianes_del_rio/core/widgets/gdr_button.dart';
 
+import '../../helpers/fake_account_repository.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/test_session.dart';
 
@@ -109,28 +110,41 @@ void main() {
     expect(app.location, AppRoutes.home);
   });
 
-  testWidgets('el registro valida la contraseña y crea la cuenta', (
+  testWidgets('el registro pide el apodo, valida la contraseña y lo muestra', (
     tester,
   ) async {
     final session = TestSession();
-    final app = await pumpGuardianesApp(tester, session: session);
+    final accounts = FakeAccountRepository(alias: 'Colibrí 4821');
+    final app = await pumpGuardianesApp(
+      tester,
+      session: session,
+      accounts: accounts,
+    );
     app.router.go(AppRoutes.accountRegister);
     await tester.pumpAndSettle();
     expect(find.text('Crea tu cuenta'), findsOneWidget);
     expect(find.text('Olvidé mi contraseña'), findsNothing);
 
-    await tester.enterText(_field(0), 'nube@correo.ec');
-    await tester.enterText(_field(1), '123');
+    await tester.enterText(_field(1), 'nube@correo.ec');
+    await tester.enterText(_field(2), 'secreta');
+    await _tapButton(tester, 'Crear cuenta');
+    expect(find.textContaining('Elige un apodo'), findsOneWidget);
+    expect(session.status, SessionStatus.signedOut);
+
+    await tester.enterText(_field(0), 'Colibrí Veloz');
+    await tester.enterText(_field(2), '123');
     await _tapButton(tester, 'Crear cuenta');
     expect(find.textContaining('al menos 6 caracteres'), findsWidgets);
     expect(session.status, SessionStatus.signedOut);
 
-    await tester.enterText(_field(1), 'secreta');
+    await tester.enterText(_field(2), 'secreta');
     await _tapButton(tester, 'Crear cuenta');
 
     expect(app.location, AppRoutes.home);
     expect(session.verificationEmails, 1);
     expect(session.currentUser.isEmailVerified, isFalse);
+    expect(accounts.createdProfiles, ['Colibrí Veloz']);
+    expect(find.text('¡Hola, Colibrí Veloz!'), findsOneWidget);
   });
 
   testWidgets('si el correo ya tiene cuenta, dice cómo entrar', (tester) async {
@@ -141,8 +155,9 @@ void main() {
     app.router.go(AppRoutes.accountRegister);
     await tester.pumpAndSettle();
 
-    await tester.enterText(_field(0), 'nube@correo.ec');
-    await tester.enterText(_field(1), 'secreta');
+    await tester.enterText(_field(0), 'Nube');
+    await tester.enterText(_field(1), 'nube@correo.ec');
+    await tester.enterText(_field(2), 'secreta');
     await _tapButton(tester, 'Crear cuenta');
 
     expect(
@@ -179,8 +194,9 @@ void main() {
       expect(app.location, AppRoutes.account);
       expect(find.text('← Inicio'), findsOneWidget);
 
-      await tester.enterText(_field(0), 'nube@correo.ec');
-      await tester.enterText(_field(1), 'secreta');
+      await tester.enterText(_field(0), 'Nube');
+      await tester.enterText(_field(1), 'nube@correo.ec');
+      await tester.enterText(_field(2), 'secreta');
       await _tapButton(tester, 'Crear cuenta');
 
       expect(app.location, AppRoutes.home);

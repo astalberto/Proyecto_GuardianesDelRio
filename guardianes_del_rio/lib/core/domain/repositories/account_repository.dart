@@ -15,6 +15,10 @@ abstract interface class AccountRepository {
   /// `ValidationFailure`.
   Future<Account> updateAlias(String alias);
 
+  /// Al registrarse: crea el perfil si falta (`POST /me`) y le pone el apodo
+  /// que eligió la persona (`PATCH /me`).
+  Future<Account> createProfile(String alias);
+
   /// Borra la cuenta y todos sus datos (`DELETE /me`).
   Future<void> deleteAccount();
 }
