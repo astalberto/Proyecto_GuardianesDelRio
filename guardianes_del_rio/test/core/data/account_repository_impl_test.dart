@@ -65,39 +65,59 @@ void main() {
     expect(calls, ['POST /me']);
   });
 
-  test(
-    'si el perfil desaparece después de existir (cuenta eliminada), no lo vuelve a crear',
-    () async {
-      await firestore.doc('users/c1').set({
-        'alias': 'Nube Azul',
-        'role': 'user',
-        'provider': 'password',
-      });
-      final accounts = <Object?>[];
-      final subscription = repository.watchAccount('c1').listen(accounts.add);
-      addTearDown(subscription.cancel);
-      await pumpEventQueue();
+  test('si el perfil desaparece después de existir (cuenta eliminada), no lo vuelve a crear', () async {
+    await firestore.doc('users/c1').set({
+      'alias': 'Nube Azul',
+      'role': 'user',
+      'provider': 'password',
+    });
+    final accounts = <Object?>[];
+    final subscription = repository.watchAccount('c1').listen(accounts.add);
+    addTearDown(subscription.cancel);
+    await pumpEventQueue();
 
-      // DELETE /me borra users/{uid} antes de que la app cierre la sesión.
-      await firestore.doc('users/c1').delete();
-      await pumpEventQueue();
+    // DELETE /me borra users/{uid} antes de que la app cierre la sesión.
+    await firestore.doc('users/c1').delete();
+    await pumpEventQueue();
 
-      expect(accounts.last, isNull);
-      expect(calls, isEmpty);
-    },
-  );
+    expect(accounts.last, isNull);
+    expect(calls, isEmpty);
+  });
 
-  test('si POST /me falla, lo vuelve a intentar la próxima vez', () async {
+  test('si POST /me falla, avisa con el error y lo vuelve a intentar la próxima vez', () async {
     answer = (_) => http.Response('', 503);
-    final first = repository.watchAccount('c1').listen((_) {});
+    final errors = <Object>[];
+    final first = repository
+        .watchAccount('c1')
+        .listen((_) {}, onError: errors.add);
     await pumpEventQueue();
     await first.cancel();
 
-    final again = repository.watchAccount('c1').listen((_) {});
+    expect(errors.single, isA<Failure>());
+
+    final again = repository
+        .watchAccount('c1')
+        .listen((_) {}, onError: errors.add);
     addTearDown(again.cancel);
     await pumpEventQueue();
 
     expect(calls, ['POST /me', 'POST /me']);
+  });
+
+  test('al registrarse crea el perfil y le pone el apodo elegido', () async {
+    answer = (request) => http.Response(
+      jsonEncode({
+        'alias': request.method == 'PATCH' ? 'Nutria Azul' : 'Colibrí 4821',
+        'role': 'user',
+        'provider': 'password',
+      }),
+      request.method == 'PATCH' ? 200 : 201,
+    );
+
+    final account = await repository.createProfile('Nutria Azul');
+
+    expect(calls, ['POST /me', 'PATCH /me']);
+    expect(account.alias, 'Nutria Azul');
   });
 
   test('cambia el alias con PATCH /me', () async {

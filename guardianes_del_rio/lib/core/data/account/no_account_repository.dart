@@ -16,5 +16,8 @@ final class NoAccountRepository implements AccountRepository {
   Future<Account> updateAlias(String alias) => Future.error(_noAccounts);
 
   @override
+  Future<Account> createProfile(String alias) => Future.error(_noAccounts);
+
+  @override
   Future<void> deleteAccount() => Future.error(_noAccounts);
 }

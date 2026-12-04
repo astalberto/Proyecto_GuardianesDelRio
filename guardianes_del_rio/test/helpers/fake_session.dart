@@ -6,7 +6,7 @@ import 'package:guardianes_del_rio/core/domain/repositories/session_repository.d
 final class FakeSession implements SessionRepository {
   const FakeSession({
     this.uid = 'u1',
-    this.alias = 'Inti',
+    this.alias = 'Anónimo',
     this.isGuest = false,
   });
 

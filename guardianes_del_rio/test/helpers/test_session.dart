@@ -20,7 +20,7 @@ final class TestSession implements SessionRepository {
     this.validPassword = 'secreta',
   });
 
-  static const guest = AppUser(uid: 'invitado-1', alias: 'Inti');
+  static const guest = AppUser(uid: 'invitado-1', alias: 'Anónimo');
   static const student = AppUser(
     uid: 'cuenta-1',
     alias: 'Nube',

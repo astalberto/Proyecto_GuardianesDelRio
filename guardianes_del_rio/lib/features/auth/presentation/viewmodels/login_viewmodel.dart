@@ -68,23 +68,36 @@ class LoginViewModel extends Notifier<LoginState> {
     state = LoginState(mode: mode);
   }
 
-  /// Entra o crea la cuenta, según el modo. Devuelve `true` si entró.
-  Future<bool> submit({required String email, required String password}) =>
-      _enter(
-        () => state.mode == AccountMode.register
-            ? ref.read(registerWithEmailUseCaseProvider)(
-                email: email,
-                password: password,
-              )
-            : ref.read(signInWithEmailUseCaseProvider)(
-                email: email,
-                password: password,
-              ),
-      );
+  /// Lo que acepta la API para el apodo, para la ayuda del campo.
+  static const minAliasLength = aliasMinLength;
+  static const maxAliasLength = aliasMaxLength;
 
-  /// Devuelve `true` si entró. Cerrar la ventana de Google no es un error.
-  Future<bool> google() =>
-      _enter(() => ref.read(signInWithGoogleUseCaseProvider)());
+  /// Entra o crea la cuenta, según el modo. Al crearla, con el [alias]
+  /// elegido. Devuelve `true` si entró.
+  Future<bool> submit({
+    required String email,
+    required String password,
+    String alias = '',
+  }) => _enter(
+    () => state.mode == AccountMode.register
+        ? ref.read(registerWithEmailUseCaseProvider)(
+            alias: alias,
+            email: email,
+            password: password,
+          )
+        : ref.read(signInWithEmailUseCaseProvider)(
+            email: email,
+            password: password,
+          ),
+  );
+
+  /// Al crear la cuenta con Google también se pide el apodo. Devuelve `true`
+  /// si entró. Cerrar la ventana de Google no es un error.
+  Future<bool> google({String alias = ''}) => _enter(
+    () => ref.read(signInWithGoogleUseCaseProvider)(
+      alias: state.mode == AccountMode.register ? alias : null,
+    ),
+  );
 
   /// "Olvidé mi contraseña" con el correo escrito.
   Future<void> resetPassword(String email) async {

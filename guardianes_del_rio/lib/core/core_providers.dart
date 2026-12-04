@@ -175,11 +175,17 @@ final signInWithEmailUseCaseProvider = Provider<SignInWithEmailUseCase>(
 );
 
 final registerWithEmailUseCaseProvider = Provider<RegisterWithEmailUseCase>(
-  (ref) => RegisterWithEmailUseCase(ref.watch(sessionRepositoryProvider)),
+  (ref) => RegisterWithEmailUseCase(
+    ref.watch(sessionRepositoryProvider),
+    ref.watch(accountRepositoryProvider),
+  ),
 );
 
 final signInWithGoogleUseCaseProvider = Provider<SignInWithGoogleUseCase>(
-  (ref) => SignInWithGoogleUseCase(ref.watch(sessionRepositoryProvider)),
+  (ref) => SignInWithGoogleUseCase(
+    ref.watch(sessionRepositoryProvider),
+    ref.watch(accountRepositoryProvider),
+  ),
 );
 
 final sendPasswordResetUseCaseProvider = Provider<SendPasswordResetUseCase>(

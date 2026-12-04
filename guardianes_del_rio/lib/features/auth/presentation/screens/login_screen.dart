@@ -29,6 +29,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _alias = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
 
@@ -37,6 +38,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   void dispose() {
+    _alias.dispose();
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -47,6 +49,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _submit() async {
     final entered = await _viewModel.submit(
+      alias: _alias.text,
       email: _email.text,
       password: _password.text,
     );
@@ -54,7 +57,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _google() async {
-    final entered = await _viewModel.google();
+    final entered = await _viewModel.google(alias: _alias.text);
     if (entered && mounted) context.go(AppRoutes.home);
   }
 
@@ -90,6 +93,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (registering) ...[
+                    const GdrFieldLabel(
+                      'Tu apodo',
+                      help:
+                          'Así te verán en la app. De '
+                          '${LoginViewModel.minAliasLength} a '
+                          '${LoginViewModel.maxAliasLength} letras o números. '
+                          'No uses tu nombre completo.',
+                    ),
+                    TextField(
+                      controller: _alias,
+                      textInputAction: TextInputAction.next,
+                      textCapitalization: TextCapitalization.words,
+                      autocorrect: false,
+                      maxLength: LoginViewModel.maxAliasLength,
+                      autofillHints: const [AutofillHints.nickname],
+                      decoration: gdrInputDecoration(hint: 'Colibrí Veloz'),
+                    ),
+                    const SizedBox(height: AppSpace.md),
+                  ],
                   const GdrFieldLabel('Correo'),
                   TextField(
                     controller: _email,
@@ -172,9 +195,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               tone: InfoBoxTone.safety,
               title: 'Tu privacidad',
               message: registering
-                  ? 'Te damos un alias que puedes cambiar. Nadie más ve tu '
-                        'correo ni tu nombre. Te enviaremos un correo para '
-                        'verificar tu cuenta: hace falta para reportar.'
+                  ? 'Los demás solo ven tu apodo, y puedes cambiarlo en '
+                        'Perfil. Nadie más ve tu correo. Te enviaremos un '
+                        'correo para verificar tu cuenta: hace falta para '
+                        'reportar.'
                   : 'Tu cuenta solo guarda tu alias y tu avance. Nunca '
                         'mostramos tu correo ni tu nombre.',
             ),
@@ -188,6 +212,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 /// Mensaje amable para cada motivo, sin detalles técnicos (plan §2.1).
 String loginErrorMessage(Failure error, {bool registering = false}) =>
     switch (error) {
+      ValidationFailure(field: 'alias') =>
+        'Elige un apodo de ${LoginViewModel.minAliasLength} a '
+            '${LoginViewModel.maxAliasLength} caracteres, solo con letras, '
+            'números, espacios, guion o guion bajo.',
       ValidationFailure() =>
         registering
             ? 'Escribe tu correo completo, con @, y una contraseña de al '

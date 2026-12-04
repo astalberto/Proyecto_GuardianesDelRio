@@ -30,13 +30,16 @@ final class AccountRepositoryImpl implements AccountRepository {
     var existed = false;
     return _documents
         .watch(uid)
-        .map((json) {
+        .asyncExpand((json) async* {
           if (json != null) {
             existed = true;
-            return accountFromJson(json);
+            yield accountFromJson(json);
+            return;
           }
-          if (!existed) unawaited(_ensure(uid));
-          return null;
+          yield null;
+          // Si POST /me falla, el error llega a quien escucha (Perfil avisa y
+          // deja reintentar) en vez de quedar el alias de relleno sin aviso.
+          if (!existed) await _ensure(uid);
         })
         .transform(
           StreamTransformer.fromHandlers(
@@ -52,6 +55,14 @@ final class AccountRepositoryImpl implements AccountRepository {
   Future<Account> updateAlias(String alias) async =>
       accountFromJson(await _call(() => _api.updateAlias(alias)));
 
+  /// `POST /me` es idempotente: si `watchAccount` ya lo creó con un alias
+  /// propuesto, el `PATCH` lo reemplaza por el elegido.
+  @override
+  Future<Account> createProfile(String alias) async {
+    await _call(_api.ensure);
+    return updateAlias(alias);
+  }
+
   @override
   Future<void> deleteAccount() => _call(_api.delete);
 
@@ -62,6 +73,7 @@ final class AccountRepositoryImpl implements AccountRepository {
     } on ApiException catch (error) {
       _ensured.remove(uid); // lo intenta la próxima pantalla que escuche
       debugPrint('No se pudo crear el perfil: $error');
+      throw error.toFailure();
     }
   }
 

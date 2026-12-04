@@ -90,7 +90,7 @@ void main() {
         location: AppRoutes.home,
         rules: mvpProgressRules(),
       );
-      expect(find.text('¡Hola, Inti!'), findsOneWidget);
+      expect(find.text('¡Hola, Anónimo!'), findsOneWidget);
 
       await _scrollAndTap(tester, find.text('Ir a los retos →'));
       expect(app.location, AppRoutes.play);
@@ -142,7 +142,7 @@ void main() {
       await tester.tap(find.text('Intentar otra vez'));
       await tester.pumpAndSettle();
 
-      expect(find.text('¡Hola, Inti!'), findsOneWidget);
+      expect(find.text('¡Hola, Anónimo!'), findsOneWidget);
     });
   });
 }

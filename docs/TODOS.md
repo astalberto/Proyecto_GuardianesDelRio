@@ -26,7 +26,6 @@ El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4
 - Validar el `refId` de lecciones y trivias en `POST /events`.
 - `pointsRule` y los valores finales de D6, con el tope diario. Ver "Topes anti-farming".
 - Borrar del teléfono lo que deja una cuenta eliminada.
-- Avisar cuando no se pudo crear el perfil de la cuenta.
 - Limitar la frecuencia de llamadas a la API.
 - Resumen al vincular un invitado y qué hacer con los anónimos huérfanos (P3).
 - Correos de la cuenta en español. Lo puede hacer otro integrante.
@@ -412,18 +411,6 @@ Cada cambio necesita la revisión de su dueño, y los de contenido, también la 
 **Why:** El recorrido con Google real ya se hizo (#23), pero nadie vio esos correos ni las plantillas. Sin la SHA-1 de cada uno, Google no funciona en sus teléfonos.
 
 **Context:** Viene de "Recorrido de las cuentas en un teléfono con Google" (Completed). Lo puede hacer cualquier integrante. En iOS, `google_sign_in` además necesita el `REVERSED_CLIENT_ID` en `Info.plist`, y no hay Mac para probarlo.
-
-**Effort:** S
-**Priority:** P2
-**Depends on:** nada
-
-### Avisar cuando no se pudo crear el perfil de la cuenta
-
-**What:** Que la app diga algo si `POST /me` falla, en vez de mostrar el alias de relleno ("Inti") como si nada.
-
-**Why:** En el recorrido del 2026-12-03 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.11), una cuenta de Google nueva sin acceso a la API quedó como "Tu cuenta" con el saludo "¡Hola, Inti!", sin `users/{uid}` y sin ningún aviso. Con la API en Render, el arranque en frío (30–60 s) puede producir lo mismo.
-
-**Context:** `AccountRepositoryImpl._ensure` (`core/data/account/`) reintenta cuando otra pantalla escucha, pero se traga el error. Bastaría con exponer el fallo en `myAccountProvider` y mostrar un aviso con "Reintentar" en Perfil.
 
 **Effort:** S
 **Priority:** P2

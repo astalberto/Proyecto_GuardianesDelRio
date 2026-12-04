@@ -34,6 +34,33 @@ void main() {
     expect(find.text('Colibrí 4821'), findsWidgets);
   });
 
+  testWidgets('si el perfil no se pudo crear, lo avisa y deja reintentar', (
+    tester,
+  ) async {
+    final accounts = FakeAccountRepository(
+      alias: 'Colibrí 4821',
+      watchFailure: const NetworkFailure(),
+    );
+    await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.profile,
+      session: TestSession(
+        status: SessionStatus.signedIn,
+        user: TestSession.student,
+      ),
+      accounts: accounts,
+    );
+
+    await scrollTo(tester, find.text('No pudimos cargar tu apodo'));
+    expect(find.text('No pudimos cargar tu apodo'), findsOneWidget);
+
+    accounts.watchFailure = null; // la API volvió
+    await _tapButton(tester, 'Intentar otra vez');
+
+    expect(find.text('No pudimos cargar tu apodo'), findsNothing);
+    expect(find.text('Colibrí 4821'), findsWidgets);
+  });
+
   testWidgets('cambia el alias, y uno no permitido se explica', (tester) async {
     await pumpGuardianesApp(
       tester,

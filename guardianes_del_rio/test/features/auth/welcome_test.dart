@@ -47,7 +47,7 @@ void main() {
         await session.markWelcomeSeen();
 
         expect(session.hasSeenWelcome, isTrue);
-        expect(session.currentUser.alias, 'Inti');
+        expect(session.currentUser.alias, 'Anónimo');
       },
     );
   });

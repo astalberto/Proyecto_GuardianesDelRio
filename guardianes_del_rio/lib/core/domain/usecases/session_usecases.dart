@@ -1,5 +1,6 @@
 import '../../error/failure.dart';
 import '../entities/app_user.dart';
+import '../repositories/account_repository.dart';
 import '../repositories/progress_event_repository.dart';
 import '../repositories/session_repository.dart';
 
@@ -37,37 +38,88 @@ final class SignInWithEmailUseCase {
   }
 }
 
-/// Crea una cuenta con correo y contraseña y envía el correo de verificación.
-/// Desde un invitado vincula la credencial: el `uid` no cambia (ADR-0026).
+/// Crea una cuenta con correo y contraseña, le pone el apodo elegido y envía
+/// el correo de verificación. Desde un invitado vincula la credencial: el
+/// `uid` no cambia (ADR-0026).
 final class RegisterWithEmailUseCase {
-  const RegisterWithEmailUseCase(this._session);
+  const RegisterWithEmailUseCase(this._session, this._accounts);
 
   /// El mínimo de Firebase Auth.
   static const minPasswordLength = 6;
 
   final SessionRepository _session;
+  final AccountRepository _accounts;
 
   Future<AppUser> call({
+    required String alias,
     required String email,
     required String password,
   }) async {
+    final cleanAlias = checkAlias(alias);
     final cleanEmail = _checkEmail(email);
     if (password.length < minPasswordLength) {
       throw const ValidationFailure('La contraseña es muy corta');
     }
-    return _session.registerWithEmail(email: cleanEmail, password: password);
+    final user = await _session.registerWithEmail(
+      email: cleanEmail,
+      password: password,
+    );
+    return _withAlias(_accounts, user, cleanAlias);
   }
 }
 
-/// Entra o crea la cuenta con Google (ADR-0026).
+/// Entra o crea la cuenta con Google (ADR-0026). Desde "Crear cuenta" llega
+/// con el [alias] elegido; desde la Bienvenida o "Necesitas una cuenta", sin
+/// él: una cuenta nueva recibe el que propone el servidor.
 final class SignInWithGoogleUseCase {
-  const SignInWithGoogleUseCase(this._session);
+  const SignInWithGoogleUseCase(this._session, this._accounts);
 
   final SessionRepository _session;
+  final AccountRepository _accounts;
 
   bool get isAvailable => _session.supportsGoogleSignIn;
 
-  Future<AppUser> call() => _session.signInWithGoogle();
+  Future<AppUser> call({String? alias}) async {
+    // Antes de abrir la ventana de Google: un apodo inválido no crea nada.
+    final cleanAlias = alias == null ? null : checkAlias(alias);
+    final user = await _session.signInWithGoogle();
+    return cleanAlias == null ? user : _withAlias(_accounts, user, cleanAlias);
+  }
+}
+
+/// Largo y caracteres que acepta la API (`backend/app/services/alias.py`).
+/// Se revisan aquí para avisar antes de crear la cuenta; las palabras
+/// bloqueadas las revisa solo la API.
+const aliasMinLength = 3;
+const aliasMaxLength = 20;
+final _aliasCharacters = RegExp(r'^[0-9A-Za-zÀ-ÖØ-öø-ÿ _-]+$');
+
+/// El apodo sin espacios de más, o un `ValidationFailure` del campo `alias`.
+String checkAlias(String alias) {
+  final clean = alias.trim().split(RegExp(r'\s+')).join(' ');
+  if (clean.length < aliasMinLength || clean.length > aliasMaxLength) {
+    throw const ValidationFailure('Largo del apodo', field: 'alias');
+  }
+  if (!_aliasCharacters.hasMatch(clean)) {
+    throw const ValidationFailure('Caracteres del apodo', field: 'alias');
+  }
+  return clean;
+}
+
+/// Pone el apodo a la cuenta recién creada. La cuenta ya existe, así que un
+/// fallo aquí (sin conexión, o una palabra bloqueada) no deshace el registro:
+/// queda el apodo que propone el servidor, y la persona lo cambia en Perfil.
+Future<AppUser> _withAlias(
+  AccountRepository accounts,
+  AppUser user,
+  String alias,
+) async {
+  try {
+    final account = await accounts.createProfile(alias);
+    return user.copyWith(alias: account.alias);
+  } on Failure {
+    return user;
+  }
 }
 
 /// "Olvidé mi contraseña" (con el correo escrito) y "Cambiar contraseña"

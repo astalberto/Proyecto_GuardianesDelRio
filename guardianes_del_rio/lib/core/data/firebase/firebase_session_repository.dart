@@ -35,11 +35,15 @@ final class FirebaseSessionRepository implements SessionRepository {
 
   static const _welcomeKey = 'welcome_seen_v1';
 
-  /// Alias mientras llega `users/{uid}` (y el del invitado, que no tiene).
-  static const defaultAlias = 'Inti';
+  /// Alias del invitado: no tiene perfil.
+  static const guestAlias = 'Anónimo';
+
+  /// Alias de una cuenta mientras llega `users/{uid}` con su apodo. Distinto
+  /// del invitado, para que una cuenta no parezca de invitado si tarda.
+  static const accountAlias = 'Guardián';
 
   /// Antes de la primera sesión. Ninguna pantalla con sesión lo llega a usar.
-  static const _signedOut = AppUser(uid: 'sin-sesion', alias: defaultAlias);
+  static const _signedOut = AppUser(uid: 'sin-sesion', alias: guestAlias);
 
   final FirebaseAuth _auth;
   final SharedPreferences _preferences;
@@ -256,9 +260,9 @@ final class FirebaseSessionRepository implements SessionRepository {
     final providers = {for (final info in user.providerData) info.providerId};
     return AppUser(
       uid: user.uid,
-      // Nunca el nombre de Google ni el correo (regla 7): el alias llega de
+      // Nunca el nombre de Google ni el correo (regla 7): el apodo llega de
       // `users/{uid}` y la app lo pone encima de este.
-      alias: defaultAlias,
+      alias: user.isAnonymous ? guestAlias : accountAlias,
       isGuest: user.isAnonymous,
       isEmailVerified: !user.isAnonymous && user.emailVerified,
       hasPassword: providers.contains(EmailAuthProvider.PROVIDER_ID),
