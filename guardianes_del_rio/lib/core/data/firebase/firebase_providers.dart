@@ -36,9 +36,22 @@ Future<String?> firebaseIdToken(FirebaseAuth auth, {required bool refresh}) =>
 /// Conecta Auth (9099) y Firestore (8080) al Emulator Suite si se definió
 /// `FIREBASE_EMULATOR_HOST`. Se llama una vez, justo después de
 /// `Firebase.initializeApp` y antes de cualquier lectura. Se ignora en prod.
+///
+/// El host se usa tal cual: sin `automaticHostMapping`, FlutterFire cambia
+/// `127.0.0.1` por `10.0.2.2` en Android, que solo existe en el emulador de
+/// Android, y un teléfono por USB con `adb reverse` no llega a nada. En el
+/// emulador de Android se pasa `10.0.2.2` explícitamente.
 Future<void> connectFirebaseEmulators() async {
   final host = AppConfig.firebaseEmulatorHost;
   if (host.isEmpty || AppConfig.isProd) return;
-  await FirebaseAuth.instance.useAuthEmulator(host, 9099);
-  FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+  await FirebaseAuth.instance.useAuthEmulator(
+    host,
+    9099,
+    automaticHostMapping: false,
+  );
+  FirebaseFirestore.instance.useFirestoreEmulator(
+    host,
+    8080,
+    automaticHostMapping: false,
+  );
 }
