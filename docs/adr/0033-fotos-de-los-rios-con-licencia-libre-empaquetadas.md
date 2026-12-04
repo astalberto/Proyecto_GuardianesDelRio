@@ -1,6 +1,6 @@
 # ADR-0033: Fotos de los ríos con licencia libre, empaquetadas en la app
 
-- **Estado:** Propuesta (2026-12-04, rama `feature/rivers-fotos-libres`). La propone Alberto como apoyo a `rivers`, que es de Cody. Toca `lib/core/**` (`River`, `ContentPhoto` y el widget de foto), así que necesita la aprobación de los tres.
+- **Estado:** Propuesta (2026-12-04). Implementada en `main` con #31. La propone Alberto como apoyo a `rivers`, que es de Cody. Toca `lib/core/**` (`River`, `ContentPhoto` y el widget de foto), así que necesita la aprobación de los tres.
 - **Contexto:**
   - La ficha de cada río y la tarjeta "Río destacado" de Inicio eran solo texto. El plan (§2.2) pide que "lo que se ve primero" lleve una imagen o un dato, la ficha de río de Reparto (F1.3) pide "texto corto, imágenes y datos" y los requerimientos (§4) piden sectores "con textos, imágenes, mapas y testimonios".
   - El periódico del taller no sirve como fuente de fotos: sus imágenes vienen de RTU, La Hora y Hora 32 ("información y fotografías adaptadas"), y el seed decidió no usarlas (`firebase/seeds/README.md`).

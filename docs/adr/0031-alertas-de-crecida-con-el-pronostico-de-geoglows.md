@@ -1,6 +1,6 @@
 # ADR-0031: Alertas de crecida con el pronóstico de caudal de GEOGLOWS
 
-- **Estado:** Propuesta (2026-12-03, rama `feature/notifications-alertas-crecida`, en pruebas; no está en `main`).
+- **Estado:** Propuesta (2026-12-03). Implementada en `main` con #29; falta la aprobación de los tres.
   - Implementa la parte de RF-10 "Alertas de lluvias intensas o crecidas en sectores de riesgo", de Alberto (notificaciones, F4.1).
   - Agrega `POST /notify/flood-check`, la colección `alerts/` con su regla, `config/flood_watch` y el tema de FCM `flood-alerts`. Cambia contratos: necesita la aprobación de los tres.
 - **Contexto:**

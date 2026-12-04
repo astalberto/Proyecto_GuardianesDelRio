@@ -1,6 +1,6 @@
 # ADR-0034: Historial del reporte y aviso por un tema opaco por cuenta
 
-- **Estado:** Propuesta (2026-12-04), rama `feature/mvp-cierre`.
+- **Estado:** Propuesta (2026-12-04). Implementada en `main` con #32; falta la aprobación de los tres.
   - Cambia el contrato de la API (`Profile.pushTopic`) y el modelo de datos (`Report.history`): necesita la aprobación de los tres.
   - Cierra la lección "cerrar el ciclo del reporte" del cierre del MVP. Implementa el "aviso de cambio de estado de reporte" del Sprint 8 (RF-10), que ADR-0030 y ADR-0031 dejaron pendiente.
 - **Contexto:**

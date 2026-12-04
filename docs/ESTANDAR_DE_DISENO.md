@@ -250,7 +250,7 @@ Estructura canónica de tarjeta estándar: fila superior (chip izquierda / meta 
 |---|---|---|---|---|
 | **Primario** | Lima `#C2F42F` | Lima | Navy, 14 ExtraBold | Acción principal; uno por bloque. |
 | **Secundario** | Blanco | `border.default` | Navy, 14 ExtraBold | Acción alternativa. |
-| **Texto / Enlace** | — | — | Navy o teal, 12–14 ExtraBold | Acciones terciarias ("Ya tengo cuenta escolar", "Jugar →"). |
+| **Texto / Enlace** | — | — | Navy o teal, 12–14 ExtraBold | Acciones terciarias ("Ya tengo cuenta", "Jugar →"). |
 | **Flotante de escaneo** | Lima | — | Ícono navy | Exclusivo de la navegación inferior. |
 | **Icónico circular** | Navy translúcido | — | Ícono blanco | Controles sobre cámara o medios. |
 

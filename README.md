@@ -1,6 +1,6 @@
 # Guardianes del Río 🌊
 
-App móvil educativa sobre los ríos de Loja, Ecuador (Malacatos, Zamora y Jipiro). Combina información ambiental, aprendizaje interactivo y gamificación para que niños y jóvenes conozcan y cuiden sus ríos. Nace del Taller de Proyectos Urbano Arquitectónicos II.
+App móvil informativa y de reportes ciudadanos sobre los ríos de Loja, Ecuador (Malacatos, Zamora y Jipiro). Combina información ambiental, aprendizaje interactivo y gamificación para que jóvenes y público general conozcan y cuiden sus ríos ([ADR-0026](docs/adr/0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md)). Nace del Taller de Proyectos Urbano Arquitectónicos II.
 
 ## Módulos y equipo
 
@@ -24,15 +24,15 @@ backend/              # API FastAPI (motor de puntos, moderación, notificacione
 firebase/             # Reglas de Firestore, índices y seeds
 docs/
 ├── architecture/     # ARCHITECTURE, PROJECT_STRUCTURE, DATA_MODEL, API_CONTRACTS, SECURITY, TESTING_DEPLOYMENT
-├── adr/              # Decisiones de arquitectura: ADR-0001…0008 aceptadas; 0009 y 0011…0023 propuestas (0010 reservada para D3 y 0014 para la cirugía de documentos)
-├── TRAZABILIDAD.md   # Requerimiento → historia → diseño → código → pruebas, y estado de cada historia
+├── adr/              # Decisiones de arquitectura; índice y estado de cada una en adr/README.md
+├── TRAZABILIDAD.md   # Estado del proyecto y requerimiento → historia → diseño → código → pruebas
 └── *.md              # Plan, estándar de diseño, requerimientos y material fuente del taller
 ```
 
 ## Empezar
 
 1. **Leer primero:** [docs/PLAN_DE_IMPLEMENTACION.md](docs/PLAN_DE_IMPLEMENTACION.md), [docs/ESTANDAR_DE_DISENO.md](docs/ESTANDAR_DE_DISENO.md), [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) y [CONTRIBUTING.md](CONTRIBUTING.md). Qué está hecho y dónde: [docs/TRAZABILIDAD.md](docs/TRAZABILIDAD.md).
-2. **App** (desde `guardianes_del_rio/`). Las claves no están en el repo ([ADR-0013](docs/adr/0013-configuracion-del-cliente-en-env.md)); la primera vez:
+2. **App** (desde `guardianes_del_rio/`; la guía completa, también para probar en un teléfono por USB, está en [guardianes_del_rio/README.md](guardianes_del_rio/README.md)). Las claves no están en el repo ([ADR-0013](docs/adr/0013-configuracion-del-cliente-en-env.md)); la primera vez:
    1. Copia `.env.example` como `.env` y completa los valores (Firebase Console → `guardianes-del-rio-dev` → Configuración del proyecto → Tus apps, o pídelos al equipo por un canal privado).
    2. Descarga `google-services.json` de la app Android en esa misma pantalla y ponlo en `android/app/`.
    3. `flutter pub get && dart run build_runner build --delete-conflicting-outputs` (genera `lib/core/config/env.g.dart`; repítelo cada vez que cambie `.env`).
@@ -42,7 +42,7 @@ docs/
    - `.env`, `env.g.dart` y `google-services.json` nunca se commitean; la config de prod solo existirá en CI.
    - Las reglas exigen usuario autenticado (Auth anónimo sirve). App ID: `ec.edu.guardianesdelrio`.
 3. **Backend:** `cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload`. Pruebas y lint, desde `backend/`: `ruff check . && pytest`.
-   - **Endpoints:** `GET /healthz`, `POST /events`, `POST /progress/refresh` y `POST /reports/upload-signature` (apagado por defecto).
+   - **Endpoints:** la lista vigente está en [API_CONTRACTS](docs/architecture/API_CONTRACTS.md) §4.
    - **Configuración:** copia `backend/.env.example` como `backend/.env`. El secret de Cloudinary va solo ahí, nunca en el repo.
    - **Contra los emuladores:** define en la terminal `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080` y `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099`. Las pruebas contra los emuladores están en [TESTING_DEPLOYMENT](docs/architecture/TESTING_DEPLOYMENT.md) §1.4.
    - **Imagen para Render:** `docker build -t guardianes-api backend`.

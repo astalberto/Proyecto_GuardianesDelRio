@@ -6,26 +6,18 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-12-03, rama `feature/docs-limpieza-pendientes`: limpieza. Pasaron a Completed los ítems que ya están en `main` (#14, #23, #24 y #25), y el resumen de sprints se reemplazó por "Estado y lo que sigue". Las actualizaciones anteriores están en el historial de git.
+> **Última actualización:** 2026-12-04, rama `feature/docs-informacion-dispersa`: el estado del proyecto pasó a TRAZABILIDAD, «Estado»; la guía para compilar y probar en un teléfono, a [guardianes_del_rio/README.md](../guardianes_del_rio/README.md); y "Los tres" suma lo que faltaba aprobar. Las actualizaciones anteriores están en el historial de git.
 
 ---
 
-## Estado y lo que sigue (2026-12-04)
+## Lo que sigue (2026-12-04)
 
-El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4 y §5, y el avance por historia, en [TRAZABILIDAD.md](TRAZABILIDAD.md). Esta sección solo dice qué queda abierto y de quién es; el detalle está en cada ítem.
-
-**En `main`:**
-- el MVP local, las cuentas con correo y Google (#18), los Retos (#19), el panel de administración (#21) y las lecciones de sectores (#22);
-- la moderación de reportes (#24) y las Gotas XP por actividad informativa (#25).
-
-**En la rama `feature/mvp-cierre` (2026-12-04, sin integrar):** el cierre del MVP. Cada pieza va en su propio commit: Retos respeta los juegos deshabilitados, el aviso honesto y "Qué hacer" en las alertas, el historial y el push del reporte (ADR-0034), la capa de reportes aprobados (ADR-0035), las 7 lecciones que faltaban y la foto del reporte.
-
-**`dev`** se recargó el 2026-12-03 con el seed de `main`: 51 documentos y `config/gamification` con `contentRewards`. Las reglas de `main` también se desplegaron ese día. La API todavía no está en Render: para probar en un teléfono, se corre en la computadora y se usa `adb reverse`.
+El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) está en [TRAZABILIDAD.md](TRAZABILIDAD.md), «Estado», y el calendario, en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4 y §5. Esta sección solo dice qué queda abierto y de quién es; el detalle está en cada ítem. Para probar en un teléfono: [guardianes_del_rio/README.md](../guardianes_del_rio/README.md).
 
 ### Alberto
 
-- **Alertas de crecida** (ADR-0031 y ADR-0032): en revisión, en la rama `feature/notifications-alertas-crecida`. Falta probarlas en un teléfono contra `dev`, crear el secret del cron y la aprobación de los tres. Ver "Alertas de crecida: probar y cerrar".
-- **Cierre del MVP** (`feature/mvp-cierre`): encender la foto en `dev` y poner `PUSH_TOPIC_SECRET`. Ver "Encender la foto de los reportes en `dev`" y "Aviso por push del cambio de estado de un reporte: cerrar".
+- **Alertas de crecida** (ADR-0031 y ADR-0032, en `main` con #29). Falta probarlas en un teléfono contra `dev`, crear el secret del cron y la aprobación de los tres. Ver "Alertas de crecida: probar y cerrar".
+- **Cierre del MVP** (#32): encender la foto en `dev` y poner `PUSH_TOPIC_SECRET`. Ver "Encender la foto de los reportes en `dev`" y "Aviso por push del cambio de estado de un reporte: cerrar".
 - **Recorrido en un teléfono:** el panel de admin, la moderación y las Gotas XP informativas, contra `dev`. Ver "Recorrido del panel de administración en un teléfono".
 - Validar el `refId` de lecciones y trivias en `POST /events`.
 - `pointsRule` y los valores finales de D6, con el tope diario. Ver "Topes anti-farming".
@@ -40,44 +32,33 @@ El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4
 - Desplegar la API en Render.
 - El CI y `CODEOWNERS`. Ver "Esquema ejecutable del contenido y primera puerta de CI".
 - Revisar las Gotas XP informativas en `rivers` y `water_quality` (#25).
-- Revisar la foto del reporte y la capa de reportes aprobados del mapa (`feature/mvp-cierre`).
-- Quitar "con una persona adulta" de sus textos (E-02). Eco-Datos ya se corrigió en `feature/mvp-cierre`.
+- Revisar la foto del reporte y la capa de reportes aprobados del mapa (#32).
+- Quitar "con una persona adulta" de sus textos (E-02). Eco-Datos ya se corrigió en #32.
 - `rivers` y `species` como colecciones.
-- Revisar las fotos de los ríos (ADR-0033, rama `feature/rivers-fotos-libres`) y fotografiar el Zamora en Loja. Ver "Fotos del Zamora en Loja".
+- Revisar las fotos de los ríos (ADR-0033, #31) y fotografiar el Zamora en Loja. Ver "Fotos del Zamora en Loja".
 
 ### Josué
 
-- Revisar en `feature/mvp-cierre` los juegos deshabilitados y las 7 lecciones nuevas.
+- Revisar los juegos deshabilitados y las 7 lecciones nuevas (#32).
 - Las tres dificultades por sector (Sprint 8).
 - Repetir el recorrido en un Android de gama básica y a 360 de ancho.
 
 ### Los tres
 
 - **Decidir cómo proteger `main`.** GitHub no lo permite en este repo privado del plan gratuito, así que hace falta otra solución. No hacerlo público mientras las claves viejas sigan en el historial, aunque ya estén rotadas.
-- **Aprobar lo pendiente:**
-  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0025, ADR-0028 a ADR-0030 y ADR-0033 a ADR-0035;
-  - las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY;
-  - las enmiendas E-01, E-03 y E-06 del estándar.
+- **Aprobar lo pendiente.** Esta es la única lista; el estado de cada ADR está en [adr/README.md](adr/README.md).
+  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0035;
+  - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1) y las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}`, `reports` y `publicReports`;
+  - las enmiendas E-01, E-03, E-04, E-05 y E-06 del estándar. Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
 - La revisión docente de las lecciones, las trivias y los retos.
 - Decidir si se redacta el nombre de la persona menor en la transcripción del periódico.
 - La cirugía de los documentos de contenido y ADR-0014.
-
-### Para compilar y probar
-
-- **Para compilar:**
-  - `guardianes_del_rio/.env` (no el de la raíz) y `dart run build_runner build --delete-conflicting-outputs`.
-  - `android/app/google-services.json`: el plugin de Gradle lo sigue exigiendo aunque Dart lea las claves de `.env`.
-  - `MAPBOX_TOKEN` es el token público tal cual, `pk.<carga>.<firma>`. Mal copiado, Mapbox responde 403 y la app cae al mapa esquemático.
-  - `google_sign_in` lee `GOOGLE_SERVER_CLIENT_ID` (opcional) de `.env`: después de agregarlo, `build_runner`.
-- **Contenido:** después de tocar `firebase/seeds/`, correr `python backend/scripts/export_app_content.py`.
-- **Teléfono por USB contra los emuladores:**
-  - `adb reverse` de los puertos 8000, 8080 y 9099, con `--dart-define=API_BASE_URL=http://127.0.0.1:8000` y `--dart-define=FIREBASE_EMULATOR_HOST=127.0.0.2`.
-  - No sirven `127.0.0.1` ni `localhost`: el plugin de Firebase en Android los cambia por `10.0.2.2`, que solo existe en el emulador de Android, y el inicio de sesión falla con `network-request-failed`.
-  - El backend se arranca con `uvicorn app.main:app --reload`, no con `fastapi dev`.
-- **Teléfono por USB contra `dev`:**
-  - `adb reverse tcp:8000 tcp:8000` y la app con `--dart-define=API_BASE_URL=http://127.0.0.1:8000`, sin `FIREBASE_EMULATOR_HOST`.
-  - uvicorn con `GOOGLE_APPLICATION_CREDENTIALS` y `FIREBASE_PROJECT_ID=guardianes-del-rio-dev`, sin las variables de los emuladores.
-- **Primer `admin`:** su claim se pone a mano con el Admin SDK (`auth.set_custom_user_claims`). Desde ahí, se asignan con `POST /admin/users/{uid}/role`.
+- **Ordenar la documentación** (pasos 10 a 15 de [ANALISIS_INFORMACION_DISPERSA.md](ANALISIS_INFORMACION_DISPERSA.md); los pasos 1 a 9 ya se aplicaron):
+  - decidir quién es el dueño de `reports`: CONTRIBUTING §2 dice Cody y API_CONTRACTS §7 y ADR-0025 dicen Alberto; y quién es el de `admin` y `home`, que no tienen dueño en CONTRIBUTING §2. Después, que README, Reparto y API_CONTRACTS §7 enlacen a CONTRIBUTING §2 en vez de repetir la tabla;
+  - mover el material fuente a `docs/fuentes/`, con nombres sin espacios ni tildes (el periódico, la transcripción, `estructura_de_la_app.md` y los requerimientos);
+  - archivar `docs/ui-refinamiento/` en `docs/archivo/` y decidir qué pasa con `docs/designs/` (llevarla a ADR-0014 o borrarla);
+  - escribir los README de `auth`, `home`, `map`, `profile` y `rivers`;
+  - vaciar "Completed" de este archivo: lo cerrado queda en TRAZABILIDAD y en git.
 
 ---
 
@@ -283,7 +264,7 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 
 **Why:** Hoy está probado con tests de widgets (360 de ancho, texto al 130 %) y contra los emuladores desde Python, pero no en un teléfono.
 
-**Context:** El primer admin se crea a mano (README de `features/admin`). La forma de probar en un teléfono por USB está en "Para compilar y probar". Anotar el resultado en TRAZABILIDAD §8.
+**Context:** El primer admin se crea a mano (README de `features/admin`). La forma de probar en un teléfono por USB está en [guardianes_del_rio/README.md](../guardianes_del_rio/README.md). Anotar el resultado en TRAZABILIDAD §8.
 
 **Alcance (2026-12-03):** suma lo que entró después y tampoco se probó en un teléfono. Conviene hacerlo contra `dev`, donde ya hay una cuenta admin.
 - **Moderación (#24):** cambiar el estado de un reporte y ver que la persona que lo envió recibe sus Gotas XP al aprobarlo. Para que el token traiga el rol, hay que cerrar sesión y volver a entrar.

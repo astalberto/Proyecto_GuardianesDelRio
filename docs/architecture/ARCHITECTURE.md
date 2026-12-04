@@ -11,7 +11,7 @@
 
 | Necesidad | Origen | Consecuencia arquitectónica |
 |---|---|---|
-| App educativa para niños/jóvenes, Android prioritario | RNF-01, RNF-04 | Flutter con un solo código base; rendimiento en gama básica |
+| App informativa y de reportes para jóvenes y público general (ADR-0026), Android prioritario | RNF-01, RNF-04 | Flutter con un solo código base; rendimiento en gama básica |
 | 3 desarrolladores con módulos verticales completos | Reparto.md | Feature-first: cada módulo contiene sus 3 capas; núcleo compartido mínimo |
 | Puntos/insignias no manipulables desde el cliente | Regla 8, F2.2 | Lógica de puntuación exclusivamente en servidor (API Python + Admin SDK) |
 | Datos de menores de edad | RNF-07, Entregable 6 | Reglas deny-by-default, ranking seudonimizado, consentimientos, LOPDP |
@@ -83,8 +83,8 @@ FastAPI genera automáticamente la especificación **OpenAPI** (`/docs`), que cu
 |---|---|---|
 | **Cold start del free tier de Render** (~30–60 s tras 15 min sin tráfico) | Primer `POST /events` del día puede tardar | (a) Cola local con reintento: el evento no se pierde y la UI no bloquea (optimistic UI); (b) el cron de notificaciones ya "despierta" la API periódicamente; (c) migrar a instancia paga o a Blaze+Functions es un cambio solo de despliegue, no de arquitectura |
 | **API externa de calidad del agua no confirmada** | El módulo de Cody podría quedarse sin fuente | El contrato `WaterQualityRepository` se programa contra un `FakeWaterQualityDataSource` con datos del periódico (índice ilustrativo, RNF: marcar dato como oficial/estimado/editorial). Si la API existe, solo se implementa el DataSource real |
-| Cuotas Spark (50k lecturas/día Firestore) | Suficiente para piloto; riesgo si se usa en aulas masivamente | Modelar lecturas con documentos agregados (ej. ranking en 1 doc), caché offline agresiva |
-| Límite de FCM/cron para alertas de crecidas (RF-10, F2) | Fase 2, no bloquea MVP | Diseñado pero no implementado en v1 |
+| Cuotas Spark (50k lecturas/día Firestore) | Suficiente para piloto; riesgo si el uso crece mucho | Modelar lecturas con documentos agregados (ej. ranking en 1 doc), caché offline agresiva |
+| Límite de FCM/cron para alertas de crecidas (RF-10, F2) | Un cron que falla deja de avisar | Implementadas en `main` (#29, ADR-0031 y ADR-0032): push por el tema `flood-alerts`, sin tokens, y cron de GitHub Actions (`flood-check.yml`) que llama a `POST /notify/flood-check` |
 | Panel web administrativo (RF admin) | No está en el alcance móvil | v1: carga por scripts Python + endpoints admin de la API; panel web es fase posterior |
 | Contenido del río Punzara (observación §6 de requerimientos) | Decisión editorial, no técnica | El modelo de datos soporta N ríos; decidir con el equipo |
 
