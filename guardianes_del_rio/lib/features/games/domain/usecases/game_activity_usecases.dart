@@ -17,8 +17,8 @@ final class GameActivityContent {
 
 /// Carga una actividad por su ID (`A5-wordsearch`).
 ///
-/// Lanza `NotFoundFailure` si no existe o si no se puede jugar (sin datos o
-/// sensible).
+/// Lanza `NotFoundFailure` si no existe o si no se puede jugar (sin datos,
+/// sensible o deshabilitada por un admin).
 final class GetGameActivityUseCase {
   const GetGameActivityUseCase(this._games);
 

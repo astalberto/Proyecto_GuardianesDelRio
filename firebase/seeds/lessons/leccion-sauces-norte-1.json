@@ -1,0 +1,115 @@
+{
+  "id": "leccion-sauces-norte-1",
+  "title": "Sauces Norte I, un río que pide atención",
+  "riverId": "zamora",
+  "sectorId": "C5",
+  "difficulty": "easy",
+  "order": 14,
+  "steps": [
+    {
+      "type": "text",
+      "text": "Sauces Norte nació en 1986 como un programa de vivienda. Lo promovió la Junta Nacional de Vivienda en la periferia de Loja. Desde entonces, el barrio creció junto al río.",
+      "source": {
+        "sectorId": "C5",
+        "sectionId": "historia",
+        "paragraphs": [
+          1
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "text": "Hoy hay llantas, plásticos y basura en las orillas y dentro del cauce. Esa basura viene sobre todo del mal manejo de los residuos. Altera el ecosistema y afecta la salud de los vecinos.",
+      "source": {
+        "sectorId": "C5",
+        "sectionId": "factura-del-desorden"
+      }
+    },
+    {
+      "type": "text",
+      "text": "El terreno baja hacia el interior del barrio y el agua de lluvia corre sin control. Falta un buen drenaje y las calles se inundan. Ante una crecida, aléjate de la orilla y busca un lugar seguro.",
+      "source": {
+        "sectorId": "C5",
+        "sectionId": "riesgo-de-inundaciones"
+      }
+    },
+    {
+      "type": "question_block",
+      "questionIds": [
+        "q-sauces-norte-1986",
+        "q-sauces-norte-basura",
+        "q-sauces-norte-drenaje"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-sauces-norte-1986",
+      "type": "multiple_choice",
+      "text": "¿En qué año se desarrolló el programa de vivienda Sauces Norte?",
+      "options": [
+        "1986",
+        "1950",
+        "2020"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Lo promovió la Junta Nacional de Vivienda, como otros programas de esos años.",
+      "feedbackWrong": "Fue en 1986, promovido por la Junta Nacional de Vivienda.",
+      "difficulty": "easy",
+      "tags": [
+        "zamora",
+        "C5"
+      ],
+      "source": {
+        "sectorId": "C5",
+        "sectionId": "historia",
+        "paragraphs": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "q-sauces-norte-basura",
+      "type": "multiple_choice",
+      "text": "¿Qué residuos se ven en las orillas del río en Sauces Norte?",
+      "options": [
+        "Llantas, plásticos y desechos domésticos",
+        "Solo hojas secas",
+        "Ninguno, está limpio"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Vienen sobre todo del mal manejo de la basura y alteran el ecosistema.",
+      "feedbackWrong": "Se ven llantas, plásticos y desechos domésticos, por el mal manejo de la basura.",
+      "difficulty": "easy",
+      "tags": [
+        "zamora",
+        "C5"
+      ],
+      "source": {
+        "sectorId": "C5",
+        "sectionId": "factura-del-desorden"
+      }
+    },
+    {
+      "id": "q-sauces-norte-drenaje",
+      "type": "true_false",
+      "text": "En Sauces Norte las calles se inundan porque falta un drenaje pluvial eficiente.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Sin drenaje, el agua de lluvia corre sin control hacia el interior del barrio.",
+      "feedbackWrong": "Es verdadero: falta un drenaje pluvial eficiente y el agua corre sin control.",
+      "difficulty": "easy",
+      "tags": [
+        "zamora",
+        "C5"
+      ],
+      "source": {
+        "sectorId": "C5",
+        "sectionId": "riesgo-de-inundaciones"
+      }
+    }
+  ]
+}

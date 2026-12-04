@@ -126,6 +126,10 @@ class _Confirmation extends StatelessWidget {
               Text('Qué sigue', style: AppText.titleTile),
               const SizedBox(height: AppSpace.md),
               ReportTimeline(report.status, pending: report.pending),
+              if (!report.pending && report.history.isNotEmpty) ...[
+                const SizedBox(height: AppSpace.md),
+                ReportHistoryList(report.history),
+              ],
             ],
           ),
         ),

@@ -932,8 +932,8 @@ def test_upload_is_valid_and_complete() -> None:
         "content": 2,
         "sectors": 13,
         "games": 4,
-        "lessons": 7,
-        "lessons/*/questions": 21,
+        "lessons": 14,
+        "lessons/*/questions": 42,
         "config": 2,
     }
 

@@ -254,6 +254,19 @@ void main() {
       expect(activity.isPlayable, isFalse);
     });
 
+    test('enabled: false la deshabilita; si falta, queda habilitada', () {
+      Map<String, dynamic> trivia([Map<String, dynamic> extra = const {}]) =>
+          doc({'type': 'true_false', 'lessonId': 'leccion-1', ...extra});
+
+      final disabled = gameFromJson(trivia({'enabled': false}));
+      final missing = gameFromJson(trivia());
+
+      expect(disabled.activities.single.enabled, isFalse);
+      expect(disabled.hubActivities, isEmpty);
+      expect(missing.activities.single.enabled, isTrue);
+      expect(missing.hubActivities, hasLength(1));
+    });
+
     test('rechaza un tipo desconocido o retirado (ADR-0028)', () {
       expect(() => gameFromJson(doc({'type': 'ajedrez'})), throwsArgumentError);
       expect(() => gameFromJson(doc({'type': 'maze'})), throwsArgumentError);

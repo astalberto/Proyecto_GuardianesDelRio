@@ -15,6 +15,7 @@ final class ReportApiDataSource {
     required String sectorId,
     required DateTime clientCreatedAt,
     String? description,
+    String? photoUrl,
   }) => _client.post(
     '/reports/new',
     body: {
@@ -23,6 +24,13 @@ final class ReportApiDataSource {
       'category': category,
       'sectorId': sectorId,
       'description': ?description,
+      'photoUrl': ?photoUrl,
     },
   );
+
+  /// `POST /reports/upload-signature` (ADR-0023): la firma para subir la foto
+  /// del reporte [reportId] a Cloudinary. 503 `photo_uploads_disabled` o
+  /// `photo_uploads_unconfigured` si las fotos están apagadas.
+  Future<Map<String, dynamic>> uploadSignature(String reportId) =>
+      _client.post('/reports/upload-signature', body: {'reportId': reportId});
 }

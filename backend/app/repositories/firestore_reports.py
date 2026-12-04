@@ -60,8 +60,20 @@ class FirestoreReportStore:
         self._db.document(f"reports/{report_id}").update(fields)
 
     def delete(self, report_id: str) -> bool:
+        """Borra el reporte y, si estaba en la capa del mapa, su copia pública."""
         ref = self._db.document(f"reports/{report_id}")
-        if not ref.get().exists:
+        snapshot = ref.get()
+        if not snapshot.exists:
             return False
-        ref.delete()
+        batch = self._db.batch()
+        if public_id := (snapshot.to_dict() or {}).get("publicId"):
+            batch.delete(self._db.document(f"publicReports/{public_id}"))
+        batch.delete(ref)
+        batch.commit()
         return True
+
+    def publish(self, public_id: str, data: dict[str, Any]) -> None:
+        self._db.document(f"publicReports/{public_id}").set(data)
+
+    def unpublish(self, public_id: str) -> None:
+        self._db.document(f"publicReports/{public_id}").delete()

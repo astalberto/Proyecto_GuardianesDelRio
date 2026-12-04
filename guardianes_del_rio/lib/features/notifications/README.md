@@ -2,7 +2,7 @@
 
 **Dueño:** Alberto · **Requerimientos:** RF-10 (notificaciones) · **Decisiones:** [ADR-0031](../../../../docs/adr/0031-alertas-de-crecida-con-el-pronostico-de-geoglows.md) (pronóstico de GEOGLOWS) y [ADR-0032](../../../../docs/adr/0032-advertencias-oficiales-del-inamhi-en-cap.md) (advertencias oficiales del INAMHI).
 
-Por ahora, solo las alertas de crecida. Faltan los recordatorios y el aviso de cambio de estado de un reporte (Sprint 8).
+Las alertas de crecida, con el aviso honesto (`SafetyDisclaimer`) y "Qué hacer" en cada alerta activa, y el aviso de cambio de estado de un reporte (ADR-0034): `reportPushSyncProvider` suscribe la cuenta a su tema opaco (`pushTopic` de `POST /me`) y la desuscribe al cerrar sesión. Faltan los recordatorios y el aviso con la app abierta (`onMessage`).
 
 | Capa | Piezas |
 |---|---|

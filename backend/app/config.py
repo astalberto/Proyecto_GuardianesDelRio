@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     cloudinary_cloud_name: str = ""
     cloudinary_api_key: str = ""
     cloudinary_api_secret: str = ""
+    #: *Upload preset* firmado de Cloudinary que limita el tamaño de la foto (ADR-0023).
+    #: Se crea a mano en la consola; sin él la subida no tiene tope de tamaño.
+    cloudinary_upload_preset: str = ""
 
     #: Las fotos están apagadas hasta que existan D3, la moderación y POST /reports (D9).
     photo_uploads_enabled: bool = False
@@ -27,6 +30,10 @@ class Settings(BaseSettings):
     #: Clave del cron (cabecera X-Cron-Key) para POST /notify/*. Secreta: va en .env, en
     #: Render o en los secrets de GitHub. Sin ella, esas rutas responden 503.
     cron_key: str = ""
+
+    #: Clave del HMAC que arma el tema de FCM de cada cuenta (ADR-0034). Secreta: sin
+    #: ella no hay aviso de cambio de estado de un reporte.
+    push_topic_secret: str = ""
 
     #: Pronóstico de caudal de GEOGLOWS (ADR-0031): público y sin clave.
     geoglows_base_url: str = "https://geoglows.ecmwf.int/api/v2"

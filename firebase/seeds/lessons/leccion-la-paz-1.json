@@ -1,0 +1,121 @@
+{
+  "id": "leccion-la-paz-1",
+  "title": "La Paz y el corredor del Zamora",
+  "riverId": "zamora",
+  "sectorId": "C2",
+  "difficulty": "easy",
+  "order": 11,
+  "steps": [
+    {
+      "type": "text",
+      "text": "El río Zamora atraviesa el norte de Loja como un corredor verde. Tiene senderos y zonas verdes, aunque hay basura en algunos tramos. Su vegetación ayuda a frenar las crecidas del río.",
+      "source": {
+        "sectorId": "C2",
+        "sectionId": "eje-natural",
+        "paragraphs": [
+          0
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "text": "Sauces, alisos y faiques crecen en las orillas del río. Sus raíces estabilizan los taludes y protegen las riberas de la erosión. Por eso conviene conservarlos y no talarlos.",
+      "source": {
+        "sectorId": "C2",
+        "sectionId": "horizontes-verdes",
+        "paragraphs": [
+          0
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "text": "Hoy pocas personas recorren el río en La Paz. Faltan alumbrado y conexión, y los puentes están en mal estado. El río huele mal por las tuberías que descargan en él. Si ves una descarga, repórtala desde un lugar seguro.",
+      "source": {
+        "sectorId": "C2",
+        "sectionId": "conflictos-del-habitar"
+      }
+    },
+    {
+      "type": "question_block",
+      "questionIds": [
+        "q-la-paz-sauces",
+        "q-la-paz-olor",
+        "q-la-paz-barrera"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-la-paz-sauces",
+      "type": "multiple_choice",
+      "text": "¿Qué hacen los sauces y alisos en las orillas del río Zamora?",
+      "options": [
+        "Estabilizan los taludes y protegen las riberas",
+        "Contaminan el agua",
+        "Provocan las crecidas"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Por eso conviene conservarlos: protegen las riberas de la erosión.",
+      "feedbackWrong": "Estabilizan los taludes y protegen las riberas frente a la erosión.",
+      "difficulty": "easy",
+      "tags": [
+        "zamora",
+        "C2"
+      ],
+      "source": {
+        "sectorId": "C2",
+        "sectionId": "horizontes-verdes",
+        "paragraphs": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "q-la-paz-olor",
+      "type": "true_false",
+      "text": "En La Paz, el mal olor del río viene de las tuberías que descargan en él.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Junto con la falta de alumbrado y los puentes en mal estado, hace que pocos lo recorran.",
+      "feedbackWrong": "Es verdadero: las tuberías que descargan en el río causan el mal olor.",
+      "difficulty": "easy",
+      "tags": [
+        "zamora",
+        "C2"
+      ],
+      "source": {
+        "sectorId": "C2",
+        "sectionId": "conflictos-del-habitar"
+      }
+    },
+    {
+      "id": "q-la-paz-barrera",
+      "type": "multiple_choice",
+      "text": "En La Inmaculada y Las Pitas, ¿qué actúa como barrera natural frente a las crecidas?",
+      "options": [
+        "La vegetación de las riberas",
+        "Los muros de hormigón",
+        "Los parqueaderos"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Los vecinos aún conservan esa vegetación ribereña.",
+      "feedbackWrong": "Es la vegetación de las riberas, que los vecinos aún conservan.",
+      "difficulty": "medium",
+      "tags": [
+        "zamora",
+        "C2"
+      ],
+      "source": {
+        "sectorId": "C2",
+        "sectionId": "eje-natural",
+        "paragraphs": [
+          0
+        ]
+      }
+    }
+  ]
+}

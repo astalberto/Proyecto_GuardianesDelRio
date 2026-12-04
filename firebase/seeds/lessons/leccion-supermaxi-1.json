@@ -1,0 +1,118 @@
+{
+  "id": "leccion-supermaxi-1",
+  "title": "El Malacatos entre muros y orillas",
+  "riverId": "malacatos",
+  "sectorId": "A4",
+  "difficulty": "easy",
+  "order": 9,
+  "steps": [
+    {
+      "type": "text",
+      "text": "Loja vive inundaciones repetidas por el río Malacatos. Las causan lluvias intensas, suelo saturado y un cauce obstruido. En marzo de 2025 el río se desbordó.",
+      "source": {
+        "sectorId": "A4",
+        "sectionId": "el-rio-tiene-memoria",
+        "paragraphs": [
+          0
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "text": "En un tramo, el río corre libre y la vegetación crece sola. Más abajo aparecen taludes que protegen las casas. Al final, el río queda encerrado entre taludes en ambos lados.",
+      "source": {
+        "sectorId": "A4",
+        "sectionId": "bordes-en-contraste"
+      }
+    },
+    {
+      "type": "text",
+      "text": "Las plantas de las riberas regulan la temperatura y filtran el aire. Sus raíces protegen el suelo de la erosión. Cuídalas y mira el río desde un lugar seguro.",
+      "source": {
+        "sectorId": "A4",
+        "sectionId": "el-verde-que-da-vida"
+      }
+    },
+    {
+      "type": "question_block",
+      "questionIds": [
+        "q-supermaxi-crecida",
+        "q-supermaxi-taludes",
+        "q-supermaxi-verde"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-supermaxi-crecida",
+      "type": "multiple_choice",
+      "text": "Según el periódico, ¿cuándo se desbordó el río Malacatos?",
+      "options": [
+        "En marzo de 2025",
+        "En enero de 1990",
+        "Nunca se ha desbordado"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Fue en marzo de 2025, por lluvias intensas, suelo saturado y un cauce obstruido.",
+      "feedbackWrong": "Fue en marzo de 2025: Loja registra inundaciones repetidas por el Malacatos.",
+      "difficulty": "easy",
+      "tags": [
+        "malacatos",
+        "A4"
+      ],
+      "source": {
+        "sectorId": "A4",
+        "sectionId": "el-rio-tiene-memoria",
+        "paragraphs": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "q-supermaxi-taludes",
+      "type": "multiple_choice",
+      "text": "En el último tramo del sector, ¿cómo está el río?",
+      "options": [
+        "Confinado entre taludes en ambos lados",
+        "Sin muros ni taludes",
+        "Seco todo el año"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Ahí su forma natural se transforma en una estructura controlada.",
+      "feedbackWrong": "Está confinado entre taludes en ambos lados: su forma natural se vuelve una estructura controlada.",
+      "difficulty": "medium",
+      "tags": [
+        "malacatos",
+        "A4"
+      ],
+      "source": {
+        "sectorId": "A4",
+        "sectionId": "bordes-en-contraste",
+        "paragraphs": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "q-supermaxi-verde",
+      "type": "true_false",
+      "text": "La vegetación de las riberas ayuda a proteger el suelo de la erosión.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Además regula la temperatura y filtra el aire: es un pulmón verde.",
+      "feedbackWrong": "Es verdadero: el corredor de plantas protege el suelo de la erosión y regula la temperatura.",
+      "difficulty": "easy",
+      "tags": [
+        "malacatos",
+        "A4"
+      ],
+      "source": {
+        "sectorId": "A4",
+        "sectionId": "el-verde-que-da-vida"
+      }
+    }
+  ]
+}

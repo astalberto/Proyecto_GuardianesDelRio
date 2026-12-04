@@ -17,4 +17,10 @@
 - **Consecuencias:**
   - El límite de tamaño necesita un *upload preset* de Cloudinary: la firma sola no lo impone.
   - Falta limitar la frecuencia de llamadas (SECURITY §5).
+- **Actualización (2026-12-04, cierre del MVP):**
+  - La app ya tiene la foto: la toma o la elige, la achica (1600 px, calidad 75) y la sube justo antes de `POST /reports/new`. Si la firma responde 503, el reporte va sin foto.
+  - La firma acepta `{reportId}` y firma `public_id` = `reports/{uid}/{reportId}` (reintentar reemplaza la misma foto) y `upload_preset` si existe `CLOUDINARY_UPLOAD_PRESET`.
+  - Borrado: `PhotoStore` (Admin API de Cloudinary) borra la foto con el reporte y `reports/{uid}/` con la cuenta, antes que los datos.
+  - La foto solo la ve la moderación (decisión del 2026-12-04).
+  - Para encenderla en `dev` faltan pasos a mano: `CLOUDINARY_API_SECRET`, el preset firmado con límite de tamaño y `PHOTO_UPLOADS_ENABLED=true`.
   - `backend/.env.example` trae el nombre de la nube y la key; el secret va solo en el `.env` local o en Render.

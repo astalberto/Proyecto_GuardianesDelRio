@@ -19,6 +19,7 @@ import 'data/firebase/firestore_account_source.dart';
 import 'data/firebase/firestore_content_source.dart';
 import 'data/firebase/firestore_progress_source.dart';
 import 'data/firebase/google_sign_in_source.dart';
+import 'data/links/url_launcher_link_repository.dart';
 import 'data/local/event_queue.dart';
 import 'data/map/mapbox_river_map.dart';
 import 'data/progress/api_progress_event_repository.dart';
@@ -29,10 +30,12 @@ import 'domain/entities/account.dart';
 import 'domain/entities/app_user.dart';
 import 'domain/entities/player_progress.dart';
 import 'domain/repositories/account_repository.dart';
+import 'domain/repositories/external_link_repository.dart';
 import 'domain/repositories/progress_event_repository.dart';
 import 'domain/repositories/river_repository.dart';
 import 'domain/repositories/session_repository.dart';
 import 'domain/usecases/account_usecases.dart';
+import 'domain/usecases/external_link_usecases.dart';
 import 'domain/usecases/informative_progress_usecases.dart';
 import 'domain/usecases/session_usecases.dart';
 import 'widgets/map/river_map.dart';
@@ -296,3 +299,13 @@ final riverMapBuilderProvider = Provider<RiverMapBuilder>((ref) {
   MapboxOptions.setAccessToken(token);
   return (props) => MapboxRiverMap(props: props);
 });
+
+/// Abrir el marcador (911) o una página oficial (ADR-0032). En tests se
+/// sobreescribe el repositorio.
+final externalLinkRepositoryProvider = Provider<ExternalLinkRepository>(
+  (ref) => const UrlLauncherLinkRepository(),
+);
+
+final openExternalLinkUseCaseProvider = Provider<OpenExternalLinkUseCase>(
+  (ref) => OpenExternalLinkUseCase(ref.watch(externalLinkRepositoryProvider)),
+);

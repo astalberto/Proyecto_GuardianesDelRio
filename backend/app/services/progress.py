@@ -32,7 +32,9 @@ class ProgressStore(Protocol):
 
     def read_rules(self) -> dict[str, Any] | None: ...
 
-    def activity_exists(self, activity_id: str) -> bool: ...
+    def activity_enabled(self, activity_id: str) -> bool | None:
+        """`True` o `False` según `enabled`; `None` si la actividad no existe."""
+        ...
 
     def submit(
         self,
@@ -105,8 +107,12 @@ class ProgressService:
         problem = check_event_id(uid=uid, event_type=event_type, ref_id=ref_id, event_id=event_id, now=now)
         if problem:
             raise ApiError(422, "invalid_event", problem)
-        if event_type == "game_completed" and not self._store.activity_exists(ref_id):
-            raise ApiError(422, "unknown_activity", f"La actividad {ref_id} no existe")
+        if event_type == "game_completed":
+            enabled = self._store.activity_enabled(ref_id)
+            if enabled is None:
+                raise ApiError(422, "unknown_activity", f"La actividad {ref_id} no existe")
+            if not enabled:
+                raise ApiError(422, "activity_disabled", f"La actividad {ref_id} está deshabilitada")
         if event_type == "content_viewed":
             expected = self.rules().content_rewards.get(ref_id)
             if expected is None or payload.get("contentType") != expected:

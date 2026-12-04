@@ -75,6 +75,9 @@ def test_creates_a_received_report(post: Callable[..., Any], store: MemoryReport
     assert body["description"] == "Bolsas junto al puente."
     assert body["createdAt"].startswith("2026-11-22T10:00:00")
     assert store.reports["cuenta-1_cliente-0001"]["status"] == "received"
+    # El historial arranca en "Recibido", con la hora del servidor (ADR-0034).
+    assert [step["status"] for step in body["history"]] == ["received"]
+    assert body["history"][0]["at"].startswith("2026-11-22T10:00:00")
 
 
 def test_a_guest_cannot_report(post: Callable[..., Any], store: MemoryReportStore) -> None:

@@ -25,6 +25,7 @@ user_badges/{uid}/badges/{badgeId}   # Insignias obtenidas (SOLO backend escribe
 quiz_attempts/{attemptId}            # Intentos de quiz (escribe backend al procesar evento)
 rankings/{scope}                     # Documento agregado por ámbito (global, aula...)
 reports/{reportId}                   # Reportes ciudadanos (crea backend; estados)
+publicReports/{publicId}             # Copia pública de los aprobados, sin uid (escribe backend; propuesta, ADR-0035)
 notifications/{uid}/items/{notifId}  # Bandeja de notificaciones del usuario
 alerts/{yyyymmdd}_{tramo}_{nivel}    # Alertas de crecida (crea backend; propuesta, ADR-0031; tramo `inamhi` = advertencia oficial, ADR-0032)
 ```
@@ -170,17 +171,26 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **Responsabilidad:** reporte ciudadano de contaminación (RF-07).
 - **Atributos:** `id`, `uid` (u `anonymous: true`), `category` (`trash`|`sewage`|`debris`|`smell`|`flood`|`landslide`), `description`, `location`, `photoUrl` (Cloudinary), `status` (`received`|`in_review`|`approved`|`resolved`|`rejected`), `createdAt`, `moderatedBy?`, `moderatedAt?`.
 - **ID:** autogenerado.
-- **Persistencia:** `reports/{reportId}`; **crea y modera el backend**. Cliente lee: los suyos (`uid == token.uid`) y los `approved` (capa del mapa).
+- **Persistencia:** `reports/{reportId}`; **crea y modera el backend**. Cliente lee: los suyos (`uid == token.uid`). *(Propuesta, ADR-0035)* Los `approved` y `resolved` no se leen de `reports`, sino de su copia en `publicReports` (capa del mapa).
 - **Validaciones:** foto obligatoria salvo categoría `smell`; descripción ≤ 500 chars; moderación solo rol admin/teacher.
-- **En el cliente (MVP local, ADR-0016):** `features/reports/domain/entities/report.dart`. La ubicación es el sector elegido (`sectorId`), no coordenadas: no se guarda dónde está el niño. Todavía sin foto (falta la firma de Cloudinary, ADR-0008), así que la regla de foto obligatoria se aplicará con la API. Se guarda en el teléfono en `received`.
+- **En el cliente (MVP local, ADR-0016):** `features/reports/domain/entities/report.dart`. La ubicación es el sector elegido (`sectorId`), no coordenadas: no se guarda dónde está el niño. Se guarda en el teléfono en `received`. *(ADR-0023, MVP 2026-12-04)* Con cámara, la foto es obligatoria salvo en `smell` (`reportNeedsPhoto`); `Report.photoPath` es la copia en el teléfono, que en el modo servidor se borra al enviar el reporte.
 - **En el backend (propuesta, [ADR-0025](../adr/0025-reportes-en-el-servidor-con-envio-sin-conexion.md)):** `backend/app/schemas/reports.py`.
   - `ReportIn` es el cuerpo de `POST /reports/new`: `id` (lo genera la app), `clientCreatedAt?`, `category`, `sectorId`, `description?` y `photoUrl?`. Rechaza con 422 cualquier campo de más (`uid`, `status`, `createdAt`).
   - `Report` es el documento: `id`, `uid`, `anonymous`, `category`, `sectorId`, `description?`, `photoUrl?`, `status`, `createdAt` (llegada al servidor), `clientCreatedAt?` (cuándo lo hizo el usuario), `moderatedBy?` y `moderatedAt?`.
+  - *(Propuesta, [ADR-0034](../adr/0034-historial-del-reporte-y-aviso-por-tema-opaco.md))* `history[]`: `{status, at}` por cada cambio de estado. `POST /reports/new` la arranca con `received`, y `PATCH /admin/reports/{id}` suma un paso solo si el estado cambia. No guarda quién moderó, porque lo lee el autor. Un reporte anterior no la trae: la app arma "Recibido" con `createdAt`.
+  - *(Propuesta, [ADR-0035](../adr/0035-capa-publica-de-reportes-aprobados.md))* `publicId?`: uuid4 al azar, que se guarda la primera vez que el reporte pasa a `approved` o `resolved`. Es el ID de su copia en `publicReports`.
   - **ID:** `{uid}_{id}`, no autogenerado. Se crea una sola vez, así que reenviar el mismo reporte no lo duplica.
   - **Diferencias con los atributos de arriba:** `location` pasa a ser `sectorId`, como en el cliente, y el `uid` se guarda siempre, también el del invitado, junto con `anonymous: true`, para que pueda leer los suyos.
-  - **Foto:** opcional mientras `PHOTO_UPLOADS_ENABLED` esté apagado; con las fotos encendidas el servicio la exige salvo en `smell` (`ReportIn.needs_photo()`).
-  - **Lectura:** cada usuario lee solo los suyos. Los `approved` todavía no se abren a todos, porque el documento trae el `uid` (regla 7): la capa del mapa necesita un modelo público sin él.
-- **En el cliente, modo servidor (ADR-0025):** `Report` suma `pending` ("Por enviar"), mientras el reporte espera conexión en el teléfono. En la app el `id` es el del teléfono, sin el prefijo `{uid}_`.
+  - **Foto:** opcional mientras `PHOTO_UPLOADS_ENABLED` esté apagado; con las fotos encendidas el servicio la exige salvo en `smell` (`ReportIn.needs_photo()`). *(MVP 2026-12-04)* En Cloudinary se llama `reports/{uid}/{id}`, con el `id` del teléfono. Solo la ve la moderación.
+  - **Lectura:** cada usuario lee solo los suyos. Los `approved` no se abren a todos, porque el documento trae el `uid` (regla 7). *(Propuesta, ADR-0035)* La capa del mapa lee `publicReports` (abajo).
+- **En el cliente, modo servidor (ADR-0025):** `Report` suma `pending` ("Por enviar"), mientras el reporte espera conexión en el teléfono. En la app el `id` es el del teléfono, sin el prefijo `{uid}_`. *(ADR-0034)* Suma `history` (`ReportStatusChange`: `status`, `at`) y `updatedAt`, el último cambio de la moderación.
+
+### PublicReport *(propuesta, [ADR-0035](../adr/0035-capa-publica-de-reportes-aprobados.md))*
+- **Responsabilidad:** la capa de reportes aprobados del mapa, sin nada que identifique a quien reportó.
+- **Atributos:** `category`, `sectorId`, `status` (`approved`|`resolved`) y `updatedAt` (el `moderatedAt` del reporte). Nunca `uid`, `anonymous`, `description`, `photoUrl` ni el ID del reporte, que empieza por el `uid`.
+- **ID:** el `publicId` del reporte (uuid4 al azar).
+- **Persistencia:** `publicReports/{publicId}`; **solo la escribe el backend** al moderar: la publica o reescribe en `approved` y `resolved`, y la borra en cualquier otro estado. Borrar el reporte o la cuenta borra la copia. La lee cualquiera con sesión, invitado incluido; nadie la escribe desde la app.
+- **En el cliente:** `features/map/domain/public_report.dart`. El mapa lee hasta 200, los más recientes primero, y se salta los documentos con otra forma o categoría.
 
 ### Notification
 - **Responsabilidad:** notificación persistida en la bandeja del usuario (además del push FCM).

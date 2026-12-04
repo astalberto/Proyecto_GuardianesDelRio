@@ -20,29 +20,43 @@ void main() {
       location: AppRoutes.explore,
       rivers: FakeRiverRepository(
         sectors: [
+          testSector('A1', 'Capulí II'),
           testSector('A2', 'Capulí I'),
           testSector('A3', 'La Tebaida'),
+          testSector('A4', 'Supermaxi'),
+          testSector('B1', 'El León', zone: Zone.center),
           testSector('B2', 'Puerta de la Ciudad', zone: Zone.center),
           testSector('B3', 'El Mayorista', zone: Zone.center),
           testSector('C1', 'Parque Jipiro', zone: Zone.north),
+          testSector('C2', 'La Paz', zone: Zone.north),
+          testSector('C3', 'Amable María', zone: Zone.north),
+          testSector('C4', 'Comil', zone: Zone.north),
+          testSector('C5', 'Sauces Norte I', zone: Zone.north),
           testSector('C6', 'Sauces Norte II', zone: Zone.north),
         ],
       ),
     );
 
-    final titles = ['Zona Sur', 'Zona Centro', 'Zona Norte', 'Toda la ciudad'];
-    final tops = [
-      for (final title in titles) tester.getTopLeft(find.text(title)).dy,
-    ];
-    expect(tops, [...tops]..sort(), reason: 'De sur a norte, como el agua');
-    expect(find.text('2 lecciones'), findsNWidgets(3));
-    expect(find.text('1 lección'), findsOneWidget);
-    expect(find.text('Sauces Norte II'), findsOneWidget);
+    // De sur a norte, como el agua: cada zona aparece al bajar, con su
+    // cuenta (las 13 de sectores y la de toda la ciudad).
+    for (final (title, count) in [
+      ('Zona Sur', '4 lecciones'),
+      ('Zona Centro', '3 lecciones'),
+      ('Zona Norte', '6 lecciones'),
+      ('Toda la ciudad', '1 lección'),
+    ]) {
+      await scrollTo(tester, find.text(title));
+      expect(find.text(title), findsOneWidget);
+      expect(find.text(count), findsOneWidget, reason: title);
+    }
+    await scrollTo(tester, find.text('Lección'));
     expect(
       find.text('Lección'),
       findsOneWidget,
       reason: 'Solo la lección de toda la ciudad no tiene sector',
     );
+    await scrollTo(tester, find.text('Sauces Norte II'));
+    expect(find.text('Sauces Norte II'), findsOneWidget);
 
     await scrollAndTap(
       tester,

@@ -47,11 +47,21 @@ final class FirestoreFloodAlertRepository implements FloodAlertRepository {
       peakAt: alert.peakAt,
       startsAt: alert.startsAt,
       issuer: alert.issuer,
+      instruction: alert.instruction,
+      url: _httpsUri(alert.url),
       createdAt: alert.createdAt,
       expiresAt: alert.expiresAt,
       sectorIds: alert.sectorIds,
     );
   }
+}
+
+/// Solo un enlace `https` con servidor: otro esquema no se abre.
+Uri? _httpsUri(String? url) {
+  final uri = url == null ? null : Uri.tryParse(url);
+  return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty
+      ? uri
+      : null;
 }
 
 /// Sin Firebase (web de desarrollo, pruebas): no hay alertas que leer.

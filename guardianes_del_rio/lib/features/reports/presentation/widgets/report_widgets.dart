@@ -8,16 +8,10 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
 import '../../../../core/widgets/gdr_common.dart';
+import '../../../../core/widgets/report_category_icon.dart';
 import '../../domain/entities/report.dart';
 
-IconData reportCategoryIcon(ReportCategory category) => switch (category) {
-  ReportCategory.trash => AppIcons.pollution,
-  ReportCategory.sewage => AppIcons.sewage,
-  ReportCategory.debris => AppIcons.debris,
-  ReportCategory.smell => AppIcons.smell,
-  ReportCategory.flood => AppIcons.flood,
-  ReportCategory.landslide => AppIcons.landslide,
-};
+export '../../../../core/widgets/report_category_icon.dart';
 
 /// Estado en texto, nunca solo en color (§12).
 class ReportStatusChip extends StatelessWidget {
@@ -71,6 +65,11 @@ class ReportCard extends StatelessWidget {
                   '${report.sectorName} · ${formatLongDate(report.createdAt)}',
                   style: AppText.helper,
                 ),
+                if (report.updatedAt case final updatedAt?)
+                  Text(
+                    'Actualizado el ${formatLongDate(updatedAt)}',
+                    style: AppText.helper,
+                  ),
                 const SizedBox(height: AppSpace.xs),
                 ReportStatusChip(report.status, pending: report.pending),
               ],
@@ -83,6 +82,33 @@ class ReportCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Cada cambio de estado con su fecha (ADR-0034): cierra el ciclo del
+/// reporte, quien reporta ve qué pasó y cuándo.
+class ReportHistoryList extends StatelessWidget {
+  const ReportHistoryList(this.history, {super.key});
+
+  final List<ReportStatusChange> history;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Historial', style: AppText.label),
+        const SizedBox(height: AppSpace.xs),
+        for (final step in history.reversed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.xxs),
+            child: Text(
+              '${step.status.label} · ${formatLongDate(step.at)}',
+              style: AppText.body,
+            ),
+          ),
+      ],
     );
   }
 }

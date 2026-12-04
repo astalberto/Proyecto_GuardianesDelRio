@@ -1,0 +1,118 @@
+{
+  "id": "leccion-leon-1",
+  "title": "El León y las crecidas del Malacatos",
+  "riverId": "malacatos",
+  "sectorId": "B1",
+  "difficulty": "easy",
+  "order": 10,
+  "steps": [
+    {
+      "type": "text",
+      "text": "Cuando llueve fuerte, el Malacatos crece y arrastra palos, troncos y arena. Todo eso se acumula en los puentes. Entonces el río se desborda y afecta a la ciudad.",
+      "source": {
+        "sectorId": "B1",
+        "sectionId": "el-leon-bajo-el-agua"
+      }
+    },
+    {
+      "type": "text",
+      "text": "Desde hace más de veinte años, el barrio sufre desbordamientos en invierno. El agua arrastra lodo y residuos y complica la movilidad. El riesgo sigue sin resolverse.",
+      "source": {
+        "sectorId": "B1",
+        "sectionId": "costo-ambiental",
+        "paragraphs": [
+          1
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "text": "Las descargas residuales y la basura contaminan este tramo del río. Prevenir y recuperar el río es tarea de todos. Si ves basura que tapa un puente, repórtala desde un lugar seguro.",
+      "source": {
+        "sectorId": "B1",
+        "sectionId": "resistiendo"
+      }
+    },
+    {
+      "type": "question_block",
+      "questionIds": [
+        "q-leon-puentes",
+        "q-leon-veinte",
+        "q-leon-recreacion"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-leon-puentes",
+      "type": "multiple_choice",
+      "text": "¿Qué se acumula en los puentes de El León cuando crece el río?",
+      "options": [
+        "Palos, troncos y arena",
+        "Solo hojas secas",
+        "Nada, el agua pasa limpia"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Al acumularse en los puentes, provocan desbordamientos.",
+      "feedbackWrong": "Son palos, troncos y arena: al acumularse en los puentes, el río se desborda.",
+      "difficulty": "easy",
+      "tags": [
+        "malacatos",
+        "B1"
+      ],
+      "source": {
+        "sectorId": "B1",
+        "sectionId": "el-leon-bajo-el-agua"
+      }
+    },
+    {
+      "id": "q-leon-veinte",
+      "type": "true_false",
+      "text": "Los desbordamientos en El León son un problema nuevo, de este año.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "correctIndex": 1,
+      "feedbackCorrect": "Llevan más de veinte años: cada invierno el río arrastra lodo y residuos.",
+      "feedbackWrong": "Es falso: desde hace más de veinte años el barrio sufre desbordamientos en invierno.",
+      "difficulty": "easy",
+      "tags": [
+        "malacatos",
+        "B1"
+      ],
+      "source": {
+        "sectorId": "B1",
+        "sectionId": "costo-ambiental",
+        "paragraphs": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "q-leon-recreacion",
+      "type": "multiple_choice",
+      "text": "¿Qué parte del suelo de El León son espacios recreativos?",
+      "options": [
+        "Apenas el 7 %",
+        "El 40 %",
+        "Más de la mitad"
+      ],
+      "correctIndex": 0,
+      "feedbackCorrect": "Hay pocas áreas libres: el uso mixto predomina con un 40 %.",
+      "feedbackWrong": "Apenas el 7 %: el sector está tan ocupado que casi no tiene áreas libres.",
+      "difficulty": "medium",
+      "tags": [
+        "malacatos",
+        "B1"
+      ],
+      "source": {
+        "sectorId": "B1",
+        "sectionId": "suelo-activo",
+        "paragraphs": [
+          2
+        ]
+      }
+    }
+  ]
+}

@@ -72,6 +72,14 @@ class ReportIn(BaseModel):
         return self.category is not ReportCategory.SMELL
 
 
+class StatusChange(BaseModel):
+    """Un paso del historial del reporte: a qué estado pasó y cuándo (ADR-0034). No dice
+    quién lo cambió: el historial lo lee el autor."""
+
+    status: ReportStatus
+    at: datetime
+
+
 class Report(BaseModel):
     """Documento `reports/{reportId}`; también la respuesta de la API."""
 
@@ -89,10 +97,24 @@ class Report(BaseModel):
     clientCreatedAt: datetime | None = None
     moderatedBy: str | None = None
     moderatedAt: datetime | None = None
+    #: Cada cambio de estado con su fecha, desde "Recibido". Un reporte anterior a
+    #: ADR-0034 no lo trae.
+    history: list[StatusChange] = Field(default_factory=list)
+
+
+class UploadSignatureIn(BaseModel):
+    """Cuerpo opcional de `POST /reports/upload-signature`: el `id` del reporte que lleva
+    la foto. Con él la foto se llama `reports/{uid}/{reportId}` (ADR-0023)."""
+
+    model_config = ConfigDict(extra="forbid")
+    reportId: str = Field(pattern=r"^[A-Za-z0-9_-]{8,64}$")
 
 
 class UploadSignatureOut(BaseModel):
-    """Respuesta de `POST /reports/upload-signature` (ADR-0023)."""
+    """Respuesta de `POST /reports/upload-signature` (ADR-0023). La app manda a
+    `uploadUrl` justo los campos firmados: `public_id` si hay `publicId` y si no
+    `folder`, `upload_preset` si hay `uploadPreset`, más `timestamp`, `allowed_formats`,
+    `api_key` y `signature`."""
 
     cloudName: str
     apiKey: str
@@ -101,6 +123,8 @@ class UploadSignatureOut(BaseModel):
     timestamp: int
     allowedFormats: str
     signature: str
+    publicId: str | None = None
+    uploadPreset: str | None = None
 
 
 class ModerationIn(BaseModel):

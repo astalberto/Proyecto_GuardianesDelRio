@@ -33,6 +33,8 @@ GameActivity _activityFromJson(Json json) {
     instructions: json['instructions'] as String?,
     difficulty: GameDifficulty.fromId(json['difficulty'] as String?),
     sensitive: json['sensitive'] == true,
+    // Falta en el contenido empaquetado: entonces está habilitada (DATA_MODEL).
+    enabled: json['enabled'] != false,
     config: _configFromJson(type, json),
   );
 }

@@ -38,8 +38,9 @@ class FcmTopicDataSource {
     return await _messaging.getAPNSToken() != null;
   }
 
-  Future<void> subscribe() => _messaging.subscribeToTopic(floodAlertsTopic);
+  Future<void> subscribe([String topic = floodAlertsTopic]) =>
+      _messaging.subscribeToTopic(topic);
 
-  Future<void> unsubscribe() =>
-      _messaging.unsubscribeFromTopic(floodAlertsTopic);
+  Future<void> unsubscribe([String topic = floodAlertsTopic]) =>
+      _messaging.unsubscribeFromTopic(topic);
 }

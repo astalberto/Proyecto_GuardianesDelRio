@@ -75,11 +75,22 @@ void main() {
         'leccion-puerta-ciudad-1',
         'leccion-mayorista-1',
         'leccion-sauces-1',
+        'leccion-capuli-2',
+        'leccion-supermaxi-1',
+        'leccion-leon-1',
+        'leccion-la-paz-1',
+        'leccion-amable-maria-1',
+        'leccion-comil-1',
+        'leccion-sauces-norte-1',
       ]);
       expect(zamora.map((l) => l.id), [
         'leccion-zamora-1',
         'leccion-mayorista-1',
         'leccion-sauces-1',
+        'leccion-la-paz-1',
+        'leccion-amable-maria-1',
+        'leccion-comil-1',
+        'leccion-sauces-norte-1',
       ]);
     });
 

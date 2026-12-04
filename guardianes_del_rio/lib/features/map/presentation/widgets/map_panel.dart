@@ -8,12 +8,15 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_common.dart';
 import '../../../../core/widgets/gdr_pressable.dart';
 import '../../../../core/widgets/map/river_map.dart';
+import '../../../../core/widgets/report_category_icon.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/sector_widgets.dart';
+import '../../domain/public_report.dart';
 import '../viewmodels/map_viewmodel.dart';
 
 /// Panel inferior del mapa. Sin selección lista ríos y sectores, que además es
@@ -45,6 +48,7 @@ class MapPanel extends StatelessWidget {
             rivers: [
               for (final id in sector.riverIds) ?state.content.riverById(id),
             ],
+            reports: state.content.reportsOf(sector.id),
             onClose: onClose,
           )
         : river != null
@@ -134,13 +138,22 @@ class _Overview extends StatelessWidget {
   Widget build(BuildContext context) {
     final sectors = state.visibleSectors;
     final topic = state.topic;
+    final reportsOnly = state.reportsOnly;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          topic == null ? 'Toca un río o un hito' : 'Sectores con este tema',
+          reportsOnly
+              ? 'Sectores con reportes aprobados'
+              : topic == null
+              ? 'Toca un río o un hito'
+              : 'Sectores con este tema',
           style: AppText.titleTile,
         ),
+        if (reportsOnly) ...[
+          const SizedBox(height: AppSpace.xs),
+          const ApprovedReportsLegend(),
+        ],
         const SizedBox(height: AppSpace.sm),
         Row(
           children: [
@@ -157,9 +170,19 @@ class _Overview extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.xxl),
         SectionTitle(
-          topic == null ? 'Sectores' : topic.label,
+          reportsOnly
+              ? 'Reportes'
+              : topic == null
+              ? 'Sectores'
+              : topic.label,
           count: '${sectors.length}',
         ),
+        if (reportsOnly && sectors.isEmpty)
+          Text(
+            'Todavía no hay reportes aprobados. Cuando la moderación apruebe '
+            'uno, aparece aquí.',
+            style: AppText.body,
+          ),
         for (final sector in sectors)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpace.xs),
@@ -276,17 +299,33 @@ class _PanelTitle extends StatelessWidget {
   }
 }
 
+/// Leyenda de la capa de reportes (estándar §7.3).
+class ApprovedReportsLegend extends StatelessWidget {
+  const ApprovedReportsLegend({super.key});
+
+  @override
+  Widget build(BuildContext context) => const GdrFootnote(
+    'Reportes revisados por la moderación, ubicados por sector. Nunca se '
+    'muestra quién los envió.',
+  );
+}
+
 class _SectorSummary extends StatelessWidget {
   const _SectorSummary({
     super.key,
     required this.sector,
     required this.rivers,
     required this.onClose,
+    this.reports = const [],
   });
 
   final Sector sector;
   final List<River> rivers;
   final VoidCallback onClose;
+  final List<PublicReport> reports;
+
+  /// Los más recientes; el resto se cuenta en el título.
+  static const _maxListed = 5;
 
   @override
   Widget build(BuildContext context) {
@@ -317,6 +356,28 @@ class _SectorSummary extends StatelessWidget {
           sector.summary,
           style: AppText.body.copyWith(color: AppColors.textBody, fontSize: 14),
         ),
+        if (reports.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.lg),
+          SectionTitle('Reportes aprobados', count: '${reports.length}'),
+          for (final report in reports.take(_maxListed))
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpace.xs),
+              child: Row(
+                children: [
+                  GdrIconBadge(icon: reportCategoryIcon(report.category)),
+                  const SizedBox(width: AppSpace.md),
+                  Expanded(
+                    child: Text(
+                      '${report.category.label} · ${report.statusLabel} · '
+                      '${formatLongDate(report.updatedAt)}',
+                      style: AppText.body,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const ApprovedReportsLegend(),
+        ],
         const SizedBox(height: AppSpace.lg),
         GdrButton(
           label: 'Ver ficha del sector',

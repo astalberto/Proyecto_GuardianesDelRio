@@ -9,6 +9,7 @@ typedef ServerReport = ({
   String status,
   DateTime createdAt,
   DateTime? clientCreatedAt,
+  List<({String status, DateTime at})> history,
 });
 
 /// `reports/` en Firestore (ADR-0025): los reportes del usuario, en vivo. Las
@@ -56,6 +57,15 @@ final class ReportFirestoreDataSource {
       clientCreatedAt: clientCreatedAt is Timestamp
           ? clientCreatedAt.toDate()
           : null,
+      history: [
+        if (data['history'] case final List steps)
+          for (final step in steps)
+            if (step case {
+              'status': final String status,
+              'at': final Timestamp at,
+            })
+              (status: status, at: at.toDate()),
+      ],
     );
   }
 }

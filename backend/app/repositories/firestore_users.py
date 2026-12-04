@@ -48,7 +48,11 @@ class FirestoreAccountStore:
         refs = [self._db.document(f"users/{uid}"), self._db.document(f"progress/{uid}")]
         for collection in ("progress_events", "reports"):
             query = self._db.collection(collection).where(filter=firestore.FieldFilter("uid", "==", uid))
-            refs.extend(snapshot.reference for snapshot in query.stream())
+            for snapshot in query.stream():
+                refs.append(snapshot.reference)
+                # La copia pública de un reporte aprobado (ADR-0035) se va con él.
+                if collection == "reports" and (public_id := (snapshot.to_dict() or {}).get("publicId")):
+                    refs.append(self._db.document(f"publicReports/{public_id}"))
         for start in range(0, len(refs), _BATCH):
             batch = self._db.batch()
             for ref in refs[start : start + _BATCH]:

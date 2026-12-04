@@ -3,13 +3,60 @@ import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
 import 'package:guardianes_del_rio/features/reports/data/repositories/local_report_repository.dart';
 import 'package:guardianes_del_rio/features/reports/domain/entities/report.dart';
+import 'package:guardianes_del_rio/features/reports/domain/repositories/report_photo_repository.dart';
 import 'package:guardianes_del_rio/features/reports/domain/usecases/report_usecases.dart';
+import 'package:guardianes_del_rio/features/reports/presentation/widgets/report_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
 
+/// Una cámara de mentira: cada foto es una ruta nueva.
+final class _FakePhotos implements ReportPhotoRepository {
+  final picked = <PhotoSource>[];
+  final discarded = <String>[];
+
+  @override
+  bool get isAvailable => true;
+
+  @override
+  Future<String?> pick(PhotoSource source) async {
+    picked.add(source);
+    return '/fotos/${picked.length}.jpg';
+  }
+
+  @override
+  Future<void> discard(String path) async => discarded.add(path);
+}
+
 void main() {
+  testWidgets('el historial muestra cada estado con su fecha, lo último '
+      'arriba (ADR-0034)', (tester) async {
+    await pumpScreen(
+      tester,
+      ReportHistoryList([
+        ReportStatusChange(
+          status: ReportStatus.received,
+          at: DateTime(2026, 12, 1, 10),
+        ),
+        ReportStatusChange(
+          status: ReportStatus.approved,
+          at: DateTime(2026, 12, 3, 10),
+        ),
+      ]),
+    );
+
+    expect(find.text('Historial'), findsOneWidget);
+    final approved = find.text('Aprobado · 3 de diciembre de 2026');
+    final received = find.text('Recibido · 1 de diciembre de 2026');
+    expect(approved, findsOneWidget);
+    expect(received, findsOneWidget);
+    expect(
+      tester.getTopLeft(approved).dy,
+      lessThan(tester.getTopLeft(received).dy),
+    );
+  });
+
   late LocalReportRepository repository;
 
   setUp(() async {
@@ -88,4 +135,47 @@ void main() {
       expect(find.text('Recibido · Ahora'), findsOneWidget);
     },
   );
+
+  testWidgets('con cámara, la foto es obligatoria salvo en "Mal olor" y se '
+      'puede cambiar (ADR-0023)', (tester) async {
+    final photos = _FakePhotos();
+    final app = await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.newReportAt('A3'),
+      photos: photos,
+    );
+
+    await scrollAndTap(tester, find.text('Basura'));
+    await scrollAndTap(tester, find.text('Estoy en un lugar seguro.'));
+    await scrollTo(tester, find.text('Enviar reporte'));
+    expect(find.text('Para enviar, agrega una foto.'), findsOneWidget);
+
+    await scrollAndTap(tester, find.text('Elegir de la galería'));
+    expect(photos.picked, [PhotoSource.gallery]);
+    expect(find.text('Quitar foto'), findsOneWidget);
+    expect(find.textContaining('agrega una foto'), findsNothing);
+
+    // Cambiarla borra la copia de la anterior.
+    await scrollAndTap(tester, find.text('Cambiar foto'));
+    expect(photos.discarded, ['/fotos/1.jpg']);
+
+    await scrollAndTap(tester, find.text('Enviar reporte'));
+    expect(app.location, AppRoutes.reportConfirmation);
+    expect(photos.discarded, ['/fotos/1.jpg'], reason: 'la enviada se queda');
+  });
+
+  testWidgets('"Mal olor" se envía sin foto', (tester) async {
+    final app = await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.newReportAt('A3'),
+      photos: _FakePhotos(),
+    );
+
+    await scrollAndTap(tester, find.text('Mal olor'));
+    await scrollTo(tester, find.textContaining('no se fotografía'));
+    await scrollAndTap(tester, find.text('Estoy en un lugar seguro.'));
+    await scrollAndTap(tester, find.text('Enviar reporte'));
+
+    expect(app.location, AppRoutes.reportConfirmation);
+  });
 }

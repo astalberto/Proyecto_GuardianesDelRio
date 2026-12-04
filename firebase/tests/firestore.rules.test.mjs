@@ -48,6 +48,11 @@ beforeEach(async () => {
       source: 'geoglows',
     });
     await setDoc(doc(ctx.firestore(), 'config/flood_watch'), { enabled: true, reaches: [] });
+    await setDoc(doc(ctx.firestore(), 'publicReports/abc123'), {
+      category: 'trash',
+      sectorId: 'A1',
+      status: 'approved',
+    });
     await setDoc(doc(ctx.firestore(), 'users/kid-1'), { alias: 'Nube', role: 'user', provider: 'password' });
     await setDoc(doc(ctx.firestore(), 'progress/kid-1'), { totalPoints: 35 });
     await setDoc(doc(ctx.firestore(), 'progress_events/kid-1_leccion-a_lesson_completed'), {
@@ -203,6 +208,32 @@ describe('reports', () => {
     for (const db of [kid, admin]) {
       await assertFails(setDoc(doc(db, 'reports/kid-1_abc12345'), { uid: 'kid-1', status: 'approved' }));
       await assertFails(setDoc(doc(db, 'reports/kid-1_nuevo123'), { uid: 'kid-1', status: 'received' }));
+    }
+  });
+});
+
+describe('publicReports', () => {
+  test('cualquiera con sesión, invitado incluido, lee la capa del mapa', async () => {
+    const guest = env.authenticatedContext('guest-1', { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+    const kid = env.authenticatedContext('kid-1').firestore();
+    for (const db of [guest, kid]) {
+      await assertSucceeds(getDoc(doc(db, 'publicReports/abc123')));
+      await assertSucceeds(getDocs(collection(db, 'publicReports')));
+    }
+  });
+
+  test('sin sesión no se lee', async () => {
+    const db = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(db, 'publicReports/abc123')));
+  });
+
+  test('nadie lo escribe desde la app, ni admin', async () => {
+    const kid = env.authenticatedContext('kid-1').firestore();
+    const admin = env.authenticatedContext('admin-1', { role: 'admin' }).firestore();
+    for (const db of [kid, admin]) {
+      await assertFails(setDoc(doc(db, 'publicReports/abc123'), { status: 'rejected' }));
+      await assertFails(setDoc(doc(db, 'publicReports/falso'), { status: 'approved' }));
+      await assertFails(deleteDoc(doc(db, 'publicReports/abc123')));
     }
   });
 });

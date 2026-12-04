@@ -118,8 +118,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _moveSheet(_collapsedSize);
   }
 
-  void _setTopic(SectorTopic? topic) {
-    _viewModel.setTopic(topic);
+  /// El filtro "Reportes" comparte la fila con los temas (ADR-0035).
+  static const _reportsFilter = 'reports';
+
+  void _setFilter(Object? filter) {
+    if (filter == _reportsFilter) {
+      _viewModel.showReports();
+    } else {
+      _viewModel.setTopic(filter as SectorTopic?);
+    }
     if (ref.read(mapViewModelProvider).value?.hasSelection == false) {
       _moveSheet(_collapsedSize);
     }
@@ -151,13 +158,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             title: 'Mapa de cuencas',
           ),
         ),
-        GdrSegmentedFilters<SectorTopic?>(
-          selected: state.topic,
-          onSelected: _setTopic,
+        GdrSegmentedFilters<Object?>(
+          selected: state.reportsOnly ? _reportsFilter : state.topic,
+          onSelected: _setFilter,
           options: [
             const GdrFilterOption(null, 'Todo'),
             for (final topic in SectorTopic.values)
               GdrFilterOption(topic, topic.label, icon: topicIcon(topic)),
+            const GdrFilterOption(
+              _reportsFilter,
+              'Reportes',
+              icon: AppIcons.reportDone,
+            ),
           ],
         ),
         const SizedBox(height: AppSpace.xxs),

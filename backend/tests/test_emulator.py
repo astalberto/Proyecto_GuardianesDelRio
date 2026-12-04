@@ -46,7 +46,9 @@ NOW = datetime(2026, 11, 18, 15, 0, tzinfo=UTC)  # miércoles 18, 10:00 en Ecuad
 def db() -> firestore.Client:
     client = firestore.Client(project=PROJECT, credentials=AnonymousCredentials())
     client.document("config/gamification").set(golden_cases()["rules"])
-    client.document("games/A5").set({"id": "A5", "activities": [{"id": "A5-sopa"}]})
+    client.document("games/A5").set(
+        {"id": "A5", "activities": [{"id": "A5-sopa"}, {"id": "A5-apagada", "enabled": False}]}
+    )
     return client
 
 
@@ -109,6 +111,15 @@ def test_the_same_event_twice_awards_points_once(db: firestore.Client, uid: str)
     assert _event_ids(db, uid) == sorted(
         [f"{uid}_leccion-a_quiz_completed_20261118", f"{uid}_trivia-del-dia_20261118_mission_completed"]
     )
+
+
+def test_the_store_reads_enabled_from_the_game_document(db: firestore.Client) -> None:
+    store = FirestoreProgressStore(db)
+
+    assert store.activity_enabled("A5-sopa") is True
+    assert store.activity_enabled("A5-apagada") is False
+    assert store.activity_enabled("A5-nada") is None
+    assert store.activity_enabled("Z9-nada") is None
 
 
 def test_concurrent_events_of_one_user_add_up(db: firestore.Client, uid: str) -> None:

@@ -160,6 +160,7 @@ class _ReportCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final description = report.description;
+    final photo = report.photoUrl;
     return GdrCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,6 +184,22 @@ class _ReportCard extends ConsumerWidget {
           if (description != null) ...[
             const SizedBox(height: AppSpace.sm),
             Text(description, style: AppText.body),
+          ],
+          if (photo != null) ...[
+            const SizedBox(height: AppSpace.sm),
+            ClipRRect(
+              borderRadius: AppRadius.brMd,
+              child: Image.network(
+                photo.toString(),
+                height: 180,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                cacheWidth: 720,
+                semanticLabel: 'Foto del reporte',
+                errorBuilder: (_, _, _) =>
+                    Text('No se pudo cargar la foto.', style: AppText.helper),
+              ),
+            ),
           ],
           const SizedBox(height: AppSpace.sm),
           Text(

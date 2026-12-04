@@ -5,8 +5,10 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/core_providers.dart';
+import 'package:guardianes_del_rio/core/domain/repositories/external_link_repository.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/core/utils/formatters.dart';
+import 'package:guardianes_del_rio/core/widgets/safety_disclaimer.dart';
 import 'package:guardianes_del_rio/features/notifications/data/datasources/fcm_topic_datasource.dart';
 import 'package:guardianes_del_rio/features/notifications/data/datasources/flood_alert_firestore_datasource.dart';
 import 'package:guardianes_del_rio/features/notifications/data/repositories/fcm_alert_subscription_repository.dart';
@@ -88,6 +90,16 @@ final class _FakeSubscription implements AlertSubscriptionRepository {
 
   @override
   Future<void> disable() async => enabled = false;
+}
+
+final class _Links implements ExternalLinkRepository {
+  final List<Uri> opened = [];
+
+  @override
+  Future<bool> open(Uri uri) async {
+    opened.add(uri);
+    return true;
+  }
 }
 
 final class _FixedAlerts implements FloodAlertRepository {
@@ -309,6 +321,8 @@ void main() {
           'expiresAt': Timestamp.fromDate(DateTime(2026, 12, 4, 19)),
           'createdAt': Timestamp.fromDate(_now),
           'sectorIds': ['A3', 'B2'],
+          'instruction': '  Evite cruzar ríos y quebradas.  ',
+          'url': 'https://www.inamhi.gob.ec/boletin.pdf',
         };
         await firestore
             .doc('alerts/20261201_inamhi_warning')
@@ -329,8 +343,32 @@ void main() {
         expect(alert.startsAt, DateTime(2026, 12, 1, 19));
         expect(alert.peakFlow, isNull);
         expect(alert.sectorIds, ['A3', 'B2']);
+        expect(alert.instruction, 'Evite cruzar ríos y quebradas.');
+        expect(alert.url, Uri.parse('https://www.inamhi.gob.ec/boletin.pdf'));
       },
     );
+
+    test('un enlace que no es https no se guarda', () async {
+      final firestore = FakeFirebaseFirestore();
+      await firestore.doc('alerts/20261201_inamhi_warning').set({
+        'source': 'inamhi',
+        'label': 'Lluvias',
+        'level': 'warning',
+        'expiresAt': Timestamp.fromDate(DateTime(2026, 12, 4, 19)),
+        'createdAt': Timestamp.fromDate(_now),
+        'url': 'http://inseguro.example/boletin.pdf',
+      });
+      final repository = FirestoreFloodAlertRepository(
+        FloodAlertFirestoreDataSource(firestore),
+      );
+
+      final alert =
+          (await repository.watchSince(_now.subtract(recentAlertsWindow)).first)
+              .single;
+
+      expect(alert.url, isNull);
+      expect(alert.instruction, isNull);
+    });
   });
 
   group('FloodAlertsViewModel', () {
@@ -417,6 +455,7 @@ void main() {
 
       expect(find.text('Alertas de crecida'), findsOneWidget);
       expect(find.text('Si el río crece'), findsOneWidget);
+      await scrollTo(tester, find.text('Activar avisos'));
       await scrollAndTap(tester, find.text('Activar avisos'));
       expect(find.text('Avisos activados'), findsOneWidget);
       expect(subscription.enabled, isTrue);
@@ -474,6 +513,7 @@ void main() {
         ],
       );
 
+      await scrollTo(tester, find.text('Activar avisos'));
       await scrollAndTap(tester, find.text('Activar avisos'));
       expect(
         find.textContaining('No diste permiso para las notificaciones'),
@@ -497,6 +537,10 @@ void main() {
         ],
       );
 
+      await scrollTo(
+        tester,
+        find.textContaining('Los avisos llegan a la app instalada'),
+      );
       expect(
         find.textContaining('Los avisos llegan a la app instalada'),
         findsOneWidget,
@@ -542,6 +586,90 @@ void main() {
         expect(find.text('Pronóstico'), findsNothing);
       },
     );
+
+    testWidgets('una alerta vigente dice qué hacer, llama y abre el boletín', (
+      tester,
+    ) async {
+      final links = _Links();
+      final official = _official(
+        '20261201_inamhi_warning',
+        expiresAt: DateTime.now().add(const Duration(days: 1)),
+      );
+      await pumpScreen(
+        tester,
+        const FloodAlertsScreen(),
+        overrides: [
+          riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
+          externalLinkRepositoryProvider.overrideWithValue(links),
+          floodAlertRepositoryProvider.overrideWithValue(
+            _FixedAlerts([
+              FloodAlert(
+                id: official.id,
+                source: official.source,
+                label: official.label,
+                level: official.level,
+                startsAt: official.startsAt,
+                issuer: official.issuer,
+                instruction: 'Evite cruzar ríos y quebradas.',
+                url: Uri.parse('https://www.inamhi.gob.ec/boletin.pdf'),
+                createdAt: official.createdAt,
+                expiresAt: official.expiresAt,
+                sectorIds: official.sectorIds,
+              ),
+            ]),
+          ),
+          alertSubscriptionRepositoryProvider.overrideWithValue(
+            const NoPushSubscriptionRepository(),
+          ),
+        ],
+      );
+
+      // El aviso honesto, fijo arriba.
+      expect(find.text(SafetyDisclaimer.message), findsOneWidget);
+
+      await scrollTo(tester, find.text('Qué hacer'));
+      expect(
+        find.text('El INAMHI indica: Evite cruzar ríos y quebradas.'),
+        findsOneWidget,
+      );
+      await scrollAndTap(tester, find.text('Ver el boletín del INAMHI →'));
+      await scrollAndTap(tester, find.text('Llamar al 911').last);
+      expect(links.opened.map((uri) => '$uri'), [
+        'https://www.inamhi.gob.ec/boletin.pdf',
+        'tel:911',
+      ]);
+    });
+
+    testWidgets('un pronóstico lleva a la portada del INAMHI', (tester) async {
+      final links = _Links();
+      await pumpScreen(
+        tester,
+        const FloodAlertsScreen(),
+        overrides: [
+          riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
+          externalLinkRepositoryProvider.overrideWithValue(links),
+          floodAlertRepositoryProvider.overrideWithValue(
+            _FixedAlerts([
+              _alert(
+                '20261203_malacatos-centro_warning',
+                expiresAt: DateTime.now().add(const Duration(hours: 6)),
+              ),
+            ]),
+          ),
+          alertSubscriptionRepositoryProvider.overrideWithValue(
+            const NoPushSubscriptionRepository(),
+          ),
+        ],
+      );
+
+      await scrollTo(tester, find.text('Qué hacer'));
+      expect(find.textContaining('El INAMHI indica'), findsNothing);
+      await scrollAndTap(
+        tester,
+        find.text('Ver las advertencias del INAMHI →'),
+      );
+      expect(links.opened, [Uri.parse('https://www.inamhi.gob.ec/')]);
+    });
 
     testWidgets('Perfil lleva a las alertas, también a un invitado', (
       tester,

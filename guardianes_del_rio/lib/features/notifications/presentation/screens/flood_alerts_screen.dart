@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/core_providers.dart';
+import '../../../../core/domain/usecases/external_link_usecases.dart';
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
@@ -11,6 +13,7 @@ import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
 import '../../../../core/widgets/gdr_common.dart';
+import '../../../../core/widgets/safety_disclaimer.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
@@ -39,10 +42,9 @@ class FloodAlertsScreen extends ConsumerWidget {
         const InfoBox(
           tone: InfoBoxTone.safety,
           title: 'Si el río crece',
-          message:
-              'Aléjate de la orilla, no cruces el río ni las quebradas y '
-              'busca un lugar alto. Ante una emergencia llama al 911.',
+          message: floodSafetySteps,
         ),
+        const SafetyDisclaimer(),
         const _PushSection(),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,6 +97,11 @@ class FloodAlertsScreen extends ConsumerWidget {
     );
   }
 }
+
+/// Qué hacer si el río crece: va arriba en la pantalla y en cada alerta.
+const floodSafetySteps =
+    'Aléjate de la orilla, no cruces el río ni las quebradas y busca un '
+    'lugar alto.';
 
 /// Activar o desactivar los avisos. El permiso del sistema se pide solo al
 /// tocar el botón, después de explicar para qué sirve (plan §2).
@@ -178,13 +185,13 @@ class _PushSection extends ConsumerWidget {
   }
 }
 
-class _AlertCard extends StatelessWidget {
+class _AlertCard extends ConsumerWidget {
   const _AlertCard({required this.alert});
 
   final FloodAlert alert;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final active = alert.active;
     final (levelLabel, variant) = switch (alert.level) {
       FloodLevel.warning => ('Alerta', GdrChipVariant.warning),
@@ -224,6 +231,10 @@ class _AlertCard extends StatelessWidget {
               _sectors(alert),
               style: AppText.helper.copyWith(color: AppColors.textMuted),
             ),
+          ],
+          if (active) ...[
+            const SizedBox(height: AppSpace.md),
+            _WhatToDo(alert: alert),
           ],
         ],
       ),
@@ -269,6 +280,53 @@ class _AlertCard extends StatelessWidget {
   static String _time(DateTime date) =>
       '${date.hour.toString().padLeft(2, '0')}:'
       '${date.minute.toString().padLeft(2, '0')}';
+}
+
+/// El siguiente paso después de una alerta vigente: qué hacer, llamar al 911
+/// y ver el boletín del INAMHI (el de la advertencia, o su portada si es un
+/// pronóstico).
+class _WhatToDo extends ConsumerWidget {
+  const _WhatToDo({required this.alert});
+
+  final FloodAlert alert;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final instruction = alert.instruction;
+    final bulletin = alert.url ?? inamhiHomeUri;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Qué hacer', style: AppText.label),
+        const SizedBox(height: AppSpace.xxs),
+        Text(floodSafetySteps, style: AppText.body),
+        if (instruction != null) ...[
+          const SizedBox(height: AppSpace.xs),
+          Text('El INAMHI indica: $instruction', style: AppText.body),
+        ],
+        const SizedBox(height: AppSpace.sm),
+        const CallEmergencyButton(),
+        GdrTextLink(
+          label: alert.url == null
+              ? 'Ver las advertencias del INAMHI'
+              : 'Ver el boletín del INAMHI',
+          arrow: true,
+          onPressed: () async {
+            final opened = await ref.read(openExternalLinkUseCaseProvider)(
+              bulletin,
+            );
+            if (!opened && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('No pudimos abrir la página del INAMHI.'),
+                ),
+              );
+            }
+          },
+        ),
+      ],
+    );
+  }
 }
 
 /// Desactivar los avisos de seguridad pide confirmación: la acción arriba y

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guardianes_del_rio/core/widgets/safety_disclaimer.dart';
 import 'package:guardianes_del_rio/core/domain/entities/river.dart';
 import 'package:guardianes_del_rio/core/domain/entities/sector.dart';
 import 'package:guardianes_del_rio/core/domain/entities/zone.dart';
@@ -116,11 +117,15 @@ void main() {
   ) async {
     await pumpGuardianesApp(tester, location: AppRoutes.waterQuality);
 
+    // El aviso honesto va arriba, fijo, con el botón para llamar al 911.
+    expect(find.text(SafetyDisclaimer.message), findsOneWidget);
+    expect(find.text('Llamar al 911'), findsOneWidget);
+    await scrollTo(tester, find.text('Río Malacatos'));
     expect(find.text('Río Malacatos'), findsOneWidget);
     expect(find.text('Dato editorial'), findsOneWidget);
 
-    await tester.tap(find.text('Zamora'));
-    await tester.pumpAndSettle();
+    await scrollAndTap(tester, find.text('Zamora'));
+    await scrollTo(tester, find.text('Río Zamora'));
     expect(find.text('Río Zamora'), findsOneWidget);
 
     await scrollTo(tester, find.textContaining('Dato editorial, no medición'));

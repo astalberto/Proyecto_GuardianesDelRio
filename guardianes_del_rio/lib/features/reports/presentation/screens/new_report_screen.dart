@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import '../../../../core/domain/entities/sector.dart';
 import '../../../../core/domain/entities/zone.dart';
 import '../../../../core/core_providers.dart';
 import '../../../../core/navigation/app_routes.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -16,6 +19,7 @@ import '../../../../core/widgets/gdr_form.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/report.dart';
+import '../../domain/repositories/report_photo_repository.dart';
 import '../../domain/usecases/report_usecases.dart';
 import '../viewmodels/report_viewmodels.dart';
 import '../widgets/report_widgets.dart';
@@ -96,9 +100,31 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
     }
   }
 
+  Future<void> _pickPhoto(PhotoSource source) async {
+    final error = await _viewModel.pickPhoto(source);
+    if (error == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+  }
+
+  /// Qué falta para poder enviar, en una frase.
+  static String _missing(NewReportState state) {
+    final parts = [
+      if (state.category == null) 'elige qué viste',
+      if (state.sector == null) 'elige dónde',
+      if (state.needsPhoto) 'agrega una foto',
+      if (!state.safetyConfirmed) 'confirma que estás seguro',
+    ];
+    if (parts.isEmpty) return 'Revisa el formulario.';
+    final sentence = parts.length == 1
+        ? parts.single
+        : '${parts.sublist(0, parts.length - 1).join(', ')} y ${parts.last}';
+    return 'Para enviar, $sentence.';
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
+    final category = state.category;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -158,13 +184,19 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
           onChanged: _viewModel.setDescription,
         ),
         const SizedBox(height: AppSpace.md),
-        const GdrFieldLabel('Foto', required: false),
-        const GdrUploadZone(
-          icon: AppIcons.sparkles,
-          title: 'Muy pronto podrás agregar una foto',
-          helper:
-              'Llegará con el servidor de reportes. Nunca fotografíes a '
-              'personas.',
+        GdrFieldLabel(
+          'Foto',
+          required:
+              state.photosAvailable &&
+              (category == null || reportNeedsPhoto(category)),
+          help: category == ReportCategory.smell
+              ? 'El mal olor no se fotografía: puedes enviarlo sin foto.'
+              : null,
+        ),
+        _PhotoField(
+          state: state,
+          onPick: _pickPhoto,
+          onRemove: _viewModel.removePhoto,
         ),
         const SizedBox(height: AppSpace.block),
         GdrCheckbox(
@@ -181,8 +213,7 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
         if (!state.canSubmit && !state.submitting) ...[
           const SizedBox(height: AppSpace.xs),
           Text(
-            'Para enviar, elige qué viste y dónde, y confirma que estás '
-            'seguro.',
+            _missing(state),
             textAlign: TextAlign.center,
             style: AppText.helper,
           ),
@@ -191,11 +222,106 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
         GdrFootnote(
           ref.watch(serverProgressProvider)
               ? 'Tu privacidad: no guardamos tu nombre, tu correo ni tu '
-                    'ubicación exacta; solo el sector que elegiste. Nadie más '
+                    'ubicación exacta; solo el sector que elegiste. La foto '
+                    'solo la ve la moderación y nunca se publica. Nadie más '
                     've quién envió el reporte.'
-              : 'Tu privacidad: no guardamos tu nombre, tu foto ni tu '
-                    'ubicación exacta; solo el sector que elegiste. En esta '
-                    'versión sin servidor el reporte se guarda en tu teléfono.',
+              : 'Tu privacidad: no guardamos tu nombre ni tu ubicación '
+                    'exacta; solo el sector que elegiste. En esta versión sin '
+                    'servidor el reporte y su foto se guardan en tu teléfono.',
+        ),
+      ],
+    );
+  }
+}
+
+/// La foto del reporte (ADR-0023): tomarla, elegirla, verla y cambiarla.
+class _PhotoField extends StatelessWidget {
+  const _PhotoField({
+    required this.state,
+    required this.onPick,
+    required this.onRemove,
+  });
+
+  final NewReportState state;
+  final ValueChanged<PhotoSource> onPick;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!state.photosAvailable) {
+      return const GdrUploadZone(
+        icon: AppIcons.photo,
+        title: 'La foto se agrega desde el teléfono',
+        helper: 'En esta versión el reporte se envía sin foto.',
+      );
+    }
+    final busy = state.pickingPhoto || state.submitting;
+    final photo = state.photoPath;
+    if (photo == null) {
+      return GdrUploadZone(
+        icon: AppIcons.camera,
+        title: state.pickingPhoto
+            ? 'Abriendo…'
+            : 'Agrega una foto del problema',
+        helper:
+            'Fotografía el río o la basura, nunca a personas. Solo la ve la '
+            'moderación.',
+        action: Wrap(
+          alignment: WrapAlignment.center,
+          spacing: AppSpace.xs,
+          runSpacing: AppSpace.xs,
+          children: [
+            GdrButton.secondary(
+              label: 'Tomar foto',
+              icon: AppIcons.camera,
+              onPressed: busy ? null : () => onPick(PhotoSource.camera),
+            ),
+            GdrButton.secondary(
+              label: 'Elegir de la galería',
+              icon: AppIcons.photo,
+              onPressed: busy ? null : () => onPick(PhotoSource.gallery),
+            ),
+          ],
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: AppRadius.brLg,
+          child: Container(
+            height: 200,
+            color: AppColors.tint,
+            child: Image.file(
+              File(photo),
+              fit: BoxFit.cover,
+              semanticLabel: 'Foto elegida para el reporte',
+              errorBuilder: (_, _, _) => Center(
+                child: Text(
+                  'No se pudo mostrar la foto',
+                  style: AppText.helper,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpace.xs),
+        Wrap(
+          spacing: AppSpace.xs,
+          runSpacing: AppSpace.xs,
+          children: [
+            GdrButton.secondary(
+              label: 'Cambiar foto',
+              icon: AppIcons.camera,
+              onPressed: busy ? null : () => onPick(PhotoSource.camera),
+            ),
+            GdrButton.secondary(
+              label: 'Quitar foto',
+              icon: AppIcons.close,
+              onPressed: busy ? null : onRemove,
+            ),
+          ],
         ),
       ],
     );
