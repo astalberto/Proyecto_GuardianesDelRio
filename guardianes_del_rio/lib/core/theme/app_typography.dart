@@ -83,9 +83,13 @@ abstract final class AppText {
     fontWeight: FontWeight.w800,
     height: 1.45,
   );
+
+  /// Enlace de regreso: del tamaño de un botón (enmienda E-05), porque a 12
+  /// se perdía bajo el título de 27.
   static final linkBack = _base.copyWith(
-    fontSize: 12,
-    fontWeight: FontWeight.w700,
+    fontSize: 14,
+    fontWeight: FontWeight.w800,
+    height: 1.3,
     color: AppColors.teal,
   );
   static final chip = _base.copyWith(

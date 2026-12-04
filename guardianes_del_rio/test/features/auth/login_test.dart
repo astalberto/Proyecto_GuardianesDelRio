@@ -192,7 +192,7 @@ void main() {
         session: session,
       );
       expect(app.location, AppRoutes.account);
-      expect(find.text('← Inicio'), findsOneWidget);
+      expect(find.bySemanticsLabel('Volver a Inicio'), findsOneWidget);
 
       await tester.enterText(_field(0), 'Nube');
       await tester.enterText(_field(1), 'nube@correo.ec');

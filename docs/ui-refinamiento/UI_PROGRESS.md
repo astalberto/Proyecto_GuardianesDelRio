@@ -19,6 +19,7 @@ Rama `feature/ui-refinamiento`, desde `main` (`482f9e2`). Fecha: 2026-12-04. Doc
 | A11 | "Juegos" en Inicio | Hecho | `inicio`: "Juegos" → "Retos" | Alberto |
 | A12 | Progreso por segmentos sin transición | Hecho | No se ve en una captura fija; revisado en el código | Alberto |
 | A13 | Velo del Limpiador | No hacía falta | El velo ya existía (falso positivo) | — |
+| A14 | Enlace de regreso demasiado chico (pedido del equipo) | Hecho | `calidad_agua`, `sector`, `juego_sopa`, `trivia_130`: «← Inicio» a 12 → flecha en un círculo de 32 y el nombre a 14 ExtraBold | Alberto |
 | — | Cifras tabulares en el HUD del Limpiador | Hecho (sale de la Fase 5) | El ancho del tiempo y la basura no cambia al contar | **Josué** |
 
 Las capturas "antes" y "después" (33 pantallas, 360 de ancho, texto al 100 % y al 130 %, y Retos a 412) las genera un arnés local que no se commitea (`guardianes_del_rio/.ui_capture/`). Se compararon lado a lado y no se encontraron regresiones.
@@ -87,3 +88,4 @@ El pedido pedía definirlos al final y validar, después del refinamiento, si se
   - `games` (A4 y el HUD): Josué.
   - `rivers` y `water_quality` (A7, A8, A9): Cody.
 - **Componente nuevo del sistema de diseño:** `GdrNavList`. Se propone como enmienda E-04 del estándar (lista de destinos en una tarjeta), pendiente de la aprobación de los tres.
+- **Enlace de regreso más grande** (A14): cambia §8.3 y `type.link.back`, así que va como enmienda E-05, también pendiente de los tres.

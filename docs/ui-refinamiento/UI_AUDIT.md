@@ -43,6 +43,8 @@ Prioridad: **P1** dificulta una tarea o viola el estándar/la guía de plataform
 | A12 | Trivia y retos | `GdrSegmentedProgress` | Los segmentos cambian de color sin transición al responder. | `core/widgets/gdr_progress_bar.dart:55-91`. | Se pierde la confirmación visual del avance. | Transición de color de 180 ms, sin animación con "reducir movimiento". | P3 |
 | A13 | Limpiador de Ríos | Botones de inicio sobre el panel | "Contrarreloj" y "Sin tiempo" flotan sobre los objetos del río sin velo: los íconos se ven a través de los botones. | `features/games/presentation/widgets/river_cleaner_view.dart:292`; captura `juego_limpiador`. | Ruido visual en el momento de decidir. | ~~Velo navy translúcido detrás de los botones de inicio.~~ **Descartado al implementar:** el panel ya tiene un velo `navyDeep` al 70 % detrás de los botones (`river_cleaner_view.dart`); en la captura los íconos se ven atenuados, no a través de los botones. Falso positivo, sin cambio. | P3 |
 
+| A14 | Todas las pantallas internas | `ScreenHeader`, enlace `← Padre` | *(Revisión del equipo, 2026-12-04.)* El enlace es demasiado chico: letra de 12 (`type.link.back`) y una flecha de texto fina, debajo de un título de 27 y pegado a un sobretítulo del mismo teal. A2 arregló el área táctil, pero no lo que se ve. | Capturas `calidad_agua`, `sector`, `juego_sopa`, `alertas`, `trivia_130`. | Cuesta encontrar cómo volver; se confunde con el sobretítulo. | Flecha de Lucide en un círculo de 32 (blanco con la línea de borde, como los filtros sin elegir) y el nombre del padre a 14 ExtraBold (tamaño de `type.button`), en teal; todo el control mide 44 de alto. Enmienda E-05. | P1 |
+
 ### Hallazgos que no se corrigen en esta rama
 
 | # | Pantalla | Problema | Por qué no aquí |

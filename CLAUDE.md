@@ -92,7 +92,7 @@ Al 2026-12-03, `main` integra lo siguiente:
 - **App:** `features/notifications` con `/perfil/alertas`; cada tarjeta dice «Oficial · INAMHI» o «Pronóstico».
 - **Tests:** 492 del backend (más 1 contra el emulador), 38 de reglas y 19 de Flutter de la feature; recorrido en el AVD contra el Emulator Suite con una cuenta de correo nueva y con la advertencia real del INAMHI del 1 de diciembre (TRAZABILIDAD §8.12).
 
-**Rama `feature/ui-refinamiento` (2026-12-04, sin integrar):** refinamiento de UI sin cambiar comportamiento, marcado como *(ui)*. La auditoría dio 14/20, y los hallazgos A1–A12 con su plan, su registro y su avance están en `docs/ui-refinamiento/`. Suma `GdrNavList` en `core/widgets/` y propone la enmienda E-04 del estándar. Pasan los 471 tests de Flutter (TRAZABILIDAD §8.13). Faltan el recorrido en un teléfono y la revisión de Josué (`games`) y Cody (`rivers`, `water_quality`).
+**Rama `feature/ui-refinamiento` (2026-12-04, sin integrar):** refinamiento de UI sin cambiar comportamiento, marcado como *(ui)*. La auditoría dio 14/20, y los hallazgos A1–A12 con su plan, su registro y su avance están en `docs/ui-refinamiento/`. Suma `GdrNavList` en `core/widgets/`, agranda el enlace de regreso de `ScreenHeader` y propone las enmiendas E-04 y E-05 del estándar. Pasan los 471 tests de Flutter (TRAZABILIDAD §8.13). Faltan el recorrido en un teléfono y la revisión de Josué (`games`) y Cody (`rivers`, `water_quality`).
 
 Todo lo de abajo está en `main`.
 

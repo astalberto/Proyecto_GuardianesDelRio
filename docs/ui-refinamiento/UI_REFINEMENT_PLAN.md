@@ -32,6 +32,7 @@ Sale de `UI_AUDIT.md` (hallazgos A1–A13). Rama `feature/ui-refinamiento`, desd
 | 12 | A12 | Transición de color en los segmentos de progreso. | `core/widgets/gdr_progress_bar.dart` | Alberto |
 | 13 | A13 | ~~Velo detrás de los botones de inicio del Limpiador.~~ No se hace: el velo ya existe (falso positivo de la auditoría). | — | — |
 | 14 | MIFB | Cifras tabulares en el HUD del Limpiador (tiempo, puntos y récord no "bailan" al cambiar). Salió de la revisión de Fase 5. | `features/games/.../river_cleaner_view.dart` | Josué |
+| 15 | A14 | Enlace de regreso más grande: flecha en un círculo de 32 y el nombre a 14 ExtraBold, en un control de 44. Pedido por el equipo después de la primera revisión. | `core/widgets/screen_header.dart`, `core/theme/app_typography.dart`, `core/theme/app_icons.dart` | Alberto |
 
 Reglas para cada cambio (Fase 4):
 

@@ -157,7 +157,7 @@ void main() {
     await scrollAndTap(tester, find.text('Trivia del río Malacatos'));
     expect(app.location, AppRoutes.trivia('leccion-malacatos-1'));
 
-    await tester.tap(find.text('← Retos'));
+    await tester.tap(find.bySemanticsLabel('Volver a Retos'));
     await tester.pumpAndSettle();
     await scrollAndTap(tester, find.text('Crucigrama ecológico'));
     expect(app.location, AppRoutes.game('C7-crossword'));

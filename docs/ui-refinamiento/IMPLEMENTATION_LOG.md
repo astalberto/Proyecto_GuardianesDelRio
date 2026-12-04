@@ -154,3 +154,21 @@ Al abrir el código se vio que el panel ya pone un velo `navyDeep` al 70 % detr�
 - **Cambio mínimo:** `fontFeatures: [FontFeature.tabularFigures()]` en el valor del HUD.
 - **Archivos:** `lib/features/games/presentation/widgets/river_cleaner_view.dart` (módulo de Josué).
 - **Tests:** sin cambios.
+
+## 15. A14 · Enlace de regreso demasiado chico (pedido del equipo)
+
+- **Problema:** después de A2 el enlace se podía tocar bien, pero seguía viéndose chico:
+  - letra de 12 (`type.link.back`) y una flecha "←" de texto, fina en Plus Jakarta Sans;
+  - debajo, un título de 27;
+  - y justo debajo, un sobretítulo del mismo teal, así que los dos textos chicos se confundían.
+- **Por qué afecta:** es la única manera visible de volver en todas las pantallas internas. El equipo lo marcó en la revisión de la rama.
+- **¿Sin reemplazar?** Sí: el mismo enlace, en el mismo lugar, con el mismo destino y el mismo texto (el nombre del padre).
+- **Cambio mínimo:**
+  - La flecha pasa a ser el ícono `arrowLeft` de Lucide (`AppIcons.back`), de 18 y en teal, dentro de un círculo de 32 blanco con la línea de borde. Es el aspecto de los filtros sin elegir. Se probó primero con fondo `tint`, pero sobre el fondo de la página casi no se veía.
+  - El nombre del padre sube a 14 ExtraBold, el tamaño de `type.button`, en teal y en una línea.
+  - Todo el control mide 44 de alto, con resaltado de píldora al presionar. Ya no hace falta la superposición de A2, y el encabezado crece 8.
+  - El control tiene su propio nodo de `Semantics`: TalkBack lo anuncia como "Volver a {Padre}", botón, aparte del sobretítulo.
+- **Identidad:** el mismo teal de los enlaces (§3), un ícono de la familia Lucide (§7) y valores de la escala. No hay colores ni tamaños nuevos.
+- **Archivos:** `lib/core/widgets/screen_header.dart`, `lib/core/theme/app_typography.dart` (`linkBack`) y `lib/core/theme/app_icons.dart` (`back`).
+- **Tests:** cuatro tests buscaban el texto "← Retos", "← Inicio" o "← Explora"; ahora buscan la etiqueta accesible "Volver a …", que es lo que anuncia el lector de pantalla. Lo que prueban (que el enlace existe y lleva al padre) no cambió.
+- **Propuesta:** enmienda E-05 del estándar (cambia §8.3 y `type.link.back` en §4.2).
