@@ -60,7 +60,7 @@ void main() {
     );
 
     expect(find.text('Perfil y progreso'), findsOneWidget);
-    expect(find.text('Inti'), findsOneWidget);
+    expect(find.text('Anónimo'), findsOneWidget);
     expect(find.text('Perfil de invitado'), findsOneWidget);
     expect(find.text('Nivel 2 · Explorador de Piedra'), findsOneWidget);
     expect(find.text('3 días'), findsOneWidget);

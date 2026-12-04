@@ -53,6 +53,10 @@ class AccountViewModel extends Notifier<AccountState> {
     if (!state.busy) state = const AccountState();
   }
 
+  /// Vuelve a leer el perfil, y a crearlo con `POST /me` si falta: después
+  /// de que falló sin conexión o con la API dormida.
+  void retryProfile() => ref.invalidate(myAccountProvider);
+
   Future<bool> _run(Future<String> Function() action) async {
     if (state.busy) return false;
     state = const AccountState(busy: true);

@@ -94,7 +94,7 @@ void main() {
       expect(session.status, SessionStatus.signedOut);
       await session.signInAsGuest();
       expect(session.status, SessionStatus.signedIn);
-      expect(session.currentUser.alias, 'Inti');
+      expect(session.currentUser.alias, 'Anónimo');
       await session.signOut();
       await pumpEventQueue();
 
@@ -165,7 +165,7 @@ void main() {
         expect(session.status, SessionStatus.signedIn);
         expect(session.currentUser.uid, 'u1');
         expect(session.currentUser.isGuest, isTrue);
-        expect(session.currentUser.alias, 'Inti');
+        expect(session.currentUser.alias, 'Anónimo');
       },
     );
 
@@ -186,7 +186,9 @@ void main() {
         );
 
         final user = session.currentUser;
-        expect(user.alias, 'Inti'); // el de users/{uid} llega aparte
+        // El apodo de users/{uid} llega aparte; mientras tanto, uno de relleno
+        // que no es el del invitado.
+        expect(user.alias, 'Guardián');
         expect(user.isGuest, isFalse);
         expect(user.isEmailVerified, isTrue);
         expect(user.hasPassword, isFalse);

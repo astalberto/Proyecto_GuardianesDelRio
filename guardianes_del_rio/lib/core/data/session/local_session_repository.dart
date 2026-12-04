@@ -8,7 +8,8 @@ import '../../error/failure.dart';
 import 'session_stream.dart';
 
 /// Invitado local del modo local, la web de desarrollo y las pruebas
-/// (ADR-0020). "Inti" es un alias: la app no pide ni guarda datos personales.
+/// (ADR-0020). Se llama "Anónimo", como el invitado con Firebase: la app no
+/// pide ni guarda datos personales.
 /// Sin Firebase no hay cuentas (ADR-0026): todo queda en el teléfono y la app
 /// explica que las cuentas necesitan el modo servidor.
 ///
@@ -18,7 +19,7 @@ final class LocalSessionRepository implements SessionRepository {
   LocalSessionRepository(this._preferences);
 
   static const _welcomeKey = 'welcome_seen_v1';
-  static const guest = AppUser(uid: 'invitado-local', alias: 'Inti');
+  static const guest = AppUser(uid: 'invitado-local', alias: 'Anónimo');
   static const _noAccounts = AuthFailure('Las cuentas necesitan Firebase');
 
   final SharedPreferences _preferences;

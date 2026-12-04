@@ -19,7 +19,7 @@ void main() {
   group('SignInAsGuestUseCase', () {
     test('entra como invitado', () async {
       when(session.signInAsGuest).thenAnswer(
-        (_) async => const AppUser(uid: 'invitado-1', alias: 'Inti'),
+        (_) async => const AppUser(uid: 'invitado-1', alias: 'Anónimo'),
       );
 
       final user = await SignInAsGuestUseCase(session)();

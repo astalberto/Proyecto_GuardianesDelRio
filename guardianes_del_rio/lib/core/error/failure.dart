@@ -26,7 +26,11 @@ final class AuthFailure extends Failure {
 
 /// Datos mal formados o rechazados por el servidor (HTTP 422).
 final class ValidationFailure extends Failure {
-  const ValidationFailure(super.message);
+  const ValidationFailure(super.message, {this.field});
+
+  /// El campo del formulario que falló (por ejemplo `alias`), para que la
+  /// pantalla diga qué corregir; `null` si no es de un campo concreto.
+  final String? field;
 }
 
 /// El recurso pedido no existe o no está publicado (HTTP 404, documento
