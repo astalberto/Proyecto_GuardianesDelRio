@@ -20,22 +20,25 @@ class FirestoreProgressStore:
     def __init__(self, client: firestore.Client, *, games_ttl_seconds: float = 300) -> None:
         self._db = client
         self._games_ttl = games_ttl_seconds
-        self._games: dict[str, tuple[float, set[str]]] = {}
+        self._games: dict[str, tuple[float, dict[str, bool]]] = {}
 
     def read_rules(self) -> dict[str, Any] | None:
         snapshot = self._db.document("config/gamification").get()
         return snapshot.to_dict() if snapshot.exists else None
 
-    def activity_exists(self, activity_id: str) -> bool:
-        """`A5-wordsearch` existe si `games/A5` lo trae en `activities`. Con caché, por la cuota."""
+    def activity_enabled(self, activity_id: str) -> bool | None:
+        """`A5-wordsearch` existe si `games/A5` lo trae en `activities`; está habilitada salvo
+        `enabled: false`, que pone el admin (ADR-0029). `None` si no existe. Con caché, por la
+        cuota: un cambio del admin tarda hasta `games_ttl_seconds` en llegar."""
         game_id = activity_id.split("-", 1)[0]
         cached = self._games.get(game_id)
         if cached is None or time.monotonic() - cached[0] > self._games_ttl:
             snapshot = self._db.document(f"games/{game_id}").get()
             activities = (snapshot.to_dict() or {}).get("activities", []) if snapshot.exists else []
-            cached = (time.monotonic(), {activity.get("id") for activity in activities})
+            states = {activity.get("id"): activity.get("enabled", True) is not False for activity in activities}
+            cached = (time.monotonic(), states)
             self._games[game_id] = cached
-        return activity_id in cached[1]
+        return cached[1].get(activity_id)
 
     def read_state(self, uid: str) -> engine.State:
         snapshot = self._db.document(f"progress/{uid}").get()

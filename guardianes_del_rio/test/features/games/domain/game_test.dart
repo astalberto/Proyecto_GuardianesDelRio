@@ -44,6 +44,19 @@ void main() {
     expect(activity.showsInHub, isFalse);
   });
 
+  test('un juego que el admin deshabilitó no se ofrece (ADR-0029)', () {
+    const activity = GameActivity(
+      id: 'X-quiz',
+      type: GameActivityType.quiz,
+      title: 'Trivia',
+      enabled: false,
+      config: TriviaConfig(lessonId: 'l1'),
+    );
+
+    expect(activity.isPlayable, isTrue);
+    expect(activity.showsInHub, isFalse);
+  });
+
   test('se juega todo lo que trae sus datos; sin ellos, no', () {
     final playable = {
       for (final game in sampleGames())

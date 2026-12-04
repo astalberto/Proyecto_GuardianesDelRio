@@ -32,10 +32,12 @@ class MemoryProgressStore:
         rules: dict[str, Any] | None,
         *,
         activities: set[str] | None = None,
+        disabled: set[str] | None = None,
         retries: int = 0,
     ) -> None:
         self.rules = rules
         self.activities = activities or set()
+        self.disabled = disabled or set()
         self.retries = retries
         self.events: dict[str, dict[str, Any]] = {}
         self.progress: dict[str, dict[str, Any]] = {}
@@ -44,8 +46,10 @@ class MemoryProgressStore:
     def read_rules(self) -> dict[str, Any] | None:
         return copy.deepcopy(self.rules)
 
-    def activity_exists(self, activity_id: str) -> bool:
-        return activity_id in self.activities
+    def activity_enabled(self, activity_id: str) -> bool | None:
+        if activity_id not in self.activities:
+            return None
+        return activity_id not in self.disabled
 
     def read_state(self, uid: str) -> engine.State:
         document = self.progress.get(uid)

@@ -275,7 +275,7 @@ def build_game(raw: Json, overlay: Json) -> Json:
         "zoneId": raw["zoneId"],
         "title": raw["title"],
         # Las retiradas no llegan a la app ni a Firestore: el backend deja de aceptar su
-        # game_completed, porque `activity_exists` ya no las encuentra.
+        # game_completed, porque `activity_enabled` ya no las encuentra.
         "activities": [
             build_activity(activity, overlay) for activity in raw["activities"] if not is_retired(activity["id"], overlay)
         ],

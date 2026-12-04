@@ -111,6 +111,7 @@ final class GameActivity {
     this.instructions,
     this.difficulty,
     this.sensitive = false,
+    this.enabled = true,
     this.config,
   });
 
@@ -127,12 +128,16 @@ final class GameActivity {
   /// Tema delicado: no se muestra en el nivel 1 de lectura (plan §2.2).
   final bool sensitive;
 
+  /// `false` si un admin la deshabilitó desde el panel (ADR-0029): no se
+  /// ofrece en los Retos y el backend no da Gotas XP por ella.
+  final bool enabled;
+
   /// Datos para jugarla; `null` si el contenido no los trae.
   final GameConfig? config;
 
   bool get isPlayable => config != null;
 
-  bool get showsInHub => type.isGame && !sensitive;
+  bool get showsInHub => type.isGame && !sensitive && enabled;
 }
 
 /// Datos de cada mecánica de juego. Solo contenido: el estado de una partida

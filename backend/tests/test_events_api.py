@@ -25,7 +25,7 @@ VIEW = {"id": "u1_A1_content_viewed", "type": "content_viewed", "refId": "A1", "
 
 @pytest.fixture
 def store() -> MemoryProgressStore:
-    return MemoryProgressStore(RULES, activities={"A5-sopa"})
+    return MemoryProgressStore(RULES, activities={"A5-sopa", "A5-apagada"}, disabled={"A5-apagada"})
 
 
 @pytest.fixture
@@ -149,6 +149,10 @@ def test_dates_inside_the_window_are_accepted(client: TestClient, day: str) -> N
         ({**QUIZ, "id": "u1_leccion-a_quiz_completed_20261110"}, "invalid_event"),
         ({**QUIZ, "id": "u1_leccion-a_quiz_completed_20261120"}, "invalid_event"),
         ({"id": "u1_A5-nada_game_completed_20261118", "type": "game_completed", "refId": "A5-nada"}, "unknown_activity"),
+        (
+            {"id": "u1_A5-apagada_game_completed_20261118", "type": "game_completed", "refId": "A5-apagada"},
+            "activity_disabled",
+        ),
         ({"id": "u1_home_daily_login_20261118", "type": "daily_login", "refId": "home"}, "invalid_event"),
         ({**VIEW, "id": "u1_A1_content_viewed_20261118"}, "invalid_event"),
         ({**VIEW, "id": "u1_B1_content_viewed", "refId": "B1"}, "unknown_content"),
@@ -164,6 +168,7 @@ def test_dates_inside_the_window_are_accepted(client: TestClient, day: str) -> N
         "8 días atrás",
         "2 días adelante",
         "actividad que no existe",
+        "actividad deshabilitada por el admin",
         "ingreso diario con otro refId",
         "contenido con fecha",
         "contenido sin premio",

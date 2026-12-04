@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guardianes_del_rio/core/domain/entities/zone.dart';
 import 'package:guardianes_del_rio/core/domain/events/event_result.dart';
 import 'package:guardianes_del_rio/core/domain/events/progress_event.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/progress_event_repository.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/game.dart';
+import 'package:guardianes_del_rio/features/games/domain/repositories/game_repository.dart';
 import 'package:guardianes_del_rio/features/games/domain/usecases/game_activity_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -11,6 +13,18 @@ import '../../../helpers/fake_game_repository.dart';
 import '../../../helpers/fake_session.dart';
 
 class _MockEvents extends Mock implements ProgressEventRepository {}
+
+final class _SingleGameRepository implements GameRepository {
+  _SingleGameRepository(this.game);
+
+  final Game game;
+
+  @override
+  Future<List<Game>> getGames({Zone? zone}) async => [game];
+
+  @override
+  Future<Game> getGame(String gameId) async => game;
+}
 
 void main() {
   setUpAll(() {
@@ -43,6 +57,29 @@ void main() {
         );
       }
     });
+  });
+
+  test('una actividad deshabilitada no se puede abrir por enlace', () async {
+    final getActivity = GetGameActivityUseCase(
+      _SingleGameRepository(
+        Game(
+          id: 'X',
+          title: 'X',
+          featured: true,
+          activities: const [
+            GameActivity(
+              id: 'X-quiz',
+              type: GameActivityType.quiz,
+              title: 'Trivia',
+              enabled: false,
+              config: TriviaConfig(lessonId: 'l1'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    await expectLater(getActivity('X-quiz'), throwsA(isA<NotFoundFailure>()));
   });
 
   group('CompleteGameActivityUseCase', () {
