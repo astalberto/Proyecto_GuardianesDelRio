@@ -10,7 +10,33 @@
     "funFact": "Antes, sus vecinos usaban el agua para regar huertos y cultivos.",
     "careTip": "No botes basura en la calle: la lluvia la lleva hasta el río.",
     "moreInfo": "El periódico del taller lo sigue desde El Capulí hasta la Puerta de la Ciudad. Allí documenta descargas de aguas servidas, tramos canalizados y crecidas como la del 10 de marzo de 2025, cuando cayeron 76,6 litros por metro cuadrado en 24 horas.",
-    "lessonId": "leccion-malacatos-1"
+    "lessonId": "leccion-malacatos-1",
+    "photos": [
+      {
+        "asset": "assets/images/img_rio_malacatos_1.webp",
+        "alt": "El río Malacatos corre entre muros de concreto y árboles, visto desde el puente de la calle Cristóbal Colón, en el centro de Loja.",
+        "author": "Martín Vasco",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Malacatos_River_from_Crist%C3%B3bal_Col%C3%B3n_Street_bridge_in_Loja,_Ecuador.jpg"
+      },
+      {
+        "asset": "assets/images/img_rio_malacatos_2.webp",
+        "alt": "Escombros y basura en el cauce del río Malacatos, al sur de Loja, entre la vegetación de la orilla.",
+        "author": "Thayne Tuason",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rio_Malacatos_south_of_Loja_Ecuador-_full_of_trash_and_building_materials.jpg"
+      },
+      {
+        "asset": "assets/images/img_rio_malacatos_3.webp",
+        "alt": "El cauce canalizado del Malacatos, con pasto en una orilla y comercios a ambos lados, desde el puente de la calle Cristóbal Colón.",
+        "author": "Martín Vasco",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Malacatos_River_from_Crist%C3%B3bal_Col%C3%B3n_bridge_in_Loja,_Ecuador.jpg"
+      }
+    ]
   },
   {
     "id": "zamora",
@@ -36,6 +62,33 @@
     "funFact": "La laguna del parque es un refugio para las aves.",
     "careTip": "Mira a las aves sin molestarlas y deja limpio el lugar.",
     "moreInfo": "El río y la laguna son la mayor belleza del parque y también su mayor riesgo: con lluvias fuertes se acumulan residuos y agua contaminada, según el análisis del periódico.",
-    "lessonId": "leccion-zamora-1"
+    "lessonId": "leccion-zamora-1",
+    "photos": [
+      {
+        "asset": "assets/images/img_rio_jipiro_1.webp",
+        "alt": "La laguna del Parque Jipiro, con una isla de réplicas en miniatura y árboles que se reflejan en el agua.",
+        "author": "Angel Vázquez",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Parque_Recreacional_Jipiro_-_panoramio.jpg"
+      },
+      {
+        "asset": "assets/images/img_rio_jipiro_2.webp",
+        "alt": "Una garza blanca de perfil en el Parque Jipiro.",
+        "author": "Dohnkan",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Garza_de_Jipiro.jpg",
+        "changes": "Recortada"
+      },
+      {
+        "asset": "assets/images/img_rio_jipiro_3.webp",
+        "alt": "La laguna del Parque Jipiro vista desde una pagoda con faroles rojos.",
+        "author": "Angel Vázquez",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Parque_Recreacional_Jipiro_-_panoramio_(1).jpg"
+      }
+    ]
   }
 ]

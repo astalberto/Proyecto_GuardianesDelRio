@@ -481,3 +481,14 @@ A 12 Bold, con una flecha de texto, el regreso se perdía bajo el título de 27 
 - **§8.3, enlace de regreso:** el ícono `arrow-left` de Lucide, de 18 y en teal, va dentro de un círculo de 32 de `color.surface` con la línea de borde (§6.2). Al lado, a 8, va el nombre del padre. Todo el control mide 44 de alto (§12) y al presionar se resalta como una píldora. El sobretítulo va justo debajo de esa fila.
 - **§4.2, `type.link.back`:** 14 ExtraBold (el tamaño de `type.button`), interlineado de 130 %, en teal, en una línea.
 - **Accesibilidad:** el lector de pantalla lo anuncia como "Volver a {Padre}", como un botón aparte del sobretítulo.
+
+### E-06 · Fotos del contenido — *propuesta (2026-12-04, rama `feature/rivers-fotos-libres`, [ADR-0033](adr/0033-fotos-de-los-rios-con-licencia-libre-empaquetadas.md))*
+
+El estándar no tenía fotos: solo ilustración (§7.2). Esta enmienda las suma para el contenido editorial, con valores ya declarados; no agrega colores ni radios.
+
+- **Foto suelta (`ContentPhotoView`):** recorte `cover`, `radius.xl` como una tarjeta o `radius.lg` dentro de una (§6.1), sin borde ni sombra. Si no carga, queda el fondo `color.surface.tint` con el ícono `image` de 22 en `color.text.muted`.
+- **Crédito:** debajo de cada foto, a 4–8, va "Foto: autor · licencia" en `type.helper` (§4.2). Nunca va encima de la imagen.
+- **Galería de la ficha de río:** 3:2, después del encabezado interno y antes de la tarjeta héroe (patrón Detalle de datos, §9). Con varias fotos se deslizan de lado y asoma la siguiente; junto al crédito, un chip "1 de 3" dice la posición con texto (§12).
+- **Visor:** al tocar una foto se abre a pantalla completa sobre `color.brand.navy-deep`, con zoom y el botón "Cerrar" de 48. Debajo van el texto alternativo en `type.body` blanco y, en `type.helper` con `color.text.on-dark-muted`, el autor, la licencia con su enlace, la fuente y los cambios.
+- **Río destacado de Inicio:** la primera foto va arriba de la tarjeta, en 16:9 y con `radius.lg`, seguida de su crédito.
+- **Qué fotos entran:** licencia libre con crédito (CC0, CC BY y CC BY-SA), sin personas identificables ni nadie dentro del río ni manipulando residuos (como §7.2), y siempre del lugar que dicen mostrar. Cada una lleva un texto alternativo que describe lo que se ve.

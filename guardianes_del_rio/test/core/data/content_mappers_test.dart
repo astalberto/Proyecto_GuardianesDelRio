@@ -70,6 +70,43 @@ void main() {
       expect(marked.ecoContentId, 'eco-${marked.id}');
     });
 
+    test('lee las fotos con su crédito, en orden (ADR-0033)', () {
+      final river = riverFromJson({
+        ..._riverJson(),
+        'photos': [
+          {
+            'asset': 'assets/images/img_rio_malacatos_1.webp',
+            'alt': 'El río entre muros.',
+            'author': 'Martín Vasco',
+            'license': 'CC BY-SA 4.0',
+            'licenseUrl': 'https://creativecommons.org/licenses/by-sa/4.0/',
+            'sourceUrl': 'https://commons.wikimedia.org/wiki/File:Rio.jpg',
+          },
+          {
+            'asset': 'assets/images/img_rio_malacatos_2.webp',
+            'alt': 'Una garza.',
+            'author': 'Dohnkan',
+            'license': 'CC BY 4.0',
+            'licenseUrl': 'https://creativecommons.org/licenses/by/4.0/',
+            'sourceUrl': 'https://commons.wikimedia.org/wiki/File:Garza.jpg',
+            'changes': 'Recortada',
+          },
+        ],
+      });
+
+      expect(river.photos.map((p) => p.asset), [
+        'assets/images/img_rio_malacatos_1.webp',
+        'assets/images/img_rio_malacatos_2.webp',
+      ]);
+      expect(river.photos.first.credit, 'Foto: Martín Vasco · CC BY-SA 4.0');
+      expect(river.photos.first.changes, isNull);
+      expect(river.photos.last.changes, 'Recortada');
+    });
+
+    test('un río sin fotos queda con la lista vacía', () {
+      expect(riverFromJson(_riverJson()).photos, isEmpty);
+    });
+
     test('falla si falta un campo obligatorio', () {
       expect(
         () => riverFromJson(_riverJson()..remove('name')),

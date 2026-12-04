@@ -75,7 +75,7 @@ Las rutas de código son relativas a `guardianes_del_rio/`. **Verificación al 2
 |---|---|---|---|
 | F1.1 Catálogo de ríos (Cody) | 🟡 | `lib/core/data/content/` con un `ContentSource`: lo empaquetado (ADR-0015) o `FirestoreContentSource` con respaldo (ADR-0021) · el seed sube sectores, juegos y lecciones con la forma de la app y `config/gamification` | `river_repository_impl_test.dart` (contenido real: 3 ríos y 13 sectores) · `content_mappers_test.dart` · `firestore_content_source_test.dart` · `backend/tests/test_seed_validation.py` · carga al emulador comprobada · falta recargar `dev` |
 | F1.2 Mapa (Cody) | 🟡 | `lib/features/map/` · `lib/core/data/map/mapbox_river_map.dart` · `core/widgets/map/` | `map_content_test.dart` · `map_viewmodel_test.dart` · `map_screen_test.dart` (cámara y panel) · Pixel 8 y emulador (§8.1) · falta gama básica |
-| F1.3 Fichas (Cody) | ✅ | `lib/features/rivers/presentation/screens/` | `river_details_test.dart` · recorrido de rutas |
+| F1.3 Fichas (Cody) | ✅ *(fotos, ADR-0033: en la rama `feature/rivers-fotos-libres`, sin integrar)* | `lib/features/rivers/presentation/screens/` · *(fotos)* `presentation/widgets/river_photo_gallery.dart` y `river_photo_viewer.dart`, `core/domain/entities/content_photo.dart`, `core/widgets/content_photo_view.dart`, la portada en "Río destacado" de Inicio, `photos[]` en `firebase/seeds/app/rivers.json` y 6 WebP en `assets/images/` (Malacatos y Jipiro; el Zamora, sin fotos) | `river_details_test.dart` · recorrido de rutas · *(fotos)* `river_detail_screen_test.dart`, `home_test.dart`, `content_mappers_test.dart` y `validate_river_photos` en `test_seed_validation.py` |
 | F1.4 Motor de lecciones (Josué) | ✅ | `lib/features/learning/`: `GetLessonUseCase`, `LessonViewModel`, `LessonScreen`, `AnswerOptions` · `LessonRepositoryImpl` y `lesson_mappers.dart` leen el `ContentSource` (ADR-0019) · Explora por zona: `GetExploreSectionsUseCase` cruza las lecciones con los sectores del `RiverRepository` de core, y `LessonCard` dice el sector | `lesson_flow_test.dart` · `progress_usecases_test.dart` · `lesson_repository_impl_test.dart` (contenido real) · `get_explore_sections_usecase_test.dart` · `explore_screen_test.dart` (zonas en orden, a 360 y al 130 %) |
 | F1.5 Carga de contenido (Josué) | 🟡 | `firebase/seeds/lessons/` (7 lecciones y 21 preguntas) · `export_app_content.py` arma el "Saber más" con el texto que cita y valida referencias, frases, lecciones pedidas, preguntas repetidas entre lecciones y las lecciones que piden las misiones · `seed_firestore.py` sube `lessons/{id}` y `lessons/{id}/questions` · reglas de `lessons` | `backend/tests/test_seed_validation.py` (un caso por comprobación) · `firestore.rules.test.mjs` (lecciones y preguntas) · `firestore_content_source_test.dart` · carga al emulador (§8.6) · falta `POST /admin/content/*`, la revisión docente y recargar `dev` |
 | F2.1 Registro de progreso (Josué) | 🟡 | Learning emite `question_answered`, `quiz_completed` y `lesson_completed` por `ProgressEventRepository`; en el modo servidor van a `POST /events` y, sin conexión, la trivia queda pendiente (`QuizSubmissionStatus.pending`) | `progress_usecases_test.dart` · `quiz_repository_impl_test.dart` · `trivia_flow_test.dart` · recorrido del modo servidor (§8.4) · falta validar el `refId` de las lecciones en el backend |
@@ -179,6 +179,7 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 | ADR-0029 Perfil de administración y dos roles | [adr/0029](adr/0029-perfil-de-administracion-y-dos-roles.md) | `features/admin/` · `backend/app/routers/admin.py` · `Role` con `user` y `admin` | Propuesta |
 | ADR-0031 Alertas de crecida con GEOGLOWS | [adr/0031](adr/0031-alertas-de-crecida-con-el-pronostico-de-geoglows.md) | `features/notifications/` · `backend/app/services/flood_watch.py` · `routers/notifications.py` · regla de `alerts/` · `.github/workflows/flood-check.yml` | Propuesta; en la rama `feature/notifications-alertas-crecida`, en pruebas |
 | ADR-0032 Advertencias oficiales del INAMHI (CAP) | [adr/0032](adr/0032-advertencias-oficiales-del-inamhi-en-cap.md) | `backend/app/services/official_alerts.py` · `services/flood_watch.py` · `config/flood_watch.official` · tarjeta «Oficial · INAMHI» en `features/notifications/` | Propuesta; en la rama `feature/notifications-alertas-crecida`, en pruebas |
+| ADR-0033 Fotos de los ríos con licencia libre, empaquetadas | [adr/0033](adr/0033-fotos-de-los-rios-con-licencia-libre-empaquetadas.md) | `photos[]` en `firebase/seeds/app/rivers.json` · `validate_river_photos` en `export_app_content.py` · `ContentPhoto` y `ContentPhotoView` en `core/` · galería y visor en `features/rivers/` · portada en Inicio · enmienda E-06 del estándar | Propuesta; en la rama `feature/rivers-fotos-libres`, la revisa Cody (`rivers`) y la aprueban los tres (`core/`) |
 | ADR-0009 Tótems QR (D1) | [adr/0009](adr/0009-totems-qr.md) | Sin código: el escáner sigue en "Próximamente" | Propuesta |
 
 ADR-0010 queda reservada para D3 (plan §3) y ADR-0014, para la cirugía de los documentos de contenido (TODOS.md). ADR-0009 ya es la propuesta de D1.
@@ -273,6 +274,7 @@ ADR-0010 queda reservada para D3 (plan §3) y ADR-0014, para la cirugía de los 
 | 61 | La regla de `alerts/` pide sesión (`signedIn()`), no lectura abierta | Igual que el resto del contenido; la app siempre tiene sesión, aunque sea de invitado | ADR-0031 · `firestore.rules` | Propuesta |
 | 62 | Las alertas suman una segunda fuente, las advertencias oficiales del INAMHI en CAP; el ECU 911 y la SGR no se integran | El INAMHI publica CAP 1.2 abierto; el ECU 911 y la SGR no tienen una fuente legible por máquina | ADR-0032 · API_CONTRACTS §5.2 | Propuesta |
 | 63 | *(ui)* Refinamiento de UI sin cambiar comportamiento: sombras sin recortar en lo tocable; regreso más grande (flecha en un círculo y el nombre a 14) con área de 44, y Alertas de crecida con regreso; Retos en una columna a 360 con el texto al 130 %; destinos de Perfil en una lista (`GdrNavList`); grupos de tarjetas en sector y cuenca; "Juegos" → "Retos" en Inicio. El detalle, en el registro de implementación | La auditoría (14/20) encontró defectos de acabado y medidas pensadas para 390 aplicadas a 360 | `docs/ui-refinamiento/` · enmiendas E-04 y E-05 del estándar | Propuesta; revisan Josué (`games`) y Cody (`rivers`, `water_quality`) |
+| 64 | *(fotos)* Las fotos de los ríos van empaquetadas en la app (`photos[]` en `rivers.json`), no como `imageUrls[]` en Firestore. Solo CC0, CC BY o CC BY-SA, con crédito, y el Zamora queda sin fotos | Los ríos ya viajan solo en el empaquetado. No hay ninguna foto libre del Zamora en Loja: las que hay son de río abajo o NC | ADR-0033 · DATA_MODEL River · estándar E-06 | Propuesta |
 
 ---
 
@@ -516,3 +518,18 @@ AVD `Pixel_7` (zona horaria GMT), rama `feature/notifications-alertas-crecida`. 
 | `verify.mjs --scope=app` | arch-lint, `dart format`, `flutter analyze` y 471 tests de Flutter en verde | ✅ |
 
 **Sin probar:** el recorrido en un Android físico (respuesta al tacto, el desvanecido al deslizar) y un Android de gama básica.
+
+### 8.14 Fotos de los ríos en capturas a 360 de ancho (2026-12-04, rama `feature/rivers-fotos-libres`)
+
+**Cómo se probó:** como en §8.13, con un test local que no se commitea. Montó la app con el contenido empaquetado real, las fuentes reales y las fotos decodificadas, a 360 de ancho y con el texto al 130 %. Los íconos salen como cuadrados porque ese test no carga su fuente.
+
+| Paso | Qué se vio | Resultado |
+|---|---|---|
+| Ficha del Malacatos | Galería 3:2 bajo el título: el cauce desde el puente de la calle Colón, con la siguiente foto asomando; debajo, "Foto: Martín Vasco · CC BY-SA 4.0" y el chip "1 de 3" | ✅ |
+| Ficha del Jipiro | La laguna con la isla de réplicas, y el crédito "Angel Vázquez · CC BY-SA 3.0", que a 130 % pasa a dos líneas sin desbordar | ✅ |
+| Ficha del Zamora | Sin galería: arranca con la tarjeta héroe, igual que antes | ✅ |
+| Visor | "Foto 1 de 3", "Cerrar", la foto completa y debajo el texto alternativo, el autor, la licencia con su enlace, la fuente y "Cambios: Reducida para la app" | ✅ |
+| Inicio | "Río destacado" con la portada en 16:9 y su crédito arriba del chip | ✅ |
+| `verify.mjs --scope=all` | arch-lint, ruff, `export_app_content --check`, `seed_firestore --dry-run`, `dart format`, `flutter analyze` y los tests de Flutter en verde. pytest: 505 pasan y falla 1 intermitente que no viene de este cambio (`test_alias.py::test_a_proposed_alias_always_passes`, ver TODOS); al repetirlo, en verde | ✅ |
+
+**Sin probar:** deslizar y hacer zoom en un Android físico, y el peso en memoria en un Android de gama básica (el `cacheWidth` decodifica al ancho en pantalla).

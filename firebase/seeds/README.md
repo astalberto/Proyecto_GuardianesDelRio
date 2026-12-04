@@ -4,7 +4,7 @@ Contenido del *Periódico General "Alojario" — Taller de proyectos urbano arqu
 
 **Verificado contra el PDF original (56 páginas)**: textos, cifras, tablas de servicios, especies, testimonios y juegos se compararon página por página. También se transcribió el texto que solo estaba dentro de infografías (testimonios de C1 y C6, notas de evolución urbana de B1, globos de diálogo, etc.).
 
-**Sin imágenes**: la app no usará imágenes, así que no hay campos de imagen ni pies de foto. Las actividades que dependen de un dibujo se marcan con `requiresImage: true` para que la app las oculte o las adapte.
+**Sin imágenes del periódico**: la app no usa sus fotos ni sus ilustraciones (son adaptadas de RTU, La Hora y Hora 32), así que el seed no tiene campos de imagen ni pies de foto. Las actividades que dependen de un dibujo se marcan con `requiresImage: true` para que la app las oculte o las adapte. Las fotos de los ríos son otra cosa: tienen licencia libre, son de Wikimedia Commons y van en `app/rivers.json` (ADR-0033, ver "Capa de la app").
 
 ## Archivos → colecciones
 
@@ -21,7 +21,7 @@ Los IDs son fijos para que el seed sea idempotente (`set()` sobrescribe en lugar
 
 ## Capa de la app (`app/`)
 
-`app/` guarda lo que el periódico no trae: ubicación y textos de nivel 1 de cada sector, ríos, trazado (OpenStreetMap), reglas provisionales de Gotas XP y, en `game_overlay.json`, los textos de los Retos, la lección de cada trivia, la dificultad y `retired` en las actividades del periódico que la app ya no ofrece (ADR-0028). `app_games.json` trae los retos propios de la app, aparte del periódico: "¿Esto se reporta?", "Mitos y datos", "¿Cuánto crees?" y el Limpiador de Ríos. Cada tarjeta y pregunta cita su `source` en el periódico, con la forma de las lecciones. **No se sube tal cual**: `backend/scripts/export_app_content.py` la combina con este seed y genera `guardianes_del_rio/assets/content/` (ADR-0015), y `seed_firestore.py` sube a Firestore esa misma forma de `sectors`, `games` y `lessons`, con `schemaVersion`, más las reglas en `config/gamification` (ADR-0021).
+`app/` guarda lo que el periódico no trae: ubicación y textos de nivel 1 de cada sector, ríos con sus fotos (`photos[]`: asset, texto alternativo, autor, licencia CC0, CC BY o CC BY-SA y fuente; ADR-0033), trazado (OpenStreetMap), reglas provisionales de Gotas XP y, en `game_overlay.json`, los textos de los Retos, la lección de cada trivia, la dificultad y `retired` en las actividades del periódico que la app ya no ofrece (ADR-0028). `app_games.json` trae los retos propios de la app, aparte del periódico: "¿Esto se reporta?", "Mitos y datos", "¿Cuánto crees?" y el Limpiador de Ríos. Cada tarjeta y pregunta cita su `source` en el periódico, con la forma de las lecciones. **No se sube tal cual**: `backend/scripts/export_app_content.py` la combina con este seed y genera `guardianes_del_rio/assets/content/` (ADR-0015), y `seed_firestore.py` sube a Firestore esa misma forma de `sectors`, `games` y `lessons`, con `schemaVersion`, más las reglas en `config/gamification` (ADR-0021).
 
 ## Lecciones (`lessons/`)
 

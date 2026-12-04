@@ -74,16 +74,24 @@ firebase deploy --only firestore:rules        # solo desde main
 
 ## Estado actual
 
-Al 2026-12-03, `main` integra lo siguiente:
+Al 2026-12-04, `main` integra lo siguiente:
 - el MVP local y las ramas de cimientos (#13), juegos y lecciones (#14) y reportes (#15);
 - las cuentas de ADR-0026 (#18), marcadas abajo como *(cuentas)*;
 - los Retos de ADR-0028 (D11, #19), marcados como *(retos)*;
 - el perfil de administración de ADR-0029 (#21), marcado como *(admin)*;
 - las lecciones de sectores, con el microcopy de #20 (#22), marcadas como *(lecciones)*. Falta el microcopy de Cody y de `core/` (TODOS);
 - la moderación de ADR-0030 (#24), marcada como *(moderación)*;
-- las Gotas XP informativas de ADR-0027 (#25), marcadas como *(gotas)*.
+- las Gotas XP informativas de ADR-0027 (#25), marcadas como *(gotas)*;
+- las alertas de crecida de ADR-0031 y ADR-0032 (#29), marcadas como *(alertas)*;
+- el refinamiento de UI (#30), marcado como *(ui)*.
 
-**Rama `feature/notifications-alertas-crecida` (2026-12-03, en pruebas, sin integrar):** las alertas de crecida de ADR-0031 y ADR-0032, marcadas como *(alertas)*. Va todo en la rama:
+**Rama `feature/rivers-fotos-libres` (2026-12-04, sin integrar):** fotos de los ríos con licencia libre (ADR-0033), marcadas como *(fotos)*, como apoyo a la parte de Cody.
+- **Fotos:** 3 del Malacatos y 3 del Jipiro de Wikimedia Commons, con CC BY y CC BY-SA, en `assets/images/img_rio_<riverId>_<n>.webp` (1,7 MB en total). Son assets de la app, no van a Firestore ni a Cloudinary.
+- **Datos:** `photos[]` con autor, licencia y fuente en `firebase/seeds/app/rivers.json`, que `export_app_content.py` valida (lista blanca de licencias, ≤ 350 KB).
+- **App:** `ContentPhoto` y `River.photos` en `core/domain/`, `ContentPhotoView` y `PhotoCredit` en `core/widgets/`, la galería y el visor en la ficha del río, y la primera foto en el "Río destacado" de Inicio. Propone la enmienda E-06 del estándar.
+- **Falta:** el Zamora no tiene fotos, porque las libres que hay son de otras ciudades (TODOS). También faltan la revisión de Cody, la aprobación de los tres del cambio en `core/` y el recorrido en un teléfono (TRAZABILIDAD §8.14).
+
+**Alertas de crecida (#29, en `main` desde el 2026-12-03):** el detalle de *(alertas)*:
 - **Fuentes:** el pronóstico de caudal de GEOGLOWS (ADR-0031) y las advertencias oficiales del INAMHI en CAP 1.2 (ADR-0032), que solo cuentan si su polígono cubre un sector de Loja y solo suenan desde Severe. HydroMet y CKAN se descartaron; el ECU 911 y la SGR no tienen una fuente legible por máquina.
 - **Backend:** `POST /notify/flood-check` con `X-Cron-Key`, `scripts/flood_check.py` y `config/flood_watch`, con 5 tramos y umbrales de 2 y 5 años.
 - **Firebase:** la colección `alerts/` y su regla.
@@ -92,7 +100,7 @@ Al 2026-12-03, `main` integra lo siguiente:
 - **App:** `features/notifications` con `/perfil/alertas`; cada tarjeta dice «Oficial · INAMHI» o «Pronóstico».
 - **Tests:** 492 del backend (más 1 contra el emulador), 38 de reglas y 19 de Flutter de la feature; recorrido en el AVD contra el Emulator Suite con una cuenta de correo nueva y con la advertencia real del INAMHI del 1 de diciembre (TRAZABILIDAD §8.12).
 
-**Rama `feature/ui-refinamiento` (2026-12-04, sin integrar):** refinamiento de UI sin cambiar comportamiento, marcado como *(ui)*. La auditoría dio 14/20, y los hallazgos A1–A12 con su plan, su registro y su avance están en `docs/ui-refinamiento/`. Suma `GdrNavList` en `core/widgets/`, agranda el enlace de regreso de `ScreenHeader` y propone las enmiendas E-04 y E-05 del estándar. Pasan los 471 tests de Flutter (TRAZABILIDAD §8.13). Faltan el recorrido en un teléfono y la revisión de Josué (`games`) y Cody (`rivers`, `water_quality`).
+**Refinamiento de UI (#30, en `main` desde el 2026-12-04):** sin cambios de comportamiento, marcado como *(ui)*. La auditoría dio 14/20, y los hallazgos A1–A12 con su plan, su registro y su avance están en `docs/ui-refinamiento/`. Suma `GdrNavList` en `core/widgets/`, agranda el enlace de regreso de `ScreenHeader` y propone las enmiendas E-04 y E-05 del estándar. Pasan los 471 tests de Flutter (TRAZABILIDAD §8.13). Faltan el recorrido en un teléfono y la revisión de Josué (`games`) y Cody (`rivers`, `water_quality`).
 
 Todo lo de abajo está en `main`.
 
@@ -109,7 +117,7 @@ Todo lo de abajo está en `main`.
   - **Firebase `dev`:** Authentication iniciado, con correo/contraseña y anónimo habilitados (comprobado el 2026-11-23). Google habilitado. Recargado el 2026-12-03 con el seed de `main` después de #25 (51 documentos, `schemaVersion` 3, sin nombres de menores, con `contentRewards`), y con las reglas de `main` desplegadas ese mismo día.
   - **Claves de `dev`:** estuvieron commiteadas y siguen en el historial (ADR-0013); rotadas y cerradas el 2026-11-23.
   - **API:** sin desplegar en Render.
-  - **CI:** no existe `.github/workflows/`; la batería se corre a mano (Comandos). `main` todavía no está protegida.
+  - **CI:** `.github/workflows/` solo tiene el cron de las alertas (`flood-check.yml`, #29); la batería se corre a mano (Comandos). `main` todavía no está protegida.
   - **Mapbox:** la telemetría está apagada en Android (`MainActivity.kt`); falta iOS.
 - **Tests (2026-11-23, sobre `main`):** 309 de Flutter, 221 del backend (más 4 contra los emuladores) y 29 de reglas; `dart format`, `flutter analyze`, `ruff`, `export_app_content.py --check` y `seed_firestore.py --dry-run` sin observaciones. *(cuentas, 2026-11-24)* 366 de Flutter, 286 del backend (más 7 contra los emuladores) y 34 de reglas, y el recorrido en el AVD contra el Emulator Suite (TRAZABILIDAD §8.8); Google real en un Pixel 8 contra `dev` el 2026-12-03 (§8.11). *(retos, 2026-11-25)* 381 de Flutter y 303 del backend, con capturas a 360 y el texto al 130 % (TRAZABILIDAD §8.9). *(admin, 2026-11-28)* 395 de Flutter y 344 del backend (más 14 contra los emuladores); falta el recorrido en un teléfono. *(admin + retos, 2026-11-30)* 410 de Flutter y 361 del backend; los 14 contra los emuladores no se volvieron a correr. *(lecciones, 2026-12-03)* 413 de Flutter y 363 del backend, con capturas a 360 y el texto al 130 % (TRAZABILIDAD §8.10). *(moderación + gotas, 2026-12-03, sobre `main`)* 445 de Flutter y 407 del backend; falta el recorrido en un teléfono.
 - **Giro de producto (2026-11-23, ADR-0026 y ADR-0027):** plataforma de reportes para jóvenes y público general. D3 descartada; D10: MVP completo al 31 de diciembre de 2026 (plan §4). El registro con correo y Google, el CRUD de la cuenta, el acceso con cuenta y los roles están en `main` (#18), recorridos en el AVD (*(admin)* ADR-0029 deja solo `user` y `admin`) y con Google real en un Pixel 8 contra `dev` (TRAZABILIDAD §8.11); faltan los correos reales y las plantillas en español. *(gotas)* Gotas XP por `daily_login` (5) y `content_viewed` (10), provisionales: el contenido que cuenta se marca con `priority: high` en los seeds; falta la revisión de Cody de `rivers` y `water_quality`. D12 (ranking, solo si hace falta): el ranking de muestra ya no se enlaza desde Perfil (#18). *(retos)* D11 tiene su propuesta en ADR-0028: la pestaña Jugar pasa a Retos, quedan 6 actividades, salen 5 y se suman 3 retos con datos del periódico.

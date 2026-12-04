@@ -48,6 +48,10 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **Relaciones:** 1–N `Sector/PointOfInterest`; 1–1 `WaterQualityState`.
 - **Persistencia:** `rivers/{riverId}`. `status` denormalizado aquí (lo actualiza el backend al refrescar calidad) — justificación: la pantalla de inicio lista ríos con semáforo en 1 lectura.
 - **Validaciones:** solo admin escribe; `statusSource` obligatorio (observación §6.3 de requerimientos).
+- **Fotos (*propuesta*, [ADR-0033](../adr/0033-fotos-de-los-rios-con-licencia-libre-empaquetadas.md)):** `imageUrls[]` se concreta como `photos[]` en `firebase/seeds/app/rivers.json`, empaquetado en la app y no en Firestore.
+  - Cada foto lleva `asset` (`assets/images/img_rio_<id>_<n>.webp`), `alt`, `author`, `license`, `licenseUrl`, `sourceUrl` y opcionalmente `changes`. La primera es la portada.
+  - Solo CC0, CC BY o CC BY-SA, ≤ 350 KB y sin EXIF; lo valida `export_app_content.py`.
+  - En la app es `River.photos` (`ContentPhoto`, en `core/domain/entities/`); un río sin fotos tiene la lista vacía. Hoy el Zamora no tiene ninguna.
 
 ### Sector / PointOfInterest
 - **Responsabilidad:** sector urbano o punto de interés sobre el río (los 12 sectores del periódico: Capulí II…Sauces Norte II).

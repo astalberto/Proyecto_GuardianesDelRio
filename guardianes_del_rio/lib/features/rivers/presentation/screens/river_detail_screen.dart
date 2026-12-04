@@ -20,6 +20,7 @@ import '../../../../core/widgets/sector_widgets.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/river_details.dart';
 import '../../rivers_providers.dart';
+import '../widgets/river_photo_gallery.dart';
 
 /// Detalle de cuenca (patrón Detalle de datos, estándar §9).
 class RiverDetailScreen extends ConsumerWidget {
@@ -64,6 +65,10 @@ class _RiverBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (river.photos.isNotEmpty) ...[
+          RiverPhotoGallery(photos: river.photos),
+          gap,
+        ],
         GdrCard.hero(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,6 +189,13 @@ class _RiverBody extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.lg),
         const EditorialSourceNote(),
+        if (river.photos.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.xs),
+          const GdrFootnote(
+            'Las fotos tienen licencia libre. Toca una para ver su autor, su '
+            'licencia y su fuente.',
+          ),
+        ],
       ],
     );
   }

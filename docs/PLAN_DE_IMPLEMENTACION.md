@@ -275,6 +275,12 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
   - validar el `refId` de las lecciones
   - F1.5
 
+**Avance (2026-12-04, rama `feature/rivers-fotos-libres`), F1.3, apoyo a Cody (ADR-0033):** la ficha del río abre con una galería de fotos con licencia libre, cada una con su crédito y un visor que da el autor, la licencia y la fuente, y la tarjeta "Río destacado" de Inicio muestra la primera. Son 3 fotos del Malacatos y 3 del Jipiro de Wikimedia Commons (CC BY y CC BY-SA, 1,7 MB en total), empaquetadas como assets y validadas por `export_app_content.py`.
+- **Falta:**
+  - fotos del Zamora en Loja: las libres que hay son de otras ciudades (TODOS)
+  - la revisión de Cody y la aprobación de los tres de ADR-0033 y la enmienda E-06
+  - el recorrido en un Android de gama básica
+
 ### Sprint 5 — Jugar y calidad del agua (F2.4 · RF-05 · inicio de F3.2)
 
 | Quién | Historia | Tareas |

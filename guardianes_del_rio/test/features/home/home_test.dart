@@ -4,6 +4,7 @@ import 'package:guardianes_del_rio/core/domain/entities/player_progress.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/river_repository.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
+import 'package:guardianes_del_rio/core/widgets/content_photo_view.dart';
 import 'package:guardianes_del_rio/core/widgets/map/river_map.dart';
 import 'package:guardianes_del_rio/core/widgets/map/schematic_river_map.dart';
 import 'package:guardianes_del_rio/features/home/domain/get_home_content_usecase.dart';
@@ -113,6 +114,41 @@ void main() {
       await tester.pumpAndSettle();
       await _scrollAndTap(tester, find.text('Generar reporte'));
       expect(app.location, AppRoutes.newReport);
+    });
+
+    testWidgets('el río destacado muestra su primera foto con el crédito', (
+      tester,
+    ) async {
+      await pumpGuardianesApp(
+        tester,
+        location: AppRoutes.home,
+        rivers: FakeRiverRepository(
+          rivers: [
+            testRiver(
+              'malacatos',
+              'Río Malacatos',
+              photos: [
+                testPhoto(),
+                testPhoto(n: 2, author: 'Otra persona'),
+              ],
+            ),
+          ],
+        ),
+      );
+
+      final credit = find.text('Foto: Martín Vasco · CC BY-SA 4.0');
+      await scrollTo(tester, credit);
+      expect(credit, findsOneWidget);
+      expect(find.textContaining('Otra persona'), findsNothing);
+    });
+
+    testWidgets('sin fotos, el río destacado se queda sin imagen', (
+      tester,
+    ) async {
+      await pumpGuardianesApp(tester, location: AppRoutes.home);
+
+      await scrollTo(tester, find.text('Conocer este río →'));
+      expect(find.byType(ContentPhotoView), findsNothing);
     });
 
     testWidgets('si falla el catálogo, explica y deja reintentar', (

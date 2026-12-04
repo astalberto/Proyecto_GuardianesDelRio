@@ -1,3 +1,4 @@
+import '../../domain/entities/content_photo.dart';
 import '../../domain/entities/river.dart';
 import '../../domain/entities/sector.dart';
 import '../../domain/entities/zone.dart';
@@ -28,6 +29,9 @@ River riverFromJson(Json json) => River(
   lessonId: json['lessonId'] as String?,
   highPriority: json['priority'] == _highPriority,
   ecoHighPriority: json['ecoPriority'] == _highPriority,
+  photos: [
+    for (final photo in _maps(json['photos'])) contentPhotoFromJson(photo),
+  ],
   course: [
     for (final line in json['course'] as List)
       [
@@ -38,6 +42,17 @@ River riverFromJson(Json json) => River(
           ),
       ],
   ],
+);
+
+/// Foto con licencia libre y su crédito (ADR-0033).
+ContentPhoto contentPhotoFromJson(Json json) => ContentPhoto(
+  asset: json['asset'] as String,
+  alt: json['alt'] as String,
+  author: json['author'] as String,
+  license: json['license'] as String,
+  licenseUrl: json['licenseUrl'] as String,
+  sourceUrl: json['sourceUrl'] as String,
+  changes: json['changes'] as String?,
 );
 
 Sector sectorFromJson(Json json) {

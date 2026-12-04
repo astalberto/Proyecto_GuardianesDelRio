@@ -1,3 +1,5 @@
+import 'content_photo.dart';
+
 /// Coordenada geográfica en grados.
 final class GeoPoint {
   const GeoPoint({required this.lat, required this.lng});
@@ -22,7 +24,9 @@ final class River {
     this.lessonId,
     this.highPriority = false,
     this.ecoHighPriority = false,
-  }) : course = List.unmodifiable(course.map(List<GeoPoint>.unmodifiable));
+    List<ContentPhoto> photos = const [],
+  }) : course = List.unmodifiable(course.map(List<GeoPoint>.unmodifiable)),
+       photos = List.unmodifiable(photos);
 
   /// Slug: `malacatos`, `zamora`, `jipiro`.
   final String id;
@@ -53,6 +57,10 @@ final class River {
   /// Su Eco-Datos da Gotas XP la primera vez que se consulta
   /// (`ecoPriority: high`, ADR-0027).
   final bool ecoHighPriority;
+
+  /// Fotos del río con licencia libre, en orden: la primera es la portada.
+  /// Puede no tener ninguna (ADR-0033).
+  final List<ContentPhoto> photos;
 
   /// `refId` del Eco-Datos de este río en `content_viewed`; el exportador del
   /// contenido usa el mismo (`eco_content_id`).
