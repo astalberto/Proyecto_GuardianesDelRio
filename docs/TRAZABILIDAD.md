@@ -464,3 +464,28 @@ Pixel 8 por USB, `main` (con #21). `dev` recién recargado con el seed de `main`
 | Reportar | `POST /reports/new` 201; `reports/{uid}_{id}` con `category: sewage`, `sectorId: A1` y `status: received` | ✅ |
 
 **Observado:** si la API no responde, una cuenta nueva se queda con el alias de relleno ("Inti") sin ningún aviso. `AccountRepositoryImpl` reintenta `POST /me` cuando otra pantalla vuelve a escuchar la cuenta, y con la API alcanzable se corrigió sola. El selector de Google muestra el ícono de Flutter, porque la app todavía usa el ícono por defecto. **Sin probar:** los correos reales de verificación y de restablecimiento, las plantillas en español de la consola, la SHA-1 de Cody y Josué, la API en Render e iOS.
+
+### 8.12 Alertas de crecida en el modo servidor, en el emulador de Android (2026-12-03)
+
+AVD `Pixel_7` (zona horaria GMT), rama `feature/notifications-alertas-crecida`. Emulator Suite (`auth`, `firestore`) con `--project guardianes-del-rio-dev`, sembrado con `seed_firestore.py --emulator`, que carga `config/flood_watch`. La API corrió con `uvicorn` contra los emuladores y `CRON_KEY` local. La app se lanzó con `--dart-define=API_BASE_URL=http://10.0.2.2:8000 --dart-define=FIREBASE_EMULATOR_HOST=10.0.2.2` y se manejó con `adb`. El pronóstico es el GEOGLOWS real del día. Para que hubiera alertas, se bajaron a propósito los umbrales en el `config/flood_watch` del emulador: malacatos-centro con `watch` en 1 m³/s, y zamora-norte con `watch` en 1 y `warning` en 2. El seed no cambió.
+
+| Paso | Qué se vio | Resultado |
+|---|---|---|
+| `X-Cron-Key` | Sin cabecera o con una clave errada: 401 `invalid_cron_key` | ✅ |
+| `POST /notify/flood-check` | 5 tramos revisados, 2 creados y ninguno fallido. Se crearon `20261203_malacatos-centro_watch` (pico de 6,5 m³/s el 2026-12-04T03:00Z, el 3 en hora de Ecuador) y `20261204_zamora-norte_warning` (15,7 m³/s); los otros 3 tramos quedaron `quiet`. Ambas alertas tienen `pushedAt`, porque con emuladores el envío va a `LogMessenger` | ✅ |
+| Repetir con `flood_check.py --emulator` | Los 2 tramos quedan `skipped`: no se creó ni se reenvió nada, y el script salió con 0 | ✅ |
+| Invitado con una sesión vieja | La app recuperó un invitado de una corrida anterior que el emulador de Auth ya no tenía. Firestore respondió `UNAUTHENTICATED` (`INVALID_REFRESH_TOKEN`) y la pantalla mostró "Sin alertas en los últimos 7 días" en lugar de un error | ⚠️ Ver la observación |
+| Crear cuenta con correo, sin Google | Datos de la app borrados. Bienvenida → "Crear cuenta" con un correo aleatorio de `example.com`: entra como "Nutria 6471" con 5 Gotas XP por `daily_login` | ✅ |
+| Perfil → "Alertas de crecida" | Arriba, el aviso de seguridad. Después, "Alertas recientes 2": Río Zamora (norte) con "Alerta" y "Vigente", y sus 4 sectores (Amable María, Comil, Sauces Norte I y II); Río Malacatos (centro) con "Vigilancia" y "Vigente", y La Tebaida, Supermaxi y El León. Al final, el aviso de que no es oficial y la atribución CC BY 4.0 | ✅ |
+| "Activar avisos" | El permiso de Android 13+ aparece solo al tocar el botón. Con "Allow", queda en "Avisos activados" y "a cualquier hora: es un aviso de seguridad" | ✅ |
+| "Desactivar avisos" | La hoja "¿Desactivar los avisos?" se abre, y "Mantener activados" la cierra sin cambiar nada | ✅ |
+
+**Observado:**
+- La hora del pico sale en la zona horaria del teléfono. En el AVD (GMT) dice "5 de diciembre a las 00:00"; en un teléfono de Ecuador diría el 4 a las 19:00.
+- Con una sesión rechazada por Firestore, la lista muestra la caché vacía como si no hubiera alertas. En la app pasa lo mismo con las otras lecturas.
+
+**Sin probar:**
+- la notificación real de FCM, que necesita `dev` y un teléfono;
+- iOS (APNs);
+- el cron de GitHub Actions;
+- un Android de gama básica.

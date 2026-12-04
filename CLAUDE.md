@@ -83,7 +83,7 @@ Al 2026-11-30, `main` integra el MVP local y las ramas de cimientos (#13), juego
 - **Push:** FCM por el tema `flood-alerts`, sin tokens.
 - **Cron:** `.github/workflows/flood-check.yml`.
 - **App:** `features/notifications` con `/perfil/alertas`.
-- **Tests:** 454 del backend (más 1 contra el emulador), 38 de reglas y 17 de Flutter nuevos.
+- **Tests:** 454 del backend (más 1 contra el emulador), 38 de reglas y 17 de Flutter nuevos; recorrido en el AVD contra el Emulator Suite con una cuenta de correo nueva (TRAZABILIDAD §8.12).
 
 - **App (`guardianes_del_rio/`)**
   - **Dos modos** (ADR-0020). El **modo local** funciona sin cuenta ni backend (ADR-0015 y ADR-0016): contenido empaquetado en `assets/content/` (generado desde `firebase/seeds/` con `backend/scripts/export_app_content.py`), progreso con `SimulatedProgressRepository` y las reglas provisionales de D6 en `gamification.json`, y reportes en el teléfono. El **modo servidor** se activa con `--dart-define=API_BASE_URL` y Firebase: sesión con Firebase Auth (invitado anónimo, cuenta por correo, cerrar sesión y `/cargando` mientras se restaura; *(cuentas)* registro con correo y verificación, "Olvidé mi contraseña" y Google, que vinculan al invitado, alias de `users/{uid}`, y un invitado solo lee: no envía eventos y ve "Necesitas una cuenta" en reportes, Retos, Misiones e Insignias), sectores, juegos y lecciones desde Firestore cuando traen el `schemaVersion` del empaquetado (que queda de respaldo, ADR-0021), Gotas XP del backend (`POST /events` con una cola por usuario, `EventStatus.pending` sin conexión, y escucha de `progress/{uid}`, ADR-0022) y reportes con `POST /reports/new`, "Por enviar" sin conexión y "Mis reportes" desde `reports where uid == yo` (ADR-0025).
