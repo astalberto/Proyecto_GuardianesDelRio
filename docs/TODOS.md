@@ -187,19 +187,6 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 **Priority:** P1
 **Depends on:** aprobar ADR-0037 y E-07
 
-### Reorganización de la información: lo que dejó la revisión (ADR-0037)
-
-**What:** Lo menor que encontró la revisión de arquitectura y no entró en la rama:
-- "vigente" se calcula solo cuando llega un cambio de `alerts/`: sin cambios, el aviso de Inicio y el resaltado del mapa siguen después de `expiresAt`. Recalcular con un temporizador hasta el próximo vencimiento;
-- la zona de un sector sale de su letra en dos lados (`flood_watch.py` en mayúsculas y `zoneOfSector` en la app, que no la convierte) y repite `firebase/seeds/zones.json`: dejar una sola regla o citar el seed;
-- el conteo de misiones de Retos se hace en el widget (`_MissionsSection`): pasarlo a un getter de `PlayerProgress` o a un use case (regla 2);
-- en el modo servidor, "Lección de este sector" sale solo del contenido empaquetado: una lección nueva en Firestore no aparece hasta regenerar `assets/content/`;
-- el reenvío de una alerta puede llegar dos veces a un tema: probar `AndroidNotification(tag=alertId)` en `fcm_messenger.py` para que reemplace el aviso de la bandeja.
-
-**Effort:** S
-**Priority:** P3
-**Depends on:** aprobar ADR-0037
-
 ### Encender la foto de los reportes en `dev`
 
 **What:** Poner `CLOUDINARY_API_SECRET` y `CLOUDINARY_UPLOAD_PRESET` en `backend/.env` (y en Render), crear en Cloudinary el *upload preset* firmado con límite de tamaño, y encender `PHOTO_UPLOADS_ENABLED=true`. Después, recorrerlo en el Pixel 8: reportar con foto, verla en el panel de admin, borrar el reporte y "Eliminar mi cuenta".

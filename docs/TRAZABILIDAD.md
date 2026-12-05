@@ -27,7 +27,7 @@ El **único lugar** con el estado del proyecto. CLAUDE.md lo resume y enlaza aqu
 | Cierre del MVP: juegos deshabilitados, aviso honesto y "Qué hacer", historial y push del reporte, capa de aprobados en el mapa, 14 lecciones y foto del reporte | #32 | ADR-0023 · ADR-0034 · ADR-0035 |
 | Niveles del río y tope diario de lo repetible | #33 | ADR-0036 |
 
-**Pruebas (2026-12-05, sobre `feature/app-informacion-reorganizada` con `main` hasta #33):** 543 de Flutter, 563 del backend (17 más se omiten sin los emuladores) y 41 de reglas. arch-lint, `ruff`, `dart format`, `flutter analyze`, `export_app_content.py --check` y `seed_firestore.py --dry-run` sin observaciones. Solo se anota el último conteo; los anteriores están en git.
+**Pruebas (2026-12-05, sobre `feature/app-informacion-reorganizada` con `main` hasta #33):** 545 de Flutter, 565 del backend (17 más se omiten sin los emuladores) y 41 de reglas. arch-lint, `ruff`, `dart format`, `flutter analyze`, `export_app_content.py --check` y `seed_firestore.py --dry-run` sin observaciones. Solo se anota el último conteo; los anteriores están en git.
 
 **Probado en dispositivo:** el modo local en un Pixel 8 (§8.2); el modo servidor en el emulador de Android contra el Emulator Suite (§8.4 a §8.8 y §8.12); Google real en un Pixel 8 contra `dev` (§8.11). **Falta** el recorrido en un teléfono de lo que entró desde #21 (administración, moderación, Gotas XP, UI, fotos, cierre del MVP y niveles del río) y de la reorganización de ADR-0037 (barra con Reportar, avisos por zona en el canal de importancia alta y con la app abierta), y un Android de gama básica.
 

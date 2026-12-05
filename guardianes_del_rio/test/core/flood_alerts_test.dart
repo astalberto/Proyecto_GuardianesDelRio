@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -152,6 +154,44 @@ void main() {
     });
   });
 
+  test(
+    'una alerta vigente se apaga al vencer, aunque Firestore no cambie',
+    () async {
+      var clock = _now;
+      final delays = <Duration>[];
+      void Function()? fire;
+      final source = StreamController<List<FloodAlert>>();
+      addTearDown(source.close);
+      final alerts = _MockAlerts();
+      when(() => alerts.watchSince(any())).thenAnswer((_) => source.stream);
+      final useCase = WatchRecentFloodAlertsUseCase(
+        alerts,
+        FakeRiverRepository(),
+        now: () => clock,
+        timer: (delay, callback) {
+          delays.add(delay);
+          fire = callback;
+          return Timer(const Duration(days: 1), () {});
+        },
+      );
+      final results = <List<FloodAlert>>[];
+      final subscription = useCase().listen(results.add);
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
+
+      source.add([_alert('a', expiresAt: _now.add(const Duration(hours: 2)))]);
+      await pumpEventQueue();
+      expect(results.single.single.active, isTrue);
+      expect(delays, [const Duration(hours: 2)]);
+
+      clock = _now.add(const Duration(hours: 2));
+      fire!();
+      await pumpEventQueue();
+      expect(results.last.single.active, isFalse);
+      expect(delays, hasLength(1), reason: 'nada más que vencer');
+    },
+  );
+
   test('el mapa resalta solo los sectores de las alertas vigentes', () {
     final alerts = [
       _alert(
@@ -173,6 +213,7 @@ void main() {
     expect(zoneOfSector('B1'), Zone.center);
     expect(zoneOfSector('C6'), Zone.north);
     expect(zoneOfSector('X9'), isNull);
+    expect(zoneOfSector('c2'), Zone.north, reason: 'como el backend');
     expect(_alert('a', sectorIds: const ['C1', 'A2', 'X9']).zones, [
       Zone.south,
       Zone.north,
