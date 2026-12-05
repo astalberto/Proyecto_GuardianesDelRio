@@ -77,6 +77,7 @@ class _GuestBody extends StatelessWidget {
           progress: progress,
           title: user.alias,
           subtitle: 'Exploras sin cuenta',
+          onTap: () => context.go(AppRoutes.levels),
         ),
         const SizedBox(height: AppSpace.block),
         const InfoBox(
@@ -138,6 +139,7 @@ class _ProfileBody extends StatelessWidget {
           progress: progress,
           title: user.alias,
           subtitle: user.isGuest ? 'Perfil de invitado' : 'Tu cuenta',
+          onTap: () => context.go(AppRoutes.levels),
         ),
         const SizedBox(height: AppSpace.block),
         GdrRow(
@@ -165,6 +167,11 @@ class _ProfileBody extends StatelessWidget {
         const SizedBox(height: AppSpace.md),
         GdrNavList(
           items: [
+            GdrNavItem(
+              label: 'Ver niveles',
+              icon: AppIcons.waves,
+              onTap: () => context.go(AppRoutes.levels),
+            ),
             GdrNavItem(
               label: 'Ver todas las insignias',
               icon: AppIcons.medal,

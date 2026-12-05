@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../theme/app_theme.dart';
 import '../widgets/brand_header.dart';
 import '../widgets/gdr_bottom_bar.dart';
+import '../widgets/level_up_sheet.dart';
 import 'app_routes.dart';
 
 /// Estructura común de las pantallas internas (estándar §2.6): cabecera de
@@ -27,13 +28,16 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTheme.systemOverlayLight,
-      child: Scaffold(
-        appBar: const BrandHeader(),
-        body: navigationShell,
-        bottomNavigationBar: GdrBottomBar(
-          currentIndex: navigationShell.currentIndex,
-          onSelected: _onSelected,
-          onScan: () => context.go(AppRoutes.scanner),
+      // Las subidas de nivel se celebran desde cualquier pestaña (ADR-0036).
+      child: LevelUpListener(
+        child: Scaffold(
+          appBar: const BrandHeader(),
+          body: navigationShell,
+          bottomNavigationBar: GdrBottomBar(
+            currentIndex: navigationShell.currentIndex,
+            onSelected: _onSelected,
+            onScan: () => context.go(AppRoutes.scanner),
+          ),
         ),
       ),
     );

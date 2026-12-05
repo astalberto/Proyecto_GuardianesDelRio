@@ -62,6 +62,7 @@ class HomeScreen extends ConsumerWidget {
           progress: loadedProgress,
           title: '¡Hola, ${user.alias}!',
           subtitle: 'Sigue explorando los ríos de Loja',
+          onTap: () => context.go(AppRoutes.levels),
         ),
         _FeaturedRiverCard(loadedContent),
         Column(

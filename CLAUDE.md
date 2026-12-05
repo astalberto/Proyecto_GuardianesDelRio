@@ -101,6 +101,14 @@ Al 2026-12-04, `main` integra lo siguiente:
 - **App:** `ContentPhoto` y `River.photos` en `core/domain/`, `ContentPhotoView` y `PhotoCredit` en `core/widgets/`, la galería y el visor en la ficha del río, y la primera foto en el "Río destacado" de Inicio. Propone la enmienda E-06 del estándar.
 - **Falta:** el Zamora no tiene fotos, porque las libres que hay son de otras ciudades (TODOS). También faltan la revisión de Cody, la aprobación de los tres del cambio en `core/` y el recorrido en un teléfono (TRAZABILIDAD §8.14).
 
+**Rama `feature/gamification-niveles` (2026-12-05, sin integrar):** un sistema de niveles completo (ADR-0036), marcado como *(niveles)*. Revisan Alberto (D6) y Cody (el exportador).
+- **Niveles:** 10 niveles del agua, de Gota (0) a Leyenda del río (5.000), cada uno con su `description`, en `firebase/seeds/app/gamification.json`. Reemplazan a los 6 «Explorador de …». Nada se bloquea.
+- **Tope:** lo nuevo suma siempre, y repetir `question_answered`, `quiz_completed` o `game_completed` de un contenido ya hecho otro día suma hasta 100 Gotas XP por día (`repeatCap`). Lo calculan `points_engine.py` (`state.repeat`) y `SimulatedProgressRepository`, con un caso compartido en `progress_cases.json`.
+- **Resumen:** `progress/{uid}` suma `levels`, `repeats` y `level.description`, y las insignias aceptan la regla `{level: N}` («Ya eres río» y «Leyenda del río»). El exportador valida la escalera y el tope.
+- **App:** `LevelsScreen` en `/perfil/niveles`; la tarjeta héroe de Inicio y Perfil dice cuánto falta y lleva ahí. La hoja "¡Subiste de nivel!" sale de `LevelUpListener` en el `AppShell`, con `LevelUpTracker` en `core/domain/events/`.
+- **Verificado:** 519 de Flutter y 559 del backend, con capturas a 360 (TRAZABILIDAD §8.15).
+- **Falta:** el recorrido en un teléfono, recargar `dev` y la aprobación de los tres del cambio de `progress/{uid}`. Ver TODOS.
+
 **Alertas de crecida (#29, en `main` desde el 2026-12-03):** el detalle de *(alertas)*:
 - **Fuentes:** el pronóstico de caudal de GEOGLOWS (ADR-0031) y las advertencias oficiales del INAMHI en CAP 1.2 (ADR-0032), que solo cuentan si su polígono cubre un sector de Loja y solo suenan desde Severe. HydroMet y CKAN se descartaron; el ECU 911 y la SGR no tienen una fuente legible por máquina.
 - **Backend:** `POST /notify/flood-check` con `X-Cron-Key`, `scripts/flood_check.py` y `config/flood_watch`, con 5 tramos y umbrales de 2 y 5 años.
@@ -134,7 +142,7 @@ Todo lo de abajo está en `main`.
 - **Brechas** entre el estándar de diseño y la arquitectura: los canjes no están en DATA_MODEL ni en API_CONTRACTS (D6); los tótems QR tienen solo una propuesta (ADR-0009, D1). Faltan la foto en la app y la capa de aprobados en el mapa.
 - **Pendientes de aprobación de los tres:**
   - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1)
-  - ADR-0009, ADR-0011 a ADR-0013 y ADR-0015 a ADR-0025 (ADR-0019 ya la aceptó Josué); ADR-0026 y ADR-0027 son decisiones de producto del grupo, y sus contratos se aprueban con el PR del código; *(retos)* ADR-0028 y la enmienda E-03; *(admin)* ADR-0029; *(moderación)* ADR-0030
+  - ADR-0009, ADR-0011 a ADR-0013 y ADR-0015 a ADR-0025 (ADR-0019 ya la aceptó Josué); ADR-0026 y ADR-0027 son decisiones de producto del grupo, y sus contratos se aprueban con el PR del código; *(retos)* ADR-0028 y la enmienda E-03; *(admin)* ADR-0029; *(moderación)* ADR-0030; *(niveles)* ADR-0036
   - las propuestas de cimientos y de reportes en API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}` y `reports`
   - la revisión docente de los textos de los juegos: las trivias y *(retos)* los retos de `app/app_games.json`
   - la enmienda E-01 del estándar.

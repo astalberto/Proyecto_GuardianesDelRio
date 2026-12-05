@@ -91,6 +91,9 @@ LESSON_DIFFICULTIES = {"easy", "medium", "hard"}
 QUESTION_TYPES = {"multiple_choice", "true_false"}
 # Eventos cuyo refId es una lección: la lección misma o su trivia.
 LESSON_EVENTS = {"lesson_completed", "quiz_completed"}
+#: Eventos que se repiten (su ID lleva la fecha) y por eso admiten tope diario (ADR-0036). Son
+#: los tipos con fecha de `app/services/event_ids.CLIENT_TYPES`, menos `daily_login`.
+REPEATABLE_EVENTS = {"question_answered", "quiz_completed", "game_completed"}
 #: Único valor de `priority` (y `ecoPriority`): el contenido que da Gotas XP al consultarlo (ADR-0027).
 HIGH_PRIORITY = "high"
 QUESTION_FIELDS = (
@@ -656,6 +659,44 @@ def validate_game_sources(games: list[Json], library: Json) -> list[str]:
     return errors
 
 
+def validate_gamification(rules: dict[str, Any]) -> list[str]:
+    """La escalera de niveles, el tope diario y las insignias de nivel (ADR-0036)."""
+    where = "app/gamification.json"
+    levels = rules.get("levels") or []
+    if not levels:
+        return [f"{where}: no hay niveles"]
+    errors: list[str] = []
+    numbers = [level.get("level") for level in levels]
+    if numbers != list(range(1, len(levels) + 1)):
+        errors.append(f"{where}: los niveles se numeran de 1 en 1 desde el 1, y vienen {numbers}")
+    thresholds = [level.get("minPoints") for level in levels]
+    if thresholds[0] != 0:
+        errors.append(f"{where}: el nivel 1 empieza en 0 Gotas XP")
+    if not all(isinstance(value, int) for value in thresholds) or any(
+        later <= earlier for earlier, later in itertools.pairwise(thresholds)
+    ):
+        errors.append(f"{where}: cada nivel pide más Gotas XP que el anterior")
+    for level in levels:
+        if not str(level.get("name") or "").strip() or not str(level.get("description") or "").strip():
+            errors.append(f"{where}: el nivel {level.get('level')} necesita nombre y descripción")
+    for badge in rules.get("badges", []):
+        wanted = (badge.get("rule") or {}).get("level")
+        if wanted is not None and wanted not in numbers:
+            errors.append(f"{where}: la insignia {badge.get('id')} pide el nivel {wanted}, que no existe")
+    cap = rules.get("repeatCap")
+    if cap is not None:
+        daily = cap.get("daily")
+        if not isinstance(daily, int) or isinstance(daily, bool) or daily <= 0:
+            errors.append(f"{where}: el tope diario es un entero mayor que 0")
+        event_types = cap.get("eventTypes") or []
+        if not event_types:
+            errors.append(f"{where}: el tope diario no dice a qué eventos se aplica")
+        for event_type in event_types:
+            if event_type not in REPEATABLE_EVENTS:
+                errors.append(f"{where}: {event_type} no se repite, así que no lleva tope diario")
+    return errors
+
+
 def validate_lessons(
     lessons: list[Json],
     library: Json,
@@ -823,6 +864,7 @@ def validate(content: dict[str, Any], seeds: Path | None = None) -> list[str]:
     library = content_library(raw_sectors, load_json(seeds / "home.json"), raw_games)
     rivers = content["rivers.json"]["rivers"]
     errors: list[str] = [
+        *validate_gamification(content["gamification.json"]),
         *validate_games(content["games.json"], seeds),
         *validate_retired(load_json(seeds / "app" / "game_overlay.json"), raw_games),
         *validate_game_sources(content["games.json"], library),

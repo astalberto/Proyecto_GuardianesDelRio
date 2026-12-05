@@ -98,6 +98,8 @@ def test_the_summary_has_the_shape_of_player_progress() -> None:
     assert set(summary) == {
         "totalPoints",
         "level",
+        "levels",
+        "repeats",
         "streakDays",
         "lessonsCompleted",
         "quizzesCompleted",
@@ -106,7 +108,19 @@ def test_the_summary_has_the_shape_of_player_progress() -> None:
         "badges",
         "missions",
     }
-    assert summary["level"] == {"number": 1, "name": "Arcilla", "minPoints": 0, "nextMinPoints": 50}
+    assert summary["level"] == {
+        "number": 1,
+        "name": "Arcilla",
+        "minPoints": 0,
+        "nextMinPoints": 50,
+        "description": "El primer paso.",
+    }
+    assert [(level["number"], level["minPoints"]) for level in summary["levels"]] == [(1, 0), (2, 50), (3, 120)]
+    assert summary["repeats"] == {
+        "earnedToday": 0,
+        "dailyCap": 25,
+        "eventTypes": ["question_answered", "quiz_completed", "game_completed"],
+    }
     missions = {mission["ruleId"]: mission for mission in summary["missions"]}
     assert (missions["tres-preguntas"]["startsAt"], missions["tres-preguntas"]["endsAt"]) == (
         "2026-11-16T00:00:00-05:00",
@@ -115,6 +129,62 @@ def test_the_summary_has_the_shape_of_player_progress() -> None:
     assert missions["conoce-el-a"]["refId"] == "leccion-a"
     assert missions["conoce-el-a"]["endsAt"] == "2027-01-01T00:00:00-05:00"
     assert "refId" not in missions["trivia-del-dia"]
+
+
+def submit_repeat(service: ProgressService, ref_id: str, *, day: str = "20261118") -> EventResult:
+    """Una trivia del `day` que llega hoy, el 18: cuenta en el día de proceso."""
+    return service.submit(
+        uid="u1",
+        event_id=f"u1_{ref_id}_quiz_completed_{day}",
+        event_type="quiz_completed",
+        ref_id=ref_id,
+        payload={},
+        client_created_at=None,
+        now=NOW,
+    )
+
+
+def test_resending_a_capped_repeat_does_not_use_the_cap_twice() -> None:
+    # Idempotencia con el tope diario (ADR-0036): el reenvío es un duplicado y no
+    # gasta tope; la repetición siguiente recibe lo que queda.
+    store = MemoryProgressStore(RULES)
+    service = ProgressService(store)
+    for ref_id in ("leccion-a", "leccion-b"):
+        submit_repeat(service, ref_id, day="20261117")
+
+    first = submit_repeat(service, "leccion-a")
+    again = submit_repeat(service, "leccion-a")
+    other = submit_repeat(service, "leccion-b")
+
+    assert (first.status, again.status, other.status) == ("processed", "duplicate", "processed")
+    assert (first.points_awarded, again.points_awarded) == (20, 0)  # la misión del día ya se cumplió
+    assert other.points_awarded == 5  # 25 de tope menos los 20 de la primera
+    assert store.progress["u1"]["state"]["repeat"] == {"day": "20261118", "points": 25}
+    assert store.progress["u1"]["repeats"]["earnedToday"] == 25
+
+
+def test_without_a_cap_repeating_always_awards_the_points() -> None:
+    rules = {key: value for key, value in RULES.items() if key != "repeatCap"}
+    service = ProgressService(MemoryProgressStore(rules))
+    for ref_id in ("leccion-a", "leccion-b"):
+        submit_repeat(service, ref_id, day="20261117")
+
+    results = [submit_repeat(service, ref_id) for ref_id in ("leccion-a", "leccion-b")]
+
+    assert [result.points_awarded for result in results] == [20, 20]
+    assert service.refresh(uid="u1", now=NOW)["repeats"] == {"earnedToday": 0, "dailyCap": None, "eventTypes": []}
+
+
+def test_a_level_badge_follows_the_level_not_the_points() -> None:
+    rules = engine.Rules.from_json(RULES)
+    state = engine.State(total_points=119)
+
+    badges = {badge["id"]: badge for badge in engine.snapshot(state, rules, NOW)["badges"]}
+    assert (badges["nivel-hierro"]["state"], badges["nivel-hierro"]["current"]) == ("inProgress", 2)
+
+    state.total_points = 120
+    badges = {badge["id"]: badge for badge in engine.snapshot(state, rules, NOW)["badges"]}
+    assert (badges["nivel-hierro"]["state"], badges["nivel-hierro"]["current"]) == ("unlocked", 3)
 
 
 def test_rules_need_at_least_one_level() -> None:
