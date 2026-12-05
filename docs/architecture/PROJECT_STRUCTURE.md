@@ -41,7 +41,7 @@ lib/
 │   ├── widgets/                     # Componentes del estándar (Gdr…, BrandHeader, ScreenHeader), formulario (gdr_form), BadgeTile,
 │   │                                #   map/ (RiverMap, SchematicRiverMap), Mascot, estados, ComingSoonScreen y DesignSystemScreen
 │   ├── domain/                      # Entidades y contratos TRANSVERSALES
-│   │   ├── entities/                #   AppUser, River, Sector, Zone, PlayerProgress (MissionStatus, BadgeStatus)
+│   │   ├── entities/                #   AppUser, River, Sector, Zone, PlayerProgress (MissionStatus, BadgeStatus, LevelTier, RepeatAllowance)
 │   │   ├── events/                  #   ProgressEvent + ProgressEventType (ID determinista) y EventResult
 │   │   └── repositories/            #   RiverRepository, SessionRepository, ProgressEventRepository
 │   ├── data/

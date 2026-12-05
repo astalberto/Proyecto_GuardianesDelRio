@@ -727,6 +727,78 @@ def test_trivias_and_rivers_point_to_lessons_that_exist() -> None:
     )
 
 
+# --- export_app_content: niveles y tope diario (ADR-0036) --------------------
+
+
+def gamification(**fields: Any) -> dict[str, Any]:
+    """Reglas válidas: tres niveles, una insignia de nivel y el tope diario."""
+    base: dict[str, Any] = {
+        "levels": [
+            {"level": 1, "name": "Gota", "minPoints": 0, "description": "El primer paso."},
+            {"level": 2, "name": "Vertiente", "minPoints": 100, "description": "Aquí nace el agua."},
+            {"level": 3, "name": "Quebrada", "minPoints": 250, "description": "Baja por la ladera."},
+        ],
+        "badges": [{"id": "nivel-3", "rule": {"level": 3}}],
+        "repeatCap": {"daily": 100, "eventTypes": ["quiz_completed", "game_completed"]},
+    }
+    return {**base, **fields}
+
+
+def test_valid_levels_and_cap_pass() -> None:
+    assert export.validate_gamification(gamification()) == []
+    assert export.validate_gamification(gamification(repeatCap=None)) == [], "Sin tope también vale"
+
+
+@pytest.mark.parametrize(
+    ("levels", "error"),
+    [
+        ([], "no hay niveles"),
+        (
+            [{"level": 1, "name": "Gota", "minPoints": 0, "description": "a"}, {"level": 3, "name": "B", "minPoints": 9, "description": "b"}],
+            "los niveles se numeran de 1 en 1 desde el 1, y vienen [1, 3]",
+        ),
+        ([{"level": 1, "name": "Gota", "minPoints": 10, "description": "a"}], "el nivel 1 empieza en 0 Gotas XP"),
+        (
+            [{"level": 1, "name": "Gota", "minPoints": 0, "description": "a"}, {"level": 2, "name": "B", "minPoints": 0, "description": "b"}],
+            "cada nivel pide más Gotas XP que el anterior",
+        ),
+        ([{"level": 1, "name": "Gota", "minPoints": 0, "description": " "}], "el nivel 1 necesita nombre y descripción"),
+    ],
+    ids=["vacía", "salta un número", "no empieza en 0", "umbral repetido", "sin descripción"],
+)
+def test_the_level_ladder_is_checked(levels: list[dict[str, Any]], error: str) -> None:
+    assert_single_error(export.validate_gamification(gamification(levels=levels, badges=[])), error)
+
+
+def test_a_level_badge_needs_a_level_that_exists() -> None:
+    assert_single_error(
+        export.validate_gamification(gamification(badges=[{"id": "nivel-9", "rule": {"level": 9}}])),
+        "la insignia nivel-9 pide el nivel 9, que no existe",
+    )
+
+
+@pytest.mark.parametrize(
+    ("cap", "error"),
+    [
+        ({"daily": 0, "eventTypes": ["quiz_completed"]}, "el tope diario es un entero mayor que 0"),
+        ({"daily": 100, "eventTypes": []}, "el tope diario no dice a qué eventos se aplica"),
+        ({"daily": 100, "eventTypes": ["lesson_completed"]}, "lesson_completed no se repite, así que no lleva tope diario"),
+    ],
+    ids=["tope cero", "sin eventos", "evento que no se repite"],
+)
+def test_the_daily_cap_is_checked(cap: dict[str, Any], error: str) -> None:
+    assert_single_error(export.validate_gamification(gamification(repeatCap=cap)), error)
+
+
+def test_repeatable_events_are_the_dated_client_events() -> None:
+    """El exportador no importa el backend: su lista tiene que seguir a `event_ids`."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from app.services.event_ids import CLIENT_TYPES
+
+    dated = {event_type for event_type, has_date in CLIENT_TYPES.items() if has_date}
+    assert dated - {"daily_login"} == export.REPEATABLE_EVENTS
+
+
 # --- export_app_content: fotos de los ríos (ADR-0033) -------------------------
 
 

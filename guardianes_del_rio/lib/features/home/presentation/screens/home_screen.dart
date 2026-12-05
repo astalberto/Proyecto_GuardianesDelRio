@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/core_providers.dart';
-import '../../../../core/domain/entities/app_user.dart';
 import '../../../../core/domain/entities/player_progress.dart';
 import '../../../../core/domain/events/progress_event.dart';
 import '../../../../core/navigation/app_routes.dart';
@@ -19,6 +18,7 @@ import '../../../../core/widgets/gdr_chip.dart';
 import '../../../../core/widgets/gdr_common.dart';
 import '../../../../core/widgets/flood_alert_widgets.dart';
 import '../../../../core/widgets/gdr_progress_bar.dart';
+import '../../../../core/widgets/player_hero_card.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/get_home_content_usecase.dart';
@@ -64,7 +64,13 @@ class HomeScreen extends ConsumerWidget {
     return GdrScreen(
       children: [
         const ActiveFloodAlertBanner(),
-        _Greeting(user: user, progress: loadedProgress),
+        PlayerHeroCard(
+          user: user,
+          progress: loadedProgress,
+          title: '¡Hola, ${user.alias}!',
+          subtitle: 'Sigue explorando los ríos de Loja',
+          onTap: () => context.go(AppRoutes.levels),
+        ),
         if (daily != null) _DailyMissionCard(daily),
         ?reportsSummary,
         _FeaturedRiverCard(loadedContent),
@@ -133,52 +139,6 @@ class _FeaturedRiverCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Saludo compacto con el nivel y las Gotas XP. La tarjeta completa del
-/// jugador vive en Perfil.
-class _Greeting extends StatelessWidget {
-  const _Greeting({required this.user, required this.progress});
-
-  final AppUser user;
-  final PlayerProgress progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final level = progress.level;
-    return Row(
-      children: [
-        const GdrIconBadge(
-          icon: AppIcons.sprout,
-          size: 48,
-          background: AppColors.lime,
-          foreground: AppColors.navy,
-        ),
-        const SizedBox(width: AppSpace.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                header: true,
-                child: Text('¡Hola, ${user.alias}!', style: AppText.titleCard),
-              ),
-              Text(
-                'Nivel ${level.number} · ${level.name}',
-                style: AppText.helper,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: AppSpace.xs),
-        GdrChip(
-          '${formatThousands(progress.totalPoints)} Gotas XP',
-          variant: GdrChipVariant.reward,
-          icon: AppIcons.drop,
-        ),
-      ],
     );
   }
 }

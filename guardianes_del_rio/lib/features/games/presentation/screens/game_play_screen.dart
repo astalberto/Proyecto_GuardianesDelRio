@@ -161,8 +161,9 @@ class _GameResult extends ConsumerWidget {
           detail: content.activity.title,
           noPointsMessage: outcome.pending
               ? 'Tus Gotas XP se suman cuando vuelva el internet.'
-              : 'Hoy ya sumaste Gotas XP con este reto. Vuelve mañana para '
-                    'sumar más, o prueba otro reto.',
+              : 'Hoy este reto ya no suma: ya lo hiciste hoy o llegaste al '
+                    'tope de lo que repites. Mañana vuelve a sumar, o prueba un '
+                    'reto nuevo.',
         ),
         // ¿Esto se reporta? lleva a reportar de verdad (ADR-0028).
         if (reportNext) ...[

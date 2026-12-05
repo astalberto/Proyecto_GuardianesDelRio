@@ -82,6 +82,7 @@ void main() {
       AppRoutes.game('GDR-limpiador'): 'Limpiador de Ríos',
       AppRoutes.profile: 'Perfil y progreso',
       AppRoutes.badges: 'Premios e insignias',
+      AppRoutes.levels: 'Niveles del río',
       AppRoutes.accountSettings: 'Cuenta y privacidad',
       AppRoutes.floodNotices: 'Avisos de crecida',
       AppRoutes.designSystem: 'Sistema de diseño',

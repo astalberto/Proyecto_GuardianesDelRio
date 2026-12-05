@@ -68,8 +68,9 @@ class TriviaResultScreen extends ConsumerWidget {
           detail: 'Acertaste ${outcome.correct} de ${outcome.total} preguntas.',
           noPointsMessage: pending
               ? 'Tus Gotas XP se suman cuando vuelva el internet.'
-              : 'Hoy ya sumaste Gotas XP con esta trivia. Vuelve mañana para '
-                    'sumar más.',
+              : 'Hoy esta trivia ya no suma: ya la hiciste hoy o llegaste al '
+                    'tope de lo que repites. Mañana vuelve a sumar, y lo nuevo '
+                    'suma siempre.',
         ),
         if (pending)
           const InfoBox(

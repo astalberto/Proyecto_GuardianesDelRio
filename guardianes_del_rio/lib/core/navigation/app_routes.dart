@@ -14,7 +14,7 @@
 ///   su detalle.
 /// - **Retos** (antes Jugar, ADR-0028): misiones, retos, trivias sueltas,
 ///   resultado y minijuegos.
-/// - **Perfil:** progreso, insignias, Cuenta y privacidad (con los avisos de
+/// - **Perfil:** progreso, niveles del río (ADR-0036), insignias, Cuenta y privacidad (con los avisos de
 ///   crecida) y la administración.
 ///
 /// El escáner de tótems vuelve cuando se apruebe D1 (ADR-0009).
@@ -90,6 +90,9 @@ abstract final class AppRoutes {
   // Perfil
   static const profile = '/perfil';
   static const badges = '/perfil/insignias';
+
+  /// Los niveles del río y cómo se suben (ADR-0036).
+  static const levels = '/perfil/niveles';
 
   /// Cuenta y privacidad: alias, correo, contraseña, avisos, privacidad,
   /// cerrar sesión y eliminar la cuenta.

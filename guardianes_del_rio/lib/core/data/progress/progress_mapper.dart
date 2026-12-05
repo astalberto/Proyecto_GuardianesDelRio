@@ -3,8 +3,11 @@ import '../../domain/events/progress_event.dart';
 
 /// `progress/{uid}` → [PlayerProgress]. El backend escribe el resumen con esta
 /// forma (DATA_MODEL.md §5, ADR-0022); el campo `state` es suyo y se ignora.
+/// `levels`, `repeats` y la descripción del nivel llegaron con ADR-0036: un
+/// resumen anterior se lee sin ellos.
 PlayerProgress playerProgressFromJson(Map<String, dynamic> json) {
   final level = json['level'] as Map<String, dynamic>;
+  final repeats = json['repeats'] as Map<String, dynamic>?;
   return PlayerProgress(
     totalPoints: _int(json['totalPoints']),
     level: PlayerLevel(
@@ -12,7 +15,30 @@ PlayerProgress playerProgressFromJson(Map<String, dynamic> json) {
       name: level['name'] as String,
       minPoints: _int(level['minPoints']),
       nextMinPoints: (level['nextMinPoints'] as num?)?.toInt(),
+      description: level['description'] as String? ?? '',
     ),
+    levels: [
+      for (final tier
+          in (json['levels'] as List? ?? const []).cast<Map<String, dynamic>>())
+        LevelTier(
+          number: _int(tier['number']),
+          name: tier['name'] as String,
+          minPoints: _int(tier['minPoints']),
+          description: tier['description'] as String? ?? '',
+        ),
+    ],
+    repeats: repeats == null
+        ? null
+        : RepeatAllowance(
+            earnedToday: _int(repeats['earnedToday']),
+            dailyCap: (repeats['dailyCap'] as num?)?.toInt(),
+            eventTypes: [
+              for (final type
+                  in (repeats['eventTypes'] as List? ?? const [])
+                      .cast<String>())
+                ProgressEventType.fromWireName(type),
+            ],
+          ),
     streakDays: _int(json['streakDays']),
     lessonsCompleted: _int(json['lessonsCompleted']),
     quizzesCompleted: _int(json['quizzesCompleted']),

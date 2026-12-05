@@ -83,10 +83,7 @@ void main() {
     await tester.tapAt(_cell(tester, 3, 0, 4));
     await tester.pumpAndSettle();
     await _seeResult(tester);
-    expect(
-      _rewardHero('Hoy ya sumaste Gotas XP con este reto'),
-      findsOneWidget,
-    );
+    expect(_rewardHero('Hoy este reto ya no suma'), findsOneWidget);
   });
 
   testWidgets('crucigrama: corrige el largo y llena la cuadrícula', (

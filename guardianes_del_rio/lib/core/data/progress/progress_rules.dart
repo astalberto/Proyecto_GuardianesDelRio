@@ -6,11 +6,25 @@ final class LevelRule {
     required this.level,
     required this.name,
     required this.minPoints,
+    this.description = '',
   });
 
   final int level;
   final String name;
   final int minPoints;
+  final String description;
+}
+
+/// Tope diario de lo repetible (D9, ADR-0036): repetir un contenido de
+/// [eventTypes] que ya se hizo otro día suma hasta [daily] Gotas XP por día.
+final class RepeatCapRule {
+  RepeatCapRule({
+    required this.daily,
+    required List<ProgressEventType> eventTypes,
+  }) : eventTypes = List.unmodifiable(eventTypes);
+
+  final int daily;
+  final List<ProgressEventType> eventTypes;
 }
 
 final class BadgeRule {
@@ -23,6 +37,7 @@ final class BadgeRule {
     this.refId,
     this.count,
     this.pointsThreshold,
+    this.level,
     this.comingSoon = false,
   });
 
@@ -34,6 +49,9 @@ final class BadgeRule {
   final String? refId;
   final int? count;
   final int? pointsThreshold;
+
+  /// Insignia de hito: se gana al llegar a este nivel (ADR-0036).
+  final int? level;
   final bool comingSoon;
 }
 
@@ -75,6 +93,7 @@ final class ProgressRules {
     required List<BadgeRule> badges,
     required List<MissionRule> missions,
     List<RankingSample> sampleRanking = const [],
+    this.repeatCap,
   }) : pointsByEvent = Map.unmodifiable(pointsByEvent),
        levels = List.unmodifiable(levels),
        badges = List.unmodifiable(badges),
@@ -94,8 +113,19 @@ final class ProgressRules {
           level: level['level'] as int,
           name: level['name'] as String,
           minPoints: level['minPoints'] as int,
+          description: level['description'] as String? ?? '',
         ),
     ],
+    repeatCap: switch (json['repeatCap']) {
+      final Map<String, dynamic> cap => RepeatCapRule(
+        daily: cap['daily'] as int,
+        eventTypes: [
+          for (final type in (cap['eventTypes'] as List).cast<String>())
+            ProgressEventType.fromWireName(type),
+        ],
+      ),
+      _ => null,
+    },
     badges: [
       for (final badge in (json['badges'] as List).cast<Map<String, dynamic>>())
         _badgeFromJson(badge),
@@ -121,6 +151,9 @@ final class ProgressRules {
   final List<MissionRule> missions;
   final List<RankingSample> sampleRanking;
 
+  /// `null`: repetir siempre suma lo mismo.
+  final RepeatCapRule? repeatCap;
+
   static BadgeRule _badgeFromJson(Map<String, dynamic> json) {
     final rule = json['rule'] as Map<String, dynamic>? ?? const {};
     final eventType = rule['eventType'] as String?;
@@ -136,6 +169,7 @@ final class ProgressRules {
       refId: rule['refId'] as String?,
       count: rule['count'] as int?,
       pointsThreshold: rule['pointsThreshold'] as int?,
+      level: rule['level'] as int?,
     );
   }
 

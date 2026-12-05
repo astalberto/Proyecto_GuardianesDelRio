@@ -20,7 +20,8 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 - **Cierre del MVP** (#32): encender la foto en `dev` y poner `PUSH_TOPIC_SECRET`. Ver "Encender la foto de los reportes en `dev`" y "Aviso por push del cambio de estado de un reporte: cerrar".
 - **Recorrido en un teléfono:** el panel de admin, la moderación y las Gotas XP informativas, contra `dev`. Ver "Recorrido del panel de administración en un teléfono".
 - Validar el `refId` de lecciones y trivias en `POST /events`.
-- `pointsRule` y los valores finales de D6, con el tope diario. Ver "Topes anti-farming".
+- **Niveles del río** (ADR-0036, en `main` desde #33): revisar la escalera, el tope de 100 y las insignias de hito. Ver "Niveles del río: probar y cerrar".
+- `pointsRule` y los valores finales de D6. El tope diario ya tiene propuesta (ADR-0036). Ver "Topes anti-farming".
 - Borrar del teléfono lo que deja una cuenta eliminada.
 - Limitar la frecuencia de llamadas a la API.
 - Resumen al vincular un invitado y qué hacer con los anónimos huérfanos (P3).
@@ -346,6 +347,26 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 **Priority:** P1
 **Depends on:** nada: las lecciones ya están en el seed y en `dev`.
 
+### Niveles del río: probar y cerrar (ADR-0036)
+
+**What:**
+- Recorrer en un teléfono: la tarjeta de Inicio con "Ver niveles", la pantalla `/perfil/niveles` y la hoja "¡Subiste de nivel!", en el modo local y contra `dev`.
+- Recargar `dev` con el seed nuevo: `config/gamification` con los 10 niveles, `repeatCap` y las dos insignias de hito.
+- Aprobar el cambio de `progress/{uid}` (`levels`, `repeats`, `level.description`).
+
+**Why:** el código y las pruebas están, pero la celebración solo se vio en capturas (TRAZABILIDAD §8.15). Sin recargar `dev`, el backend sigue con los 6 niveles viejos y sin tope, y la app muestra lo que diga el backend.
+
+**Context:**
+- **La celebración no se guarda entre aperturas.** `LevelUpTracker` recuerda el nivel solo mientras la app está abierta. Si se sube de nivel con la app cerrada (por ejemplo, porque la moderación aprobó un reporte), esa subida no se celebra: la próxima apertura toma el nivel nuevo como punto de partida.
+- **Guardarlo** en `shared_preferences` por `uid` lo resolvería, si el equipo lo quiere.
+- **Quién revisa:** Alberto (D6) y Cody (el exportador).
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** la revisión de la rama
+
+---
+
 ### Topes anti-farming con 14 actividades
 
 **What:** Definir cuántas Gotas XP rinde una zona por día una vez que cada actividad puntúa por separado.
@@ -357,6 +378,11 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 **Estado (2026-11-20):** ahora urge más. Con ADR-0024 se juegan las 11 actividades de la Zona de juegos, y cada una da 30 Gotas XP provisionales una vez al día: hasta 270 diarias solo con los 9 minijuegos, más las trivias. Un tope por día para `game_completed` en `config/gamification` resolvería lo inmediato.
 
 **Estado (2026-11-25):** con ADR-0028 quedan 9 actividades: 7 juegos con `game_completed` (hasta 210 Gotas XP diarias provisionales) y las 2 trivias. Sigue haciendo falta el tope; D6 ya lo pide (ADR-0027, Alberto).
+
+**Estado (2026-12-05):** ADR-0036 lo propone y está en `main` (#33), en el backend y en el modo local.
+- **Lo nuevo suma siempre.**
+- **Repetir tiene tope:** repetir preguntas, trivias y retos que ya se hicieron otro día suma hasta 100 Gotas XP por día (`repeatCap` en `config/gamification`).
+- **Falta:** aprobar el valor y revisarlo cuando haya datos de uso.
 
 **Effort:** M
 **Priority:** P3

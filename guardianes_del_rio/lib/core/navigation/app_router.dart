@@ -13,6 +13,7 @@ import '../../features/admin/presentation/screens/admin_users_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/gamification/presentation/screens/badges_screen.dart';
+import '../../features/gamification/presentation/screens/levels_screen.dart';
 import '../../features/games/presentation/screens/game_play_screen.dart';
 import '../../features/games/presentation/screens/games_hub_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
@@ -158,6 +159,7 @@ const _toReport = 'reportar lo que ves en el río';
 const _toPlay = 'hacer retos y ganar Gotas XP';
 const _toMissions = 'hacer misiones y ganar Gotas XP';
 const _toCollect = 'coleccionar insignias';
+const _toLevelUp = 'subir de nivel con tus Gotas XP';
 
 Widget _gated(String purpose, Widget child, {bool verified = false}) =>
     AccountGate(purpose: purpose, needsVerifiedEmail: verified, child: child);
@@ -319,6 +321,11 @@ GoRoute _profileRoutes() => GoRoute(
     GoRoute(
       path: 'insignias',
       builder: (context, state) => _gated(_toCollect, const BadgesScreen()),
+    ),
+    // Niveles del río (ADR-0036).
+    GoRoute(
+      path: 'niveles',
+      builder: (context, state) => _gated(_toLevelUp, const LevelsScreen()),
     ),
     // Cuenta y privacidad: también para un invitado (cerrar sesión, avisos).
     GoRoute(

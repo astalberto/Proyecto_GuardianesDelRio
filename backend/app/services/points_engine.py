@@ -35,6 +35,8 @@ class Level:
     number: int
     name: str
     min_points: int
+    #: Qué significa llegar a este nivel (ADR-0036). Se muestra tal cual.
+    description: str = ""
 
 
 @dataclass(frozen=True)
@@ -48,6 +50,20 @@ class BadgeRule:
     ref_id: str | None = None
     count: int | None = None
     points_threshold: int | None = None
+    #: Se gana al llegar a este nivel (insignia de hito, ADR-0036).
+    level: int | None = None
+
+
+@dataclass(frozen=True)
+class RepeatCap:
+    """Tope diario de Gotas XP por repetir contenido (D9, ADR-0036).
+
+    La primera vez de cada `refId` suma siempre; repetir un tipo de `event_types`
+    suma hasta `daily` Gotas XP por día, sumando todas las repeticiones del día.
+    """
+
+    daily: int
+    event_types: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -73,11 +89,16 @@ class Rules:
     #: Contenido que da Gotas XP la primera vez que se consulta: `{refId: contentType}`
     #: (ADR-0027). Lo deriva `export_app_content.py` de `priority: high`.
     content_rewards: dict[str, str] = field(default_factory=dict)
+    #: Sin tope, repetir suma siempre lo del tipo.
+    repeat_cap: RepeatCap | None = None
 
     @classmethod
     def from_json(cls, data: dict[str, Any]) -> Rules:
         levels = sorted(
-            (Level(level["level"], level["name"], level["minPoints"]) for level in data["levels"]),
+            (
+                Level(level["level"], level["name"], level["minPoints"], level.get("description", ""))
+                for level in data["levels"]
+            ),
             key=lambda level: level.min_points,
         )
         if not levels:
@@ -96,6 +117,7 @@ class Rules:
                     ref_id=rule.get("refId"),
                     count=rule.get("count"),
                     points_threshold=rule.get("pointsThreshold"),
+                    level=rule.get("level"),
                 )
             )
         missions = [
@@ -111,12 +133,14 @@ class Rules:
             )
             for mission in data["missions"]
         ]
+        cap = data.get("repeatCap")
         return cls(
             points=dict(data["points"]),
             levels=levels,
             badges=badges,
             missions=missions,
             content_rewards=dict(data.get("contentRewards") or {}),
+            repeat_cap=RepeatCap(int(cap["daily"]), tuple(cap["eventTypes"])) if cap else None,
         )
 
 
@@ -130,6 +154,9 @@ class State:
     streak_last_day: str | None = None
     streak_run: int = 0
     missions: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: Gotas XP de repeticiones en `repeat_day`, para el tope diario.
+    repeat_day: str | None = None
+    repeat_points: int = 0
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -138,6 +165,7 @@ class State:
             "refs": {kind: list(values) for kind, values in self.refs.items()},
             "streak": {"lastDay": self.streak_last_day, "run": self.streak_run},
             "missions": {rule: dict(window) for rule, window in self.missions.items()},
+            "repeat": {"day": self.repeat_day, "points": self.repeat_points},
         }
 
     @classmethod
@@ -145,6 +173,7 @@ class State:
         if not data:
             return cls()
         streak = data.get("streak") or {}
+        repeat = data.get("repeat") or {}
         return cls(
             total_points=data.get("totalPoints", 0),
             counts=dict(data.get("counts") or {}),
@@ -152,6 +181,8 @@ class State:
             streak_last_day=streak.get("lastDay"),
             streak_run=streak.get("run", 0),
             missions={rule: dict(window) for rule, window in (data.get("missions") or {}).items()},
+            repeat_day=repeat.get("day"),
+            repeat_points=repeat.get("points", 0),
         )
 
 
@@ -231,24 +262,64 @@ def snapshot(state: State, rules: Rules, now: datetime) -> dict[str, Any]:
     return {
         "totalPoints": total,
         "level": _level(rules, total),
+        "levels": [
+            {"number": level.number, "name": level.name, "minPoints": level.min_points, "description": level.description}
+            for level in rules.levels
+        ],
+        "repeats": _repeats(state, rules, today),
         "streakDays": _streak(state, today),
         "lessonsCompleted": len(state.refs.get("lesson_completed", [])),
         "quizzesCompleted": state.counts.get("quiz_completed", 0),
         "gamesCompleted": state.counts.get("game_completed", 0),
         "missionsCompleted": state.counts.get(MISSION_COMPLETED, 0),
-        "badges": [_badge(state, rule, total) for rule in rules.badges],
+        "badges": [_badge(state, rule, total, rules) for rule in rules.badges],
         "missions": [_mission(state, rule, today) for rule in rules.missions],
     }
 
 
-def _level(rules: Rules, points: int) -> dict[str, Any]:
+def _level_index(rules: Rules, points: int) -> int:
     index = 0
     for i, level in enumerate(rules.levels):
         if points >= level.min_points:
             index = i
+    return index
+
+
+def _level(rules: Rules, points: int) -> dict[str, Any]:
+    index = _level_index(rules, points)
     level = rules.levels[index]
     following = rules.levels[index + 1].min_points if index + 1 < len(rules.levels) else None
-    return {"number": level.number, "name": level.name, "minPoints": level.min_points, "nextMinPoints": following}
+    return {
+        "number": level.number,
+        "name": level.name,
+        "minPoints": level.min_points,
+        "nextMinPoints": following,
+        "description": level.description,
+    }
+
+
+def _repeats(state: State, rules: Rules, today: date) -> dict[str, Any]:
+    """Cuánto sumaron hoy las repeticiones y el tope, para explicarlo en la app."""
+    cap = rules.repeat_cap
+    return {
+        "earnedToday": state.repeat_points if state.repeat_day == day_key(today) else 0,
+        "dailyCap": cap.daily if cap else None,
+        "eventTypes": list(cap.event_types) if cap else [],
+    }
+
+
+def _event_points(state: State, rules: Rules, event_type: str, ref_id: str, day: str) -> tuple[int, int | None]:
+    """Gotas XP del evento y, si es una repetición con tope, lo repetido del día después de él.
+
+    Lo nuevo (un `refId` que el tipo todavía no tenía) suma siempre lo del tipo.
+    """
+    points = rules.points.get(event_type, 0)
+    cap = rules.repeat_cap
+    if cap is None or event_type not in cap.event_types or ref_id not in state.refs.get(event_type, []):
+        return points, None
+    used = state.repeat_points if state.repeat_day == day else 0
+    points = max(0, min(points, cap.daily - used))
+    return points, used + points
 
 
 def _streak(state: State, today: date) -> int:
@@ -264,11 +335,13 @@ def _distinct_refs(state: State, event_type: str, ref_id: str | None) -> int:
     return len(refs)
 
 
-def _badge(state: State, rule: BadgeRule, total: int) -> dict[str, Any]:
+def _badge(state: State, rule: BadgeRule, total: int, rules: Rules) -> dict[str, Any]:
     if rule.coming_soon:
         current, target = 0, 1
     elif rule.points_threshold is not None:
         current, target = total, rule.points_threshold
+    elif rule.level is not None:
+        current, target = rules.levels[_level_index(rules, total)].number, rule.level
     elif rule.event_type is not None:
         current, target = _distinct_refs(state, rule.event_type, rule.ref_id), rule.count or 1
     else:
@@ -318,17 +391,20 @@ def _mission(state: State, rule: MissionRule, today: date) -> dict[str, Any]:
 def apply(state: State, rules: Rules, *, uid: str, event_id: str, event_type: str, ref_id: str, now: datetime) -> Outcome:
     """Suma un evento **nuevo** (el duplicado lo descarta antes el repositorio).
 
-    Igual que la app: los puntos del tipo, y cada misión que este evento completa
-    suma su recompensa con un `mission_completed` derivado de ID determinista.
+    Igual que la app: los puntos del tipo (con el tope diario si es una repetición,
+    ADR-0036), y cada misión que este evento completa suma su recompensa con un
+    `mission_completed` derivado de ID determinista.
     """
     today = local_day(now)
     day = day_key(today)
     before = snapshot(state, rules, now)
     after_state = State.from_json(state.to_json())
 
-    points = rules.points.get(event_type, 0)
+    points, repeated = _event_points(state, rules, event_type, ref_id, day)
     recorded = [RecordedEvent(event_id, event_type, ref_id, day, points)]
     _record(after_state, rules, recorded[0], today)
+    if repeated is not None:
+        after_state.repeat_day, after_state.repeat_points = day, repeated
 
     missions_before = {mission["id"]: mission["completed"] for mission in before["missions"]}
     mission_points = 0
