@@ -8,6 +8,7 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/flood_alert_widgets.dart';
 import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
@@ -16,22 +17,39 @@ import '../../../../core/widgets/gdr_progress_bar.dart';
 import '../../../../core/widgets/gdr_segmented_filters.dart';
 import '../../../../core/widgets/safety_disclaimer.dart';
 import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/river_eco_data.dart';
 import '../viewmodels/eco_data_viewmodel.dart';
 
-/// Sensores y calidad del agua (RF-05, patrón Detalle de datos, estándar §9).
-/// Sin proveedor de sensores (D5), muestra lo que el periódico documenta:
-/// cada dato dice su fuente y que no es una medición en vivo.
+/// Sensores y calidad del agua (RF-05, patrón Detalle de datos, estándar §9):
+/// el estado de los ríos en tres bloques (ADR-0036). Primero las alertas de
+/// crecida con "Qué hacer"; luego los sensores, que todavía no existen (D5)
+/// y no muestran valores; al final lo que documenta el periódico, cada dato
+/// con su fuente y el sector donde se registró.
 class EcoDataScreen extends ConsumerStatefulWidget {
-  const EcoDataScreen({super.key});
+  const EcoDataScreen({super.key, this.initialRiverId});
+
+  /// El río que se muestra primero (`?rio=` desde la ficha del río).
+  final String? initialRiverId;
 
   @override
   ConsumerState<EcoDataScreen> createState() => _EcoDataScreenState();
 }
 
 class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
-  String? _selectedRiverId;
+  late String? _selectedRiverId = widget.initialRiverId;
+
+  /// Con Eco-Datos ya abierto, "Estado de este río" desde otra ficha cambia
+  /// solo el `?rio=`: la pantalla es la misma y tiene que cambiar de río.
+  @override
+  void didUpdateWidget(EcoDataScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final riverId = widget.initialRiverId;
+    if (riverId != null && riverId != oldWidget.initialRiverId) {
+      _selectedRiverId = riverId;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,10 +62,15 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
           overline: 'Eco-Datos',
           title: 'Sensores y calidad del agua',
           description:
-              'Lo que el periódico del taller documenta de cada río. Todavía '
-              'no hay sensores: no son datos en vivo.',
+              'Las alertas de crecida y lo que el periódico del taller '
+              'documenta de cada río. Todavía no hay sensores.',
+        ),
+        FloodAlertsBlock(
+          onManageNotices: () => context.go(AppRoutes.floodNotices),
         ),
         const SafetyDisclaimer(),
+        const _SensorsSoon(),
+        const SectionTitle('Lo que documenta el periódico'),
         AsyncValueView(
           value: data,
           onRetry: () => ref.invalidate(ecoDataViewModelProvider),
@@ -181,8 +204,8 @@ class _EcoBody extends StatelessWidget {
             fraction: treatment.value.treatedPct / 100,
             interpretation:
                 'Solo el ${treatment.value.treatedPct} % de las aguas usadas '
-                'se limpia antes de volver al río (sector '
-                '${treatment.sectorName}).',
+                'se limpia antes de volver al río.',
+            sector: treatment,
           ),
         ],
         if (rainfall != null) ...[
@@ -195,7 +218,8 @@ class _EcoBody extends StatelessWidget {
             unit: 'l/m² en 24 h',
             interpretation:
                 'Cayó el ${formatLongDate(rainfall.value.date)} e inundó el '
-                'sector ${rainfall.sectorName}.',
+                'sector.',
+            sector: rainfall,
           ),
         ],
         const SizedBox(height: AppSpace.block),
@@ -210,6 +234,38 @@ class _EcoBody extends StatelessWidget {
           'arquitectónicos II (enero 2026). Dato editorial, no medición. El '
           'estado es "Necesita cuidado" cuando la mitad o más de los sectores '
           'del río documentan contaminación.',
+        ),
+      ],
+    );
+  }
+}
+
+/// Los sensores van a llegar (D5), pero todavía no hay fuente: el bloque lo
+/// dice y no muestra valores, para que el título no prometa algo que la
+/// pantalla no tiene.
+class _SensorsSoon extends StatelessWidget {
+  const _SensorsSoon();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionTitle('Sensores', count: 'Pronto'),
+        GdrCard(
+          child: Row(
+            children: [
+              const GdrIconBadge(icon: AppIcons.data),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Text(
+                  'Pronto verás aquí las mediciones de sensores en los ríos. '
+                  'Mientras tanto, no mostramos valores en vivo.',
+                  style: AppText.body,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -307,6 +363,7 @@ class _IndexCard extends StatelessWidget {
     required this.unit,
     required this.interpretation,
     this.fraction,
+    this.sector,
   });
 
   final String title;
@@ -317,9 +374,13 @@ class _IndexCard extends StatelessWidget {
   final String interpretation;
   final double? fraction;
 
+  /// El sector donde se registró el dato, con el enlace a su ficha.
+  final SectorFact<Object>? sector;
+
   @override
   Widget build(BuildContext context) {
     final fraction = this.fraction;
+    final sector = this.sector;
     return GdrCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,6 +428,12 @@ class _IndexCard extends StatelessWidget {
             interpretation,
             style: AppText.body.copyWith(color: AppColors.textBody),
           ),
+          if (sector != null)
+            GdrTextLink(
+              label: 'Ver el sector ${sector.sectorName}',
+              arrow: true,
+              onPressed: () => context.go(AppRoutes.sector(sector.sectorId)),
+            ),
         ],
       ),
     );

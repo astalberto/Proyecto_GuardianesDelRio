@@ -55,7 +55,7 @@ ContentPhoto contentPhotoFromJson(Json json) => ContentPhoto(
   changes: json['changes'] as String?,
 );
 
-Sector sectorFromJson(Json json) {
+Sector sectorFromJson(Json json, {String? lessonId}) {
   final location = json['location'] as Json;
   final coverage = json['coverage'] as Json;
   final treatment = json['waterTreatment'] as Json?;
@@ -121,6 +121,7 @@ Sector sectorFromJson(Json json) {
     ],
     issues: _strings(json['issues']),
     highPriority: json['priority'] == _highPriority,
+    lessonId: lessonId,
     waterTreatment: treatment == null
         ? null
         : WaterTreatment(

@@ -145,6 +145,7 @@ final class Sector {
     this.waterTreatment,
     this.rainfallEvent,
     this.highPriority = false,
+    this.lessonId,
   }) : riverIds = List.unmodifiable(riverIds),
        topics = Set.unmodifiable(topics),
        coverage = Map.unmodifiable(coverage),
@@ -186,6 +187,10 @@ final class Sector {
   /// Su historia da Gotas XP la primera vez que se consulta (`priority: high`,
   /// ADR-0027).
   final bool highPriority;
+
+  /// La lección de este sector (ADR-0019), si tiene una. No viene en el
+  /// documento del sector: la pone el catálogo cruzándolo con las lecciones.
+  final String? lessonId;
 
   int get floraCount =>
       species.where((item) => item.kind == SpeciesKind.flora).length;

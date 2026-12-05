@@ -46,5 +46,6 @@ Una decisión por archivo. Esta tabla es el **único lugar** con la lista y el e
 | [0033](0033-fotos-de-los-rios-con-licencia-libre-empaquetadas.md) | Fotos de los ríos con licencia libre, empaquetadas | Propuesta | 2026-12-04 | ✅ (#31) | — |
 | [0034](0034-historial-del-reporte-y-aviso-por-tema-opaco.md) | Historial del reporte y aviso por un tema opaco | Propuesta | 2026-12-04 | ✅ (#32) | — |
 | [0035](0035-capa-publica-de-reportes-aprobados.md) | Capa pública de reportes aprobados (`publicReports`) | Propuesta | 2026-12-04 | ✅ (#32) | — |
+| [0036](0036-reorganizacion-de-la-informacion-de-la-app.md) | Reorganización de la información: Reportar en el centro, alertas en `core/`, avisos por zona y ranking borrado | Propuesta | 2026-12-04 | ✅ (rama `feature/app-informacion-reorganizada`) | El ranking de muestra (D12) y Escanear en la barra mientras no exista D1 |
 
-**Resumen al 2026-12-04:** 33 ADR: 10 aceptadas por el grupo (0001–0008, 0026 y 0027), 1 aceptada por su dueño (0019) y 22 propuestas. 0010 no se usa y 0014 está reservada.
+**Resumen al 2026-12-04:** 34 ADR: 10 aceptadas por el grupo (0001–0008, 0026 y 0027), 1 aceptada por su dueño (0019) y 23 propuestas. 0010 no se usa y 0014 está reservada.

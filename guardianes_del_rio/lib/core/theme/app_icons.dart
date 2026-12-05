@@ -14,6 +14,7 @@ abstract final class AppIcons {
   /// La pestaña Retos (ADR-0028) y lo que lleva a ella.
   static const play = LucideIcons.puzzle;
   static const profile = LucideIcons.userRound;
+  static const settings = LucideIcons.settings;
   static const chevronRight = LucideIcons.chevronRight;
   static const chevronDown = LucideIcons.chevronDown;
 
@@ -30,7 +31,6 @@ abstract final class AppIcons {
   static const star = LucideIcons.star;
   static const lock = LucideIcons.lock;
   static const target = LucideIcons.target;
-  static const ranking = LucideIcons.usersRound;
   static const clock = LucideIcons.clock;
   static const check = LucideIcons.check;
   static const checkCircle = LucideIcons.circleCheck;

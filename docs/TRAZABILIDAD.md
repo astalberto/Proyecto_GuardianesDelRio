@@ -10,7 +10,7 @@
 
 El **único lugar** con el estado del proyecto. CLAUDE.md lo resume y enlaza aquí; TODOS, el plan y los demás documentos no lo repiten. La lista y el estado de las ADR están en [adr/README.md](adr/README.md).
 
-**En `main` (hasta #32).** No hay ramas de trabajo pendientes de integrar.
+**En `main` (hasta #32).** Rama sin integrar: `feature/app-informacion-reorganizada` (ADR-0036, enmienda E-07), con la reorganización de la información de la app; sin PR ni aprobación de los tres.
 
 | Qué | PR | Decisiones |
 |---|---|---|
@@ -26,9 +26,9 @@ El **único lugar** con el estado del proyecto. CLAUDE.md lo resume y enlaza aqu
 | Fotos de los ríos con licencia libre | #31 | ADR-0033 · E-06 |
 | Cierre del MVP: juegos deshabilitados, aviso honesto y "Qué hacer", historial y push del reporte, capa de aprobados en el mapa, 14 lecciones y foto del reporte | #32 | ADR-0023 · ADR-0034 · ADR-0035 |
 
-**Pruebas (2026-12-04, sobre `main`):** 504 de Flutter, 528 del backend (17 más se omiten sin los emuladores) y 41 de reglas. arch-lint, `ruff`, `dart format`, `flutter analyze`, `export_app_content.py --check` y `seed_firestore.py --dry-run` sin observaciones. Solo se anota el último conteo; los anteriores están en git.
+**Pruebas (2026-12-04, sobre `feature/app-informacion-reorganizada`):** 528 de Flutter, 532 del backend (17 más se omiten sin los emuladores) y 41 de reglas. arch-lint, `ruff`, `dart format`, `flutter analyze`, `export_app_content.py --check` y `seed_firestore.py --dry-run` sin observaciones. Solo se anota el último conteo; los anteriores están en git.
 
-**Probado en dispositivo:** el modo local en un Pixel 8 (§8.2); el modo servidor en el emulador de Android contra el Emulator Suite (§8.4 a §8.8 y §8.12); Google real en un Pixel 8 contra `dev` (§8.11). **Falta** el recorrido en un teléfono de lo que entró desde #21 (administración, moderación, Gotas XP, UI, fotos y cierre del MVP) y un Android de gama básica.
+**Probado en dispositivo:** el modo local en un Pixel 8 (§8.2); el modo servidor en el emulador de Android contra el Emulator Suite (§8.4 a §8.8 y §8.12); Google real en un Pixel 8 contra `dev` (§8.11). **Falta** el recorrido en un teléfono de lo que entró desde #21 (administración, moderación, Gotas XP, UI, fotos y cierre del MVP) y de la reorganización de ADR-0036 (barra con Reportar, avisos por zona en el canal de importancia alta y con la app abierta), y un Android de gama básica.
 
 **Infraestructura:**
 - **Firebase `dev`:** correo, anónimo y Google habilitados. Recargado el 2026-12-03 con el seed de `main` después de #25 (51 documentos, `schemaVersion` 3) y con las reglas de ese día. Falta recargarlo y desplegar las reglas con lo de #31 y #32 (`publicReports`).
@@ -51,14 +51,14 @@ Las rutas de código son relativas a `guardianes_del_rio/`.
 | Requerimiento | Historias (dueño) | Diseño | Estado |
 |---|---|---|---|
 | RF-01 Onboarding y cuenta | F0.3 (Cody + Alberto) | Estándar §9 Onboarding y E-02 · [SECURITY.md](architecture/SECURITY.md) · ADR-0020 · ADR-0026 | 🟡 Bienvenida con cuatro caminos (crear cuenta, Google, ya tengo cuenta, explorar sin cuenta); registro con correo con verificación y "Olvidé mi contraseña"; Google; registrarse desde un invitado vincula su sesión; alias regulado por la API; "Crear cuenta" pide el apodo y el invitado se llama "Anónimo"; Perfil con alias, verificación, cambio de contraseña y "Eliminar mi cuenta"; acceso con cuenta para reportar, jugar, misiones e insignias. En el modo local, sin cuentas. Falta el recorrido en el AVD y en un teléfono con Google real |
-| RF-02 Pantalla de inicio | F0.5 (Josué) · F1.1 (Cody) · F3.4 (Cody + Josué) | Estándar §9 Dashboard | ✅ Dashboard con avance, río destacado, mapa, reto diario con "Ir a jugar", accesos rápidos y reporte (datos locales) |
+| RF-02 Pantalla de inicio | F0.5 (Josué) · F1.1 (Cody) · F3.4 (Cody + Josué) | Estándar §9 Dashboard | ✅ Dashboard en el orden de ADR-0036: alerta vigente, saludo con Gotas XP, Misión del día con "Ver misiones", Mis reportes, río destacado y accesos a Lecciones y Eco-Datos (el mapa, Retos y Reportar están en la barra) |
 | RF-03 Contenido educativo por río y sector | F1.1, F1.3 (Cody) · F1.4 (Josué) | [DATA_MODEL](architecture/DATA_MODEL.md) · plan §2.2 (dos niveles) · ADR-0015 | 🟡 Fichas de río y de sector con pestañas; motor de lecciones completo. Las 14 lecciones (una por cada uno de los 13 sectores, más la de toda la ciudad) salen de `firebase/seeds/lessons/`, citan al periódico en cada paso y esperan revisión docente (ADR-0019). Con Firebase, sectores, juegos y lecciones se leen de Firestore, con lo empaquetado como respaldo (ADR-0021) |
 | RF-04 Mapa interactivo | F1.2 (Cody) | ADR-0005 · Estándar §7.3 | 🟡 Mapbox con trazado real, hitos, filtros y respaldo esquemático, probado en un Pixel 8 y en el emulador (§8.1), con la telemetría apagada en Android. Falta la geolocalización |
-| RF-05 Calidad y estado del agua | RF-05 (Cody) | [API_CONTRACTS](architecture/API_CONTRACTS.md) §5 · D5 · ADR-0016 | 🟡 Eco-Datos con indicadores editoriales del periódico, su fuente y la regla del estado; sin sensores ni proveedor (D5) |
+| RF-05 Calidad y estado del agua | RF-05 (Cody) | [API_CONTRACTS](architecture/API_CONTRACTS.md) §5 · D5 · ADR-0016 | 🟡 Eco-Datos con las alertas de crecida y "Qué hacer" (ADR-0036), los indicadores editoriales del periódico enlazados a su sector, su fuente y la regla del estado; los sensores dicen "Pronto", sin proveedor (D5) |
 | RF-06 Trivias y juegos | F2.4, F3.1 (Josué) | DATA_MODEL Game y Question · API_CONTRACTS §3 | ✅ Trivias con retroalimentación y resultado, que suman Gotas XP. Los Retos ofrecen 9 actividades: 5 del periódico (crucigrama, dos sopas y dos trivias) y 4 propias con datos del periódico ("¿Esto se reporta?", "Mitos y datos", "¿Cuánto crees?" y el Limpiador con contrarreloj). Cada una emite `game_completed` o `quiz_completed` (ADR-0018, ADR-0024 y ADR-0028). Falta la revisión docente de los textos |
 | RF-07 Misiones y acción ciudadana | F3.4 (Cody + Josué) · reportes (Cody) | DATA_MODEL Mission y Report · Estándar §10 · ADR-0016 | 🟡 Misiones con avance real; reporte con seguridad primero y seguimiento. En el modo local se guarda en el teléfono; en el modo servidor va a `POST /reports/new`, espera conexión como "Por enviar" y "Mis reportes" lo sigue desde Firestore (ADR-0025). Foto obligatoria salvo en «Mal olor», que solo ve la moderación (ADR-0023, apagada en `dev` hasta encenderla); historial con fechas y push al cambiar de estado (ADR-0034); los aprobados en el mapa sin datos de quien reportó (ADR-0035). Faltan el recorrido en un teléfono y las jornadas |
-| RF-08 Gamificación y perfil | F2.2, F2.3, F3.2, F3.3 (Alberto) | ADR-0006 · ADR-0015 · ADR-0022 · API_CONTRACTS §3 | 🟡 Puntos, niveles, racha, insignias y misiones los calcula el backend (`POST /events`) en el modo servidor y el simulado en el modo local; los mismos casos prueban que coinciden. El ranking sigue de muestra y falta desplegar la API |
-| RF-09 Navegación | F0.5 (Josué) · F0.2 (Alberto) | **D2 reemplaza la barra de RF-09** · Estándar §8.2 y §13 | ✅ Cuatro pestañas y Escanear en lima; todas las rutas del §13 |
+| RF-08 Gamificación y perfil | F2.2, F2.3, F3.2, F3.3 (Alberto) | ADR-0006 · ADR-0015 · ADR-0022 · API_CONTRACTS §3 | 🟡 Puntos, niveles, racha, insignias y misiones los calcula el backend (`POST /events`) en el modo servidor y el simulado en el modo local; los mismos casos prueban que coinciden. El ranking de muestra se borró (D12, ADR-0036) y falta desplegar la API |
+| RF-09 Navegación | F0.5 (Josué) · F0.2 (Alberto) | **D2 reemplaza la barra de RF-09** · Estándar §8.2 y §13 | ✅ Cuatro pestañas y Reportar en lima en el centro (enmienda E-07, ADR-0036; Escanear vuelve con D1); todas las rutas de §4 |
 | RF-10 Notificaciones `F2` | F4.1 (Alberto) | ARCHITECTURE §1.5 · ADR-0031 · ADR-0032 | 🟡 Alertas de crecida (pronóstico de GEOGLOWS y advertencias oficiales del INAMHI, #29), el aviso honesto, "Qué hacer" con cada alerta y el push del cambio de estado de un reporte (ADR-0034); faltan los recordatorios |
 | RF-11 Compartir y comunidad `F2` | — | — | ⏳ Fuera de la v1 |
 
@@ -107,47 +107,46 @@ Las rutas de código son relativas a `guardianes_del_rio/`.
 | F2.4 Trivia (Josué) | ✅ | `TriviaViewModel`, `TriviaScreen`, `TriviaResultScreen`, `QuizRepositoryImpl`, `RewardSummary` (en `core/` desde ADR-0024) | `trivia_flow_test.dart` (juega, se equivoca, ve el resultado, repite sin sumar) |
 | F3.1 Minijuegos (Josué) | ✅ | `features/games/`: cinco mecánicas en `domain/entities/*_play.dart` (sopa de letras, crucigrama, clasificar tarjetas, estimar y el Limpiador de Ríos con contrarreloj), `game_activity_usecases.dart` (`game_completed` por actividad), el récord del Limpiador en el teléfono (`BestScoreRepository` y `best_score_usecases.dart`), `GamePlayScreen` y sus vistas, y los Retos con métricas, reto destacado, retos del río y juegos del periódico por zona (ADR-0024 y ADR-0028) | `word_search_play_test.dart` · `crossword_play_test.dart` · `mechanics_play_test.dart` · `best_score_usecases_test.dart` · `best_score_repository_impl_test.dart` · `game_activity_usecases_test.dart` · `game_activity_viewmodel_test.dart` · `game_play_flow_test.dart` (se juega cada mecánica en la app) · `game_content_playable_test.dart` (cada reto del contenido real se puede terminar y cita su fuente) · `games_hub_*_test.dart` · `backend/tests/test_seed_validation.py` (retiradas, tipos que la app ya no juega y cada error de los retos nuevos) |
 | F3.2 Insignias (Alberto) | 🟡 | `BadgesScreen`, `BadgeTile` (en `core/widgets/`) | `trivia_flow_test.dart` y `lesson_flow_test.dart` (insignias nuevas) |
-| F3.3 Ranking (Alberto) | 🟡 | `lib/features/gamification/`: `Ranking`, `SampleRankingRepository`, `RankingScreen` | `ranking_test.dart` · los demás guardianes son de muestra |
+| F3.3 Ranking (Alberto) | ⏳ Se borró la pantalla de muestra hasta decidir D12 (ADR-0036) | — | — |
 | F3.4 Misiones (Cody + Josué) | 🟡 | `lib/features/missions/`: `WatchMissionsUseCase` sobre `PlayerProgress.missions` (ADR-0016) · una misión especial por lección nueva en `gamification.json` (recompensa provisional de D6) | `missions_test.dart` (orden, avance en vivo, destino, meta en singular o plural) · faltan las jornadas y el recorrido |
 | RF-05 Eco-Datos (Cody) | 🟡 | `lib/features/water_quality/`: `GetEcoDataUseCase`, `EcoDataScreen` | `eco_data_test.dart` · falta el proveedor (D5) |
 | RF-07 Reportes (Cody) | 🟡 | `lib/features/reports/`: `CreateReportUseCase`, `LocalReportRepository` (modo local), `ApiReportRepository` con `ReportApiDataSource` y `ReportFirestoreDataSource` (modo servidor, ADR-0025), 4 pantallas · backend: `POST /reports/new` (`services/reports.py`, `repositories/firestore_reports.py`) y `POST /reports/upload-signature` (ADR-0023, apagado en `dev`) · regla de `reports` en `firebase/firestore.rules` | `reports_test.dart` (validación, guardado y flujo completo) · `api_report_repository_test.dart` (envío, "Por enviar" y reenvío con el mismo ID, rechazo, estado en vivo, solo los propios) · `backend/tests/test_create_report_api.py` · `test_report_schemas.py` · `test_emulator_reports.py` (un reenvío no duplica, contra el emulador) · `test_reports_api.py` · `firebase/tests/` (6 pruebas de `reports`) · `test_moderate_report_api.py` (estados, idempotencia de `report_approved`, invitado, 503 y reparación, `POST /events` lo sigue rechazando) · `test/features/admin/` (moderar en cada capa) · falta el recorrido en un teléfono de la foto, el historial y la capa de aprobados (#32) |
 | Administración (Cody) · ADR-0029 | 🟡 | `lib/features/admin/`: `AdminRepository` con `AdminApiDataSource`, 8 use cases, 4 ViewModels, `AdminGate` y 6 pantallas · `ApiClient.get` en `core/` · backend: `routers/admin.py`, `services/content_admin.py`, `repositories/firestore_content_admin.py` y los listados y borrados de `services/reports.py` y `services/accounts.py` | `test/features/admin/` (use cases, repositorio, ViewModels y pantallas a 360 de ancho) · `backend/tests/test_admin_management_api.py` (solo un admin entra a cada ruta; cada acción) · `test_emulator_admin.py` (transacciones, borrado y un token real de admin) · `test_list_reports_api.py` |
-| F4.1 Alertas de crecida (Alberto) · ADR-0031 · ADR-0032 | 🟡 En `main` (#29); falta el recorrido en un teléfono contra `dev` | Backend: `services/hydrology.py` (`GeoglowsClient`), `services/official_alerts.py` (`InamhiCapClient`, CAP 1.2), `services/flood_watch.py`, `repositories/firestore_alerts.py`, `repositories/fcm_messenger.py`, `routers/notifications.py` (`POST /notify/flood-check`), `scripts/flood_check.py` y `.github/workflows/flood-check.yml` · `firebase/seeds/app/flood_watch.json` (5 tramos de GEOGLOWS) · regla de `alerts/` · app: `lib/features/notifications/` (`FloodAlertsScreen`, `FloodAlertsViewModel`, 3 use cases, FCM por tema) | `test_flood_watch.py` (idempotencia, reintento del push, mismo pico en 3 días) · `test_flood_check_api.py` · `test_emulator_alerts.py` · tests de reglas `alerts` · `flood_alerts_test.dart` · `test_official_alerts.py` (con mensajes CAP reales del INAMHI) · `flood_check.py --dry-run` contra GEOGLOWS y el INAMHI reales (2026-12-03) |
+| F4.1 Alertas de crecida (Alberto) · ADR-0031 · ADR-0032 | 🟡 En `main` (#29); falta el recorrido en un teléfono contra `dev` | Backend: `services/hydrology.py` (`GeoglowsClient`), `services/official_alerts.py` (`InamhiCapClient`, CAP 1.2), `services/flood_watch.py`, `repositories/firestore_alerts.py`, `repositories/fcm_messenger.py`, `routers/notifications.py` (`POST /notify/flood-check`), `scripts/flood_check.py` y `.github/workflows/flood-check.yml` · `firebase/seeds/app/flood_watch.json` (5 tramos de GEOGLOWS) · regla de `alerts/` · app: en `lib/core/` la entidad `FloodAlert`, su repositorio, `WatchRecentFloodAlertsUseCase` y `flood_alert_widgets.dart` (ADR-0036); en `lib/features/notifications/`, `FloodNoticesScreen` + `FloodAlertsViewModel`, la suscripción por zona, `ForegroundPushListener` e `IncomingPush` | `test_flood_watch.py` (idempotencia, reintento del push, mismo pico en 3 días) · `test_flood_check_api.py` · `test_emulator_alerts.py` · tests de reglas `alerts` · `flood_alerts_test.dart` · `test/core/flood_alerts_test.dart` · `test_official_alerts.py` (con mensajes CAP reales del INAMHI) · `flood_check.py --dry-run` contra GEOGLOWS y el INAMHI reales (2026-12-03) |
 
 ---
 
 ## 4. Pantallas y rutas
 
-Implementación: `lib/core/navigation/app_routes.dart` y `app_router.dart`. "Próximamente" = `ComingSoonScreen`: dice qué llegará y ofrece una salida, sin simular que funciona.
+Implementación: `lib/core/navigation/app_routes.dart` y `app_router.dart`. "Próximamente" = `ComingSoonScreen`: dice qué llegará y ofrece una salida, sin simular que funciona. Desde ADR-0036 ninguna ruta lo usa; se conserva para el escáner (D1).
 
 | Pantalla | Ruta | Sección | Feature (dueño) | Estado |
 |---|---|---|---|---|
 | Carga de la sesión | `/cargando` | Fuera de la barra | core (ADR-0020) | ✅ Solo mientras Firebase restaura la sesión |
 | Bienvenida | `/bienvenida` | Fuera de la barra | auth (Alberto) | ✅ |
 | Entrar / Crear cuenta | `/bienvenida/cuenta` (`?modo=crear`) | Fuera de la barra | auth (Alberto) | ✅ Solo con Firebase; un invitado también la abre desde "Necesitas una cuenta". En el modo local la Bienvenida explica que no hay cuentas |
-| Inicio (Dashboard) | `/inicio` | Inicio | home | ✅ |
-| Sensores y calidad del agua (Eco-Datos) | `/inicio/calidad-agua` | Inicio | water_quality (Cody) | ✅ Editorial |
-| Explora (Historia y Eco-Datos) | `/inicio/explora` | Inicio | learning (Josué) | ✅ |
+| Inicio (Dashboard) | `/inicio` | Inicio | home | ✅ Orden de ADR-0036: alerta vigente, saludo con Gotas XP, Misión del día, Mis reportes (ranura del router), río destacado y accesos a Lecciones y Eco-Datos |
+| Sensores y calidad del agua (Eco-Datos) | `/inicio/calidad-agua` (`?rio=`) | Inicio | water_quality (Cody) | ✅ Alertas (core), Sensores "Pronto" y periódico con el enlace a cada sector (ADR-0036) |
+| Lecciones (antes Explora) | `/inicio/explora` | Inicio | learning (Josué) | ✅ |
 | Lección ¹ | `/inicio/explora/lecciones/:lessonId` | Inicio | learning (Josué) | ✅ |
-| Misiones ambientales | `/inicio/misiones` | Inicio | missions (Josué) | ✅ |
-| Mapa del recorrido | `/inicio/misiones/:missionId/recorrido` | Inicio | missions (Cody + Josué) | Próximamente (F3.4) |
-| Escáner QR | `/inicio/escanear` | Inicio ² | Por definir (D1) | Próximamente (D1 sin aprobar) |
-| Misión QR completada | `/inicio/qr-completado` | Inicio | Por definir (D1) | Próximamente (D1) |
-| Mapa de cuencas | `/mapa` | Mapa | map (Cody) | ✅ Mapbox o esquemático |
-| Detalle de cuenca | `/mapa/cuenca/:riverId` | Mapa | rivers (Cody) | ✅ |
-| Ficha de sector ³ | `/mapa/sector/:sectorId` | Mapa | rivers (Cody) | ✅ |
-| Mis reportes | `/mapa/reportes` | Mapa | reports (Cody) | ✅ Local; en el modo servidor, desde Firestore más los "Por enviar" |
-| Nuevo reporte | `/mapa/reportes/nuevo?sector=` | Mapa | reports (Cody) | ✅ En el modo servidor, con `POST /reports/new` y la foto (ADR-0023, #32) |
-| Confirmación | `/mapa/reportes/confirmacion?reporte=` | Mapa | reports (Cody) | ✅ |
-| Detalle de reporte | `/mapa/reportes/:reportId` | Mapa | reports (Cody) | ✅ |
-| Retos (antes Zona de juegos, ADR-0028) | `/jugar` | Retos | games (Josué) | ✅ |
+| Trivia de la lección | `/inicio/explora/lecciones/:lessonId/trivia` | Inicio | learning (Josué) | ✅ Vuelve a Lecciones (ADR-0036) |
+| Resultado de la trivia de la lección | `/inicio/explora/lecciones/:lessonId/resultado` | Inicio | learning (Josué) | ✅ "Seguir con las lecciones" |
+| Mapa de los ríos | `/mapa` | Mapa | map (Cody) | ✅ Mapbox o esquemático; aviso de alerta vigente y, con "Inundación", los sectores en alerta |
+| Ficha del río | `/mapa/cuenca/:riverId` | Mapa | rivers (Cody) | ✅ Con "Estado de este río" (ADR-0036) |
+| Ficha de sector ³ | `/mapa/sector/:sectorId` | Mapa | rivers (Cody) | ✅ Con "Lección de este sector" (ADR-0036) |
+| Reportar (centro de reportes y Mis reportes) | `/reportes` | Reportar ² | reports (Cody) | ✅ Local; en el modo servidor, desde Firestore más los "Por enviar" |
+| Nuevo reporte | `/reportes/nuevo?sector=` | Reportar | reports (Cody) | ✅ En el modo servidor, con `POST /reports/new` y la foto (ADR-0023, #32) |
+| Confirmación | `/reportes/confirmacion?reporte=` | Reportar | reports (Cody) | ✅ |
+| Detalle de reporte | `/reportes/:reportId` | Reportar | reports (Cody) | ✅ |
+| Retos (antes Zona de juegos, ADR-0028) | `/jugar` | Retos | games (Josué) | ✅ Con la sección Misiones arriba de las métricas (ADR-0036) |
+| Misiones ambientales | `/jugar/misiones` | Retos | missions (Josué) | ✅ Antes en Inicio |
 | Trivia en progreso | `/jugar/trivia/:quizId` | Retos | learning (Josué) | ✅ |
 | Resultado de trivia | `/jugar/resultado/:quizId` | Retos | learning (Josué) | ✅ |
 | Minijuego (un reto) | `/jugar/minijuego/:activityId` | Retos | games (Josué) | ✅ 7 retos (las trivias usan su propia ruta) |
-| Perfil y progreso | `/perfil` | Perfil | profile (Alberto) | ✅ |
+| Perfil y progreso | `/perfil` | Perfil | profile (Alberto) | ✅ Progreso (lecciones, retos y misiones), insignias, Mis reportes (ranura del router) y el enlace a la cuenta |
 | Premios e insignias | `/perfil/insignias` | Perfil | gamification (Alberto) | ✅ |
-| Alertas de crecida | `/perfil/alertas` | Perfil | notifications (Alberto) | ✅ Para todos, también un invitado (ADR-0031) |
-| Ranking ³ | `/perfil/ranking` | Perfil | gamification (Alberto) | 🟡 De muestra y sin enlace desde Perfil hasta decidir D12 (ADR-0026) |
+| Cuenta y privacidad | `/perfil/cuenta` | Perfil | profile (Alberto) | ✅ Alias, correo, contraseña, avisos, privacidad, salir y eliminar (ADR-0036) |
+| Avisos de crecida | `/perfil/cuenta/avisos` | Perfil | notifications (Alberto) | ✅ Activar y elegir la zona; para todos, también un invitado (ADR-0031 y ADR-0036) |
 | Panel de administración | `/perfil/admin` | Perfil | admin (Cody) | ✅ Solo con el rol `admin`; el acceso aparece en Perfil (ADR-0029) |
 | Reportes (admin) | `/perfil/admin/reportes` | Perfil | admin (Cody) | ✅ Filtro por estado y eliminar con confirmación |
 | Usuarios (admin) | `/perfil/admin/usuarios` | Perfil | admin (Cody) | ✅ Sin correo; eliminar con confirmación |
@@ -157,8 +156,8 @@ Implementación: `lib/core/navigation/app_routes.dart` y `app_router.dart`. "Pr�
 | Sistema de diseño | `/sistema-de-diseno` | Fuera de la barra | core (Alberto) | ✅ Herramienta del equipo |
 
 ¹ El §13 no ubica las lecciones (F0.5 sí las pide): viven en Explora, el hub de aprendizaje.
-² El botón Escanear abre esta pantalla y nunca queda activo (estándar §8.2): la pestaña marcada es Inicio.
-³ No aparecen en el §13: la ficha de sector viene del plan (Sprint 4) y el ranking de F0.5 y RF-08.
+² El botón central de la barra (E-07). Escanear, el escáner QR y el recorrido de misión se borraron hasta que se apruebe D1 y exista F3.4; el ranking de muestra, por D12 (ADR-0036).
+³ No aparece en el §13 original: viene del plan (Sprint 4). E-07 propone el árbol nuevo.
 Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario: el "atrás" vuelve a la sección y no reabre la trivia ni el reporte.
 
 ---
@@ -205,6 +204,7 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 | ADR-0033 Fotos de los ríos con licencia libre, empaquetadas | [adr/0033](adr/0033-fotos-de-los-rios-con-licencia-libre-empaquetadas.md) | `photos[]` en `firebase/seeds/app/rivers.json` · `validate_river_photos` en `export_app_content.py` · `ContentPhoto` y `ContentPhotoView` en `core/` · galería y visor en `features/rivers/` · portada en Inicio · enmienda E-06 del estándar | Propuesta; en `main` (#31); falta la revisión de Cody (`rivers`) y la aprobación de los tres (`core/`) |
 | ADR-0034 Historial del reporte y aviso por un tema opaco | [adr/0034](adr/0034-historial-del-reporte-y-aviso-por-tema-opaco.md) | `reports/{id}.history` · push al tema `acct-` + HMAC con `PUSH_TOPIC_SECRET` · `pushTopic` en `POST /me` · historial en "Mis reportes" · suscripción en `features/notifications/` | Propuesta; en `main` (#32); falta `PUSH_TOPIC_SECRET` en `dev` |
 | ADR-0035 Capa pública de reportes aprobados | [adr/0035](adr/0035-capa-publica-de-reportes-aprobados.md) | `publicReports/{publicId}` sin `uid` ni foto, escrito por el backend al moderar · su regla · filtro «Reportes» del mapa · `ReportCategory` en `core/domain/` | Propuesta; en `main` (#32); la revisa Cody (`map`) |
+| ADR-0036 Reorganización de la información de la app | [adr/0036](adr/0036-reorganizacion-de-la-informacion-de-la-app.md) · enmienda E-07 | Barra con Reportar (`/reportes`) · ranuras de reports en Inicio y Perfil · alertas en `core/` · Eco-Datos con alertas, sensores y periódico · `/perfil/cuenta` · Misiones en Retos · temas de FCM por zona y canal `flood_alerts` · ranking borrado | Propuesta; en la rama `feature/app-informacion-reorganizada`, sin aprobación de los tres |
 | ADR-0009 Tótems QR (D1) | [adr/0009](adr/0009-totems-qr.md) | Sin código: el escáner sigue en "Próximamente" | Propuesta |
 
 ADR-0010 queda sin usar, porque D3 se descartó, y ADR-0014 está reservada para la cirugía de los documentos de contenido (TODOS.md). ADR-0009 ya es la propuesta de D1. La lista completa, con el estado de cada una, está en [adr/README.md](adr/README.md).
@@ -294,7 +294,7 @@ ADR-0010 queda sin usar, porque D3 se descartó, y ADR-0014 está reservada para
 | 56 | Un juego deshabilitado sigue apareciendo en Retos y sumando con `POST /events` | El campo `enabled` ya existe, pero la app y el motor todavía no lo leen | ADR-0029 · TODOS.md | Corregido en `feature/mvp-cierre` (`b615f45`) |
 | 57 | El apodo lo elige la persona al registrarse ("Crear cuenta" con correo o con Google) y el invitado se llama "Anónimo" | Lo pidió el equipo: el nombre que se ve en Inicio, Perfil y el ranking es el que la persona eligió. La app revisa largo y caracteres antes de crear la cuenta y lo guarda con `POST /me` y `PATCH /me`, sin cambiar el contrato; la API sigue validándolo. `POST /me` conserva el alias propuesto como respaldo (Google desde la Bienvenida o "Necesitas una cuenta", o si el `PATCH` falla). Una cuenta cuyo perfil no llegó se muestra como "Guardián", y Perfil avisa con "Intentar otra vez" | ADR-0026 · API_CONTRACTS §4 · `core/domain/usecases/session_usecases.dart` · `core/data/account/` | Propuesta; código en `feature/auth-apodo-registro` |
 | 58 | Las alertas de crecida salen a cualquier hora, aunque el plan prohíbe notificaciones de 20:00 a 07:00 | Son un aviso de seguridad; los recordatorios siguen respetando el horario | ADR-0031 · plan §2.3 | Propuesta |
-| 59 | Las alertas van por un tema de FCM (`flood-alerts`), sin `POST /notify/register` ni tokens guardados, y se leen de `alerts/`, no de la bandeja `notifications/{uid}` | Es un aviso para todos: no hace falta identificar el teléfono (minimización, regla 7) | ADR-0031 · API_CONTRACTS §2 y §4 | Propuesta |
+| 59 | Las alertas van por un tema de FCM (`flood-alerts`, o el de la zona elegida desde ADR-0036), sin `POST /notify/register` ni tokens guardados, y se leen de `alerts/`, no de la bandeja `notifications/{uid}` | Es un aviso para todos: no hace falta identificar el teléfono (minimización, regla 7) | ADR-0031 · ADR-0036 · API_CONTRACTS §2 y §4 | Propuesta |
 | 60 | La fuente es el caudal modelado de GEOGLOWS, no sensores. HydroMet (UNL) y CKAN se descartaron | HydroMet no tiene API pública y CKAN solo tiene datos estáticos | ADR-0031 · API_CONTRACTS §5.1 | Propuesta |
 | 61 | La regla de `alerts/` pide sesión (`signedIn()`), no lectura abierta | Igual que el resto del contenido; la app siempre tiene sesión, aunque sea de invitado | ADR-0031 · `firestore.rules` | Propuesta |
 | 62 | Las alertas suman una segunda fuente, las advertencias oficiales del INAMHI en CAP; el ECU 911 y la SGR no se integran | El INAMHI publica CAP 1.2 abierto; el ECU 911 y la SGR no tienen una fuente legible por máquina | ADR-0032 · API_CONTRACTS §5.2 | Propuesta |
@@ -303,6 +303,14 @@ ADR-0010 queda sin usar, porque D3 se descartó, y ADR-0014 está reservada para
 | 65 | *(cierre)* La capa del mapa lee la colección `publicReports`, que escribe el backend al moderar, y no `GET /reports` | La API todavía no está en Render y la regla 8 pide leer con el SDK; la copia no trae `uid`, descripción ni foto | ADR-0035 · DATA_MODEL PublicReport · SECURITY §3 | Propuesta |
 | 66 | *(cierre)* El aviso de un reporte va al tema opaco de la cuenta; `POST /notify/register` se retira y no se guardan tokens | Lo decidió el equipo el 2026-12-04: un HMAC con secret no deja adivinar el tema de otra cuenta | ADR-0034 · API_CONTRACTS §4 · SECURITY §8 | Propuesta |
 | 67 | *(cierre)* La foto del reporte solo la ve la moderación y no se publica en el mapa; en Cloudinary se llama `reports/{uid}/{id}` | Privacidad de menores (regla 7), y reintentar o borrar sabe cuál es la foto | ADR-0023 · DATA_MODEL Report · SECURITY §4 | Propuesta |
+| 68 | *(info)* El botón central de la barra es Reportar, no Escanear; las rutas de reportes salen de Mapa (`/reportes/...`) | Reportar es la acción principal (ADR-0026) y Escanear estaba en "Próximamente" (D1). Escanear vuelve cuando se apruebe D1 | ADR-0036 · enmienda E-07 | Propuesta |
+| 69 | *(info)* Se borran `/inicio/escanear`, `/inicio/qr-completado`, `/inicio/misiones/:id/recorrido` y el ranking de muestra (`/perfil/ranking`, D12) | Rutas sin salida (H12): no se enlazaban o solo decían "Próximamente" | ADR-0036 | Propuesta |
+| 70 | *(info)* Las alertas de crecida pasan a `core/`; Eco-Datos las muestra con "Qué hacer", Inicio y el mapa avisan de la vigente y Perfil solo guarda la preferencia | La información de inundaciones estaba en tres pestañas sin enlazarse (H3); la regla 4 no deja que Eco-Datos importe notifications | ADR-0036 · TRAZABILIDAD §4 | Propuesta |
+| 71 | *(info)* Inicio y Perfil muestran "Mis reportes" con un widget que les pasa el router (ranura), sin importar la feature reports | Regla 4; el router ya es la única pieza de `core/` que importa features (ADR-0012) | ADR-0036 · `core/navigation/app_router.dart` | Propuesta |
+| 72 | *(info)* Misiones pasa a Retos (`/jugar/misiones`) y la trivia de una lección se queda en Inicio, con regreso a Lecciones | Misiones tenía dos casas (H6) y la lección saltaba de pestaña (H4) | ADR-0036 · enmienda E-07 | Propuesta |
+| 73 | *(info)* Perfil se divide en Perfil y "Cuenta y privacidad" (`/perfil/cuenta`), con los avisos de crecida en `/perfil/cuenta/avisos` | Perfil mezclaba progreso, cuenta, seguridad y administración (H8) | ADR-0036 | Propuesta |
+| 74 | *(info)* Avisos de crecida por zona: temas `flood-alerts-{sur,centro,norte}` además de `flood-alerts`, canal de Android `flood_alerts` de importancia alta y aviso con la app abierta | La idea H11 del análisis; la zona la elige la persona y no se usa su ubicación; el backend no la guarda y FCM solo sabe a qué tema está suscrito el token, sin `uid` ni cuenta (regla 7) | ADR-0036 · API_CONTRACTS `POST /notify/flood-check` | Propuesta; falta probarlo en un teléfono |
+| 75 | *(info)* Se aplicó sin la aprobación de los dueños ni de los tres | Lo pidió Alberto el 2026-12-04 ("aplica todo sin aprobación"), con la revisión del subagente de arquitectura | ADR-0036 · TODOS, "Los tres" | Pendiente de aprobación |
 
 ---
 

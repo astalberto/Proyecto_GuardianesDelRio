@@ -13,15 +13,23 @@ import '../../../../core/widgets/gdr_common.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/quiz.dart';
+import '../trivia_origin.dart';
 import '../viewmodels/trivia_viewmodel.dart';
 import '../widgets/answer_options.dart';
 import '../../../../core/widgets/reward_widgets.dart';
 
 /// Resultado de trivia (patrón Resultado / Confirmación, estándar §9).
 class TriviaResultScreen extends ConsumerWidget {
-  const TriviaResultScreen({super.key, required this.lessonId});
+  const TriviaResultScreen({
+    super.key,
+    required this.lessonId,
+    this.origin = TriviaOrigin.play,
+  });
 
   final String lessonId;
+
+  /// La de una lección vuelve a Lecciones; la suelta, a Retos.
+  final TriviaOrigin origin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,9 +37,9 @@ class TriviaResultScreen extends ConsumerWidget {
     if (outcome == null || outcome.quiz.lessonId != lessonId) {
       return GdrScreen(
         children: [
-          const ScreenHeader(
-            backLabel: 'Retos',
-            backLocation: AppRoutes.play,
+          ScreenHeader(
+            backLabel: origin.backLabel,
+            backLocation: origin.backLocation,
             overline: 'Resultado',
             title: 'Resultado de trivia',
           ),
@@ -39,7 +47,7 @@ class TriviaResultScreen extends ConsumerWidget {
             title: 'Todavía no hay resultado',
             message: 'Juega esta trivia para ver cuánto sabes del río.',
             actionLabel: 'Ir a la trivia',
-            actionLocation: AppRoutes.trivia(lessonId),
+            actionLocation: origin.trivia(lessonId),
           ),
         ],
       );
@@ -49,8 +57,8 @@ class TriviaResultScreen extends ConsumerWidget {
     return GdrScreen(
       children: [
         ScreenHeader(
-          backLabel: 'Retos',
-          backLocation: AppRoutes.play,
+          backLabel: origin.backLabel,
+          backLocation: origin.backLocation,
           overline: 'Resultado de trivia',
           title: outcome.quiz.title,
         ),
@@ -77,9 +85,11 @@ class TriviaResultScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             GdrButton(
-              label: 'Jugar otra trivia',
+              label: origin == TriviaOrigin.lesson
+                  ? 'Seguir con las lecciones'
+                  : 'Jugar otra trivia',
               arrow: true,
-              onPressed: () => context.go(AppRoutes.play),
+              onPressed: () => context.go(origin.backLocation),
             ),
             const SizedBox(height: AppSpace.md),
             GdrButton.secondary(

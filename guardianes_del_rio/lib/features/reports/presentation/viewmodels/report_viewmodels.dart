@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/domain/entities/sector.dart';
 import '../../../../core/error/failure.dart';
+import '../../domain/entities/my_reports_summary.dart';
 import '../../domain/entities/report.dart';
 import '../../domain/repositories/report_photo_repository.dart';
 import '../../domain/usecases/report_usecases.dart';
@@ -226,4 +227,11 @@ class MyReportsViewModel extends StreamNotifier<List<Report>> {
 final myReportsViewModelProvider =
     StreamNotifierProvider.autoDispose<MyReportsViewModel, List<Report>>(
       MyReportsViewModel.new,
+    );
+
+/// Resumen de los reportes propios (ADR-0036), para Inicio y Perfil.
+final myReportsSummaryProvider =
+    Provider.autoDispose<AsyncValue<MyReportsSummary>>(
+      (ref) =>
+          ref.watch(myReportsViewModelProvider).whenData(MyReportsSummary.of),
     );

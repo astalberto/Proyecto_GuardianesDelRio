@@ -1,68 +1,25 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:guardianes_del_rio/core/core_providers.dart';
-import 'package:guardianes_del_rio/core/domain/repositories/external_link_repository.dart';
+import 'package:guardianes_del_rio/core/domain/entities/zone.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
-import 'package:guardianes_del_rio/core/utils/formatters.dart';
 import 'package:guardianes_del_rio/core/widgets/safety_disclaimer.dart';
 import 'package:guardianes_del_rio/features/notifications/data/datasources/fcm_topic_datasource.dart';
-import 'package:guardianes_del_rio/features/notifications/data/datasources/flood_alert_firestore_datasource.dart';
 import 'package:guardianes_del_rio/features/notifications/data/repositories/fcm_alert_subscription_repository.dart';
-import 'package:guardianes_del_rio/features/notifications/data/repositories/firestore_flood_alert_repository.dart';
-import 'package:guardianes_del_rio/features/notifications/domain/entities/flood_alert.dart';
-import 'package:guardianes_del_rio/features/notifications/domain/repositories/flood_alert_repository.dart';
-import 'package:guardianes_del_rio/features/notifications/domain/usecases/flood_alert_usecases.dart';
+import 'package:guardianes_del_rio/features/notifications/domain/entities/flood_alert_settings.dart';
+import 'package:guardianes_del_rio/features/notifications/domain/entities/incoming_push.dart';
+import 'package:guardianes_del_rio/features/notifications/domain/repositories/alert_subscription_repository.dart';
+import 'package:guardianes_del_rio/features/notifications/domain/repositories/incoming_push_repository.dart';
+import 'package:guardianes_del_rio/features/notifications/domain/usecases/alert_subscription_usecases.dart';
+import 'package:guardianes_del_rio/features/notifications/domain/usecases/incoming_push_usecases.dart';
 import 'package:guardianes_del_rio/features/notifications/notifications_providers.dart';
-import 'package:guardianes_del_rio/features/notifications/presentation/screens/flood_alerts_screen.dart';
+import 'package:guardianes_del_rio/features/notifications/presentation/screens/flood_notices_screen.dart';
 import 'package:guardianes_del_rio/features/notifications/presentation/viewmodels/flood_alerts_viewmodel.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/fixtures.dart';
 import '../../helpers/pump_app.dart';
-
-final _now = DateTime(2026, 12, 3, 15);
-
-String _hhmm(DateTime date) =>
-    '${date.hour.toString().padLeft(2, '0')}:'
-    '${date.minute.toString().padLeft(2, '0')}';
-
-FloodAlert _alert(
-  String id, {
-  FloodLevel level = FloodLevel.warning,
-  DateTime? createdAt,
-  DateTime? expiresAt,
-  List<String> sectorIds = const ['A3', 'X9'],
-}) => FloodAlert(
-  id: id,
-  riverId: 'malacatos',
-  label: 'río Malacatos (centro)',
-  level: level,
-  peakFlow: 31.25,
-  peakAt: DateTime(2026, 12, 4, 19),
-  createdAt: createdAt ?? _now,
-  expiresAt: expiresAt ?? DateTime(2026, 12, 5, 7),
-  sectorIds: sectorIds,
-);
-
-/// Una advertencia oficial del INAMHI, como la del 1 de diciembre (ADR-0032).
-FloodAlert _official(String id, {DateTime? expiresAt}) => FloodAlert(
-  id: id,
-  source: FloodAlertSource.official,
-  label: 'Lluvias y tormentas eléctricas',
-  level: FloodLevel.warning,
-  startsAt: DateTime(2026, 12, 1, 19),
-  issuer: 'INAMHI',
-  createdAt: _now.subtract(const Duration(hours: 1)),
-  expiresAt: expiresAt ?? DateTime(2026, 12, 4, 19),
-  sectorIds: const ['A3'],
-);
-
-class _MockAlerts extends Mock implements FloodAlertRepository {}
 
 class _MockSubscription extends Mock implements AlertSubscriptionRepository {}
 
@@ -74,12 +31,16 @@ final class _FakeSubscription implements AlertSubscriptionRepository {
 
   final bool grant;
   bool enabled = false;
+  Zone? chosen;
 
   @override
   bool get isSupported => true;
 
   @override
   Future<bool> isEnabled() async => enabled;
+
+  @override
+  Future<Zone?> zone() async => chosen;
 
   @override
   Future<AlertSubscriptionResult> enable() async {
@@ -89,72 +50,25 @@ final class _FakeSubscription implements AlertSubscriptionRepository {
   }
 
   @override
+  Future<void> setZone(Zone? zone) async => chosen = zone;
+
+  @override
   Future<void> disable() async => enabled = false;
 }
 
-final class _Links implements ExternalLinkRepository {
-  final List<Uri> opened = [];
+/// Avisos push a mano: la prueba decide cuándo llega uno.
+final class _ManualPush implements IncomingPushRepository {
+  final foregroundController = StreamController<IncomingPush>.broadcast();
+  final openedController = StreamController<IncomingPush>.broadcast();
 
   @override
-  Future<bool> open(Uri uri) async {
-    opened.add(uri);
-    return true;
-  }
-}
-
-final class _FixedAlerts implements FloodAlertRepository {
-  _FixedAlerts(this.alerts);
-
-  final List<FloodAlert> alerts;
+  Stream<IncomingPush> foreground() => foregroundController.stream;
 
   @override
-  Stream<List<FloodAlert>> watchSince(DateTime since) => Stream.value(alerts);
+  Stream<IncomingPush> opened() => openedController.stream;
 }
 
 void main() {
-  setUpAll(() => registerFallbackValue(DateTime(2000)));
-
-  group('WatchRecentFloodAlertsUseCase', () {
-    test(
-      'pide los últimos 7 días, ordena y pone los nombres de los sectores',
-      () async {
-        final alerts = _MockAlerts();
-        when(() => alerts.watchSince(any())).thenAnswer(
-          (_) => Stream.value([
-            _alert('viejo', createdAt: _now.subtract(const Duration(days: 2))),
-            _alert('nuevo'),
-          ]),
-        );
-        final useCase = WatchRecentFloodAlertsUseCase(
-          alerts,
-          FakeRiverRepository(),
-          now: () => _now,
-        );
-
-        final result = await useCase().first;
-
-        verify(() => alerts.watchSince(_now.subtract(recentAlertsWindow)));
-        expect([for (final a in result) a.id], ['nuevo', 'viejo']);
-        // Un sector desconocido se muestra con su ID.
-        expect(result.first.sectorNames, ['La Tebaida', 'X9']);
-        // Vigente según el reloj del use case: expira el 5 a las 07:00.
-        expect(result.first.active, isTrue);
-      },
-    );
-
-    test('un error al leer llega como Failure', () async {
-      final alerts = _MockAlerts();
-      when(() => alerts.watchSince(any()))
-          .thenAnswer((_) => Stream.error(const NetworkFailure()));
-      final useCase = WatchRecentFloodAlertsUseCase(
-        alerts,
-        FakeRiverRepository(),
-      );
-
-      await expectLater(useCase(), emitsError(isA<NetworkFailure>()));
-    });
-  });
-
   group('avisos', () {
     test('sin push el ajuste dice que no se puede y no pide nada', () async {
       final settings = await const GetFloodAlertSettingsUseCase(
@@ -185,6 +99,26 @@ void main() {
       );
       verify(subscription.disable).called(1);
     });
+
+    test('el ajuste trae la zona elegida', () async {
+      final subscription = _FakeSubscription()
+        ..enabled = true
+        ..chosen = Zone.north;
+
+      final settings = await GetFloodAlertSettingsUseCase(subscription)();
+
+      expect(settings.enabled, isTrue);
+      expect(settings.zone, Zone.north);
+    });
+
+    test('elegir zona sin push no hace nada', () async {
+      final subscription = _MockSubscription();
+      when(() => subscription.isSupported).thenReturn(false);
+
+      await SetFloodAlertZoneUseCase(subscription)(Zone.south);
+
+      verifyNever(() => subscription.setZone(any()));
+    });
   });
 
   group('FcmAlertSubscriptionRepository', () {
@@ -197,20 +131,83 @@ void main() {
       fcm = _MockFcm();
       when(fcm.canReceive).thenAnswer((_) async => true);
       when(fcm.hasPermission).thenAnswer((_) async => true);
-      when(fcm.subscribe).thenAnswer((_) async {});
-      when(fcm.unsubscribe).thenAnswer((_) async {});
+      when(() => fcm.subscribe(any())).thenAnswer((_) async {});
+      when(() => fcm.unsubscribe(any())).thenAnswer((_) async {});
     });
 
-    test('con permiso se suscribe al tema y lo recuerda', () async {
+    test('los temas son el de toda Loja y uno por zona', () {
+      expect(floodAlertsTopicFor(null), 'flood-alerts');
+      expect(floodAlertsTopicFor('norte'), 'flood-alerts-norte');
+    });
+
+    test(
+      'con permiso se suscribe al tema de toda Loja y lo recuerda',
+      () async {
+        when(fcm.requestPermission).thenAnswer((_) async => true);
+        final repository = FcmAlertSubscriptionRepository(fcm, preferences);
+
+        expect(await repository.enable(), AlertSubscriptionResult.enabled);
+        verify(() => fcm.subscribe('flood-alerts')).called(1);
+        expect(await repository.isEnabled(), isTrue);
+
+        await repository.disable();
+        verify(() => fcm.unsubscribe('flood-alerts')).called(1);
+        expect(await repository.isEnabled(), isFalse);
+      },
+    );
+
+    test(
+      'cambiar de zona con los avisos activados cambia de tema y lo recuerda',
+      () async {
+        when(fcm.requestPermission).thenAnswer((_) async => true);
+        final repository = FcmAlertSubscriptionRepository(fcm, preferences);
+        await repository.enable();
+
+        await repository.setZone(Zone.north);
+
+        verifyInOrder([
+          () => fcm.subscribe('flood-alerts-norte'),
+          () => fcm.unsubscribe('flood-alerts'),
+        ]);
+        expect(await repository.zone(), Zone.north);
+        expect(preferences.getString('flood_alerts_zone_v1'), 'norte');
+
+        await repository.setZone(null);
+        verify(() => fcm.unsubscribe('flood-alerts-norte')).called(1);
+        expect(await repository.zone(), isNull);
+      },
+    );
+
+    test('si solo falla dejar el tema viejo, la zona nueva vale y el viejo '
+        'se deja la próxima vez', () async {
       when(fcm.requestPermission).thenAnswer((_) async => true);
+      when(fcm.hasPermission).thenAnswer((_) async => true);
+      final repository = FcmAlertSubscriptionRepository(fcm, preferences);
+      await repository.enable();
+      when(() => fcm.unsubscribe('flood-alerts'))
+          .thenThrow(Exception('sin red'));
+
+      await repository.setZone(Zone.north);
+      expect(await repository.zone(), Zone.north);
+
+      when(() => fcm.unsubscribe('flood-alerts')).thenAnswer((_) async {});
+      expect(await repository.isEnabled(), isTrue);
+      verify(() => fcm.unsubscribe('flood-alerts')).called(2);
+      expect(preferences.getString('flood_alerts_leave_v1'), isNull);
+    });
+
+    test('con los avisos apagados, la zona solo se guarda', () async {
       final repository = FcmAlertSubscriptionRepository(fcm, preferences);
 
-      expect(await repository.enable(), AlertSubscriptionResult.enabled);
-      verify(fcm.subscribe).called(1);
-      expect(await repository.isEnabled(), isTrue);
+      await repository.setZone(Zone.south);
 
-      await repository.disable();
-      expect(await repository.isEnabled(), isFalse);
+      verifyNever(() => fcm.subscribe(any()));
+      expect(await repository.zone(), Zone.south);
+
+      // Al activarlos, se suscribe al tema de la zona guardada.
+      when(fcm.requestPermission).thenAnswer((_) async => true);
+      await repository.enable();
+      verify(() => fcm.subscribe('flood-alerts-sur')).called(1);
     });
 
     test(
@@ -218,14 +215,15 @@ void main() {
       () async {
         SharedPreferences.setMockInitialValues({
           'flood_alerts_enabled_v1': true,
+          'flood_alerts_zone_v1': 'centro',
         });
         preferences = await SharedPreferences.getInstance();
         final repository = FcmAlertSubscriptionRepository(fcm, preferences);
 
         // Tras reinstalar, la preferencia vuelve con la copia de Android: se
-        // suscribe otra vez al tema.
+        // suscribe otra vez al tema de su zona.
         expect(await repository.isEnabled(), isTrue);
-        verify(fcm.subscribe).called(1);
+        verify(() => fcm.subscribe('flood-alerts-centro')).called(1);
 
         when(fcm.hasPermission).thenAnswer((_) async => false);
         expect(await repository.isEnabled(), isFalse);
@@ -251,123 +249,24 @@ void main() {
         await repository.enable(),
         AlertSubscriptionResult.permissionDenied,
       );
-      verifyNever(fcm.subscribe);
+      verifyNever(() => fcm.subscribe(any()));
       expect(await repository.isEnabled(), isFalse);
     });
 
     test('un error de FCM llega como NetworkFailure', () async {
       when(fcm.requestPermission).thenAnswer((_) async => true);
-      when(fcm.subscribe).thenThrow(Exception('sin red'));
+      when(() => fcm.subscribe(any())).thenThrow(Exception('sin red'));
       final repository = FcmAlertSubscriptionRepository(fcm, preferences);
 
       await expectLater(repository.enable(), throwsA(isA<NetworkFailure>()));
       expect(await repository.isEnabled(), isFalse);
-    });
-  });
-
-  group('FirestoreFloodAlertRepository', () {
-    test('lee las alertas recientes y salta las mal formadas', () async {
-      final firestore = FakeFirebaseFirestore();
-      Map<String, Object?> doc(String level, DateTime createdAt) => {
-        'riverId': 'jipiro',
-        'label': 'río Jipiro',
-        'level': level,
-        'peakFlow': 31,
-        'peakAt': Timestamp.fromDate(DateTime(2026, 12, 4, 19)),
-        'createdAt': Timestamp.fromDate(createdAt),
-        'expiresAt': Timestamp.fromDate(DateTime(2026, 12, 5, 7)),
-        'sectorIds': ['C1'],
-        'source': 'geoglows',
-      };
-      await firestore
-          .doc('alerts/20261203_jipiro_warning')
-          .set(doc('warning', _now));
-      await firestore
-          .doc('alerts/20261203_jipiro_raro')
-          .set(doc('enorme', _now));
-      await firestore.doc('alerts/sin-forma').set({'level': 'watch'});
-      await firestore
-          .doc('alerts/20261101_jipiro_watch')
-          .set(doc('watch', DateTime(2026, 11, 1)));
-      final repository = FirestoreFloodAlertRepository(
-        FloodAlertFirestoreDataSource(firestore),
+      // Cambiar de zona tampoco la guarda si FCM falla.
+      await preferences.setBool('flood_alerts_enabled_v1', true);
+      await expectLater(
+        repository.setZone(Zone.north),
+        throwsA(isA<NetworkFailure>()),
       );
-
-      final alerts = await repository
-          .watchSince(_now.subtract(recentAlertsWindow))
-          .first;
-
-      expect(alerts, hasLength(1));
-      final alert = alerts.single;
-      expect(alert.id, '20261203_jipiro_warning');
-      expect(alert.level, FloodLevel.warning);
-      expect(alert.peakFlow, 31.0);
-      expect(alert.sectorIds, ['C1']);
-      expect(alert.source, FloodAlertSource.forecast);
-    });
-
-    test(
-      'lee las advertencias del INAMHI y salta un origen desconocido',
-      () async {
-        final firestore = FakeFirebaseFirestore();
-        Map<String, Object?> doc(String source) => {
-          'source': source,
-          'official': true,
-          'label': 'Lluvias y tormentas eléctricas',
-          'level': 'warning',
-          'severity': 'Severe',
-          'issuer': 'INAMHI',
-          'startsAt': Timestamp.fromDate(DateTime(2026, 12, 1, 19)),
-          'expiresAt': Timestamp.fromDate(DateTime(2026, 12, 4, 19)),
-          'createdAt': Timestamp.fromDate(_now),
-          'sectorIds': ['A3', 'B2'],
-          'instruction': '  Evite cruzar ríos y quebradas.  ',
-          'url': 'https://www.inamhi.gob.ec/boletin.pdf',
-        };
-        await firestore
-            .doc('alerts/20261201_inamhi_warning')
-            .set(doc('inamhi'));
-        await firestore.doc('alerts/20261201_otro_warning').set(doc('otro'));
-        final repository = FirestoreFloodAlertRepository(
-          FloodAlertFirestoreDataSource(firestore),
-        );
-
-        final alerts = await repository
-            .watchSince(_now.subtract(recentAlertsWindow))
-            .first;
-
-        final alert = alerts.single;
-        expect(alert.id, '20261201_inamhi_warning');
-        expect(alert.isOfficial, isTrue);
-        expect(alert.issuer, 'INAMHI');
-        expect(alert.startsAt, DateTime(2026, 12, 1, 19));
-        expect(alert.peakFlow, isNull);
-        expect(alert.sectorIds, ['A3', 'B2']);
-        expect(alert.instruction, 'Evite cruzar ríos y quebradas.');
-        expect(alert.url, Uri.parse('https://www.inamhi.gob.ec/boletin.pdf'));
-      },
-    );
-
-    test('un enlace que no es https no se guarda', () async {
-      final firestore = FakeFirebaseFirestore();
-      await firestore.doc('alerts/20261201_inamhi_warning').set({
-        'source': 'inamhi',
-        'label': 'Lluvias',
-        'level': 'warning',
-        'expiresAt': Timestamp.fromDate(DateTime(2026, 12, 4, 19)),
-        'createdAt': Timestamp.fromDate(_now),
-        'url': 'http://inseguro.example/boletin.pdf',
-      });
-      final repository = FirestoreFloodAlertRepository(
-        FloodAlertFirestoreDataSource(firestore),
-      );
-
-      final alert =
-          (await repository.watchSince(_now.subtract(recentAlertsWindow)).first)
-              .single;
-
-      expect(alert.url, isNull);
-      expect(alert.instruction, isNull);
+      expect(await repository.zone(), isNull);
     });
   });
 
@@ -380,6 +279,9 @@ void main() {
           ),
           setFloodAlertsEnabledUseCaseProvider.overrideWithValue(
             SetFloodAlertsEnabledUseCase(subscription),
+          ),
+          setFloodAlertZoneUseCaseProvider.overrideWithValue(
+            SetFloodAlertZoneUseCase(subscription),
           ),
         ],
       );
@@ -411,51 +313,105 @@ void main() {
       expect(state.notice, FloodAlertsNotice.permissionDenied);
     });
 
+    test('elegir zona la guarda y la conserva al activar', () async {
+      final subscription = _FakeSubscription();
+      final c = container(subscription);
+      await c.read(floodAlertsViewModelProvider.future);
+      final sub = c.listen(floodAlertsViewModelProvider, (_, _) {});
+      final viewModel = c.read(floodAlertsViewModelProvider.notifier);
+
+      await viewModel.setZone(Zone.center);
+      await viewModel.setEnabled(true);
+
+      expect(subscription.chosen, Zone.center);
+      expect(sub.read().value!.settings.zone, Zone.center);
+      expect(sub.read().value!.settings.enabled, isTrue);
+    });
+
     test('un error deja el ajuste como estaba y lo dice', () async {
       final subscription = _MockSubscription();
       when(() => subscription.isSupported).thenReturn(true);
       when(subscription.isEnabled).thenAnswer((_) async => false);
+      when(subscription.zone).thenAnswer((_) async => null);
       when(subscription.enable).thenThrow(const NetworkFailure());
+      when(() => subscription.setZone(any())).thenThrow(const NetworkFailure());
       final c = container(subscription);
       await c.read(floodAlertsViewModelProvider.future);
       final sub = c.listen(floodAlertsViewModelProvider, (_, _) {});
+      final viewModel = c.read(floodAlertsViewModelProvider.notifier);
 
-      await c.read(floodAlertsViewModelProvider.notifier).setEnabled(true);
+      await viewModel.setEnabled(true);
+      expect(sub.read().value!.settings.enabled, isFalse);
+      expect(sub.read().value!.busy, isFalse);
+      expect(sub.read().value!.notice, FloodAlertsNotice.failed);
 
-      final state = sub.read().value!;
-      expect(state.settings.enabled, isFalse);
-      expect(state.busy, isFalse);
-      expect(state.notice, FloodAlertsNotice.failed);
+      await viewModel.setZone(Zone.north);
+      expect(sub.read().value!.settings.zone, isNull);
+      expect(sub.read().value!.notice, FloodAlertsNotice.failed);
     });
   });
 
-  group('pantalla', () {
-    testWidgets('muestra primero la seguridad, la alerta y activa los avisos', (
+  group('IncomingPush', () {
+    test('el tipo del aviso dice adónde lleva', () {
+      expect(PushKind.fromType('flood_alert'), PushKind.floodAlert);
+      expect(PushKind.fromType('report_status'), PushKind.reportStatus);
+      expect(PushKind.fromType('otro'), PushKind.other);
+      expect(PushKind.fromType(null), PushKind.other);
+    });
+
+    test('con la app abierta se descartan los avisos vacíos', () async {
+      final push = _ManualPush();
+      final received = <IncomingPush>[];
+      final subscription = WatchForegroundPushUseCase(
+        push,
+      )().listen(received.add);
+      addTearDown(subscription.cancel);
+
+      push.foregroundController
+        ..add(const IncomingPush(kind: PushKind.floodAlert, title: '  '))
+        ..add(
+          const IncomingPush(
+            kind: PushKind.floodAlert,
+            title: 'Lluvias fuertes en tu zona (Norte)',
+          ),
+        );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(received.single.title, 'Lluvias fuertes en tu zona (Norte)');
+    });
+
+    test('un aviso tocado sin destino no navega', () async {
+      final push = _ManualPush();
+      final received = <IncomingPush>[];
+      final subscription = WatchOpenedPushUseCase(push)().listen(received.add);
+      addTearDown(subscription.cancel);
+
+      push.openedController
+        ..add(const IncomingPush(kind: PushKind.other))
+        ..add(const IncomingPush(kind: PushKind.reportStatus));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(received.single.kind, PushKind.reportStatus);
+    });
+  });
+
+  group('pantalla de avisos', () {
+    testWidgets('activa, elige la zona y desactiva con confirmación', (
       tester,
     ) async {
       final subscription = _FakeSubscription();
-      final officialUntil = DateTime.now().add(const Duration(days: 1));
       await pumpScreen(
         tester,
-        const FloodAlertsScreen(),
+        const FloodNoticesScreen(),
         overrides: [
-          riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
-          floodAlertRepositoryProvider.overrideWithValue(
-            _FixedAlerts([
-              _alert(
-                '20261203_malacatos-centro_warning',
-                expiresAt: DateTime.now().add(const Duration(hours: 6)),
-              ),
-              _official('20261201_inamhi_warning', expiresAt: officialUntil),
-            ]),
-          ),
           alertSubscriptionRepositoryProvider.overrideWithValue(subscription),
         ],
       );
 
-      expect(find.text('Alertas de crecida'), findsOneWidget);
-      expect(find.text('Si el río crece'), findsOneWidget);
-      await scrollTo(tester, find.text('Activar avisos'));
+      expect(find.text('Avisos de crecida'), findsOneWidget);
+      await scrollAndTap(tester, find.text('Zona Norte'));
+      expect(subscription.chosen, Zone.north);
+
       await scrollAndTap(tester, find.text('Activar avisos'));
       expect(find.text('Avisos activados'), findsOneWidget);
       expect(subscription.enabled, isTrue);
@@ -472,217 +428,112 @@ void main() {
       expect(subscription.enabled, isFalse);
       expect(find.text('Activar avisos'), findsOneWidget);
 
-      await scrollTo(tester, find.text('Río Malacatos (centro)'));
-      expect(find.text('Alerta'), findsNWidgets(2));
-      expect(find.text('Vigente'), findsNWidgets(2));
-      expect(find.text('Pronóstico'), findsOneWidget);
-      expect(
-        find.textContaining('Pico pronosticado: 31,3 m³/s el 4 de diciembre'),
-        findsOneWidget,
-      );
-      expect(find.text('Sectores cercanos: La Tebaida, X9.'), findsOneWidget);
-
-      // La advertencia del INAMHI dice que es oficial, su plazo y qué cubre.
-      await scrollTo(tester, find.text('Lluvias y tormentas eléctricas'));
-      expect(find.text('Oficial · INAMHI'), findsOneWidget);
-      expect(
-        find.text(
-          'Advertencia desde el 1 de diciembre de 2026 a las 19:00 hasta el '
-          '${formatLongDate(officialUntil)} a '
-          'las ${_hhmm(officialUntil)}.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Cubre: La Tebaida.'), findsOneWidget);
-
-      await scrollTo(tester, find.text('De dónde salen las alertas'));
-      expect(find.textContaining('INAMHI'), findsWidgets);
-      expect(find.textContaining('CC BY 4.0'), findsOneWidget);
+      // El aviso honesto va al final: la app no reemplaza al ECU 911.
+      await scrollTo(tester, find.text(SafetyDisclaimer.message));
     });
 
-    testWidgets('sin permiso lo explica y sin alertas lo dice', (tester) async {
+    testWidgets('sin permiso lo explica', (tester) async {
       await pumpScreen(
         tester,
-        const FloodAlertsScreen(),
+        const FloodNoticesScreen(),
         overrides: [
-          riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
-          floodAlertRepositoryProvider.overrideWithValue(_FixedAlerts([])),
           alertSubscriptionRepositoryProvider.overrideWithValue(
             _FakeSubscription(grant: false),
           ),
         ],
       );
 
-      await scrollTo(tester, find.text('Activar avisos'));
       await scrollAndTap(tester, find.text('Activar avisos'));
       expect(
         find.textContaining('No diste permiso para las notificaciones'),
         findsOneWidget,
       );
-      await scrollTo(tester, find.text('Sin alertas en los últimos 7 días'));
     });
 
-    testWidgets('sin push se pueden mirar las alertas igual', (tester) async {
+    testWidgets('sin push lleva a mirar las alertas en Eco-Datos', (
+      tester,
+    ) async {
       await pumpScreen(
         tester,
-        const FloodAlertsScreen(),
+        const FloodNoticesScreen(),
         overrides: [
-          riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
-          floodAlertRepositoryProvider.overrideWithValue(
-            const EmptyFloodAlertRepository(),
-          ),
           alertSubscriptionRepositoryProvider.overrideWithValue(
             const NoPushSubscriptionRepository(),
           ),
         ],
       );
 
-      await scrollTo(
-        tester,
-        find.textContaining('Los avisos llegan a la app instalada'),
-      );
       expect(
         find.textContaining('Los avisos llegan a la app instalada'),
         findsOneWidget,
       );
       expect(find.text('Activar avisos'), findsNothing);
+      expect(find.text('Toda Loja'), findsNothing);
     });
 
     testWidgets(
-      'una advertencia oficial de toda la ciudad dice cuántos sectores',
+      'Perfil → Cuenta y privacidad → Avisos de crecida, también a un invitado',
       (tester) async {
-        final official = _official('20261201_inamhi_warning');
-        await pumpScreen(
-          tester,
-          const FloodAlertsScreen(),
-          overrides: [
-            riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
-            floodAlertRepositoryProvider.overrideWithValue(
-              _FixedAlerts([
-                FloodAlert(
-                  id: official.id,
-                  source: official.source,
-                  label: official.label,
-                  level: official.level,
-                  startsAt: official.startsAt,
-                  issuer: official.issuer,
-                  createdAt: official.createdAt,
-                  expiresAt: official.expiresAt,
-                  sectorIds: const ['A2', 'A3', 'A4', 'B1', 'B2'],
-                ),
-              ]),
-            ),
-            alertSubscriptionRepositoryProvider.overrideWithValue(
-              const NoPushSubscriptionRepository(),
-            ),
-          ],
-        );
+        final container = await pumpGuardianesApp(tester, location: '/perfil');
 
-        await scrollTo(tester, find.text('Lluvias y tormentas eléctricas'));
+        await scrollAndTap(tester, find.text('Cuenta y privacidad'));
+        expect(container.location, '/perfil/cuenta');
+        await scrollAndTap(tester, find.text('Avisos de crecida'));
+        expect(container.location, '/perfil/cuenta/avisos');
+        // Sin Firebase (pruebas) no hay push: lo dice en lugar del botón.
         expect(
-          find.text('Cubre 5 sectores de Loja con riesgo de inundación.'),
+          find.textContaining('Los avisos llegan a la app instalada'),
           findsOneWidget,
         );
-        expect(find.text('Pronóstico'), findsNothing);
       },
     );
+  });
 
-    testWidgets('una alerta vigente dice qué hacer, llama y abre el boletín', (
+  group('ForegroundPushListener', () {
+    testWidgets('con la app abierta muestra el aviso y lleva a "Qué hacer"', (
       tester,
     ) async {
-      final links = _Links();
-      final official = _official(
-        '20261201_inamhi_warning',
-        expiresAt: DateTime.now().add(const Duration(days: 1)),
-      );
-      await pumpScreen(
+      final push = _ManualPush();
+      final container = await pumpGuardianesApp(
         tester,
-        const FloodAlertsScreen(),
-        overrides: [
-          riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
-          externalLinkRepositoryProvider.overrideWithValue(links),
-          floodAlertRepositoryProvider.overrideWithValue(
-            _FixedAlerts([
-              FloodAlert(
-                id: official.id,
-                source: official.source,
-                label: official.label,
-                level: official.level,
-                startsAt: official.startsAt,
-                issuer: official.issuer,
-                instruction: 'Evite cruzar ríos y quebradas.',
-                url: Uri.parse('https://www.inamhi.gob.ec/boletin.pdf'),
-                createdAt: official.createdAt,
-                expiresAt: official.expiresAt,
-                sectorIds: official.sectorIds,
-              ),
-            ]),
-          ),
-          alertSubscriptionRepositoryProvider.overrideWithValue(
-            const NoPushSubscriptionRepository(),
-          ),
-        ],
+        location: '/perfil',
+        incomingPush: push,
       );
 
-      // El aviso honesto, fijo arriba.
-      expect(find.text(SafetyDisclaimer.message), findsOneWidget);
-
-      await scrollTo(tester, find.text('Qué hacer'));
+      push.foregroundController.add(
+        const IncomingPush(
+          kind: PushKind.floodAlert,
+          title: 'Lluvias fuertes en tu zona (Sur)',
+          body: 'Son lluvias, no una crecida. Toca para ver qué hacer.',
+        ),
+      );
+      await tester.pumpAndSettle();
+      // "Toca…" es para la bandeja; aquí se usa el botón.
       expect(
-        find.text('El INAMHI indica: Evite cruzar ríos y quebradas.'),
+        find.text(
+          'Lluvias fuertes en tu zona (Sur). Son lluvias, no una crecida.',
+        ),
         findsOneWidget,
       );
-      await scrollAndTap(tester, find.text('Ver el boletín del INAMHI →'));
-      await scrollAndTap(tester, find.text('Llamar al 911').last);
-      expect(links.opened.map((uri) => '$uri'), [
-        'https://www.inamhi.gob.ec/boletin.pdf',
-        'tel:911',
-      ]);
+      await tester.tap(find.text('Ver qué hacer'));
+      await tester.pumpAndSettle();
+      expect(container.location, '/inicio/calidad-agua');
     });
 
-    testWidgets('un pronóstico lleva a la portada del INAMHI', (tester) async {
-      final links = _Links();
-      await pumpScreen(
-        tester,
-        const FloodAlertsScreen(),
-        overrides: [
-          riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
-          externalLinkRepositoryProvider.overrideWithValue(links),
-          floodAlertRepositoryProvider.overrideWithValue(
-            _FixedAlerts([
-              _alert(
-                '20261203_malacatos-centro_warning',
-                expiresAt: DateTime.now().add(const Duration(hours: 6)),
-              ),
-            ]),
-          ),
-          alertSubscriptionRepositoryProvider.overrideWithValue(
-            const NoPushSubscriptionRepository(),
-          ),
-        ],
-      );
-
-      await scrollTo(tester, find.text('Qué hacer'));
-      expect(find.textContaining('El INAMHI indica'), findsNothing);
-      await scrollAndTap(
-        tester,
-        find.text('Ver las advertencias del INAMHI →'),
-      );
-      expect(links.opened, [Uri.parse('https://www.inamhi.gob.ec/')]);
-    });
-
-    testWidgets('Perfil lleva a las alertas, también a un invitado', (
+    testWidgets('un aviso tocado en la bandeja abre su pantalla', (
       tester,
     ) async {
-      final container = await pumpGuardianesApp(tester, location: '/perfil');
+      final push = _ManualPush();
+      final container = await pumpGuardianesApp(
+        tester,
+        location: '/perfil',
+        incomingPush: push,
+      );
 
-      final link = find.textContaining('Alertas de crecida');
-      await scrollTo(tester, link);
-      await tester.tap(link);
+      push.openedController.add(const IncomingPush(kind: PushKind.floodAlert));
       await tester.pumpAndSettle();
 
-      expect(container.location, '/perfil/alertas');
-      expect(find.text('Si el río crece'), findsOneWidget);
+      expect(container.location, '/inicio/calidad-agua');
     });
   });
 }

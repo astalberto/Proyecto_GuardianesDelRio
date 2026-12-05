@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/core_providers.dart';
 import '../../../../core/domain/events/progress_event.dart';
-import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -17,15 +16,23 @@ import '../../../../core/widgets/gdr_common.dart';
 import '../../../../core/widgets/gdr_progress_bar.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../trivia_origin.dart';
 import '../viewmodels/trivia_viewmodel.dart';
 import '../widgets/answer_options.dart';
 
 /// Trivia en progreso (patrón Pregunta / Juego, estándar §9). Sin tiempo
 /// límite ni vidas: equivocarse también enseña (plan §2.1, "sin presión").
 class TriviaScreen extends ConsumerWidget {
-  const TriviaScreen({super.key, required this.lessonId});
+  const TriviaScreen({
+    super.key,
+    required this.lessonId,
+    this.origin = TriviaOrigin.play,
+  });
 
   final String lessonId;
+
+  /// Retos (una trivia suelta) o Lecciones (la de una lección).
+  final TriviaOrigin origin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,17 +40,18 @@ class TriviaScreen extends ConsumerWidget {
     return GdrScreen(
       children: [
         ScreenHeader(
-          backLabel: 'Retos',
-          backLocation: AppRoutes.play,
+          backLabel: origin.backLabel,
+          backLocation: origin.backLocation,
           overline: 'Trivia',
           title: trivia.value?.quiz.title ?? 'Trivia',
         ),
         AsyncValueView(
           value: trivia,
           onRetry: () => ref.invalidate(triviaViewModelProvider(lessonId)),
-          exitLabel: 'Volver a los Retos',
-          exitLocation: AppRoutes.play,
-          data: (state) => _TriviaBody(lessonId: lessonId, state: state),
+          exitLabel: 'Volver a ${origin.backLabel}',
+          exitLocation: origin.backLocation,
+          data: (state) =>
+              _TriviaBody(lessonId: lessonId, origin: origin, state: state),
         ),
       ],
     );
@@ -51,9 +59,14 @@ class TriviaScreen extends ConsumerWidget {
 }
 
 class _TriviaBody extends ConsumerStatefulWidget {
-  const _TriviaBody({required this.lessonId, required this.state});
+  const _TriviaBody({
+    required this.lessonId,
+    required this.origin,
+    required this.state,
+  });
 
   final String lessonId;
+  final TriviaOrigin origin;
   final TriviaState state;
 
   @override
@@ -87,7 +100,7 @@ class _TriviaBodyState extends ConsumerState<_TriviaBody> {
     final sent = await _viewModel.finish();
     if (!mounted) return;
     if (sent) {
-      context.go(AppRoutes.triviaResult(widget.lessonId));
+      context.go(widget.origin.result(widget.lessonId));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

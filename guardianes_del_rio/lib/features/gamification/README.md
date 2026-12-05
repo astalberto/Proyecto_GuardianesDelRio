@@ -1,18 +1,13 @@
-# gamification — Insignias y ranking
+# gamification — Insignias
 
 **Dueño:** Alberto · **Historias:** F3.2 (insignias), F3.3 (ranking) · **Requerimientos:** RF-08.
 
 | Capa | Piezas |
 |---|---|
-| `domain/` | `Ranking` y `RankingEntry` (`Ranking.rank`: los empates comparten puesto) · contrato `RankingRepository` (la parte `getRanking` de `GamificationRepository`) · `GetRankingUseCase` |
-| `data/` | `SampleRankingRepository`: guardianes de muestra de `gamification.json` más los puntos reales del jugador |
-| `presentation/` | `BadgesScreen` (todas las insignias, con `BadgeGrid` de `core/widgets/`) · `RankingScreen` + `RankingViewModel` (podio, fila propia resaltada, nota de privacidad y "Vista de ejemplo") |
-| Composición | `gamification_providers.dart` (ADR-0012) |
+| `presentation/` | `BadgesScreen`: todas las insignias, con `BadgeGrid` de `core/widgets/`. Las insignias y su avance llegan en `PlayerProgress` (`core/`), que solo escribe el backend |
 
-**Rutas:** `/perfil/insignias` · `/perfil/ranking`.
+**Rutas:** `/perfil/insignias`.
 
-**Privacidad:** el ranking solo muestra alias; nunca uid, nombre ni escuela (regla 7, SECURITY.md).
-
-**Siguiente:** el ranking agregado del backend por aula y global (F3.3) y los niveles con nombre de D6.
+**Ranking (D12):** el ranking de muestra se borró el 2026-12-04 (ADR-0036): ninguna pantalla lo enlazaba desde ADR-0026. Si D12 decide que hace falta, se hace con datos del backend, alias regulado y sin `uid` (regla 7); el código anterior está en el historial de git. El campo `sampleRanking` de `gamification.json` todavía lo lee `ProgressRules`, pero ninguna pantalla lo usa.
 
 Estado y pruebas: [docs/TRAZABILIDAD.md](../../../../docs/TRAZABILIDAD.md) §3.

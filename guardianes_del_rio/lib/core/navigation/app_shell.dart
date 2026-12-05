@@ -5,11 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../theme/app_theme.dart';
 import '../widgets/brand_header.dart';
 import '../widgets/gdr_bottom_bar.dart';
-import 'app_routes.dart';
 
 /// Estructura común de las pantallas internas (estándar §2.6): cabecera de
-/// marca, contenido y navegación inferior. Escanear abre el escáner y nunca
-/// queda activo.
+/// marca, contenido y navegación inferior, con Reportar en el centro
+/// (enmienda E-07).
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -33,7 +32,6 @@ class AppShell extends StatelessWidget {
         bottomNavigationBar: GdrBottomBar(
           currentIndex: navigationShell.currentIndex,
           onSelected: _onSelected,
-          onScan: () => context.go(AppRoutes.scanner),
         ),
       ),
     );

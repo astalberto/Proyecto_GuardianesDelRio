@@ -6,10 +6,10 @@
 |---|---|
 | `domain/` | `WatchMissionsUseCase`: emite en vivo `PlayerProgress.missions` (`MissionStatus` de `core/`) ordenadas: diario, semanal, especial y jornadas; dentro de cada tipo, la que vence antes |
 | `data/` | Ninguna: el avance lo calcula el backend (hoy `SimulatedProgressRepository`) y llega con el progreso del jugador (ADR-0016) |
-| `presentation/` | `MissionsScreen` + `MissionsViewModel` (`StreamNotifier`) + `MissionCard` (avance, "Termina en", "¡Misión cumplida!") · `missionDestination` lleva a la lección o a Jugar |
+| `presentation/` | `MissionsScreen` + `MissionsViewModel` (`StreamNotifier`) + `MissionCard` (avance, "Termina en", "¡Misión cumplida!") · `missionDestination` lleva a la lección o a Retos |
 | Composición | `missions_providers.dart` (ADR-0012) |
 
-**Rutas:** `/inicio/misiones` · `/inicio/misiones/:missionId/recorrido` ("Próximamente", F3.4).
+**Rutas:** `/jugar/misiones`, una sección de Retos; Inicio muestra la "Misión del día" con "Ver misiones" (ADR-0036). El recorrido de misión se borró hasta que exista F3.4.
 
 **Siguiente:** el mapa del recorrido y las jornadas de limpieza con "Unirme" y el aviso de seguridad: "desde un lugar seguro", sin acercarse al agua (estándar §10 y enmienda E-02).
 

@@ -13,7 +13,6 @@ import '../../features/admin/presentation/screens/admin_users_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/gamification/presentation/screens/badges_screen.dart';
-import '../../features/gamification/presentation/screens/ranking_screen.dart';
 import '../../features/games/presentation/screens/game_play_screen.dart';
 import '../../features/games/presentation/screens/games_hub_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
@@ -21,28 +20,37 @@ import '../../features/learning/presentation/screens/explore_screen.dart';
 import '../../features/learning/presentation/screens/lesson_screen.dart';
 import '../../features/learning/presentation/screens/trivia_result_screen.dart';
 import '../../features/learning/presentation/screens/trivia_screen.dart';
+import '../../features/learning/presentation/trivia_origin.dart';
 import '../../features/map/presentation/screens/map_screen.dart';
 import '../../features/missions/presentation/screens/missions_screen.dart';
-import '../../features/notifications/presentation/screens/flood_alerts_screen.dart';
+import '../../features/notifications/presentation/screens/flood_notices_screen.dart';
+import '../../features/notifications/presentation/widgets/foreground_push_listener.dart';
+import '../../features/profile/presentation/screens/account_settings_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/reports/presentation/screens/new_report_screen.dart';
 import '../../features/reports/presentation/screens/report_screens.dart';
+import '../../features/reports/presentation/widgets/my_reports_summary.dart';
 import '../../features/rivers/presentation/screens/river_detail_screen.dart';
 import '../../features/rivers/presentation/screens/sector_detail_screen.dart';
 import '../../features/water_quality/presentation/screens/eco_data_screen.dart';
 import '../core_providers.dart';
 import '../domain/repositories/session_repository.dart';
 import '../widgets/account_gate.dart';
-import '../widgets/coming_soon_screen.dart';
 import '../widgets/design_system_screen.dart';
 import '../widgets/gdr_common.dart';
 import '../widgets/state_views.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
 
-/// Router de la app (go_router). Árbol del estándar §13 con una rama por
-/// sección de la barra inferior. Lo que aún no existe abre [ComingSoonScreen]:
-/// cada dueño cambia su `_soon(...)` por un `GoRoute` con la pantalla real.
+/// Router de la app (go_router). Árbol del estándar §13 (enmienda E-07) con
+/// una rama por sección de la barra inferior: Inicio, Mapa, Reportar, Retos y
+/// Perfil.
+///
+/// Es la raíz de composición de la navegación (ADR-0012): el único archivo de
+/// `core/` que importa features. Cuando una pantalla muestra algo de otra
+/// feature (el resumen de "Mis reportes" en Inicio y en Perfil), recibe aquí
+/// el widget de la feature dueña, así ninguna feature importa a otra
+/// (ADR-0036).
 final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ref.read(sessionRepositoryProvider);
   final refresh = _SessionRefresh(session.watchSession());
@@ -84,11 +92,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const DesignSystemScreen(),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            AppShell(navigationShell: navigationShell),
+        // Los avisos que llegan con la app abierta se muestran encima de
+        // cualquier sección (ADR-0036).
+        builder: (context, state, navigationShell) => ForegroundPushListener(
+          child: AppShell(navigationShell: navigationShell),
+        ),
         branches: [
           StatefulShellBranch(routes: [_homeRoutes()]),
           StatefulShellBranch(routes: [_mapRoutes()]),
+          StatefulShellBranch(routes: [_reportRoutes()]),
           StatefulShellBranch(routes: [_playRoutes()]),
           StatefulShellBranch(routes: [_profileRoutes()]),
         ],
@@ -165,34 +177,15 @@ final class _SessionRefresh extends ChangeNotifier {
   }
 }
 
-const _home = (label: 'Inicio', location: AppRoutes.home);
-
-GoRoute _soon(
-  String path, {
-  required String overline,
-  required String title,
-  required String message,
-  required ({String label, String location}) parent,
-}) => GoRoute(
-  path: path,
-  builder: (context, state) => ComingSoonScreen(
-    overline: overline,
-    title: title,
-    message: message,
-    backLabel: parent.label,
-    backLocation: parent.location,
-    actionLabel: 'Volver a ${parent.label}',
-    actionLocation: parent.location,
-  ),
-);
-
 GoRoute _homeRoutes() => GoRoute(
   path: AppRoutes.home,
-  builder: (context, state) => const HomeScreen(),
+  builder: (context, state) =>
+      const HomeScreen(reportsSummary: MyReportsSummaryCard()),
   routes: [
     GoRoute(
       path: 'calidad-agua',
-      builder: (context, state) => const EcoDataScreen(),
+      builder: (context, state) =>
+          EcoDataScreen(initialRiverId: state.uri.queryParameters['rio']),
     ),
     GoRoute(
       path: 'explora',
@@ -202,35 +195,31 @@ GoRoute _homeRoutes() => GoRoute(
           path: 'lecciones/:lessonId',
           builder: (context, state) =>
               LessonScreen(lessonId: state.pathParameters['lessonId']!),
+          routes: [
+            // La trivia de una lección se queda en Lecciones (ADR-0036).
+            GoRoute(
+              path: 'trivia',
+              builder: (context, state) => _gated(
+                _toPlay,
+                TriviaScreen(
+                  lessonId: state.pathParameters['lessonId']!,
+                  origin: TriviaOrigin.lesson,
+                ),
+              ),
+            ),
+            GoRoute(
+              path: 'resultado',
+              builder: (context, state) => _gated(
+                _toPlay,
+                TriviaResultScreen(
+                  lessonId: state.pathParameters['lessonId']!,
+                  origin: TriviaOrigin.lesson,
+                ),
+              ),
+            ),
+          ],
         ),
       ],
-    ),
-    GoRoute(
-      path: 'misiones',
-      builder: (context, state) => _gated(_toMissions, const MissionsScreen()),
-      routes: [
-        _soon(
-          ':missionId/recorrido',
-          overline: 'Misiones',
-          title: 'Mapa del recorrido',
-          message: 'Muy pronto verás aquí el recorrido de tu misión.',
-          parent: (label: 'Misiones ambientales', location: AppRoutes.missions),
-        ),
-      ],
-    ),
-    _soon(
-      'escanear',
-      overline: 'Tótems del río',
-      title: 'Escáner QR',
-      message: 'Muy pronto podrás escanear los tótems del río.',
-      parent: _home,
-    ),
-    _soon(
-      'qr-completado',
-      overline: 'Tótems del río',
-      title: 'Misión QR completada',
-      message: 'Esta misión llegará junto con los tótems del río.',
-      parent: _home,
     ),
   ],
 );
@@ -250,14 +239,19 @@ GoRoute _mapRoutes() => GoRoute(
       builder: (context, state) =>
           SectorDetailScreen(sectorId: state.pathParameters['sectorId']!),
     ),
+  ],
+);
+
+/// Reportar (botón central, ADR-0036): crear un reporte sin cambiar de
+/// sección y seguir los propios.
+GoRoute _reportRoutes() => GoRoute(
+  path: AppRoutes.reports,
+  builder: (context, state) =>
+      _gated(_toReport, const ReportsScreen(), verified: true),
+  routes: [
     // `nuevo` y `confirmacion` van antes de `:reportId` para que no los capture.
     GoRoute(
-      path: 'reportes',
-      builder: (context, state) =>
-          _gated(_toReport, const ReportsScreen(), verified: true),
-    ),
-    GoRoute(
-      path: 'reportes/nuevo',
+      path: 'nuevo',
       builder: (context, state) => _gated(
         _toReport,
         NewReportScreen(initialSectorId: state.uri.queryParameters['sector']),
@@ -265,7 +259,7 @@ GoRoute _mapRoutes() => GoRoute(
       ),
     ),
     GoRoute(
-      path: 'reportes/confirmacion',
+      path: 'confirmacion',
       builder: (context, state) => _gated(
         _toReport,
         ReportConfirmationScreen(
@@ -275,7 +269,7 @@ GoRoute _mapRoutes() => GoRoute(
       ),
     ),
     GoRoute(
-      path: 'reportes/:reportId',
+      path: ':reportId',
       builder: (context, state) => _gated(
         _toReport,
         ReportDetailScreen(reportId: state.pathParameters['reportId']!),
@@ -289,6 +283,10 @@ GoRoute _playRoutes() => GoRoute(
   path: AppRoutes.play,
   builder: (context, state) => _gated(_toPlay, const GamesHubScreen()),
   routes: [
+    GoRoute(
+      path: 'misiones',
+      builder: (context, state) => _gated(_toMissions, const MissionsScreen()),
+    ),
     GoRoute(
       path: 'trivia/:quizId',
       builder: (context, state) => _gated(
@@ -315,21 +313,24 @@ GoRoute _playRoutes() => GoRoute(
 
 GoRoute _profileRoutes() => GoRoute(
   path: AppRoutes.profile,
-  builder: (context, state) => const ProfileScreen(),
+  builder: (context, state) =>
+      const ProfileScreen(reportsSection: MyReportsProfileSection()),
   routes: [
     GoRoute(
       path: 'insignias',
       builder: (context, state) => _gated(_toCollect, const BadgesScreen()),
     ),
-    // Alertas de crecida (ADR-0031): información de seguridad, sin cuenta.
+    // Cuenta y privacidad: también para un invitado (cerrar sesión, avisos).
     GoRoute(
-      path: 'alertas',
-      builder: (context, state) => const FloodAlertsScreen(),
-    ),
-    // Ranking de muestra: nada lo enlaza hasta decidir D12 (ADR-0026).
-    GoRoute(
-      path: 'ranking',
-      builder: (context, state) => const RankingScreen(),
+      path: 'cuenta',
+      builder: (context, state) => const AccountSettingsScreen(),
+      routes: [
+        // Avisos de crecida en el teléfono (ADR-0031 y ADR-0036): sin cuenta.
+        GoRoute(
+          path: 'avisos',
+          builder: (context, state) => const FloodNoticesScreen(),
+        ),
+      ],
     ),
     // Administración (ADR-0029): cada pantalla deja pasar solo a un admin.
     GoRoute(

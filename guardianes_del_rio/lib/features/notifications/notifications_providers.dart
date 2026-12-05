@@ -4,33 +4,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/core_providers.dart';
 import '../../core/data/api/account_api.dart';
 import '../../core/data/firebase/firebase_providers.dart';
+import 'data/datasources/fcm_message_datasource.dart';
 import 'data/datasources/fcm_topic_datasource.dart';
-import 'data/datasources/flood_alert_firestore_datasource.dart';
 import 'data/repositories/fcm_alert_subscription_repository.dart';
+import 'data/repositories/fcm_incoming_push_repository.dart';
 import 'data/repositories/fcm_report_push_repository.dart';
-import 'data/repositories/firestore_flood_alert_repository.dart';
-import 'domain/repositories/flood_alert_repository.dart';
+import 'domain/repositories/alert_subscription_repository.dart';
+import 'domain/repositories/incoming_push_repository.dart';
 import 'domain/repositories/report_push_repository.dart';
-import 'domain/usecases/flood_alert_usecases.dart';
+import 'domain/usecases/alert_subscription_usecases.dart';
+import 'domain/usecases/incoming_push_usecases.dart';
 import 'domain/usecases/report_push_usecases.dart';
 
 // Composición de dependencias de notifications (ADR-0012). Las alertas de
-// crecida (ADR-0031) se leen de Firestore y llegan por push con FCM; sin
-// Firebase (web de desarrollo, pruebas) no hay alertas ni push.
+// crecida se leen en `core/` (las muestran Eco-Datos, Inicio y el mapa); aquí
+// quedan los avisos push: la suscripción por zona (ADR-0036), el aviso de un
+// reporte (ADR-0034) y lo que llega con la app abierta. Sin Firebase (web de
+// desarrollo, pruebas) no hay push.
 
-final floodAlertRepositoryProvider = Provider<FloodAlertRepository>((ref) {
-  if (!ref.watch(firebaseAvailableProvider)) {
-    return const EmptyFloodAlertRepository();
-  }
-  return FirestoreFloodAlertRepository(
-    FloodAlertFirestoreDataSource(ref.watch(firestoreProvider)),
-  );
-});
+/// Si este teléfono puede recibir push: no en la web (solo desarrollo,
+/// CLAUDE.md) ni sin Firebase.
+final _pushAvailableProvider = Provider<bool>(
+  (ref) => !kIsWeb && ref.watch(firebaseAvailableProvider),
+);
 
 final alertSubscriptionRepositoryProvider =
     Provider<AlertSubscriptionRepository>((ref) {
-      // La web es solo para desarrollo (CLAUDE.md): ahí no hay push.
-      if (kIsWeb || !ref.watch(firebaseAvailableProvider)) {
+      if (!ref.watch(_pushAvailableProvider)) {
         return const NoPushSubscriptionRepository();
       }
       return FcmAlertSubscriptionRepository(
@@ -38,14 +38,6 @@ final alertSubscriptionRepositoryProvider =
         ref.watch(sharedPreferencesProvider),
       );
     });
-
-final watchRecentFloodAlertsUseCaseProvider =
-    Provider<WatchRecentFloodAlertsUseCase>(
-      (ref) => WatchRecentFloodAlertsUseCase(
-        ref.watch(floodAlertRepositoryProvider),
-        ref.watch(riverRepositoryProvider),
-      ),
-    );
 
 final getFloodAlertSettingsUseCaseProvider =
     Provider<GetFloodAlertSettingsUseCase>(
@@ -61,11 +53,31 @@ final setFloodAlertsEnabledUseCaseProvider =
       ),
     );
 
+final setFloodAlertZoneUseCaseProvider = Provider<SetFloodAlertZoneUseCase>(
+  (ref) =>
+      SetFloodAlertZoneUseCase(ref.watch(alertSubscriptionRepositoryProvider)),
+);
+
+final incomingPushRepositoryProvider = Provider<IncomingPushRepository>((ref) {
+  if (!ref.watch(_pushAvailableProvider)) {
+    return const NoIncomingPushRepository();
+  }
+  return FcmIncomingPushRepository(FcmMessageDataSource());
+});
+
+final watchForegroundPushUseCaseProvider = Provider<WatchForegroundPushUseCase>(
+  (ref) =>
+      WatchForegroundPushUseCase(ref.watch(incomingPushRepositoryProvider)),
+);
+
+final watchOpenedPushUseCaseProvider = Provider<WatchOpenedPushUseCase>(
+  (ref) => WatchOpenedPushUseCase(ref.watch(incomingPushRepositoryProvider)),
+);
+
 /// El aviso de cambio de estado de un reporte (ADR-0034): solo en el modo
 /// servidor, con Firebase y fuera de la web.
 final reportPushRepositoryProvider = Provider<ReportPushRepository>((ref) {
-  if (kIsWeb ||
-      !ref.watch(firebaseAvailableProvider) ||
+  if (!ref.watch(_pushAvailableProvider) ||
       !ref.watch(serverProgressProvider)) {
     return const NoReportPushRepository();
   }

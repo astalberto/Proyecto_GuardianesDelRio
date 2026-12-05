@@ -19,6 +19,13 @@ final class MapContent {
   /// La capa de reportes aprobados (ADR-0035), los más recientes primero.
   final List<PublicReport> reports;
 
+  /// Los de [ids] (los que cubre una alerta vigente), en el orden de
+  /// [sectors].
+  List<Sector> sectorsIn(Set<String> ids) => [
+    for (final sector in sectors)
+      if (ids.contains(sector.id)) sector,
+  ];
+
   List<PublicReport> reportsOf(String sectorId) => [
     for (final report in reports)
       if (report.sectorId == sectorId) report,

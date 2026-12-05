@@ -1,6 +1,8 @@
-import '../../../../core/domain/repositories/river_repository.dart';
+import 'dart:async';
+
 import '../entities/flood_alert.dart';
 import '../repositories/flood_alert_repository.dart';
+import '../repositories/river_repository.dart';
 
 /// Cuántos días atrás se muestran las alertas.
 const recentAlertsWindow = Duration(days: 7);
@@ -47,33 +49,9 @@ final class WatchRecentFloodAlertsUseCase {
   }
 }
 
-/// Si el teléfono puede recibir avisos y si están activados.
-final class GetFloodAlertSettingsUseCase {
-  const GetFloodAlertSettingsUseCase(this._subscription);
-
-  final AlertSubscriptionRepository _subscription;
-
-  Future<FloodAlertSettings> call() async {
-    if (!_subscription.isSupported) {
-      return const FloodAlertSettings(supported: false, enabled: false);
-    }
-    return FloodAlertSettings(
-      supported: true,
-      enabled: await _subscription.isEnabled(),
-    );
-  }
-}
-
-/// Activa o desactiva los avisos de crecida.
-final class SetFloodAlertsEnabledUseCase {
-  const SetFloodAlertsEnabledUseCase(this._subscription);
-
-  final AlertSubscriptionRepository _subscription;
-
-  Future<AlertSubscriptionResult> call({required bool enabled}) async {
-    if (!_subscription.isSupported) return AlertSubscriptionResult.unavailable;
-    if (enabled) return _subscription.enable();
-    await _subscription.disable();
-    return AlertSubscriptionResult.disabled;
-  }
-}
+/// Los sectores que cubre alguna alerta vigente: el mapa los resalta con el
+/// filtro "Inundación" (ADR-0036).
+Set<String> activeFloodSectorIds(List<FloodAlert> alerts) => {
+  for (final alert in alerts)
+    if (alert.active) ...alert.sectorIds,
+};

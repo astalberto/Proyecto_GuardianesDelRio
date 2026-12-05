@@ -12,7 +12,8 @@ import '../../domain/entities/explore_section.dart';
 import '../viewmodels/explore_viewmodel.dart';
 import '../widgets/lesson_card.dart';
 
-/// Explora (Historia y Eco-Datos): el hub de lecciones, dentro de Inicio.
+/// Lecciones (antes Explora): el hub de lecciones, dentro de Inicio. Cada
+/// lección tiene su trivia en la misma sección (ADR-0036).
 class ExploreScreen extends ConsumerWidget {
   const ExploreScreen({super.key});
 
@@ -24,8 +25,8 @@ class ExploreScreen extends ConsumerWidget {
         const ScreenHeader(
           backLabel: 'Inicio',
           backLocation: AppRoutes.home,
-          overline: 'Historia y Eco-Datos',
-          title: 'Explora',
+          overline: 'Aprende',
+          title: 'Lecciones',
           description:
               'Lecciones cortas para conocer los ríos de Loja y aprender a '
               'cuidarlos, de sur a norte, como corre el agua. Cada una te da '

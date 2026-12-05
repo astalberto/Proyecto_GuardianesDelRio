@@ -492,3 +492,34 @@ El estándar no tenía fotos: solo ilustración (§7.2). Esta enmienda las suma 
 - **Visor:** al tocar una foto se abre a pantalla completa sobre `color.brand.navy-deep`, con zoom y el botón "Cerrar" de 48. Debajo van el texto alternativo en `type.body` blanco y, en `type.helper` con `color.text.on-dark-muted`, el autor, la licencia con su enlace, la fuente y los cambios.
 - **Río destacado de Inicio:** la primera foto va arriba de la tarjeta, en 16:9 y con `radius.lg`, seguida de su crédito.
 - **Qué fotos entran:** licencia libre con crédito (CC0, CC BY y CC BY-SA), sin personas identificables ni nadie dentro del río ni manipulando residuos (como §7.2), y siempre del lugar que dicen mostrar. Cada una lleva un texto alternativo que describe lo que se ve.
+
+### E-07 · Reportar en el centro y nuevo árbol de navegación — *propuesta (2026-12-04, rama `feature/app-informacion-reorganizada`, [ADR-0036](adr/0036-reorganizacion-de-la-informacion-de-la-app.md))*
+
+Sale del análisis de la información de la app ([ANALISIS_INFORMACION_EN_LA_APP.md](ANALISIS_INFORMACION_EN_LA_APP.md)). Usa valores ya declarados y no agrega colores, radios ni sombras.
+
+- **§8.2, barra inferior:** Inicio · Mapa · **[Reportar]** · Retos · Perfil.
+  - El destino central es un círculo lima de 52, elevado sobre la barra, con el ícono de reporte en navy. Lleva debajo la etiqueta "Reportar", en `type.nav`.
+  - A diferencia de Escanear, **sí tiene estado activo**: con el centro de reportes abierto, el círculo lleva un borde navy de 2 y la etiqueta pasa a ExtraBold. Así el estado no depende solo del color (§12).
+  - El lector de pantalla lo anuncia una sola vez, como "Reportar".
+  - Escanear vuelve al centro cuando se apruebe D1; Reportar pasaría entonces a Inicio y a Mapa.
+- **§13, árbol:**
+
+```
+Bienvenida
+└── Inicio (Dashboard)
+    ├── Sensores y calidad del agua (Eco-Datos): Alertas · Sensores · Periódico
+    └── Lecciones ── Lección ── Trivia de la lección ── Resultado
+Mapa de los ríos ── Ficha del río · Ficha del sector
+Reportar ── Nuevo reporte ── Confirmación
+        └── Detalle de reporte
+Retos ── Misiones ambientales
+     ├── Trivia en progreso ── Resultado de trivia
+     └── Minijuego
+Perfil y progreso ── Premios e insignias
+                 ├── Cuenta y privacidad ── Avisos de crecida
+                 └── Administración (solo admin)
+```
+
+- **Aviso de alerta vigente (Inicio y Mapa):** una tarjeta con el estado Advertencia de §3.3 (fondo `#FFFBEB` y borde ámbar `#92400E` de 1) y `radius.lg`, solo mientras hay una alerta vigente. Lleva el ícono de crecida, "Alerta de crecida vigente" o "Vigilancia de crecida vigente", el nombre de la alerta y "Ver qué hacer →" en teal. Abre Eco-Datos. Es región viva para el lector de pantalla.
+- **Selector de zona (Avisos de crecida):** píldoras `GdrChoicePill` con "Toda Loja", "Zona Sur", "Zona Centro" y "Zona Norte". La elegida lleva check y borde teal.
+- **§14, nomenclatura:** "Reto diario" pasa a llamarse "Misión del día" (es una misión, no un reto de la pestaña Retos).

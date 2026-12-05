@@ -13,8 +13,10 @@ class RecordingMessenger:
     def __init__(self) -> None:
         self.sent: list[dict[str, Any]] = []
 
-    def send_to_topic(self, topic: str, *, title: str, body: str, data: dict[str, str]) -> None:
-        self.sent.append({"topic": topic, "title": title, "body": body, "data": data})
+    def send_to_topic(
+        self, topic: str, *, title: str, body: str, data: dict[str, str], channel: str | None = None
+    ) -> None:
+        self.sent.append({"topic": topic, "title": title, "body": body, "data": data, "channel": channel})
 
 
 def test_the_topic_is_stable_opaque_and_different_per_account() -> None:

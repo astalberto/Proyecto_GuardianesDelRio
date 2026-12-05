@@ -13,6 +13,7 @@ import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
 import '../../../../core/widgets/gdr_common.dart';
+import '../../../../core/widgets/gdr_nav_list.dart';
 import '../../../../core/widgets/gdr_pressable.dart';
 import '../../../../core/widgets/gdr_segmented_filters.dart';
 import '../../../../core/widgets/screen_header.dart';
@@ -55,7 +56,7 @@ class _SectorDetailScreenState extends ConsumerState<SectorDetailScreen> {
     return GdrScreen(
       children: [
         ScreenHeader(
-          backLabel: 'Mapa de cuencas',
+          backLabel: 'Mapa de los ríos',
           backLocation: AppRoutes.map,
           overline: sector?.zone.label ?? 'Ficha de sector',
           title: sector?.shortName ?? 'Sector',
@@ -69,6 +70,18 @@ class _SectorDetailScreenState extends ConsumerState<SectorDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _SectorHero(detail),
+              if (detail.sector.lessonId case final lessonId?) ...[
+                const SizedBox(height: AppSpace.md),
+                GdrNavList(
+                  items: [
+                    GdrNavItem(
+                      label: 'Lección de este sector',
+                      icon: AppIcons.book,
+                      onTap: () => context.go(AppRoutes.lesson(lessonId)),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: AppSpace.lg),
               GdrSegmentedFilters<_SectorTab>(
                 padding: EdgeInsets.zero,

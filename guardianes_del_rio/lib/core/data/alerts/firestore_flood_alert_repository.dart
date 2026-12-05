@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import '../../../../core/error/failure.dart';
 import '../../domain/entities/flood_alert.dart';
 import '../../domain/repositories/flood_alert_repository.dart';
-import '../datasources/flood_alert_firestore_datasource.dart';
+import '../../error/failure.dart';
+import 'flood_alert_firestore_datasource.dart';
 
 /// Alertas de crecida desde Firestore. Un nivel o un origen desconocido se
 /// salta.

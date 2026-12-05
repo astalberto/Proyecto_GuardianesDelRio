@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'config/app_config.dart';
 import 'data/account/account_repository_impl.dart';
 import 'data/account/no_account_repository.dart';
+import 'data/alerts/flood_alert_firestore_datasource.dart';
+import 'data/alerts/firestore_flood_alert_repository.dart';
 import 'data/api/account_api.dart';
 import 'data/api/api_client.dart';
 import 'data/api/progress_api.dart';
@@ -28,14 +30,17 @@ import 'data/progress/simulated_progress_repository.dart';
 import 'data/session/local_session_repository.dart';
 import 'domain/entities/account.dart';
 import 'domain/entities/app_user.dart';
+import 'domain/entities/flood_alert.dart';
 import 'domain/entities/player_progress.dart';
 import 'domain/repositories/account_repository.dart';
 import 'domain/repositories/external_link_repository.dart';
+import 'domain/repositories/flood_alert_repository.dart';
 import 'domain/repositories/progress_event_repository.dart';
 import 'domain/repositories/river_repository.dart';
 import 'domain/repositories/session_repository.dart';
 import 'domain/usecases/account_usecases.dart';
 import 'domain/usecases/external_link_usecases.dart';
+import 'domain/usecases/flood_alert_usecases.dart';
 import 'domain/usecases/informative_progress_usecases.dart';
 import 'domain/usecases/session_usecases.dart';
 import 'widgets/map/river_map.dart';
@@ -308,4 +313,36 @@ final externalLinkRepositoryProvider = Provider<ExternalLinkRepository>(
 
 final openExternalLinkUseCaseProvider = Provider<OpenExternalLinkUseCase>(
   (ref) => OpenExternalLinkUseCase(ref.watch(externalLinkRepositoryProvider)),
+);
+
+/// Alertas de crecida (ADR-0031 y ADR-0032), de `alerts/` en Firestore. Sin
+/// Firebase (web de desarrollo, pruebas) no hay alertas. Viven en `core/`
+/// porque las muestran Eco-Datos, Inicio y el mapa (regla 4).
+final floodAlertRepositoryProvider = Provider<FloodAlertRepository>((ref) {
+  if (!ref.watch(firebaseAvailableProvider)) {
+    return const EmptyFloodAlertRepository();
+  }
+  return FirestoreFloodAlertRepository(
+    FloodAlertFirestoreDataSource(ref.watch(firestoreProvider)),
+  );
+});
+
+final watchRecentFloodAlertsUseCaseProvider =
+    Provider<WatchRecentFloodAlertsUseCase>(
+      (ref) => WatchRecentFloodAlertsUseCase(
+        ref.watch(floodAlertRepositoryProvider),
+        ref.watch(riverRepositoryProvider),
+      ),
+    );
+
+/// Alertas de crecida de los últimos 7 días, en vivo, para cualquier pantalla.
+final recentFloodAlertsProvider = StreamProvider.autoDispose<List<FloodAlert>>(
+  (ref) => ref.watch(watchRecentFloodAlertsUseCaseProvider)(),
+);
+
+/// Los sectores con una alerta vigente, en vivo. Mientras cargan o si fallan,
+/// ninguno: el mapa no espera por ellos.
+final activeFloodSectorIdsProvider = Provider.autoDispose<Set<String>>(
+  (ref) =>
+      activeFloodSectorIds(ref.watch(recentFloodAlertsProvider).value ?? []),
 );

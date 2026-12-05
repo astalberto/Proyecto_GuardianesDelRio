@@ -9,6 +9,7 @@ import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/flood_alert_widgets.dart';
 import '../../../../core/widgets/gdr_pressable.dart';
 import '../../../../core/widgets/gdr_segmented_filters.dart';
 import '../../../../core/widgets/map/river_map.dart';
@@ -155,8 +156,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           padding: EdgeInsets.fromLTRB(AppSpace.screen, 12, AppSpace.screen, 4),
           child: ScreenHeader(
             overline: 'Explora tu territorio',
-            title: 'Mapa de cuencas',
+            title: 'Mapa de los ríos',
           ),
+        ),
+        // Solo con una alerta vigente; sin ella no ocupa lugar (ADR-0036).
+        const ActiveFloodAlertBanner(
+          padding: EdgeInsets.fromLTRB(AppSpace.screen, 0, AppSpace.screen, 8),
         ),
         GdrSegmentedFilters<Object?>(
           selected: state.reportsOnly ? _reportsFilter : state.topic,

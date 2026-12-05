@@ -63,8 +63,10 @@ Sector testSector(
     SectorTestimony(quote: 'Me gusta el río.'),
   ],
   bool highPriority = false,
+  String? lessonId,
 }) => Sector(
   id: id,
+  lessonId: lessonId,
   zone: zone,
   order: 1,
   name: name,

@@ -6,25 +6,28 @@ import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import 'gdr_pressable.dart';
 
-/// Navegación inferior del estándar (§8.2 y enmienda E-03): Inicio · Mapa ·
-/// [Escanear] · Retos · Perfil. Escanear es un botón lima que nunca queda
-/// activo.
+/// Navegación inferior del estándar (§8.2 y enmiendas E-03 y E-07): Inicio ·
+/// Mapa · [Reportar] · Retos · Perfil. Reportar es el botón lima del centro:
+/// la acción principal de la app (ADR-0026 y ADR-0036). Mientras no existan
+/// los tótems (D1), ocupa el lugar de Escanear.
 class GdrBottomBar extends StatelessWidget {
   const GdrBottomBar({
     super.key,
     required this.currentIndex,
     required this.onSelected,
-    required this.onScan,
   });
 
-  /// Sección activa: 0 Inicio, 1 Mapa, 2 Jugar, 3 Perfil.
+  /// Sección activa: 0 Inicio, 1 Mapa, 2 Reportar, 3 Retos, 4 Perfil.
   final int currentIndex;
   final ValueChanged<int> onSelected;
-  final VoidCallback onScan;
+
+  /// Índice de Reportar, el botón del centro.
+  static const reportIndex = 2;
 
   static const _destinations = [
     (icon: AppIcons.home, label: 'Inicio'),
     (icon: AppIcons.map, label: 'Mapa'),
+    (icon: AppIcons.report, label: 'Reportar'),
     (icon: AppIcons.play, label: 'Retos'),
     (icon: AppIcons.profile, label: 'Perfil'),
   ];
@@ -56,9 +59,12 @@ class GdrBottomBar extends StatelessWidget {
               children: [
                 _item(0),
                 _item(1),
-                _ScanButton(onTap: onScan),
-                _item(2),
+                _ReportButton(
+                  selected: currentIndex == reportIndex,
+                  onTap: () => onSelected(reportIndex),
+                ),
                 _item(3),
+                _item(4),
               ],
             ),
           ),
@@ -129,30 +135,62 @@ class _BarItem extends StatelessWidget {
   }
 }
 
-class _ScanButton extends StatelessWidget {
-  const _ScanButton({required this.onTap});
+/// Reportar: el botón lima del centro, con su nombre debajo para que se lea
+/// qué hace. Activo, lleva un borde navy (el estado no depende solo del
+/// color, estándar §12).
+class _ReportButton extends StatelessWidget {
+  const _ReportButton({required this.selected, required this.onTap});
 
+  final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
-      child: Transform.translate(
-        offset: const Offset(0, -6),
-        child: SizedBox.square(
-          dimension: 52,
-          child: GdrPressable(
-            onTap: onTap,
-            pressedScale: 0.96,
-            semanticLabel: 'Escanear',
-            borderRadius: AppRadius.brPill,
-            decoration: const BoxDecoration(
-              color: AppColors.lime,
-              shape: BoxShape.circle,
-              boxShadow: AppShadow.card,
-            ),
-            child: const Icon(AppIcons.scan, size: 24, color: AppColors.navy),
+      child: GdrPressable(
+        onTap: onTap,
+        selected: selected,
+        pressedScale: 0.96,
+        semanticLabel: 'Reportar',
+        borderRadius: AppRadius.brMd,
+        // El lector de pantalla dice "Reportar" una vez, no también la
+        // etiqueta de abajo.
+        child: ExcludeSemantics(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Transform.translate(
+                offset: const Offset(0, -6),
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppColors.lime,
+                    shape: BoxShape.circle,
+                    boxShadow: AppShadow.card,
+                    border: selected
+                        ? Border.all(color: AppColors.navy, width: 2)
+                        : null,
+                  ),
+                  child: const Icon(
+                    AppIcons.report,
+                    size: 24,
+                    color: AppColors.navy,
+                  ),
+                ),
+              ),
+              Transform.translate(
+                offset: const Offset(0, -4),
+                child: Text(
+                  'Reportar',
+                  maxLines: 1,
+                  style: (selected ? AppText.navActive : AppText.nav).copyWith(
+                    color: AppColors.navy,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

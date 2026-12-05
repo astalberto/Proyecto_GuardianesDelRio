@@ -139,12 +139,15 @@ class _Overview extends StatelessWidget {
     final sectors = state.visibleSectors;
     final topic = state.topic;
     final reportsOnly = state.reportsOnly;
+    final floodAlert = state.showsFloodAlert;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
           reportsOnly
               ? 'Sectores con reportes aprobados'
+              : floodAlert
+              ? 'Sectores con una alerta vigente'
               : topic == null
               ? 'Toca un río o un hito'
               : 'Sectores con este tema',
@@ -153,6 +156,20 @@ class _Overview extends StatelessWidget {
         if (reportsOnly) ...[
           const SizedBox(height: AppSpace.xs),
           const ApprovedReportsLegend(),
+        ],
+        if (floodAlert) ...[
+          const SizedBox(height: AppSpace.xs),
+          const InfoBox(
+            tone: InfoBoxTone.warning,
+            message:
+                'Hay una alerta de crecida vigente: resaltamos los sectores '
+                'que cubre. Mira el río desde un lugar alto y seguro.',
+          ),
+          GdrTextLink(
+            label: 'Ver qué hacer',
+            arrow: true,
+            onPressed: () => context.go(AppRoutes.waterQuality),
+          ),
         ],
         const SizedBox(height: AppSpace.sm),
         Row(

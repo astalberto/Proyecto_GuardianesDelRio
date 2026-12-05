@@ -12,8 +12,9 @@ import '../../../../core/widgets/state_views.dart';
 import '../viewmodels/missions_viewmodel.dart';
 import '../widgets/mission_card.dart';
 
-/// Misiones ambientales, dentro de Inicio. El avance se actualiza solo al
-/// jugar, porque lo publica el backend.
+/// Misiones ambientales, dentro de Retos (ADR-0036): la parte con objetivo
+/// de las Gotas XP. Inicio tiene la misión del día como atajo. El avance se
+/// actualiza solo al jugar, porque lo publica el backend.
 class MissionsScreen extends ConsumerWidget {
   const MissionsScreen({super.key});
 
@@ -23,8 +24,8 @@ class MissionsScreen extends ConsumerWidget {
     return GdrScreen(
       children: [
         const ScreenHeader(
-          backLabel: 'Inicio',
-          backLocation: AppRoutes.home,
+          backLabel: 'Retos',
+          backLocation: AppRoutes.play,
           overline: 'Misiones',
           title: 'Misiones ambientales',
           description:
@@ -34,14 +35,14 @@ class MissionsScreen extends ConsumerWidget {
         AsyncValueView(
           value: missions,
           onRetry: () => ref.invalidate(missionsViewModelProvider),
-          exitLabel: 'Volver a Inicio',
-          exitLocation: AppRoutes.home,
+          exitLabel: 'Volver a Retos',
+          exitLocation: AppRoutes.play,
           data: (missions) => missions.isEmpty
               ? const EmptyView(
                   title: 'No hay misiones por ahora',
                   message: 'Vuelve pronto para descubrir misiones nuevas.',
-                  actionLabel: 'Volver a Inicio',
-                  actionLocation: AppRoutes.home,
+                  actionLabel: 'Volver a Retos',
+                  actionLocation: AppRoutes.play,
                 )
               : _MissionList(missions),
         ),

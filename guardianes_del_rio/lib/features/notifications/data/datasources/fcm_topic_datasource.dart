@@ -1,12 +1,18 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
-/// Tema de FCM de las alertas de crecida. Es contrato con el backend
-/// (`FLOOD_TOPIC` en `backend/app/services/flood_watch.py`, API_CONTRACTS).
+/// Tema de FCM de las alertas de crecida de toda Loja. Es contrato con el
+/// backend (`FLOOD_TOPIC` en `backend/app/services/flood_watch.py`,
+/// API_CONTRACTS).
 const floodAlertsTopic = 'flood-alerts';
 
-/// FCM por tema (ADR-0031): el teléfono se suscribe a `flood-alerts` y el
-/// backend envía a ese tema. Nadie guarda el token del teléfono.
+/// El tema de una zona (`flood-alerts-sur`, `-centro`, `-norte`), o el de
+/// toda Loja si [zoneId] es `null` (ADR-0036).
+String floodAlertsTopicFor(String? zoneId) =>
+    zoneId == null ? floodAlertsTopic : '$floodAlertsTopic-$zoneId';
+
+/// FCM por tema (ADR-0031 y ADR-0036): el teléfono se suscribe al tema de
+/// toda Loja o al de su zona, y el backend envía a esos temas. Nadie guarda el token del teléfono.
 class FcmTopicDataSource {
   FcmTopicDataSource([FirebaseMessaging? messaging])
     : _messaging = messaging ?? FirebaseMessaging.instance;
@@ -38,9 +44,8 @@ class FcmTopicDataSource {
     return await _messaging.getAPNSToken() != null;
   }
 
-  Future<void> subscribe([String topic = floodAlertsTopic]) =>
-      _messaging.subscribeToTopic(topic);
+  Future<void> subscribe(String topic) => _messaging.subscribeToTopic(topic);
 
-  Future<void> unsubscribe([String topic = floodAlertsTopic]) =>
+  Future<void> unsubscribe(String topic) =>
       _messaging.unsubscribeFromTopic(topic);
 }

@@ -6,6 +6,7 @@ import 'package:guardianes_del_rio/core/domain/entities/player_progress.dart';
 import 'package:guardianes_del_rio/core/domain/events/progress_event.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
+import 'package:guardianes_del_rio/features/profile/presentation/screens/account_settings_screen.dart';
 import 'package:guardianes_del_rio/features/profile/presentation/screens/profile_screen.dart';
 
 import '../../helpers/fixtures.dart';
@@ -65,17 +66,18 @@ void main() {
     expect(find.text('Nivel 2 · Explorador de Piedra'), findsOneWidget);
     expect(find.text('3 días'), findsOneWidget);
     expect(find.text('120 / 300'), findsOneWidget);
-    expect(find.bySemanticsLabel('4, trivias hechas'), findsOneWidget);
+    // Retos = juegos + trivias (ADR-0036).
     expect(find.bySemanticsLabel('2, lecciones'), findsOneWidget);
+    expect(find.bySemanticsLabel('4, retos'), findsOneWidget);
     expect(find.bySemanticsLabel('1, misiones'), findsOneWidget);
     await scrollTo(tester, find.text('1 de 2'));
     expect(find.text('Primera trivia'), findsOneWidget);
   });
 
-  testWidgets('dice qué datos no se piden al niño', (tester) async {
+  testWidgets('Cuenta y privacidad dice qué datos no se piden', (tester) async {
     await pumpScreen(
       tester,
-      const ProfileScreen(),
+      const AccountSettingsScreen(),
       overrides: [
         playerProgressProvider.overrideWith((ref) => Stream.value(_progress())),
       ],
@@ -92,7 +94,7 @@ void main() {
     (tester) async {
       await pumpScreen(
         tester,
-        const ProfileScreen(),
+        const AccountSettingsScreen(),
         overrides: [
           serverProgressProvider.overrideWithValue(true),
           accountRepositoryProvider.overrideWithValue(
@@ -120,7 +122,7 @@ void main() {
       location: AppRoutes.profile,
       rules: mvpProgressRules(),
     );
-    expect(find.bySemanticsLabel('0, trivias hechas'), findsOneWidget);
+    expect(find.bySemanticsLabel('0, retos'), findsOneWidget);
 
     await app
         .read(progressEventRepositoryProvider)
@@ -134,12 +136,12 @@ void main() {
         );
     await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel('1, trivias hechas'), findsOneWidget);
+    expect(find.bySemanticsLabel('1, retos'), findsOneWidget);
     expect(find.text('20 / 100'), findsOneWidget);
     await scrollTo(tester, find.text('1 de 2'));
   });
 
-  testWidgets('sus botones abren insignias y misiones, no el ranking (D12)', (
+  testWidgets('sus enlaces abren insignias, mis reportes y la cuenta', (
     tester,
   ) async {
     final app = await pumpGuardianesApp(
@@ -149,9 +151,12 @@ void main() {
     );
     final destinations = {
       'Ver todas las insignias': AppRoutes.badges,
-      'Ver misiones': AppRoutes.missions,
+      'Ver mis reportes': AppRoutes.reports,
+      'Cuenta y privacidad': AppRoutes.accountSettings,
     };
 
+    // Misiones vive en Retos y el ranking se borró (ADR-0036).
+    expect(find.text('Ver misiones'), findsNothing);
     expect(find.text('Ver el ranking →'), findsNothing);
     for (final MapEntry(key: label, value: location) in destinations.entries) {
       await _scrollAndTap(tester, find.text(label));

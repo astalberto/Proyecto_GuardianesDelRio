@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-12-04, rama `feature/docs-informacion-dispersa`: el estado del proyecto pasó a TRAZABILIDAD, «Estado»; la guía para compilar y probar en un teléfono, a [guardianes_del_rio/README.md](../guardianes_del_rio/README.md); y "Los tres" suma lo que faltaba aprobar. Las actualizaciones anteriores están en el historial de git.
+> **Última actualización:** 2026-12-04, rama `feature/app-informacion-reorganizada`: la reorganización de la información de la app (ADR-0036, E-07) suma su aprobación a "Los tres", cierra el aviso con la app abierta y deja pendiente probarla en un teléfono. Las actualizaciones anteriores están en el historial de git.
 
 ---
 
@@ -47,9 +47,9 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 
 - **Decidir cómo proteger `main`.** GitHub no lo permite en este repo privado del plan gratuito, así que hace falta otra solución. No hacerlo público mientras las claves viejas sigan en el historial, aunque ya estén rotadas.
 - **Aprobar lo pendiente.** Esta es la única lista; el estado de cada ADR está en [adr/README.md](adr/README.md).
-  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0035;
+  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0036. La 0036 (reorganización de la información de la app) se aplicó sin aprobación en la rama `feature/app-informacion-reorganizada` y toca módulos de los tres;
   - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1) y las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}`, `reports` y `publicReports`;
-  - las enmiendas E-01, E-03, E-04, E-05 y E-06 del estándar. Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
+  - las enmiendas E-01 y E-03 a E-07 del estándar (E-07: Reportar en el centro de la barra, ADR-0036). Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
 - La revisión docente de las lecciones, las trivias y los retos.
 - Decidir si se redacta el nombre de la persona menor en la transcripción del periódico.
 - La cirugía de los documentos de contenido y ADR-0014.
@@ -145,7 +145,7 @@ Cada foto va como `img_rio_zamora_<n>.webp` (1440 px, sin EXIF, ≤ 350 KB); des
 
 ### Alertas de crecida: probar y cerrar (ADR-0031 y ADR-0032)
 
-**What:** La rama `feature/notifications-alertas-crecida` tiene las alertas de crecida con el pronóstico de GEOGLOWS y las advertencias oficiales del INAMHI: el backend, la regla de `alerts/`, el seed `config/flood_watch`, el cron y la pantalla `/perfil/alertas`. Falta:
+**What:** La rama `feature/notifications-alertas-crecida` tiene las alertas de crecida con el pronóstico de GEOGLOWS y las advertencias oficiales del INAMHI: el backend, la regla de `alerts/`, el seed `config/flood_watch`, el cron y la pantalla de avisos (hoy `/perfil/cuenta/avisos`, ADR-0036). Falta:
 - probarla en un teléfono contra `dev`: recargar el seed y desplegar la regla;
 - crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` (y, cuando exista Render, `CRON_KEY`) en GitHub;
 - conseguir la aprobación de los tres.
@@ -156,7 +156,7 @@ Cada foto va como `img_rio_zamora_<n>.webp` (1440 px, sin EXIF, ≤ 350 KB); des
 - el push en iOS necesita APNs, que requiere cuenta de Apple;
 - revisar los umbrales (2 y 5 años de periodo de retorno, provisionales) cuando llegue la temporada de marzo a mayo;
 - el workflow vive en `.github/workflows/`, que lidera Cody (PROJECT_STRUCTURE), así que hay que avisarle;
-- **aviso con la app abierta:** Android no muestra la notificación en primer plano. Falta escuchar `FirebaseMessaging.onMessage` y mostrar un aviso global de seguridad, o una notificación local con canal de importancia alta;
+- *(hecho en la rama `feature/app-informacion-reorganizada`, ADR-0036: el aviso con la app abierta escucha `onMessage`, el canal `flood_alerts` es de importancia alta y hay temas por zona; falta probarlo en un teléfono, ver "Reorganización de la información: probar en un teléfono")*
 - **retención de `alerts/`:** nada borra las alertas viejas. Purgar las de `expiresAt` de más de 30 días en `flood_check.py`, o documentar la retención;
 - **workflow:** fijar las actions por SHA y las dependencias con un lock, porque el job maneja la service account. GitHub apaga los `schedule` tras 60 días sin actividad en repos públicos: revisarlo antes de marzo.
 
@@ -167,6 +167,37 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 **Effort:** S
 **Priority:** P1
 **Depends on:** aprobar ADR-0031 y ADR-0032
+
+### Reorganización de la información: probar en un teléfono (ADR-0036)
+
+**What:** Recorrer en el Pixel 8 la rama `feature/app-informacion-reorganizada`:
+- la barra con Reportar en el centro, a 360 de ancho y con el texto al 130 %;
+- con la app abierta, el aviso de crecida ("Ver qué hacer") y el del reporte ("Ver mis reportes");
+- con la app cerrada, que el aviso de crecida suene en el canal `flood_alerts` de importancia alta y que tocarlo abra su pantalla;
+- elegir una zona y recibir solo el aviso de esa zona (el de toda Loja llega a quien no eligió).
+
+**Why:** Se aplicó sin la aprobación de los dueños y solo con pruebas automáticas: el canal de Android y FCM no se pueden probar en `flutter test`.
+
+**Context:** Dueño: Alberto. Pendientes que no entran aquí:
+- el push en iOS sigue sin APNs;
+- el cambio 15 del análisis (valores de sensores reales en Eco-Datos) espera la fuente de datos (D5): hasta entonces el bloque dice "Pronto".
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** aprobar ADR-0036 y E-07
+
+### Reorganización de la información: lo que dejó la revisión (ADR-0036)
+
+**What:** Lo menor que encontró la revisión de arquitectura y no entró en la rama:
+- "vigente" se calcula solo cuando llega un cambio de `alerts/`: sin cambios, el aviso de Inicio y el resaltado del mapa siguen después de `expiresAt`. Recalcular con un temporizador hasta el próximo vencimiento;
+- la zona de un sector sale de su letra en dos lados (`flood_watch.py` en mayúsculas y `zoneOfSector` en la app, que no la convierte) y repite `firebase/seeds/zones.json`: dejar una sola regla o citar el seed;
+- el conteo de misiones de Retos se hace en el widget (`_MissionsSection`): pasarlo a un getter de `PlayerProgress` o a un use case (regla 2);
+- en el modo servidor, "Lección de este sector" sale solo del contenido empaquetado: una lección nueva en Firestore no aparece hasta regenerar `assets/content/`;
+- el reenvío de una alerta puede llegar dos veces a un tema: probar `AndroidNotification(tag=alertId)` en `fcm_messenger.py` para que reemplace el aviso de la bandeja.
+
+**Effort:** S
+**Priority:** P3
+**Depends on:** aprobar ADR-0036
 
 ### Encender la foto de los reportes en `dev`
 
@@ -184,7 +215,7 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 
 **What:**
 - Poner `PUSH_TOPIC_SECRET` en `backend/.env` y en Render.
-- Escuchar `FirebaseMessaging.onMessage` para mostrar el aviso con la app abierta.
+- *(hecho en la rama `feature/app-informacion-reorganizada`, ADR-0036: el aviso con la app abierta ofrece "Ver mis reportes")*
 - Agregar una prueba contra el emulador de `delete_all` con `publicReports`.
 - Recorrerlo en un teléfono.
 

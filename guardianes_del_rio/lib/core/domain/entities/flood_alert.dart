@@ -1,3 +1,5 @@
+import 'zone.dart';
+
 /// Nivel de una alerta de crecida (ADR-0031 y ADR-0032). Se muestra siempre
 /// con texto, nunca solo con color (estándar §12).
 enum FloodLevel {
@@ -23,6 +25,10 @@ enum FloodAlertSource {
 
 /// Una alerta de `alerts/{id}`. La crea el backend y no lleva ningún dato
 /// personal.
+///
+/// Vive en `core/` porque la muestran Eco-Datos (water_quality), Inicio (home)
+/// y el mapa (map), y una feature no puede importar a otra (regla 4). Los
+/// avisos en el teléfono siguen en `features/notifications`.
 final class FloodAlert {
   const FloodAlert({
     required this.id,
@@ -80,6 +86,15 @@ final class FloodAlert {
 
   bool get isOfficial => source == FloodAlertSource.official;
 
+  /// Zonas de la ciudad que toca la alerta, en el orden Sur, Centro, Norte.
+  List<Zone> get zones {
+    final found = {for (final id in sectorIds) ?zoneOfSector(id)};
+    return [
+      for (final zone in Zone.values)
+        if (found.contains(zone)) zone,
+    ];
+  }
+
   bool isActiveAt(DateTime now) => expiresAt.isAfter(now);
 
   /// La alerta lista para mostrar: con los nombres de sus sectores y si sigue
@@ -104,20 +119,12 @@ final class FloodAlert {
   );
 }
 
-/// Si el teléfono recibe los avisos de crecida.
-final class FloodAlertSettings {
-  const FloodAlertSettings({required this.supported, required this.enabled});
-
-  /// `false` en la web de desarrollo y en el modo local sin Firebase: ahí no
-  /// hay push, pero las alertas recientes se pueden mirar igual.
-  final bool supported;
-  final bool enabled;
-}
-
-/// Resultado de pedir los avisos.
-enum AlertSubscriptionResult {
-  enabled,
-  disabled,
-  permissionDenied,
-  unavailable,
-}
+/// Zona de la ciudad de un sector, por la letra de su ID: A es Sur, B es
+/// Centro y C es Norte (periódico del taller). `null` si no sigue esa forma.
+Zone? zoneOfSector(String sectorId) =>
+    switch (sectorId.isEmpty ? '' : sectorId[0]) {
+      'A' => Zone.south,
+      'B' => Zone.center,
+      'C' => Zone.north,
+      _ => null,
+    };

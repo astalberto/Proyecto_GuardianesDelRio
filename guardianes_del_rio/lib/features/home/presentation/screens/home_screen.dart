@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/core_providers.dart';
+import '../../../../core/domain/entities/app_user.dart';
 import '../../../../core/domain/entities/player_progress.dart';
 import '../../../../core/domain/events/progress_event.dart';
 import '../../../../core/navigation/app_routes.dart';
@@ -16,18 +17,23 @@ import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
 import '../../../../core/widgets/gdr_common.dart';
+import '../../../../core/widgets/flood_alert_widgets.dart';
 import '../../../../core/widgets/gdr_progress_bar.dart';
-import '../../../../core/widgets/map/river_map.dart';
-import '../../../../core/widgets/map/schematic_river_map.dart';
-import '../../../../core/widgets/player_hero_card.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/get_home_content_usecase.dart';
 import '../../home_providers.dart';
 
-/// Inicio (patrón Dashboard, estándar §9).
+/// Inicio (patrón Dashboard, estándar §9), en el orden de ADR-0036: la
+/// alerta vigente (si hay), el saludo con las Gotas XP, la misión del día,
+/// el estado de los reportes, el río destacado y los accesos. Lo que ya está
+/// en la barra (el mapa, Retos, Reportar) no se repite.
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.reportsSummary});
+
+  /// "Mis reportes": es de la feature reports y lo pone el router, así esta
+  /// feature no importa a otra (regla 4).
+  final Widget? reportsSummary;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,27 +63,13 @@ class HomeScreen extends ConsumerWidget {
     final daily = loadedProgress.dailyMission;
     return GdrScreen(
       children: [
-        PlayerHeroCard(
-          user: user,
-          progress: loadedProgress,
-          title: '¡Hola, ${user.alias}!',
-          subtitle: 'Sigue explorando los ríos de Loja',
-        ),
+        const ActiveFloodAlertBanner(),
+        _Greeting(user: user, progress: loadedProgress),
+        if (daily != null) _DailyMissionCard(daily),
+        ?reportsSummary,
         _FeaturedRiverCard(loadedContent),
-        Column(
-          children: [
-            const SectionTitle('Mapa de Loja', count: 'Toca un hito'),
-            _MapPreviewCard(loadedContent),
-          ],
-        ),
-        if (daily != null) _DailyChallengeCard(daily),
         const Column(
           children: [SectionTitle('Accesos rápidos'), _QuickAccessRow()],
-        ),
-        GdrButton(
-          label: 'Generar reporte',
-          icon: AppIcons.report,
-          onPressed: () => context.go(AppRoutes.newReport),
         ),
       ],
     );
@@ -145,81 +137,56 @@ class _FeaturedRiverCard extends StatelessWidget {
   }
 }
 
-class _MapPreviewCard extends StatelessWidget {
-  const _MapPreviewCard(this.content);
+/// Saludo compacto con el nivel y las Gotas XP. La tarjeta completa del
+/// jugador vive en Perfil.
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.user, required this.progress});
 
-  final HomeContent content;
+  final AppUser user;
+  final PlayerProgress progress;
 
   @override
   Widget build(BuildContext context) {
-    return GdrCard(
-      padding: const EdgeInsets.all(AppSpace.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: AppRadius.brLg,
-            child: SizedBox(
-              height: 220,
-              child: SchematicRiverMap(
-                bounds: GeoBounds.cityCore,
-                cover: true,
-                interactive: false,
-                labeledSpotIds: const {'A3', 'B1', 'B2', 'C1'},
-                props: RiverMapProps(
-                  scene: RiverMapScene.from(content.rivers, content.sectors),
-                  onSpotTap: (id) => context.go(AppRoutes.mapAtSector(id)),
-                  onRiverTap: (id) => context.go(AppRoutes.river(id)),
-                  onBackgroundTap: () => context.go(AppRoutes.map),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpace.md),
-          Wrap(
-            spacing: AppSpace.lg,
-            runSpacing: AppSpace.xxs,
+    final level = progress.level;
+    return Row(
+      children: [
+        const GdrIconBadge(
+          icon: AppIcons.sprout,
+          size: 48,
+          background: AppColors.lime,
+          foreground: AppColors.navy,
+        ),
+        const SizedBox(width: AppSpace.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final river in content.rivers)
-                RiverLegendItem(id: river.id, name: river.name),
+              Semantics(
+                header: true,
+                child: Text('¡Hola, ${user.alias}!', style: AppText.titleCard),
+              ),
+              Text(
+                'Nivel ${level.number} · ${level.name}',
+                style: AppText.helper,
+              ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Muestra de color y nombre de un río (toda visualización lleva leyenda,
-/// estándar §7.3).
-class RiverLegendItem extends StatelessWidget {
-  const RiverLegendItem({super.key, required this.id, required this.name});
-
-  final String id;
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 18,
-          height: 5,
-          decoration: BoxDecoration(
-            color: riverColor(id),
-            borderRadius: AppRadius.brPill,
-          ),
         ),
-        const SizedBox(width: 6),
-        Text(name, style: AppText.helper),
+        const SizedBox(width: AppSpace.xs),
+        GdrChip(
+          '${formatThousands(progress.totalPoints)} Gotas XP',
+          variant: GdrChipVariant.reward,
+          icon: AppIcons.drop,
+        ),
       ],
     );
   }
 }
 
-class _DailyChallengeCard extends StatelessWidget {
-  const _DailyChallengeCard(this.mission);
+/// La misión del día: lo que cuenta, cuánto falta y el acceso a todas las
+/// misiones, que viven en Retos.
+class _DailyMissionCard extends StatelessWidget {
+  const _DailyMissionCard(this.mission);
 
   final MissionStatus mission;
 
@@ -237,7 +204,7 @@ class _DailyChallengeCard extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: GdrChip(
-                    'Reto diario · ${formatReward(mission.rewardPoints)}',
+                    'Misión del día · ${formatReward(mission.rewardPoints)}',
                     variant: GdrChipVariant.reward,
                   ),
                 ),
@@ -257,7 +224,7 @@ class _DailyChallengeCard extends StatelessWidget {
           const SizedBox(height: AppSpace.sm),
           if (mission.completed)
             const GdrChip(
-              '¡Reto cumplido! Vuelve mañana',
+              '¡Misión cumplida! Vuelve mañana',
               variant: GdrChipVariant.success,
               icon: AppIcons.checkCircle,
             )
@@ -270,16 +237,8 @@ class _DailyChallengeCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AppSpace.md),
-          if (!mission.completed) ...[
-            GdrButton(
-              label: 'Ir a los retos',
-              arrow: true,
-              onPressed: () => context.go(AppRoutes.play),
-            ),
-            const SizedBox(height: AppSpace.md),
-          ],
           GdrButton.secondary(
-            label: 'Ver todas las misiones',
+            label: 'Ver misiones',
             onPressed: () => context.go(AppRoutes.missions),
           ),
         ],
@@ -304,7 +263,7 @@ class _QuickAccessRow extends StatelessWidget {
       children: [
         _QuickAccess(
           icon: AppIcons.book,
-          label: 'Historia viva',
+          label: 'Lecciones',
           onTap: () => context.go(AppRoutes.explore),
         ),
         _QuickAccess(
@@ -312,11 +271,6 @@ class _QuickAccessRow extends StatelessWidget {
           label: 'Eco-Datos',
           highlighted: true,
           onTap: () => context.go(AppRoutes.waterQuality),
-        ),
-        _QuickAccess(
-          icon: AppIcons.play,
-          label: 'Retos',
-          onTap: () => context.go(AppRoutes.play),
         ),
       ],
     );

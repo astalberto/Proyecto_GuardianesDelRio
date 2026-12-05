@@ -83,7 +83,7 @@ void main() {
   });
 
   group('HomeScreen', () {
-    testWidgets('el reto diario lleva a jugar y a las misiones', (
+    testWidgets('la misión del día lleva a las misiones, en Retos', (
       tester,
     ) async {
       final app = await pumpGuardianesApp(
@@ -92,28 +92,35 @@ void main() {
         rules: mvpProgressRules(),
       );
       expect(find.text('¡Hola, Anónimo!'), findsOneWidget);
+      expect(find.textContaining('Gotas XP'), findsWidgets);
+      // Lo que ya está en la barra no se repite (ADR-0036).
+      expect(find.text('Mapa de Loja'), findsNothing);
+      expect(find.text('Ir a los retos →'), findsNothing);
 
-      await _scrollAndTap(tester, find.text('Ir a los retos →'));
-      expect(app.location, AppRoutes.play);
-
-      app.router.go(AppRoutes.home);
-      await tester.pumpAndSettle();
-      await _scrollAndTap(tester, find.text('Ver todas las misiones'));
+      await scrollTo(tester, find.textContaining('Misión del día'));
+      await _scrollAndTap(tester, find.text('Ver misiones'));
       expect(app.location, AppRoutes.missions);
     });
 
-    testWidgets('el río destacado y el reporte abren sus pantallas', (
-      tester,
-    ) async {
+    testWidgets('"Mis reportes", el río destacado y Lecciones abren sus '
+        'pantallas', (tester) async {
       final app = await pumpGuardianesApp(tester, location: AppRoutes.home);
 
+      // Sin reportes, la tarjeta invita a hacer el primero.
+      await _scrollAndTap(tester, find.text('¿Viste algo en el río?'));
+      expect(app.location, AppRoutes.newReport);
+
+      app.router.go(AppRoutes.home);
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text('Conocer este río →'));
       await _scrollAndTap(tester, find.text('Conocer este río →'));
       expect(app.location, startsWith('/mapa/cuenca/'));
 
       app.router.go(AppRoutes.home);
       await tester.pumpAndSettle();
-      await _scrollAndTap(tester, find.text('Generar reporte'));
-      expect(app.location, AppRoutes.newReport);
+      await scrollTo(tester, find.text('Lecciones'));
+      await _scrollAndTap(tester, find.text('Lecciones'));
+      expect(app.location, AppRoutes.explore);
     });
 
     testWidgets('el río destacado muestra su primera foto con el crédito', (

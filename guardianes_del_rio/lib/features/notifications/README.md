@@ -1,22 +1,24 @@
 # notifications — Notificaciones
 
-**Dueño:** Alberto · **Requerimientos:** RF-10 (notificaciones) · **Decisiones:** [ADR-0031](../../../../docs/adr/0031-alertas-de-crecida-con-el-pronostico-de-geoglows.md) (pronóstico de GEOGLOWS) y [ADR-0032](../../../../docs/adr/0032-advertencias-oficiales-del-inamhi-en-cap.md) (advertencias oficiales del INAMHI).
+**Dueño:** Alberto · **Requerimientos:** RF-10 (notificaciones) · **Decisiones:** [ADR-0031](../../../../docs/adr/0031-alertas-de-crecida-con-el-pronostico-de-geoglows.md) (pronóstico de GEOGLOWS) y [ADR-0032](../../../../docs/adr/0032-advertencias-oficiales-del-inamhi-en-cap.md) (advertencias oficiales del INAMHI) · [ADR-0036](../../../../docs/adr/0036-reorganizacion-de-la-informacion-de-la-app.md) (reorganización: las alertas pasan a `core/`, temas por zona).
 
-Las alertas de crecida, con el aviso honesto (`SafetyDisclaimer`) y "Qué hacer" en cada alerta activa, y el aviso de cambio de estado de un reporte (ADR-0034): `reportPushSyncProvider` suscribe la cuenta a su tema opaco (`pushTopic` de `POST /me`) y la desuscribe al cerrar sesión. Faltan los recordatorios y el aviso con la app abierta (`onMessage`).
+Los avisos push. Las alertas de crecida en sí (entidad, repositorio, `WatchRecentFloodAlertsUseCase` y sus widgets) viven en `core/` desde ADR-0036, y Eco-Datos las muestra con "Qué hacer". Aquí quedan la suscripción a los avisos de crecida, con la zona elegida; el aviso de cambio de estado de un reporte (ADR-0034), donde `reportPushSyncProvider` suscribe la cuenta a su tema opaco (`pushTopic` de `POST /me`) y la desuscribe al cerrar sesión; y lo que llega con la app abierta o se toca en la bandeja. Faltan los recordatorios.
 
 | Capa | Piezas |
 |---|---|
-| `domain/` | `FloodAlert` con `FloodAlertSource` (`forecast` u `official`), `FloodLevel` (pronóstico: `watch` = 2 años, `warning` = 5 años; oficial: Moderate y Severe/Extreme), `FloodAlertSettings`, `AlertSubscriptionResult` · contratos `FloodAlertRepository` y `AlertSubscriptionRepository` · `WatchRecentFloodAlertsUseCase` (últimos 7 días, la más nueva primero, con los nombres de los sectores), `GetFloodAlertSettingsUseCase`, `SetFloodAlertsEnabledUseCase` |
-| `data/` | `FloodAlertFirestoreDataSource` (`alerts/` por `createdAt`, sin índice compuesto) · `FcmTopicDataSource` (permiso y tema `flood-alerts`) · `FirestoreFloodAlertRepository`, `FcmAlertSubscriptionRepository` (recuerda en el teléfono si se activó) y los sustitutos sin Firebase |
-| `presentation/` | `FloodAlertsScreen` + `FloodAlertsViewModel` y `RecentFloodAlertsViewModel` |
+| `domain/` | `FloodAlertSettings` (activado y zona), `AlertSubscriptionResult`, `IncomingPush` con `PushKind` · contratos `AlertSubscriptionRepository`, `IncomingPushRepository` y `ReportPushRepository` · `GetFloodAlertSettingsUseCase`, `SetFloodAlertsEnabledUseCase`, `SetFloodAlertZoneUseCase`, `WatchForegroundPushUseCase`, `WatchOpenedPushUseCase`, `SyncReportPushUseCase` |
+| `data/` | `FcmTopicDataSource` (permiso y temas `flood-alerts` o `flood-alerts-{sur,centro,norte}`) · `FcmMessageDataSource` (`onMessage` y el aviso tocado) · `FcmAlertSubscriptionRepository` (recuerda en el teléfono si se activó y la zona; al cambiarla se suscribe al tema nuevo antes de dejar el viejo), `FcmIncomingPushRepository`, `FcmReportPushRepository` y los sustitutos sin Firebase |
+| `presentation/` | `FloodNoticesScreen` + `FloodAlertsViewModel` (activar y elegir la zona) · `ForegroundPushListener` con `ForegroundPushViewModel` y `OpenedPushViewModel`: con la app abierta muestra el aviso abajo con "Ver qué hacer" o "Ver mis reportes" |
 | Composición | `notifications_providers.dart` (ADR-0012) |
 
-**Ruta:** `/perfil/alertas`, con acceso desde Perfil para todos, también para un invitado.
+**Ruta:** `/perfil/cuenta/avisos`, desde "Cuenta y privacidad", para todos, también para un invitado.
 
-**Privacidad:** el push va a un tema de FCM, así que nadie guarda el token del teléfono. Las alertas no llevan datos personales.
+**Android:** el canal `flood_alerts`, de importancia alta, lo crea `MainActivity`; el backend lo pide con `channel_id`. Falta probarlo en un teléfono. iOS sigue sin push (APNs).
+
+**Privacidad:** el push va a un tema de FCM, así que nadie guarda el token del teléfono. La zona la elige la persona y no se usa su ubicación. El backend no la guarda; FCM sabe a qué tema está suscrito el token del teléfono, sin `uid` ni cuenta. Las alertas no llevan datos personales.
 
 **Seguridad:** la pantalla empieza por qué hacer si el río crece. Cada tarjeta dice su origen: «Oficial · INAMHI» (advertencia del INAMHI) o «Pronóstico» (caudal de un modelo, GEOGLOWS, no sensores ni una alerta oficial). Remite a la Secretaría de Gestión de Riesgos y al ECU 911.
 
-**Sin Firebase** (web de desarrollo, pruebas): no hay push y la lista queda vacía.
+**Sin Firebase** (web de desarrollo, pruebas): no hay push ni avisos con la app abierta.
 
 Estado y pruebas: [docs/TRAZABILIDAD.md](../../../../docs/TRAZABILIDAD.md) §3.

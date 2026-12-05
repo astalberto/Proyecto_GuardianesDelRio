@@ -75,12 +75,25 @@ final class LocalReportRepository implements ReportRepository {
       if (item.id != id) item,
   ]);
 
+  /// Escucha los cambios desde el primer momento y los guarda mientras la
+  /// suscripción está en pausa: Riverpod pausa la de una pantalla que quedó
+  /// debajo de otra (el centro "Reportar" debajo del formulario, ADR-0036), y
+  /// un cambio de esa pausa no se puede perder.
   @override
-  Stream<List<Report>> watchMyReports(String uid) async* {
-    yield read(uid);
-    await for (final _ in _changes.stream) {
-      yield read(uid);
-    }
+  Stream<List<Report>> watchMyReports(String uid) {
+    StreamSubscription<void>? changes;
+    late final StreamController<List<Report>> controller;
+    controller = StreamController<List<Report>>(
+      onListen: () {
+        controller.add(read(uid));
+        changes = _changes.stream.listen(
+          (_) => controller.add(read(uid)),
+          onDone: controller.close,
+        );
+      },
+      onCancel: () => changes?.cancel(),
+    );
+    return controller.stream;
   }
 
   void dispose() => _changes.close();

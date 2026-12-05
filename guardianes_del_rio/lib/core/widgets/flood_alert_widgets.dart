@@ -1,0 +1,325 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core_providers.dart';
+import '../domain/entities/flood_alert.dart';
+import '../domain/usecases/external_link_usecases.dart';
+import '../navigation/app_routes.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_icons.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_typography.dart';
+import '../utils/formatters.dart';
+import 'gdr_button.dart';
+import 'gdr_card.dart';
+import 'gdr_chip.dart';
+import 'gdr_common.dart';
+import 'gdr_pressable.dart';
+import 'safety_disclaimer.dart';
+import 'section_title.dart';
+import 'state_views.dart';
+
+// Alertas de crecida (RF-10, ADR-0031 y ADR-0032). Viven en `core/` porque
+// las muestran Eco-Datos (el estado del río), Inicio (la vigente) y el mapa,
+// que son de features distintas (regla 4).
+
+/// Qué hacer si el río crece: va arriba del bloque y en cada alerta vigente.
+const floodSafetySteps =
+    'Aléjate de la orilla, no cruces el río ni las quebradas y busca un '
+    'lugar alto.';
+
+/// Bloque "Alertas" de Eco-Datos: las de los últimos 7 días, la vigente con
+/// "Qué hacer", y de dónde salen. Es información de seguridad: la ve
+/// cualquiera, también un invitado.
+class FloodAlertsBlock extends ConsumerWidget {
+  const FloodAlertsBlock({super.key, this.onManageNotices});
+
+  /// Abre los avisos en el teléfono; `null` si no hay dónde ir.
+  final VoidCallback? onManageNotices;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final alerts = ref.watch(recentFloodAlertsProvider);
+    final value = alerts.value;
+    final active = value?.where((alert) => alert.active).length ?? 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(
+          'Alertas',
+          count: value == null
+              ? null
+              : active > 0
+              ? active == 1
+                    ? '1 vigente'
+                    : '$active vigentes'
+              : '${value.length}',
+        ),
+        AsyncValueView(
+          value: alerts,
+          onRetry: () => ref.invalidate(recentFloodAlertsProvider),
+          data: (alerts) => alerts.isEmpty
+              ? const InfoBox(
+                  title: 'Sin alertas en los últimos 7 días',
+                  message:
+                      'Revisamos cada 3 horas las advertencias del INAMHI y el '
+                      'pronóstico del caudal de los ríos Malacatos, Zamora y '
+                      'Jipiro.',
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (index, alert) in alerts.indexed) ...[
+                      if (index > 0) const SizedBox(height: AppSpace.sm),
+                      FloodAlertCard(alert: alert),
+                    ],
+                  ],
+                ),
+        ),
+        const SizedBox(height: AppSpace.md),
+        const InfoBox(
+          tone: InfoBoxTone.safety,
+          title: 'Si el río crece',
+          message: floodSafetySteps,
+        ),
+        if (onManageNotices case final manage?) ...[
+          const SizedBox(height: AppSpace.sm),
+          GdrTextLink(
+            label: 'Recibir los avisos en tu teléfono',
+            arrow: true,
+            onPressed: manage,
+          ),
+        ],
+        const SizedBox(height: AppSpace.sm),
+        const GdrFootnote(
+          'Las alertas «Oficial» son advertencias del Instituto Nacional de '
+          'Meteorología e Hidrología (INAMHI). Las «Pronóstico» salen del '
+          'caudal que calcula un modelo con el pronóstico del clima, no de '
+          'sensores, y no son alertas oficiales: contiene información del '
+          'GEOGLOWS ECMWF Streamflow Service (CC BY 4.0). Sigue siempre las '
+          'indicaciones de la Secretaría de Gestión de Riesgos y del ECU 911.',
+        ),
+      ],
+    );
+  }
+}
+
+/// Aviso arriba de Inicio y del mapa, solo mientras hay una alerta vigente.
+/// Abre Eco-Datos, donde está "Qué hacer". Sin alertas no ocupa lugar.
+class ActiveFloodAlertBanner extends ConsumerWidget {
+  const ActiveFloodAlertBanner({super.key, this.padding = EdgeInsets.zero});
+
+  /// Aire alrededor, solo cuando se muestra.
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final alerts = ref.watch(recentFloodAlertsProvider).value ?? const [];
+    final active = [
+      for (final alert in alerts)
+        if (alert.active) alert,
+    ];
+    if (active.isEmpty) return const SizedBox.shrink();
+    final strongest = active.firstWhere(
+      (alert) => alert.level == FloodLevel.warning,
+      orElse: () => active.first,
+    );
+    final level = strongest.level == FloodLevel.warning
+        ? 'Alerta'
+        : 'Vigilancia';
+    final more = active.length > 1 ? ' y ${active.length - 1} más' : '';
+    final banner = Semantics(
+      liveRegion: true,
+      container: true,
+      child: GdrPressable(
+        onTap: () => context.go(AppRoutes.waterQuality),
+        semanticLabel:
+            '$level de crecida vigente: ${_capitalized(strongest.label)}$more. '
+            'Ver qué hacer',
+        borderRadius: AppRadius.brLg,
+        decoration: const BoxDecoration(
+          color: AppColors.warningBackground,
+          borderRadius: AppRadius.brLg,
+          border: Border.fromBorderSide(BorderSide(color: AppColors.warning)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.lg),
+          child: ExcludeSemantics(
+            child: Row(
+              children: [
+                const Icon(AppIcons.flood, size: 24, color: AppColors.navy),
+                const SizedBox(width: AppSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('$level de crecida vigente', style: AppText.label),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${_capitalized(strongest.label)}$more',
+                        style: AppText.body,
+                      ),
+                      const SizedBox(height: AppSpace.xxs),
+                      Text(
+                        'Ver qué hacer →',
+                        style: AppText.label.copyWith(color: AppColors.teal),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return Padding(padding: padding, child: banner);
+  }
+}
+
+/// Una alerta con su nivel, su origen («Oficial» o «Pronóstico») y si sigue
+/// vigente, todo en texto (estándar §12). La vigente trae "Qué hacer".
+class FloodAlertCard extends ConsumerWidget {
+  const FloodAlertCard({super.key, required this.alert});
+
+  final FloodAlert alert;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final active = alert.active;
+    final (levelLabel, variant) = switch (alert.level) {
+      FloodLevel.warning => ('Alerta', GdrChipVariant.warning),
+      FloodLevel.watch => ('Vigilancia', GdrChipVariant.info),
+    };
+    return GdrCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AppSpace.xs,
+            runSpacing: AppSpace.xs,
+            children: [
+              GdrChip(levelLabel, variant: variant, icon: AppIcons.warning),
+              if (alert.isOfficial)
+                GdrChip(
+                  'Oficial · ${alert.issuer ?? 'INAMHI'}',
+                  icon: AppIcons.checkCircle,
+                )
+              else
+                const GdrChip('Pronóstico', variant: GdrChipVariant.locked),
+              GdrChip(
+                active ? 'Vigente' : 'Terminó',
+                variant: active
+                    ? GdrChipVariant.warning
+                    : GdrChipVariant.locked,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.sm),
+          Text(_capitalized(alert.label), style: AppText.titleCard),
+          const SizedBox(height: AppSpace.xxs),
+          Text(_summary(alert), style: AppText.body),
+          if (alert.sectorNames.isNotEmpty) ...[
+            const SizedBox(height: AppSpace.xxs),
+            Text(
+              _sectors(alert),
+              style: AppText.helper.copyWith(color: AppColors.textMuted),
+            ),
+          ],
+          if (active) ...[
+            const SizedBox(height: AppSpace.md),
+            _WhatToDo(alert: alert),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Qué dice la alerta: el pico pronosticado, o el plazo de la advertencia.
+  static String _summary(FloodAlert alert) {
+    final peakFlow = alert.peakFlow;
+    final peakAt = alert.peakAt?.toLocal();
+    if (!alert.isOfficial && peakFlow != null && peakAt != null) {
+      return 'Pico pronosticado: ${_flow(peakFlow)} m³/s el '
+          '${_when(peakAt)}.';
+    }
+    final until = alert.expiresAt.toLocal();
+    final since = alert.startsAt?.toLocal();
+    return since == null
+        ? 'Advertencia vigente hasta el ${_when(until)}.'
+        : 'Advertencia desde el ${_when(since)} hasta el ${_when(until)}.';
+  }
+
+  /// Una advertencia oficial suele cubrir toda la ciudad: si son más de 3
+  /// sectores, se dice cuántos en vez de listarlos todos.
+  static String _sectors(FloodAlert alert) {
+    final names = alert.sectorNames;
+    if (!alert.isOfficial) return 'Sectores cercanos: ${names.join(', ')}.';
+    if (names.length > 3) {
+      return 'Cubre ${names.length} sectores de Loja con riesgo de inundación.';
+    }
+    return 'Cubre: ${names.join(', ')}.';
+  }
+
+  static String _when(DateTime date) =>
+      '${formatLongDate(date)} a las ${_time(date)}';
+
+  /// Coma decimal, como se escribe en Ecuador: `31,2`.
+  static String _flow(double value) =>
+      value.toStringAsFixed(1).replaceAll('.', ',');
+
+  static String _time(DateTime date) =>
+      '${date.hour.toString().padLeft(2, '0')}:'
+      '${date.minute.toString().padLeft(2, '0')}';
+}
+
+String _capitalized(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+/// El siguiente paso después de una alerta vigente: qué hacer, llamar al 911
+/// y ver el boletín del INAMHI (el de la advertencia, o su portada si es un
+/// pronóstico).
+class _WhatToDo extends ConsumerWidget {
+  const _WhatToDo({required this.alert});
+
+  final FloodAlert alert;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final instruction = alert.instruction;
+    final bulletin = alert.url ?? inamhiHomeUri;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Qué hacer', style: AppText.label),
+        const SizedBox(height: AppSpace.xxs),
+        Text(floodSafetySteps, style: AppText.body),
+        if (instruction != null) ...[
+          const SizedBox(height: AppSpace.xs),
+          Text('El INAMHI indica: $instruction', style: AppText.body),
+        ],
+        const SizedBox(height: AppSpace.sm),
+        const CallEmergencyButton(),
+        GdrTextLink(
+          label: alert.url == null
+              ? 'Ver las advertencias del INAMHI'
+              : 'Ver el boletín del INAMHI',
+          arrow: true,
+          onPressed: () async {
+            final opened = await ref.read(openExternalLinkUseCaseProvider)(
+              bulletin,
+            );
+            if (!opened && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('No pudimos abrir la página del INAMHI.'),
+                ),
+              );
+            }
+          },
+        ),
+      ],
+    );
+  }
+}
