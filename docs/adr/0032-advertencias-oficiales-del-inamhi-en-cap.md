@@ -1,6 +1,6 @@
 # ADR-0032: Advertencias oficiales del INAMHI (CAP) como segunda fuente de las alertas de crecida
 
-- **Estado:** Propuesta (2026-12-03, rama `feature/notifications-alertas-crecida`, en pruebas; no está en `main`). Amplía ADR-0031, también de Alberto (notificaciones, RF-10). Cambia contratos (`alerts/`, `config/flood_watch` y la respuesta de `POST /notify/flood-check`), así que necesita la aprobación de los tres.
+- **Estado:** Propuesta (2026-12-03). Implementada en `main` con #29; falta la aprobación de los tres. Amplía ADR-0031, también de Alberto (notificaciones, RF-10). Cambia contratos (`alerts/`, `config/flood_watch` y la respuesta de `POST /notify/flood-check`), así que necesita la aprobación de los tres.
 - **Contexto:**
   - Las alertas de ADR-0031 salen del caudal que modela GEOGLOWS, sin revisión humana. Por eso la app dice "Es un pronóstico, no una alerta oficial". El equipo preguntó si alguien valida esas alertas y si se pueden traer las del ECU 911.
   - Fuentes revisadas el 2026-12-03:

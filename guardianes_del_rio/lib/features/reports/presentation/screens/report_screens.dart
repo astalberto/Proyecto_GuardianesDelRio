@@ -55,16 +55,16 @@ class ReportConfirmationScreen extends ConsumerWidget {
     return GdrScreen(
       children: [
         const ScreenHeader(
-          backLabel: 'Mapa de cuencas',
-          backLocation: AppRoutes.map,
+          backLabel: 'Reportar',
+          backLocation: AppRoutes.reports,
           overline: 'Reportes',
           title: 'Confirmación',
         ),
         AsyncValueView(
           value: reports,
           onRetry: () => ref.invalidate(myReportsViewModelProvider),
-          exitLabel: 'Volver al mapa',
-          exitLocation: AppRoutes.map,
+          exitLabel: 'Volver a Reportar',
+          exitLocation: AppRoutes.reports,
           data: (reports) => switch (_find(reports, reportId)) {
             final report? => _Confirmation(report),
             null => const EmptyView(
@@ -143,7 +143,7 @@ class _Confirmation extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.md),
         GdrButton.secondary(
-          label: 'Volver al mapa',
+          label: 'Ver el mapa',
           onPressed: () => context.go(AppRoutes.map),
         ),
       ],
@@ -151,8 +151,9 @@ class _Confirmation extends StatelessWidget {
   }
 }
 
-/// Seguimiento de reportes (RF-07): los del usuario, del más nuevo al más
-/// viejo.
+/// Reportar: raíz del botón central de la barra (ADR-0037). Arriba, hacer
+/// un reporte nuevo; abajo, "Mis reportes" con el estado de cada uno, del más
+/// nuevo al más viejo (RF-07).
 class ReportsScreen extends ConsumerWidget {
   const ReportsScreen({super.key});
 
@@ -162,51 +163,55 @@ class ReportsScreen extends ConsumerWidget {
     return GdrScreen(
       children: [
         const ScreenHeader(
-          backLabel: 'Mapa de cuencas',
-          backLocation: AppRoutes.map,
-          overline: 'Reportes',
-          title: 'Mis reportes',
-          description: 'Sigue el estado de cada aviso que hiciste.',
+          overline: 'Cuida el río',
+          title: 'Reportar',
+          description:
+              'Avisa de basura, agua sucia u otro problema en el río, y sigue '
+              'qué pasa con cada aviso.',
         ),
-        AsyncValueView(
-          value: reports,
-          onRetry: () => ref.invalidate(myReportsViewModelProvider),
-          exitLabel: 'Volver al mapa',
-          exitLocation: AppRoutes.map,
-          data: (reports) => reports.isEmpty
-              ? const EmptyView(
-                  title: 'Todavía no hiciste reportes',
-                  message:
-                      'Si ves basura o agua sucia en el río, avísanos desde un '
-                      'lugar seguro.',
-                  actionLabel: 'Hacer un reporte',
-                  actionLocation: AppRoutes.newReport,
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SectionTitle(
-                      'Tus avisos',
-                      count: reports.length == 1
-                          ? '1 reporte'
-                          : '${reports.length} reportes',
-                    ),
-                    for (final (index, report) in reports.indexed) ...[
-                      if (index > 0) const SizedBox(height: AppSpace.sm),
-                      ReportCard(
-                        report: report,
-                        onTap: () => context.go(AppRoutes.report(report.id)),
-                      ),
-                    ],
-                    const SizedBox(height: AppSpace.block),
-                    GdrButton(
-                      label: 'Nuevo reporte',
-                      icon: AppIcons.report,
-                      onPressed: () => context.go(AppRoutes.newReport),
-                    ),
-                  ],
-                ),
+        GdrButton(
+          label: 'Nuevo reporte',
+          icon: AppIcons.report,
+          onPressed: () => context.go(AppRoutes.newReport),
         ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SectionTitle(
+              'Mis reportes',
+              count: switch (reports.value?.length) {
+                null || 0 => null,
+                1 => '1 reporte',
+                final count => '$count reportes',
+              },
+            ),
+            AsyncValueView(
+              value: reports,
+              onRetry: () => ref.invalidate(myReportsViewModelProvider),
+              data: (reports) => reports.isEmpty
+                  ? const EmptyView(
+                      title: 'Todavía no hiciste reportes',
+                      message:
+                          'Si ves basura o agua sucia en el río, avísanos '
+                          'desde un lugar seguro.',
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (index, report) in reports.indexed) ...[
+                          if (index > 0) const SizedBox(height: AppSpace.sm),
+                          ReportCard(
+                            report: report,
+                            onTap: () =>
+                                context.go(AppRoutes.report(report.id)),
+                          ),
+                        ],
+                      ],
+                    ),
+            ),
+          ],
+        ),
+        const _ModerationNote(),
       ],
     );
   }

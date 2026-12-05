@@ -25,7 +25,11 @@ final class GetEcoDataUseCase {
       for (final sector in sectors) {
         final value = read(sector);
         if (value != null) {
-          return SectorFact(sectorName: sector.name, value: value);
+          return SectorFact(
+            sectorId: sector.id,
+            sectorName: sector.name,
+            value: value,
+          );
         }
       }
       return null;

@@ -122,14 +122,22 @@ class MemoryAlertStore:
 
 
 class RecordingMessenger:
+    """`sent` guarda los avisos de toda Loja (uno por alerta); `all`, también los de cada zona."""
+
     def __init__(self, fail: bool = False) -> None:
         self.sent: list[dict[str, Any]] = []
+        self.all: list[dict[str, Any]] = []
         self.fail = fail
 
-    def send_to_topic(self, topic: str, *, title: str, body: str, data: dict[str, str]) -> None:
+    def send_to_topic(
+        self, topic: str, *, title: str, body: str, data: dict[str, str], channel: str | None = None
+    ) -> None:
         if self.fail:
             raise RuntimeError("FCM caído")
-        self.sent.append({"topic": topic, "title": title, "body": body, "data": data})
+        push = {"topic": topic, "title": title, "body": body, "data": data, "channel": channel}
+        self.all.append(push)
+        if topic == FLOOD_TOPIC:
+            self.sent.append(push)
 
 
 def service(
@@ -285,6 +293,12 @@ def test_a_severe_advisory_over_loja_creates_one_warning_and_one_push() -> None:
         "source": "inamhi",
         "level": "warning",
     }
+    # Y uno por zona tocada (A3 Sur, B2 Centro), dicho para la zona (ADR-0037).
+    assert [p["topic"] for p in messenger.all] == [FLOOD_TOPIC, "flood-alerts-sur", "flood-alerts-centro"]
+    assert messenger.all[2]["title"] == "Lluvias fuertes en tu zona (Centro)"
+    assert "Advertencia del INAMHI hasta el 4/12 a las 19:00" in messenger.all[2]["body"]
+    assert messenger.all[2]["data"]["zone"] == "centro"
+    assert all(p["channel"] == "flood_alerts" for p in messenger.all)
 
 
 def test_repeating_the_check_does_not_duplicate_or_resend() -> None:

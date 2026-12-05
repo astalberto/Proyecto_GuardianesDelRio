@@ -27,10 +27,36 @@ final class RiverRepositoryImpl implements RiverRepository {
       for (final river in riversDoc['rivers'] as List)
         riverFromJson(river as Json),
     ]..sort((a, b) => a.order.compareTo(b.order));
+    final lessons = await _lessonsBySector();
     final sectors = [
-      for (final sector in sectorsDoc) sectorFromJson(sector as Json),
+      for (final sector in sectorsDoc.cast<Json>())
+        sectorFromJson(sector, lessonId: lessons[sector['id']]),
     ]..sort(_byRoute);
     return _Catalog(rivers, sectors);
+  }
+
+  /// La lección de cada sector (la de menor `order` si hubiera varias), para
+  /// enlazarla desde su ficha. Es un extra: si las lecciones no se pueden
+  /// leer, el catálogo sale igual, sin el enlace.
+  Future<Map<String, String>> _lessonsBySector() async {
+    try {
+      final lessons = [
+        for (final lesson
+            in (await _assets.load('lessons') as List).cast<Json>())
+          if (lesson case {
+            'id': final String id,
+            'sectorId': final String sectorId,
+          })
+            (id: id, sectorId: sectorId, order: lesson['order'] as num? ?? 0),
+      ]..sort((a, b) => a.order.compareTo(b.order));
+      final bySector = <String, String>{};
+      for (final lesson in lessons) {
+        bySector.putIfAbsent(lesson.sectorId, () => lesson.id);
+      }
+      return bySector;
+    } on Object {
+      return const {};
+    }
   }
 
   static int _byRoute(Sector a, Sector b) {

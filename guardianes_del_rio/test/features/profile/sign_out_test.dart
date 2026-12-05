@@ -37,16 +37,22 @@ final class _UnsentProgress implements ProgressEventRepository {
 
 void main() {
   testWidgets(
-    'el invitado cierra sesión desde Perfil, avisado, y vuelve a la Bienvenida',
+    'el invitado cierra sesión desde Cuenta y privacidad, avisado, y vuelve '
+    'a la Bienvenida',
     (tester) async {
-      final app = await pumpGuardianesApp(tester, location: AppRoutes.profile);
+      final app = await pumpGuardianesApp(
+        tester,
+        location: AppRoutes.accountSettings,
+      );
 
+      await scrollTo(tester, find.text('Cerrar sesión'));
       await scrollAndTap(tester, find.text('Cerrar sesión'));
       expect(find.textContaining('no se puede recuperar'), findsOneWidget);
       await tester.tap(find.text('Quedarme'));
       await tester.pumpAndSettle();
-      expect(app.location, AppRoutes.profile);
+      expect(app.location, AppRoutes.accountSettings);
 
+      await scrollTo(tester, find.text('Cerrar sesión'));
       await scrollAndTap(tester, find.text('Cerrar sesión'));
       await tester.tap(find.text('Cerrar sesión').last);
       await tester.pumpAndSettle();
@@ -61,10 +67,11 @@ void main() {
     final progress = _UnsentProgress(2);
     final app = await pumpGuardianesApp(
       tester,
-      location: AppRoutes.profile,
+      location: AppRoutes.accountSettings,
       progress: progress,
     );
 
+    await scrollTo(tester, find.text('Cerrar sesión'));
     await scrollAndTap(tester, find.text('Cerrar sesión'));
 
     expect(progress.sendAttempts, 1);
@@ -75,7 +82,7 @@ void main() {
     expect(find.textContaining('sin cuenta, se pierden.'), findsOneWidget);
     await tester.tap(find.text('Quedarme'));
     await tester.pumpAndSettle();
-    expect(app.location, AppRoutes.profile);
+    expect(app.location, AppRoutes.accountSettings);
   });
 
   testWidgets('una cuenta sabe que puede volver a entrar', (tester) async {
@@ -86,11 +93,12 @@ void main() {
     );
     await pumpGuardianesApp(
       tester,
-      location: AppRoutes.profile,
+      location: AppRoutes.accountSettings,
       session: session,
     );
     expect(find.text('Tu cuenta').first, findsOneWidget);
 
+    await scrollTo(tester, find.text('Cerrar sesión'));
     await scrollAndTap(tester, find.text('Cerrar sesión'));
     expect(
       find.textContaining('volver a entrar con tu cuenta cuando quieras'),
@@ -112,11 +120,12 @@ void main() {
     );
     await pumpGuardianesApp(
       tester,
-      location: AppRoutes.profile,
+      location: AppRoutes.accountSettings,
       session: session,
       progress: _UnsentProgress(1),
     );
 
+    await scrollTo(tester, find.text('Cerrar sesión'));
     await scrollAndTap(tester, find.text('Cerrar sesión'));
 
     expect(

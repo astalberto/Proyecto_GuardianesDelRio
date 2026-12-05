@@ -96,7 +96,11 @@ void main() {
     );
 
     expect(find.text('Parece que no hay conexión'), findsOneWidget);
-    expect(find.text('Explora'), findsOneWidget, reason: 'El encabezado sigue');
+    expect(
+      find.text('Lecciones'),
+      findsOneWidget,
+      reason: 'El encabezado sigue',
+    );
 
     when(() => repository.getLessons(riverId: any(named: 'riverId')))
         .thenAnswer((_) => packagedLessonRepository().getLessons());

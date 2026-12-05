@@ -1,15 +1,23 @@
-/// Rutas de la app según la arquitectura de navegación del estándar (§13).
+/// Rutas de la app según la arquitectura de navegación del estándar (§13 y
+/// enmienda E-07).
 ///
 /// Navegar siempre con `context.go(AppRoutes.x)`: la ruta es jerárquica, así
 /// que el botón "atrás" de Android lleva al mismo padre que el enlace
 /// `← {Padre}` (plan §2.5).
 ///
-/// Cada pantalla pertenece a una sola sección de la barra inferior:
-/// - **Inicio:** dashboard, Eco-Datos, Explora y lecciones, misiones, escáner.
-/// - **Mapa:** mapa de cuencas, detalle de cuenca, ficha de sector, reportes.
-/// - **Retos** (antes Jugar, ADR-0028): retos, trivia, resultado, minijuegos.
-/// - **Perfil:** perfil y progreso, niveles, insignias. El ranking de muestra no se
-///   enlaza mientras se decide si hace falta (D12, ADR-0026).
+/// Cada pantalla pertenece a una sola sección de la barra inferior
+/// (ADR-0037):
+/// - **Inicio:** dashboard, Eco-Datos (alertas, sensores y datos del
+///   periódico), Lecciones con su trivia y su resultado.
+/// - **Mapa:** mapa de los ríos, ficha del río y ficha del sector.
+/// - **Reportar** (botón central): nuevo reporte, confirmación, Mis reportes y
+///   su detalle.
+/// - **Retos** (antes Jugar, ADR-0028): misiones, retos, trivias sueltas,
+///   resultado y minijuegos.
+/// - **Perfil:** progreso, niveles del río (ADR-0036), insignias, Cuenta y privacidad (con los avisos de
+///   crecida) y la administración.
+///
+/// El escáner de tótems vuelve cuando se apruebe D1 (ADR-0009).
 abstract final class AppRoutes {
   static const welcome = '/bienvenida';
 
@@ -26,15 +34,24 @@ abstract final class AppRoutes {
 
   // Inicio
   static const home = '/inicio';
+
+  /// Eco-Datos: el estado de los ríos (alertas, sensores y periódico).
   static const waterQuality = '/inicio/calidad-agua';
+
+  /// Eco-Datos abierto en un río.
+  static String waterQualityFor(String riverId) =>
+      '$waterQuality?rio=${Uri.encodeQueryComponent(riverId)}';
+
+  /// Lecciones (la pantalla se llamaba Explora; la ruta se conserva).
   static const explore = '/inicio/explora';
   static String lesson(String lessonId) =>
       '$explore/lecciones/${_segment(lessonId)}';
-  static const missions = '/inicio/misiones';
-  static String missionRoute(String missionId) =>
-      '$missions/${_segment(missionId)}/recorrido';
-  static const scanner = '/inicio/escanear';
-  static const scanCompleted = '/inicio/qr-completado';
+
+  /// La trivia de una lección, dentro de Lecciones: al terminar, el
+  /// resultado vuelve a Lecciones y no salta a Retos.
+  static String lessonTrivia(String lessonId) => '${lesson(lessonId)}/trivia';
+  static String lessonTriviaResult(String lessonId) =>
+      '${lesson(lessonId)}/resultado';
 
   // Mapa
   static const map = '/mapa';
@@ -44,20 +61,24 @@ abstract final class AppRoutes {
       '$map?sector=${Uri.encodeQueryComponent(sectorId)}';
   static String river(String riverId) => '$map/cuenca/${_segment(riverId)}';
   static String sector(String sectorId) => '$map/sector/${_segment(sectorId)}';
-  static const reports = '/mapa/reportes';
-  static const newReport = '/mapa/reportes/nuevo';
+  // Reportar (botón central de la barra)
+  static const reports = '/reportes';
+  static const newReport = '/reportes/nuevo';
 
   /// Formulario de reporte con el sector ya elegido.
   static String newReportAt(String sectorId) =>
       '$newReport?sector=${Uri.encodeQueryComponent(sectorId)}';
-  static const reportConfirmation = '/mapa/reportes/confirmacion';
+  static const reportConfirmation = '/reportes/confirmacion';
   static String reportConfirmationFor(String reportId) =>
       '$reportConfirmation?reporte=${Uri.encodeQueryComponent(reportId)}';
-  static String report(String reportId) =>
-      '$map/reportes/${_segment(reportId)}';
+  static String report(String reportId) => '$reports/${_segment(reportId)}';
 
-  // Jugar
+  // Retos
   static const play = '/jugar';
+
+  /// Misiones ambientales: la parte con objetivo de las Gotas XP, junto a los
+  /// retos. Inicio tiene la misión del día como atajo.
+  static const missions = '/jugar/misiones';
   static String trivia(String quizId) => '$play/trivia/${_segment(quizId)}';
   static String triviaResult(String quizId) =>
       '$play/resultado/${_segment(quizId)}';
@@ -72,10 +93,14 @@ abstract final class AppRoutes {
 
   /// Los niveles del río y cómo se suben (ADR-0036).
   static const levels = '/perfil/niveles';
-  static const ranking = '/perfil/ranking';
 
-  /// Alertas de crecida (ADR-0031): para todos, también un invitado.
-  static const floodAlerts = '/perfil/alertas';
+  /// Cuenta y privacidad: alias, correo, contraseña, avisos, privacidad,
+  /// cerrar sesión y eliminar la cuenta.
+  static const accountSettings = '/perfil/cuenta';
+
+  /// Avisos de crecida en el teléfono y su zona (ADR-0031 y ADR-0037). Las
+  /// alertas se ven en Eco-Datos.
+  static const floodNotices = '/perfil/cuenta/avisos';
 
   // Administración (ADR-0029): solo la ve una cuenta con el rol `admin`.
   static const admin = '/perfil/admin';

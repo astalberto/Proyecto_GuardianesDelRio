@@ -6,31 +6,21 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-12-03, rama `feature/docs-limpieza-pendientes`: limpieza. Pasaron a Completed los ítems que ya están en `main` (#14, #23, #24 y #25), y el resumen de sprints se reemplazó por "Estado y lo que sigue". Las actualizaciones anteriores están en el historial de git.
+> **Última actualización:** 2026-12-04, rama `feature/app-informacion-reorganizada`: la reorganización de la información de la app (ADR-0037, E-07) suma su aprobación a "Los tres", cierra el aviso con la app abierta y deja pendiente probarla en un teléfono. Las actualizaciones anteriores están en el historial de git.
 
 ---
 
-## Estado y lo que sigue (2026-12-05)
+## Lo que sigue (2026-12-04)
 
-El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4 y §5, y el avance por historia, en [TRAZABILIDAD.md](TRAZABILIDAD.md). Esta sección solo dice qué queda abierto y de quién es; el detalle está en cada ítem.
-
-**En `main`:**
-- el MVP local, las cuentas con correo y Google (#18), los Retos (#19), el panel de administración (#21) y las lecciones de sectores (#22);
-- la moderación de reportes (#24) y las Gotas XP por actividad informativa (#25).
-
-**En la rama `feature/mvp-cierre` (2026-12-04, sin integrar):** el cierre del MVP. Cada pieza va en su propio commit: Retos respeta los juegos deshabilitados, el aviso honesto y "Qué hacer" en las alertas, el historial y el push del reporte (ADR-0034), la capa de reportes aprobados (ADR-0035), las 7 lecciones que faltaban y la foto del reporte.
-
-**En la rama `feature/gamification-niveles` (2026-12-05, sin integrar):** los 10 niveles del río, su pantalla, la celebración al subir, dos insignias de hito y el tope diario de lo repetible (ADR-0036). Ver "Niveles del río: probar y cerrar".
-
-**`dev`** se recargó el 2026-12-03 con el seed de `main`: 51 documentos y `config/gamification` con `contentRewards`. Las reglas de `main` también se desplegaron ese día. La API todavía no está en Render: para probar en un teléfono, se corre en la computadora y se usa `adb reverse`.
+El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) está en [TRAZABILIDAD.md](TRAZABILIDAD.md), «Estado», y el calendario, en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4 y §5. Esta sección solo dice qué queda abierto y de quién es; el detalle está en cada ítem. Para probar en un teléfono: [guardianes_del_rio/README.md](../guardianes_del_rio/README.md).
 
 ### Alberto
 
-- **Alertas de crecida** (ADR-0031 y ADR-0032): en revisión, en la rama `feature/notifications-alertas-crecida`. Falta probarlas en un teléfono contra `dev`, crear el secret del cron y la aprobación de los tres. Ver "Alertas de crecida: probar y cerrar".
-- **Cierre del MVP** (`feature/mvp-cierre`): encender la foto en `dev` y poner `PUSH_TOPIC_SECRET`. Ver "Encender la foto de los reportes en `dev`" y "Aviso por push del cambio de estado de un reporte: cerrar".
+- **Alertas de crecida** (ADR-0031 y ADR-0032, en `main` con #29). Falta probarlas en un teléfono contra `dev`, crear el secret del cron y la aprobación de los tres. Ver "Alertas de crecida: probar y cerrar".
+- **Cierre del MVP** (#32): encender la foto en `dev` y poner `PUSH_TOPIC_SECRET`. Ver "Encender la foto de los reportes en `dev`" y "Aviso por push del cambio de estado de un reporte: cerrar".
 - **Recorrido en un teléfono:** el panel de admin, la moderación y las Gotas XP informativas, contra `dev`. Ver "Recorrido del panel de administración en un teléfono".
 - Validar el `refId` de lecciones y trivias en `POST /events`.
-- **Niveles del río** (ADR-0036, rama `feature/gamification-niveles`): revisar la escalera, el tope de 100 y las insignias de hito. Ver "Niveles del río: probar y cerrar".
+- **Niveles del río** (ADR-0036, en `main` desde #33): revisar la escalera, el tope de 100 y las insignias de hito. Ver "Niveles del río: probar y cerrar".
 - `pointsRule` y los valores finales de D6. El tope diario ya tiene propuesta (ADR-0036). Ver "Topes anti-farming".
 - Borrar del teléfono lo que deja una cuenta eliminada.
 - Limitar la frecuencia de llamadas a la API.
@@ -43,44 +33,33 @@ El calendario vive en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4
 - Desplegar la API en Render.
 - El CI y `CODEOWNERS`. Ver "Esquema ejecutable del contenido y primera puerta de CI".
 - Revisar las Gotas XP informativas en `rivers` y `water_quality` (#25).
-- Revisar la foto del reporte y la capa de reportes aprobados del mapa (`feature/mvp-cierre`).
-- Quitar "con una persona adulta" de sus textos (E-02). Eco-Datos ya se corrigió en `feature/mvp-cierre`.
+- Revisar la foto del reporte y la capa de reportes aprobados del mapa (#32).
+- Quitar "con una persona adulta" de sus textos (E-02). Eco-Datos ya se corrigió en #32.
 - `rivers` y `species` como colecciones.
-- Revisar las fotos de los ríos (ADR-0033, rama `feature/rivers-fotos-libres`) y fotografiar el Zamora en Loja. Ver "Fotos del Zamora en Loja".
+- Revisar las fotos de los ríos (ADR-0033, #31) y fotografiar el Zamora en Loja. Ver "Fotos del Zamora en Loja".
 
 ### Josué
 
-- Revisar en `feature/mvp-cierre` los juegos deshabilitados y las 7 lecciones nuevas.
+- Revisar los juegos deshabilitados y las 7 lecciones nuevas (#32).
 - Las tres dificultades por sector (Sprint 8).
 - Repetir el recorrido en un Android de gama básica y a 360 de ancho.
 
 ### Los tres
 
 - **Decidir cómo proteger `main`.** GitHub no lo permite en este repo privado del plan gratuito, así que hace falta otra solución. No hacerlo público mientras las claves viejas sigan en el historial, aunque ya estén rotadas.
-- **Aprobar lo pendiente:**
-  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0025, ADR-0028 a ADR-0030 y ADR-0033 a ADR-0035;
-  - las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY;
-  - las enmiendas E-01, E-03 y E-06 del estándar.
+- **Aprobar lo pendiente.** Esta es la única lista; el estado de cada ADR está en [adr/README.md](adr/README.md).
+  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0037. La 0037 (reorganización de la información de la app) se aplicó sin aprobación en la rama `feature/app-informacion-reorganizada` y toca módulos de los tres;
+  - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1) y las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}`, `reports` y `publicReports`;
+  - las enmiendas E-01 y E-03 a E-07 del estándar (E-07: Reportar en el centro de la barra, ADR-0037). Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
 - La revisión docente de las lecciones, las trivias y los retos.
 - Decidir si se redacta el nombre de la persona menor en la transcripción del periódico.
 - La cirugía de los documentos de contenido y ADR-0014.
-
-### Para compilar y probar
-
-- **Para compilar:**
-  - `guardianes_del_rio/.env` (no el de la raíz) y `dart run build_runner build --delete-conflicting-outputs`.
-  - `android/app/google-services.json`: el plugin de Gradle lo sigue exigiendo aunque Dart lea las claves de `.env`.
-  - `MAPBOX_TOKEN` es el token público tal cual, `pk.<carga>.<firma>`. Mal copiado, Mapbox responde 403 y la app cae al mapa esquemático.
-  - `google_sign_in` lee `GOOGLE_SERVER_CLIENT_ID` (opcional) de `.env`: después de agregarlo, `build_runner`.
-- **Contenido:** después de tocar `firebase/seeds/`, correr `python backend/scripts/export_app_content.py`.
-- **Teléfono por USB contra los emuladores:**
-  - `adb reverse` de los puertos 8000, 8080 y 9099, con `--dart-define=API_BASE_URL=http://127.0.0.1:8000` y `--dart-define=FIREBASE_EMULATOR_HOST=127.0.0.2`.
-  - No sirven `127.0.0.1` ni `localhost`: el plugin de Firebase en Android los cambia por `10.0.2.2`, que solo existe en el emulador de Android, y el inicio de sesión falla con `network-request-failed`.
-  - El backend se arranca con `uvicorn app.main:app --reload`, no con `fastapi dev`.
-- **Teléfono por USB contra `dev`:**
-  - `adb reverse tcp:8000 tcp:8000` y la app con `--dart-define=API_BASE_URL=http://127.0.0.1:8000`, sin `FIREBASE_EMULATOR_HOST`.
-  - uvicorn con `GOOGLE_APPLICATION_CREDENTIALS` y `FIREBASE_PROJECT_ID=guardianes-del-rio-dev`, sin las variables de los emuladores.
-- **Primer `admin`:** su claim se pone a mano con el Admin SDK (`auth.set_custom_user_claims`). Desde ahí, se asignan con `POST /admin/users/{uid}/role`.
+- **Ordenar la documentación** (pasos 10 a 15 de [ANALISIS_INFORMACION_DISPERSA.md](ANALISIS_INFORMACION_DISPERSA.md); los pasos 1 a 9 ya se aplicaron):
+  - decidir quién es el dueño de `reports`: CONTRIBUTING §2 dice Cody y API_CONTRACTS §7 y ADR-0025 dicen Alberto; y quién es el de `admin` y `home`, que no tienen dueño en CONTRIBUTING §2. Después, que README, Reparto y API_CONTRACTS §7 enlacen a CONTRIBUTING §2 en vez de repetir la tabla;
+  - mover el material fuente a `docs/fuentes/`, con nombres sin espacios ni tildes (el periódico, la transcripción, `estructura_de_la_app.md` y los requerimientos);
+  - archivar `docs/ui-refinamiento/` en `docs/archivo/` y decidir qué pasa con `docs/designs/` (llevarla a ADR-0014 o borrarla);
+  - escribir los README de `auth`, `home`, `map`, `profile` y `rivers`;
+  - vaciar "Completed" de este archivo: lo cerrado queda en TRAZABILIDAD y en git.
 
 ---
 
@@ -167,7 +146,7 @@ Cada foto va como `img_rio_zamora_<n>.webp` (1440 px, sin EXIF, ≤ 350 KB); des
 
 ### Alertas de crecida: probar y cerrar (ADR-0031 y ADR-0032)
 
-**What:** La rama `feature/notifications-alertas-crecida` tiene las alertas de crecida con el pronóstico de GEOGLOWS y las advertencias oficiales del INAMHI: el backend, la regla de `alerts/`, el seed `config/flood_watch`, el cron y la pantalla `/perfil/alertas`. Falta:
+**What:** La rama `feature/notifications-alertas-crecida` tiene las alertas de crecida con el pronóstico de GEOGLOWS y las advertencias oficiales del INAMHI: el backend, la regla de `alerts/`, el seed `config/flood_watch`, el cron y la pantalla de avisos (hoy `/perfil/cuenta/avisos`, ADR-0037). Falta:
 - probarla en un teléfono contra `dev`: recargar el seed y desplegar la regla;
 - crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` (y, cuando exista Render, `CRON_KEY`) en GitHub;
 - conseguir la aprobación de los tres.
@@ -178,7 +157,7 @@ Cada foto va como `img_rio_zamora_<n>.webp` (1440 px, sin EXIF, ≤ 350 KB); des
 - el push en iOS necesita APNs, que requiere cuenta de Apple;
 - revisar los umbrales (2 y 5 años de periodo de retorno, provisionales) cuando llegue la temporada de marzo a mayo;
 - el workflow vive en `.github/workflows/`, que lidera Cody (PROJECT_STRUCTURE), así que hay que avisarle;
-- **aviso con la app abierta:** Android no muestra la notificación en primer plano. Falta escuchar `FirebaseMessaging.onMessage` y mostrar un aviso global de seguridad, o una notificación local con canal de importancia alta;
+- *(hecho en la rama `feature/app-informacion-reorganizada`, ADR-0037: el aviso con la app abierta escucha `onMessage`, el canal `flood_alerts` es de importancia alta y hay temas por zona; falta probarlo en un teléfono, ver "Reorganización de la información: probar en un teléfono")*
 - **retención de `alerts/`:** nada borra las alertas viejas. Purgar las de `expiresAt` de más de 30 días en `flood_check.py`, o documentar la retención;
 - **workflow:** fijar las actions por SHA y las dependencias con un lock, porque el job maneja la service account. GitHub apaga los `schedule` tras 60 días sin actividad en repos públicos: revisarlo antes de marzo.
 
@@ -189,6 +168,37 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 **Effort:** S
 **Priority:** P1
 **Depends on:** aprobar ADR-0031 y ADR-0032
+
+### Reorganización de la información: probar en un teléfono (ADR-0037)
+
+**What:** Recorrer en el Pixel 8 la rama `feature/app-informacion-reorganizada`:
+- la barra con Reportar en el centro, a 360 de ancho y con el texto al 130 %;
+- con la app abierta, el aviso de crecida ("Ver qué hacer") y el del reporte ("Ver mis reportes");
+- con la app cerrada, que el aviso de crecida suene en el canal `flood_alerts` de importancia alta y que tocarlo abra su pantalla;
+- elegir una zona y recibir solo el aviso de esa zona (el de toda Loja llega a quien no eligió).
+
+**Why:** Se aplicó sin la aprobación de los dueños y solo con pruebas automáticas: el canal de Android y FCM no se pueden probar en `flutter test`.
+
+**Context:** Dueño: Alberto. Pendientes que no entran aquí:
+- el push en iOS sigue sin APNs;
+- el cambio 15 del análisis (valores de sensores reales en Eco-Datos) espera la fuente de datos (D5): hasta entonces el bloque dice "Pronto".
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** aprobar ADR-0037 y E-07
+
+### Reorganización de la información: lo que dejó la revisión (ADR-0037)
+
+**What:** Lo menor que encontró la revisión de arquitectura y no entró en la rama:
+- "vigente" se calcula solo cuando llega un cambio de `alerts/`: sin cambios, el aviso de Inicio y el resaltado del mapa siguen después de `expiresAt`. Recalcular con un temporizador hasta el próximo vencimiento;
+- la zona de un sector sale de su letra en dos lados (`flood_watch.py` en mayúsculas y `zoneOfSector` en la app, que no la convierte) y repite `firebase/seeds/zones.json`: dejar una sola regla o citar el seed;
+- el conteo de misiones de Retos se hace en el widget (`_MissionsSection`): pasarlo a un getter de `PlayerProgress` o a un use case (regla 2);
+- en el modo servidor, "Lección de este sector" sale solo del contenido empaquetado: una lección nueva en Firestore no aparece hasta regenerar `assets/content/`;
+- el reenvío de una alerta puede llegar dos veces a un tema: probar `AndroidNotification(tag=alertId)` en `fcm_messenger.py` para que reemplace el aviso de la bandeja.
+
+**Effort:** S
+**Priority:** P3
+**Depends on:** aprobar ADR-0037
 
 ### Encender la foto de los reportes en `dev`
 
@@ -206,7 +216,7 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 
 **What:**
 - Poner `PUSH_TOPIC_SECRET` en `backend/.env` y en Render.
-- Escuchar `FirebaseMessaging.onMessage` para mostrar el aviso con la app abierta.
+- *(hecho en la rama `feature/app-informacion-reorganizada`, ADR-0037: el aviso con la app abierta ofrece "Ver mis reportes")*
 - Agregar una prueba contra el emulador de `delete_all` con `publicReports`.
 - Recorrerlo en un teléfono.
 
@@ -286,7 +296,7 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 
 **Why:** Hoy está probado con tests de widgets (360 de ancho, texto al 130 %) y contra los emuladores desde Python, pero no en un teléfono.
 
-**Context:** El primer admin se crea a mano (README de `features/admin`). La forma de probar en un teléfono por USB está en "Para compilar y probar". Anotar el resultado en TRAZABILIDAD §8.
+**Context:** El primer admin se crea a mano (README de `features/admin`). La forma de probar en un teléfono por USB está en [guardianes_del_rio/README.md](../guardianes_del_rio/README.md). Anotar el resultado en TRAZABILIDAD §8.
 
 **Alcance (2026-12-03):** suma lo que entró después y tampoco se probó en un teléfono. Conviene hacerlo contra `dev`, donde ya hay una cuenta admin.
 - **Moderación (#24):** cambiar el estado de un reporte y ver que la persona que lo envió recibe sus Gotas XP al aprobarlo. Para que el token traiga el rol, hay que cerrar sesión y volver a entrar.
@@ -369,7 +379,7 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 
 **Estado (2026-11-25):** con ADR-0028 quedan 9 actividades: 7 juegos con `game_completed` (hasta 210 Gotas XP diarias provisionales) y las 2 trivias. Sigue haciendo falta el tope; D6 ya lo pide (ADR-0027, Alberto).
 
-**Estado (2026-12-05):** ADR-0036 lo propone en la rama `feature/gamification-niveles`, en el backend y en el modo local.
+**Estado (2026-12-05):** ADR-0036 lo propone y está en `main` (#33), en el backend y en el modo local.
 - **Lo nuevo suma siempre.**
 - **Repetir tiene tope:** repetir preguntas, trivias y retos que ya se hicieron otro día suma hasta 100 Gotas XP por día (`repeatCap` en `config/gamification`).
 - **Falta:** aprobar el valor y revisarlo cuando haya datos de uso.

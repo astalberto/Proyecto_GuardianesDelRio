@@ -45,8 +45,17 @@ from app.services.push import PushMessenger
 
 logger = logging.getLogger("guardianes.flood_watch")
 
-#: Tema de FCM al que se suscribe la app. Es contrato entre los dos (API_CONTRACTS).
+#: Tema de FCM de toda Loja. Es contrato con la app (API_CONTRACTS): `flood-alerts` para
+#: quien no elige zona y `flood-alerts-{zona}` para cada zona (ADR-0037).
 FLOOD_TOPIC = "flood-alerts"
+#: Canal de Android de importancia alta que crea la app (`MainActivity.kt`).
+FLOOD_CHANNEL = "flood_alerts"
+#: La zona de un sector sale de la letra de su ID (A1…A4 Sur, B1…B3 Centro, C1…C6 Norte),
+#: la misma regla que `zoneOfSector` en la app.
+ZONE_BY_PREFIX = {"A": "sur", "B": "centro", "C": "norte"}
+ZONE_LABELS = {"sur": "Sur", "centro": "Centro", "norte": "Norte"}
+#: Cierre de todos los avisos: el toque abre "Qué hacer" en la app.
+TAP_HINT = "Toca para ver qué hacer."
 #: Los puntos del pronóstico van cada 3 horas: se acepta el último que ya pasó.
 _STEP = timedelta(hours=3)
 #: Una alerta sigue vigente hasta 12 horas después del pico pronosticado.
@@ -226,6 +235,33 @@ def level_for(reach: Reach, flow: float) -> str | None:
     return None
 
 
+def zone_topic(zone: str) -> str:
+    return f"{FLOOD_TOPIC}-{zone}"
+
+
+def zones_of(sector_ids: tuple[str, ...] | list[str]) -> list[str]:
+    """Las zonas que tocan los sectores, en el orden Sur, Centro, Norte."""
+    found = {ZONE_BY_PREFIX.get(sector_id[:1].upper()) for sector_id in sector_ids}
+    return [zone for zone in ZONE_LABELS if zone in found]
+
+
+#: Un aviso listo para enviar: tema, título, texto y `data`.
+PushMessage = tuple[str, str, str, dict[str, str]]
+
+
+def topic_messages(
+    city: tuple[str, str], zoned: dict[str, tuple[str, str]], data: dict[str, str]
+) -> list[PushMessage]:
+    """Uno para toda Loja y uno por zona tocada, cada uno con su `zone` en `data`.
+
+    Cada teléfono está suscrito a un solo tema, así que nadie recibe dos veces la misma alerta.
+    """
+    messages: list[PushMessage] = [(FLOOD_TOPIC, *city, data)]
+    for zone, (title, body) in zoned.items():
+        messages.append((zone_topic(zone), title, body, {**data, "zone": zone}))
+    return messages
+
+
 def message_for(reach: Reach, level: str) -> tuple[str, str]:
     """Primero la seguridad; siempre dice que es un pronóstico y no una alerta oficial."""
     if level == "warning":
@@ -233,16 +269,26 @@ def message_for(reach: Reach, level: str) -> tuple[str, str]:
             f"Alerta de crecida en el {reach.label}",
             (
                 "Se pronostica una crecida fuerte. Aléjate de la orilla y no cruces el río ni las "
-                "quebradas. Es un pronóstico, no una alerta oficial: ante una emergencia llama al 911."
+                "quebradas. Es un pronóstico, no una alerta oficial: ante una emergencia llama al 911. "
+                f"{TAP_HINT}"
             ),
         )
     return (
         f"El {reach.label} podría crecer",
         (
             "El pronóstico muestra más caudal de lo habitual. Mantente lejos de la orilla. "
-            "Es un pronóstico, no una alerta oficial."
+            f"Es un pronóstico, no una alerta oficial. {TAP_HINT}"
         ),
     )
+
+
+def zone_message_for(reach: Reach, level: str, zone: str) -> tuple[str, str]:
+    """Lo mismo, dicho para la zona: "Posible crecida del río Zamora en tu zona (Norte)"."""
+    where = ZONE_LABELS[zone]
+    _, body = message_for(reach, level)
+    if level == "warning":
+        return f"Posible crecida del {reach.label} en tu zona ({where})", body
+    return f"El {reach.label} podría crecer en tu zona ({where})", body
 
 
 def official_level(severity: str) -> str | None:
@@ -262,9 +308,20 @@ def official_message(alert: CapAlert, level: str) -> tuple[str, str]:
     lead = "Lluvias fuertes en Loja" if level == "warning" else "Más lluvia de lo habitual en Loja"
     body = (
         f"{lead} hasta el {until.day}/{until.month} a las {until:%H:%M}. Aléjate de la orilla y no "
-        "cruces el río ni las quebradas. Ante una emergencia llama al 911."
+        f"cruces el río ni las quebradas. Ante una emergencia llama al 911. {TAP_HINT}"
     )
     return title, body
+
+
+def official_zone_message(alert: CapAlert, level: str, zone: str) -> tuple[str, str]:
+    """"Lluvias fuertes en tu zona (Norte)", con la vigencia y de quién es la advertencia."""
+    until = alert.expires.astimezone(ECUADOR)
+    lead = "Lluvias fuertes" if level == "warning" else "Más lluvia de lo habitual"
+    body = (
+        f"Advertencia del INAMHI hasta el {until.day}/{until.month} a las {until:%H:%M}. Aléjate "
+        f"de la orilla y no cruces el río ni las quebradas. Ante una emergencia llama al 911. {TAP_HINT}"
+    )
+    return f"{lead} en tu zona ({ZONE_LABELS[zone]})", body
 
 
 class FloodWatchService:
@@ -349,12 +406,16 @@ class FloodWatchService:
                 "pushedAt": None,
             },
         )
-        title, body = message_for(reach, level)
         data = {"type": "flood_alert", "alertId": alert_id, "riverId": reach.river_id, "level": level}
-        return self._push_once(result, created, title, body, data, now)
+        messages = topic_messages(
+            message_for(reach, level),
+            {zone: zone_message_for(reach, level, zone) for zone in zones_of(reach.sector_ids)},
+            data,
+        )
+        return self._push_once(result, created, messages, now)
 
     def _push_once(
-        self, result: ReachResult, created: bool, title: str, body: str, data: dict[str, str], now: datetime
+        self, result: ReachResult, created: bool, messages: list[PushMessage], now: datetime
     ) -> ReachResult:
         alert_id = result.alert_id or ""
         if not created and self._store.was_pushed(alert_id):
@@ -362,8 +423,11 @@ class FloodWatchService:
             return result
         # Recién creada, o creada en una pasada anterior cuyo push falló: se (re)envía.
         result.status = "created" if created else "resent"
+        # Si falla uno, la alerta no queda como enviada y la próxima pasada reenvía todos: un
+        # tema puede recibirla dos veces, pero ninguno se queda sin ella.
         try:
-            self._messenger.send_to_topic(FLOOD_TOPIC, title=title, body=body, data=data)
+            for topic, title, body, data in messages:
+                self._messenger.send_to_topic(topic, title=title, body=body, data=data, channel=FLOOD_CHANNEL)
         except Exception as exc:  # la alerta ya quedó en Firestore y la app la ve igual
             logger.exception("No se pudo enviar el push de %s", alert_id)
             result.detail = f"{PUSH_FAILED}: {exc}"
@@ -447,9 +511,13 @@ class FloodWatchService:
             result.status = "created" if created else "skipped"
             result.detail = f"{alert.severity}: se muestra en la app, sin push"
             return result
-        title, body = official_message(alert, level)
         data = {"type": "flood_alert", "alertId": alert_id, "source": OFFICIAL_SOURCE, "level": level}
-        return self._push_once(result, created, title, body, data, now)
+        messages = topic_messages(
+            official_message(alert, level),
+            {zone: official_zone_message(alert, level, zone) for zone in zones_of(sectors)},
+            data,
+        )
+        return self._push_once(result, created, messages, now)
 
     def _warning_near(self, reach: Reach, peak_day: date) -> bool:
         """Una `watch` no se avisa si hay `warning` para el mismo día de pico o el anterior:

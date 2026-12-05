@@ -16,8 +16,14 @@ enum EcoStatus {
 
 /// Dato del periódico asociado al sector donde se documentó.
 final class SectorFact<T> {
-  const SectorFact({required this.sectorName, required this.value});
+  const SectorFact({
+    required this.sectorId,
+    required this.sectorName,
+    required this.value,
+  });
 
+  /// Para enlazar el dato con la ficha del sector (ADR-0037).
+  final String sectorId;
   final String sectorName;
   final T value;
 }

@@ -38,7 +38,7 @@ class LessonScreen extends ConsumerWidget {
     return GdrScreen(
       children: [
         ScreenHeader(
-          backLabel: 'Explora',
+          backLabel: 'Lecciones',
           backLocation: AppRoutes.explore,
           overline: 'Lección',
           title: lesson.value?.lesson.title ?? 'Lección',
@@ -46,7 +46,7 @@ class LessonScreen extends ConsumerWidget {
         AsyncValueView(
           value: lesson,
           onRetry: () => ref.invalidate(lessonViewModelProvider(lessonId)),
-          exitLabel: 'Volver a Explora',
+          exitLabel: 'Volver a las lecciones',
           exitLocation: AppRoutes.explore,
           data: (state) => state.completed
               ? _LessonCompleted(state)
@@ -315,16 +315,16 @@ class _LessonCompleted extends StatelessWidget {
           GdrButton(
             label: 'Hacer la trivia',
             arrow: true,
-            onPressed: () => context.go(AppRoutes.trivia(lessonId)),
+            onPressed: () => context.go(AppRoutes.lessonTrivia(lessonId)),
           ),
           const SizedBox(height: AppSpace.md),
           GdrButton.secondary(
-            label: 'Volver a Explora',
+            label: 'Volver a las lecciones',
             onPressed: () => context.go(AppRoutes.explore),
           ),
         ] else
           GdrButton(
-            label: 'Volver a Explora',
+            label: 'Volver a las lecciones',
             onPressed: () => context.go(AppRoutes.explore),
           ),
       ],

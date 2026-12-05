@@ -88,6 +88,23 @@ void main() {
     expect(mine.map((item) => item.id), [report.id]);
   });
 
+  test('un reporte hecho con la lista en pausa llega al reanudarla', () async {
+    // Riverpod pausa la lista del centro "Reportar" mientras el formulario
+    // está encima (ADR-0037).
+    final lists = <List<Report>>[];
+    final subscription = repository.watchMyReports('u1').listen(lists.add);
+    addTearDown(subscription.cancel);
+    await Future<void>.delayed(Duration.zero);
+    subscription.pause();
+
+    final report = await CreateReportUseCase(repository)(draft());
+    subscription.resume();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(lists.first, isEmpty);
+    expect(lists.last.map((item) => item.id), [report.id]);
+  });
+
   test('una descripción vacía cuenta como sin descripción', () async {
     final report = await CreateReportUseCase(repository)(
       draft(description: '   '),

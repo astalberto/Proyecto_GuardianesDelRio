@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/core_providers.dart';
 import '../../../../core/domain/events/progress_event.dart';
 import '../../../../core/navigation/app_routes.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/gdr_common.dart';
+import '../../../../core/widgets/gdr_nav_list.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
@@ -16,8 +18,8 @@ import '../viewmodels/games_hub_viewmodel.dart';
 import '../widgets/game_card.dart';
 
 /// Retos: raíz de la pestaña Retos (patrón Listado / Hub, §9; ADR-0028):
-/// métricas, el reto destacado, los retos del río y los juegos del periódico
-/// por zona, con su retícula y nota al pie.
+/// las misiones arriba (ADR-0037), métricas, el reto destacado, los retos del
+/// río y los juegos del periódico por zona, con su retícula y nota al pie.
 class GamesHubScreen extends ConsumerWidget {
   const GamesHubScreen({super.key});
 
@@ -40,6 +42,7 @@ class GamesHubScreen extends ConsumerWidget {
               'Retos cortos con datos reales de los ríos de Loja. Cada reto '
               'terminado te da Gotas XP.',
         ),
+        const _MissionsSection(),
         const _ProgressMetrics(),
         AsyncValueView(
           value: hub,
@@ -107,6 +110,44 @@ final class _Rewards {
 }
 
 /// Métricas resumen (2 columnas, patrón Hub).
+/// Misiones: la parte con objetivo de las Gotas XP, junto a los retos
+/// (ADR-0037). Muestra cuántas siguen en curso y abre la lista.
+class _MissionsSection extends ConsumerWidget {
+  const _MissionsSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final progress = ref.watch(playerProgressProvider).value;
+    final missions = progress?.missions ?? const [];
+    final open = missions.isEmpty
+        ? null
+        : missions.where((m) => !m.completed).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(
+          'Misiones',
+          count: switch (open) {
+            null => null,
+            0 => 'Todas cumplidas',
+            1 => '1 en curso',
+            final count => '$count en curso',
+          },
+        ),
+        GdrNavList(
+          items: [
+            GdrNavItem(
+              label: 'Misiones ambientales',
+              icon: AppIcons.target,
+              onTap: () => context.go(AppRoutes.missions),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class _ProgressMetrics extends ConsumerWidget {
   const _ProgressMetrics();
 

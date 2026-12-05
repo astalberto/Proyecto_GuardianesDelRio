@@ -94,17 +94,29 @@ abstract interface class NotificationRepository {
   // (ADR-0034) Sin registerDeviceToken: la app se suscribe al tema opaco de su cuenta.
 }
 
-// Propuesta (ADR-0031 y ADR-0032), implementada en la rama feature/notifications-alertas-crecida.
-// Las alertas de crecida no usan la bandeja ni tokens: se leen de `alerts/` y el
-// push va al tema de FCM `flood-alerts`. FloodAlert.source: forecast (GEOGLOWS) u official (INAMHI).
-abstract interface class FloodAlertRepository {
+// Propuesta (ADR-0031 y ADR-0032). Las alertas de crecida no usan la bandeja ni tokens:
+// se leen de `alerts/` y el push va a temas de FCM. FloodAlert.source: forecast (GEOGLOWS)
+// u official (INAMHI). (ADR-0037) FloodAlert, FloodAlertRepository y su use case de lectura
+// viven en `core/` (los usan Eco-Datos, Inicio y el mapa); la suscripción, en notifications.
+abstract interface class FloodAlertRepository {               // core/domain/repositories/
   Stream<List<FloodAlert>> watchSince(DateTime since);       // alerts/ en Firestore
 }
+// (ADR-0037) Temas: `flood-alerts` (toda Loja) o `flood-alerts-{zona}` (sur, centro, norte).
+// El teléfono se suscribe a uno solo y recuerda en sus preferencias si activó los avisos y
+// la zona; el backend no guarda nada.
 abstract interface class AlertSubscriptionRepository {
   bool get isSupported;
   Future<bool> isEnabled();
-  Future<AlertSubscriptionResult> enable();                  // permiso + subscribeToTopic('flood-alerts')
+  Future<Zone?> zone();                                      // null = toda Loja
+  Future<AlertSubscriptionResult> enable();                  // permiso + tema de la zona elegida
+  Future<void> setZone(Zone? zone);                          // con los avisos activos, cambia de tema
   Future<void> disable();
+}
+// (ADR-0037) Los avisos que llegan a la app: con ella abierta (onMessage) y los tocados en la
+// bandeja (getInitialMessage y onMessageOpenedApp). `data.type`: flood_alert o report_status.
+abstract interface class IncomingPushRepository {
+  Stream<IncomingPush> foreground();
+  Stream<IncomingPush> opened();
 }
 ```
 
@@ -112,7 +124,7 @@ abstract interface class AlertSubscriptionRepository {
 
 > Definidos en código en los sprints 1 y 2 y en el cierre del MVP (ADR-0015, ADR-0016); pendientes de aprobación de los tres (criterio de F0.4). Todos los métodos lanzan un `Failure` (`core/error/failure.dart`), y `NotFoundFailure` cuando el ID pedido no existe o no está publicado.
 >
-> **Cambios respecto a §2 (ADR-0016):** `MissionRepository` se retira, porque las misiones y su avance llegan calculadas por el backend dentro de `PlayerProgress.missions` (`MissionStatus`, en `core/`). De `GamificationRepository` solo queda `getRanking`, como `RankingRepository`: los puntos y las insignias también llegan en `PlayerProgress`. `ReportRepository` no implementa todavía `getApprovedReports`, porque sin moderación no hay reportes aprobados.
+> **Cambios respecto a §2 (ADR-0016):** `MissionRepository` se retira, porque las misiones y su avance llegan calculadas por el backend dentro de `PlayerProgress.missions` (`MissionStatus`, en `core/`). De `GamificationRepository` solo quedaba `getRanking`, como `RankingRepository`, que se borró con el ranking de muestra (ADR-0037): los puntos y las insignias llegan en `PlayerProgress`. `ReportRepository` no implementa todavía `getApprovedReports`, porque sin moderación no hay reportes aprobados.
 
 | Contrato | Implementación hoy | Archivo (en `lib/`) |
 |---|---|---|
@@ -125,7 +137,7 @@ abstract interface class AlertSubscriptionRepository {
 | `AccountRepository` *(propuesta, ADR-0026)* | Perfil de la propia cuenta: `watchAccount` (lee `users/{uid}`; si no existe, pide `POST /me` una vez por ejecución), `updateAlias` (`PATCH /me`; un alias no permitido es `ValidationFailure`) y `deleteAccount` (`DELETE /me`). `NoAccountRepository` en el modo local. Vive en `core/` porque lo usan la Bienvenida, Inicio y Perfil (regla 4). Use cases en `core/domain/usecases/account_usecases.dart`: `CheckAccountAccessUseCase` (allowed · guest · unverified; en el modo local, siempre allowed), `WatchAccountUseCase`, `UpdateAliasUseCase` y `DeleteAccountUseCase` (borra y cierra la sesión) | `core/domain/repositories/` · `core/data/account/` |
 | `ReportRepository` | `LocalReportRepository` en el modo local: guarda en el teléfono, en "Recibido". *Propuesta:* `ApiReportRepository` en el modo servidor: guarda el reporte en el teléfono como pendiente ("Por enviar") con un ID generado por la app y lo envía con `POST /reports/new`; sin conexión se reintenta con espera creciente y al abrir "Mis reportes". `watchMyReports` escucha `reports where uid == yo` en Firestore y le suma los pendientes (ADR-0025) | `features/reports/data/repositories/` |
 | `AdminRepository` *(propuesta, ADR-0029)* | `AdminRepositoryImpl` con `AdminApiDataSource`: las rutas `/admin` (reportes, cuentas, quizzes y juegos). Solo en el modo servidor; en el modo local, uno que lanza `ServerFailure` | `features/admin/` |
-| `RankingRepository` | `SampleRankingRepository`: guardianes de muestra y los puntos reales del jugador | `features/gamification/data/repositories/` |
+| ~~`RankingRepository`~~ | Borrado con el ranking de muestra (ADR-0037, D12). Si vuelve, lo calcula el backend y se publica seudonimizado | — |
 
 | Tipo | Campos | Archivo (en `lib/`) |
 |---|---|---|
@@ -141,7 +153,7 @@ abstract interface class AlertSubscriptionRepository {
 | `GameActivity` | `id` (es el `refId` de `game_completed`), `type` (12 tipos), `title`, `description?`, `subtitle?`, `instructions?`, `sensitive`, `difficulty?`, `config?`: `TriviaConfig(lessonId)` · `WordSearchConfig(words, grid)` · `CrosswordConfig(clues)` · `ClassifyConfig(categories, cards, followUp?)` · `EstimateConfig(questions)` · `RiverCleanerConfig(goal, items, timeLimit?, penalty)` (ADR-0024 y ADR-0028). `Game.zone` es opcional si `featured` | `features/games/domain/entities/game.dart` |
 | `MissionStatus` | Lo publica el backend: `id` (de la vigencia), `cadence` (daily · weekly · special), `title`, `eventType`, `refId?`, `rewardPoints`, `current`, `target`, `completed`, `startsAt`, `endsAt` | `core/domain/entities/player_progress.dart` |
 | `NewReport` / `Report` | `category` (trash · sewage · debris · smell · flood · landslide), `sectorId`, `sectorName`, `description?` (≤ 500); `Report` suma `id`, `createdAt`, `status` (received · in_review · approved · resolved · rejected) y `pending` ("Por enviar", ADR-0025). Sin GPS ni foto todavía | `features/reports/domain/entities/report.dart` |
-| `Ranking` / `RankingEntry` | `entries[{position, alias, points, isCurrentPlayer}]`, `isSample`; **sin uid** (regla 7). Los empates comparten puesto | `features/gamification/domain/entities/ranking.dart` |
+| ~~`Ranking` / `RankingEntry`~~ | Borrados con el ranking de muestra (ADR-0037) | — |
 
 ## 3. Eventos de progreso (el contrato más importante)
 
@@ -237,7 +249,7 @@ Base: `{API_BASE_URL}` (por flavor). Auth: header `Authorization: Bearer <Fireba
 | `GET /water-quality/{riverId}` | usuario | Estado actual (proxy+caché de la API externa) |
 | ~~`POST /notify/register`~~ | — | **Retirada** (ADR-0034): no se guardan tokens. Cada cuenta se suscribe a su tema opaco (`pushTopic` de `POST /me`) |
 | `POST /notify/daily-reminders` | **secret del cron** (header `X-Cron-Key`) | Dispara recordatorios (GitHub Actions schedule) |
-| `POST /notify/flood-check` *(propuesta, ADR-0031)* | **secret del cron** (header `X-Cron-Key`): 503 `cron_not_configured` sin `CRON_KEY`, 401 `invalid_cron_key` | Una pasada de vigilancia de crecidas con el pronóstico de GEOGLOWS: por cada tramo de `config/flood_watch`, crea una sola vez `alerts/{yyyymmdd}_{tramo}_{nivel}` (día del pico, hora de Ecuador) y avisa al tema de FCM `flood-alerts`; un aviso que falló se reintenta en la pasada siguiente (`resent`). *(ADR-0032)* Si `config/flood_watch.official` está encendido, también lee el feed CAP del INAMHI y crea `alerts/{yyyymmdd}_inamhi_{nivel}` (día de inicio) para las advertencias vigentes que cubren algún sector de Loja; esas filas van con `reachId: "inamhi"`, `peakAt` = inicio y `detail` = severidad, y solo avisan desde Severe. Idempotente. Sin cuerpo. Responde `{enabled, dryRun, checked, created, resent, skipped, failed, reaches: [{reachId, status, level?, peakFlow?, peakAt?, alertId?, detail?}]}`; 500 `flood_config_invalid` si la configuración está mal. Mientras la API no esté en Render, el cron corre lo mismo con `backend/scripts/flood_check.py` |
+| `POST /notify/flood-check` *(propuesta, ADR-0031)* | **secret del cron** (header `X-Cron-Key`): 503 `cron_not_configured` sin `CRON_KEY`, 401 `invalid_cron_key` | Una pasada de vigilancia de crecidas con el pronóstico de GEOGLOWS: por cada tramo de `config/flood_watch`, crea una sola vez `alerts/{yyyymmdd}_{tramo}_{nivel}` (día del pico, hora de Ecuador) y avisa al tema de FCM `flood-alerts`; *(ADR-0037)* además manda un aviso a `flood-alerts-{zona}` por cada zona que tocan los `sectorIds` (la letra del sector: A `sur`, B `centro`, C `norte`), con el título de la zona ("Lluvias fuertes en tu zona (Norte)", "Posible crecida del {tramo} en tu zona (Norte)") y `zone` en `data`; todos cierran con "Toca para ver qué hacer.", llevan `data: {type: flood_alert, alertId, level, riverId o source}` y van al canal de Android `flood_alerts` (importancia alta) con prioridad alta. Si uno falla, la pasada siguiente reenvía todos; un aviso que falló se reintenta en la pasada siguiente (`resent`). *(ADR-0032)* Si `config/flood_watch.official` está encendido, también lee el feed CAP del INAMHI y crea `alerts/{yyyymmdd}_inamhi_{nivel}` (día de inicio) para las advertencias vigentes que cubren algún sector de Loja; esas filas van con `reachId: "inamhi"`, `peakAt` = inicio y `detail` = severidad, y solo avisan desde Severe. Idempotente. Sin cuerpo. Responde `{enabled, dryRun, checked, created, resent, skipped, failed, reaches: [{reachId, status, level?, peakFlow?, peakAt?, alertId?, detail?}]}`; 500 `flood_config_invalid` si la configuración está mal. Mientras la API no esté en Render, el cron corre lo mismo con `backend/scripts/flood_check.py` |
 | `POST /admin/water-quality/refresh` | admin o cron | Refresca caché desde la API externa |
 | ~~`GET /reports/all`~~ | — | **Retirada** (ADR-0030): mostraba reportes sin moderar a cualquier sesión (regla 7) y nadie la usaba. El admin usa `GET /admin/reports`; la capa del mapa tendrá su propio diseño |
 | `GET /admin/reports` *(propuesta, ADR-0029)* | admin | `{reports: [Report]}` con todos los campos, también el `uid`. Filtros `sectorId`, `status` y `limit` (1–500) |

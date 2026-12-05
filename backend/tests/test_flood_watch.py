@@ -12,10 +12,13 @@ import pytest
 
 from app.errors import ApiError
 from app.services.flood_watch import (
+    FLOOD_CHANNEL,
     FLOOD_TOPIC,
     PUSH_FAILED,
+    TAP_HINT,
     FloodWatchService,
     parse_config,
+    zones_of,
 )
 from app.services.hydrology import (
     FlowPoint,
@@ -109,14 +112,23 @@ class SinglePeakProvider:
 
 
 class RecordingMessenger:
-    def __init__(self, fail: bool = False) -> None:
-        self.sent: list[dict[str, Any]] = []
-        self.fail = fail
+    """`sent` guarda los avisos de toda Loja (uno por alerta); `all`, también los de cada zona."""
 
-    def send_to_topic(self, topic: str, *, title: str, body: str, data: dict[str, str]) -> None:
-        if self.fail:
+    def __init__(self, fail: bool = False, fail_topic: str | None = None) -> None:
+        self.sent: list[dict[str, Any]] = []
+        self.all: list[dict[str, Any]] = []
+        self.fail = fail
+        self.fail_topic = fail_topic
+
+    def send_to_topic(
+        self, topic: str, *, title: str, body: str, data: dict[str, str], channel: str | None = None
+    ) -> None:
+        if self.fail or topic == self.fail_topic:
             raise RuntimeError("FCM caído")
-        self.sent.append({"topic": topic, "title": title, "body": body, "data": data})
+        push = {"topic": topic, "title": title, "body": body, "data": data, "channel": channel}
+        self.all.append(push)
+        if topic == FLOOD_TOPIC:
+            self.sent.append(push)
 
 
 def service(
@@ -227,6 +239,29 @@ def test_creates_the_alert_for_the_level_reached(flow: float, level: str) -> Non
     assert "no una alerta oficial" in push["body"]
 
 
+def test_each_touched_zone_gets_its_own_notice_on_the_high_importance_channel() -> None:
+    svc, _, messenger = service({620783441: 40.0})  # el tramo cubre A3 (Sur) y B1 (Centro)
+    svc.check(NOW)
+    assert [p["topic"] for p in messenger.all] == [FLOOD_TOPIC, "flood-alerts-sur", "flood-alerts-centro"]
+    south = messenger.all[1]
+    assert south["title"] == "Posible crecida del río Malacatos (centro) en tu zona (Sur)"
+    assert south["data"]["zone"] == "sur" and "zone" not in messenger.all[0]["data"]
+    assert all(p["channel"] == FLOOD_CHANNEL for p in messenger.all)
+    assert all(p["body"].endswith(TAP_HINT) and "no una alerta oficial" in p["body"] for p in messenger.all)
+
+
+def test_a_watch_notice_says_the_river_could_rise_in_the_zone() -> None:
+    svc, _, messenger = service({620783441: 22.0}, config(reach(sectorIds=["C2"])))
+    svc.check(NOW)
+    assert [p["topic"] for p in messenger.all] == [FLOOD_TOPIC, "flood-alerts-norte"]
+    assert messenger.all[1]["title"] == "El río Malacatos (centro) podría crecer en tu zona (Norte)"
+
+
+def test_zones_come_from_the_sector_prefix_in_south_center_north_order() -> None:
+    assert zones_of(["C1", "A2", "B3", "A4"]) == ["sur", "centro", "norte"]
+    assert zones_of(["X9"]) == []
+
+
 def test_alerts_carry_no_personal_data() -> None:
     svc, store, _ = service({620783441: 40.0})
     svc.check(NOW)
@@ -270,6 +305,22 @@ def test_watch_escalates_to_warning_but_not_back() -> None:
     assert sorted(store.alerts) == ["20261203_malacatos-centro_warning", "20261203_malacatos-centro_watch"]
     assert [p["data"]["level"] for p in messenger.sent] == ["watch", "warning"]
     assert third.results[0].status == "skipped"
+
+
+def test_a_zone_push_failing_midway_resends_every_topic_on_the_next_pass() -> None:
+    svc, store, messenger = service({620783441: 40.0})  # Sur y Centro
+    messenger.fail_topic = "flood-alerts-centro"
+    first = svc.check(NOW)
+    alert_id = "20261203_malacatos-centro_warning"
+    assert (first.results[0].detail or "").startswith(PUSH_FAILED)
+    assert store.alerts[alert_id]["pushedAt"] is None
+
+    messenger.fail_topic = None
+    messenger.all.clear()
+    second = svc.check(NOW + timedelta(hours=3))
+    assert second.results[0].status == "resent"
+    assert [p["topic"] for p in messenger.all] == [FLOOD_TOPIC, "flood-alerts-sur", "flood-alerts-centro"]
+    assert store.alerts[alert_id]["pushedAt"] == NOW + timedelta(hours=3)
 
 
 def test_one_failing_reach_does_not_stop_the_others() -> None:

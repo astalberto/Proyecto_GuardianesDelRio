@@ -31,7 +31,7 @@ class BadgesScreen extends ConsumerWidget {
           title: 'Premios e insignias',
           description:
               'Cada insignia se gana aprendiendo y jugando. Toca Retos o '
-              'Explora para seguir sumando.',
+              'Lecciones para seguir sumando.',
         ),
         AsyncValueView(
           value: progress,

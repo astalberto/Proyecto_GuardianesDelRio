@@ -14,6 +14,8 @@ import 'package:guardianes_del_rio/core/domain/repositories/session_repository.d
 import 'package:guardianes_del_rio/core/navigation/app_router.dart';
 import 'package:guardianes_del_rio/core/widgets/map/river_map.dart';
 import 'package:guardianes_del_rio/core/widgets/map/schematic_river_map.dart';
+import 'package:guardianes_del_rio/features/notifications/domain/repositories/incoming_push_repository.dart';
+import 'package:guardianes_del_rio/features/notifications/notifications_providers.dart';
 import 'package:guardianes_del_rio/features/admin/admin_providers.dart';
 import 'package:guardianes_del_rio/features/admin/domain/repositories/admin_repository.dart';
 import 'package:guardianes_del_rio/features/games/domain/repositories/game_repository.dart';
@@ -59,6 +61,7 @@ Future<ProviderContainer> pumpGuardianesApp(
   ProgressRules? rules,
   RiverMapBuilder? mapBuilder,
   PublicReportRepository? publicReports,
+  IncomingPushRepository? incomingPush,
   // Sin cámara por defecto: el test que prueba la foto pasa la suya.
   ReportPhotoRepository photos = const NoReportPhotoRepository(),
 }) async {
@@ -100,6 +103,8 @@ Future<ProviderContainer> pumpGuardianesApp(
       reportPhotoRepositoryProvider.overrideWithValue(photos),
       if (publicReports != null)
         publicReportRepositoryProvider.overrideWithValue(publicReports),
+      if (incomingPush != null)
+        incomingPushRepositoryProvider.overrideWithValue(incomingPush),
     ],
   );
   addTearDown(container.dispose);

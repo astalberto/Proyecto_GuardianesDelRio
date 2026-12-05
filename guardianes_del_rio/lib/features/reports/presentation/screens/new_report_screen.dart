@@ -38,8 +38,8 @@ class NewReportScreen extends ConsumerWidget {
     return GdrScreen(
       children: [
         const ScreenHeader(
-          backLabel: 'Mapa de cuencas',
-          backLocation: AppRoutes.map,
+          backLabel: 'Reportar',
+          backLocation: AppRoutes.reports,
           overline: 'Reportes',
           title: 'Nuevo reporte',
           description:
@@ -50,8 +50,8 @@ class NewReportScreen extends ConsumerWidget {
           value: form,
           onRetry: () =>
               ref.invalidate(newReportViewModelProvider(initialSectorId)),
-          exitLabel: 'Volver al mapa',
-          exitLocation: AppRoutes.map,
+          exitLabel: 'Volver a Reportar',
+          exitLocation: AppRoutes.reports,
           data: (state) =>
               _ReportForm(initialSectorId: initialSectorId, state: state),
         ),

@@ -5,6 +5,7 @@ import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/core/domain/entities/report_category.dart';
 import 'package:guardianes_del_rio/features/map/domain/map_content.dart';
 import 'package:guardianes_del_rio/features/map/domain/public_report.dart';
+import 'package:guardianes_del_rio/features/map/presentation/viewmodels/map_viewmodel.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fixtures.dart';
@@ -123,6 +124,32 @@ void main() {
         'B2',
       ]);
     });
+
+    test(
+      'con "Inundación" y una alerta vigente, resalta los sectores en alerta',
+      () {
+        final flood = MapUiState(
+          content: content,
+          topic: SectorTopic.flood,
+          alertSectorIds: const {'B2'},
+        );
+        expect(flood.showsFloodAlert, isTrue);
+        expect(flood.emphasizedIds, {'B2'});
+        // Otro filtro, o ninguna alerta: el filtro de siempre.
+        expect(
+          MapUiState(
+            content: content,
+            topic: SectorTopic.pollution,
+            alertSectorIds: const {'B2'},
+          ).showsFloodAlert,
+          isFalse,
+        );
+        expect(
+          MapUiState(content: content, topic: SectorTopic.flood).emphasizedIds,
+          {'A3', 'B2'},
+        );
+      },
+    );
 
     test('un sector puede pertenecer a dos ríos', () {
       expect(content.sectorsOfRiver('malacatos').map((s) => s.id), [

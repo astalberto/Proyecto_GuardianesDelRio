@@ -117,9 +117,15 @@ void main() {
   ) async {
     await pumpGuardianesApp(tester, location: AppRoutes.waterQuality);
 
-    // El aviso honesto va arriba, fijo, con el botón para llamar al 911.
-    expect(find.text(SafetyDisclaimer.message), findsOneWidget);
-    expect(find.text('Llamar al 911'), findsOneWidget);
+    // Primero las alertas (ADR-0037); sin Firebase no hay ninguna.
+    expect(find.text('Alertas'), findsOneWidget);
+    expect(find.text('Sin alertas en los últimos 7 días'), findsOneWidget);
+    // El aviso honesto, con el botón para llamar al 911.
+    await scrollTo(tester, find.text(SafetyDisclaimer.message));
+    expect(find.text('Llamar al 911'), findsWidgets);
+    // Los sensores llegarán (D5): el bloque no muestra valores.
+    await scrollTo(tester, find.text('Pronto'));
+    expect(find.textContaining('no mostramos valores en vivo'), findsOneWidget);
     await scrollTo(tester, find.text('Río Malacatos'));
     expect(find.text('Río Malacatos'), findsOneWidget);
     expect(find.text('Dato editorial'), findsOneWidget);
@@ -130,5 +136,29 @@ void main() {
 
     await scrollTo(tester, find.textContaining('Dato editorial, no medición'));
     expect(find.textContaining('Dato editorial, no medición'), findsOneWidget);
+  });
+
+  testWidgets('enlaza los avisos y abre el río que pide la ficha', (
+    tester,
+  ) async {
+    final app = await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.waterQuality,
+    );
+
+    await scrollAndTap(
+      tester,
+      find.text('Recibir los avisos en tu teléfono →'),
+    );
+    expect(app.location, AppRoutes.floodNotices);
+
+    // Con Eco-Datos ya abierto en el primer río, "Estado de este río" de
+    // otra ficha cambia de río.
+    app.router.go(AppRoutes.waterQuality);
+    await tester.pumpAndSettle();
+    app.router.go(AppRoutes.waterQualityFor('zamora'));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Río Zamora'));
+    expect(find.text('Río Malacatos'), findsNothing);
   });
 }

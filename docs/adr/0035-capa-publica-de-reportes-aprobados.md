@@ -1,6 +1,6 @@
 # ADR-0035: Capa pública de reportes aprobados con `publicReports`
 
-- **Estado:** Propuesta (2026-12-04), rama `feature/mvp-cierre`.
+- **Estado:** Propuesta (2026-12-04). Implementada en `main` con #32; falta la aprobación de los tres.
   - Cambia el modelo de datos, las reglas y SECURITY: necesita la aprobación de los tres.
   - Resuelve el pendiente de ADR-0030 (decisión 7) y las desviaciones 17 y 28.
 - **Contexto:**

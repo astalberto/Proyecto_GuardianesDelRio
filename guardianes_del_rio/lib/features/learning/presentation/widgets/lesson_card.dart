@@ -8,7 +8,7 @@ import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
 import '../../domain/entities/lesson.dart';
 
-/// Tarjeta de una lección en Explora (tarjeta compacta, estándar §8.4), con el
+/// Tarjeta de una lección en Lecciones (tarjeta compacta, estándar §8.4), con el
 /// sector del que habla si es de uno.
 class LessonCard extends StatelessWidget {
   const LessonCard({

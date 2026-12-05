@@ -91,7 +91,7 @@ class MissionCard extends StatelessWidget {
 }
 
 String missionCadenceLabel(MissionCadence cadence) => switch (cadence) {
-  MissionCadence.daily => 'Reto diario',
+  MissionCadence.daily => 'Misión del día',
   MissionCadence.weekly => 'Semanal',
   MissionCadence.special => 'Especial',
 };

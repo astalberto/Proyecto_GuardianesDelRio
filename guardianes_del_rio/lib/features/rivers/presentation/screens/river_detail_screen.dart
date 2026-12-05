@@ -22,7 +22,7 @@ import '../../domain/river_details.dart';
 import '../../rivers_providers.dart';
 import '../widgets/river_photo_gallery.dart';
 
-/// Detalle de cuenca (patrón Detalle de datos, estándar §9).
+/// Ficha del río (patrón Detalle de datos, estándar §9).
 class RiverDetailScreen extends ConsumerWidget {
   const RiverDetailScreen({super.key, required this.riverId});
 
@@ -34,9 +34,9 @@ class RiverDetailScreen extends ConsumerWidget {
     return GdrScreen(
       children: [
         ScreenHeader(
-          backLabel: 'Mapa de cuencas',
+          backLabel: 'Mapa de los ríos',
           backLocation: AppRoutes.map,
-          overline: 'Detalle de cuenca',
+          overline: 'Ficha del río',
           title: detail.value?.river.name ?? 'Río',
         ),
         AsyncValueView(
@@ -182,6 +182,13 @@ class _RiverBody extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.md),
         ],
+        // El estado del río (alertas y datos) vive en Eco-Datos (ADR-0037).
+        GdrButton.secondary(
+          label: 'Estado de este río',
+          icon: AppIcons.data,
+          onPressed: () => context.go(AppRoutes.waterQualityFor(river.id)),
+        ),
+        const SizedBox(height: AppSpace.md),
         GdrButton.secondary(
           label: 'Crear un reporte',
           icon: AppIcons.report,

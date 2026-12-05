@@ -41,8 +41,9 @@ void main() {
       await scrollTo(tester, find.text('Nueva insignia: Lector del río'));
       expect(find.text('Nueva insignia: Lector del río'), findsOneWidget);
 
+      // La trivia de una lección se queda en la rama de Inicio (ADR-0037).
       await scrollAndTap(tester, find.text('Hacer la trivia →'));
-      expect(app.location, AppRoutes.trivia('leccion-inundaciones-1'));
+      expect(app.location, AppRoutes.lessonTrivia('leccion-inundaciones-1'));
     },
   );
 

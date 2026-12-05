@@ -23,7 +23,7 @@ void main() {
   testWidgets('el alias del perfil reemplaza al provisional', (tester) async {
     await pumpGuardianesApp(
       tester,
-      location: AppRoutes.profile,
+      location: AppRoutes.accountSettings,
       session: TestSession(
         status: SessionStatus.signedIn,
         user: TestSession.student,
@@ -43,7 +43,7 @@ void main() {
     );
     await pumpGuardianesApp(
       tester,
-      location: AppRoutes.profile,
+      location: AppRoutes.accountSettings,
       session: TestSession(
         status: SessionStatus.signedIn,
         user: TestSession.student,
@@ -64,7 +64,7 @@ void main() {
   testWidgets('cambia el alias, y uno no permitido se explica', (tester) async {
     await pumpGuardianesApp(
       tester,
-      location: AppRoutes.profile,
+      location: AppRoutes.accountSettings,
       session: TestSession(
         status: SessionStatus.signedIn,
         user: TestSession.student,
@@ -94,7 +94,7 @@ void main() {
       );
       await pumpGuardianesApp(
         tester,
-        location: AppRoutes.profile,
+        location: AppRoutes.accountSettings,
         session: session,
         accounts: FakeAccountRepository(),
       );
@@ -116,7 +116,7 @@ void main() {
     );
     await pumpGuardianesApp(
       tester,
-      location: AppRoutes.profile,
+      location: AppRoutes.accountSettings,
       session: session,
       accounts: FakeAccountRepository(),
     );
@@ -139,17 +139,19 @@ void main() {
       );
       final app = await pumpGuardianesApp(
         tester,
-        location: AppRoutes.profile,
+        location: AppRoutes.accountSettings,
         session: session,
         accounts: accounts,
       );
 
+      await scrollTo(tester, find.text('Eliminar mi cuenta'));
       await scrollAndTap(tester, find.text('Eliminar mi cuenta'));
       expect(find.text('¿Eliminar tu cuenta?'), findsOneWidget);
       await tester.tap(find.text('No, volver'));
       await tester.pumpAndSettle();
       expect(accounts.deletes, 0);
 
+      await scrollTo(tester, find.text('Eliminar mi cuenta'));
       await scrollAndTap(tester, find.text('Eliminar mi cuenta'));
       await tester.tap(find.text('Sí, continuar'));
       await tester.pumpAndSettle();
@@ -173,11 +175,12 @@ void main() {
     );
     final app = await pumpGuardianesApp(
       tester,
-      location: AppRoutes.profile,
+      location: AppRoutes.accountSettings,
       session: session,
       accounts: FakeAccountRepository(deleteFailure: const NetworkFailure()),
     );
 
+    await scrollTo(tester, find.text('Eliminar mi cuenta'));
     await scrollAndTap(tester, find.text('Eliminar mi cuenta'));
     await tester.tap(find.text('Sí, continuar'));
     await tester.pumpAndSettle();
@@ -189,7 +192,7 @@ void main() {
       findsOneWidget,
     );
     expect(session.signOutCalls, 0);
-    expect(app.location, AppRoutes.profile);
+    expect(app.location, AppRoutes.accountSettings);
   });
 
   testWidgets('un invitado ve cómo crear su cuenta, sin álbum ni eliminar', (
