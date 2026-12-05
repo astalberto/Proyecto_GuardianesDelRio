@@ -8,7 +8,7 @@
 /// - **Inicio:** dashboard, Eco-Datos, Explora y lecciones, misiones, escáner.
 /// - **Mapa:** mapa de cuencas, detalle de cuenca, ficha de sector, reportes.
 /// - **Retos** (antes Jugar, ADR-0028): retos, trivia, resultado, minijuegos.
-/// - **Perfil:** perfil y progreso, insignias. El ranking de muestra no se
+/// - **Perfil:** perfil y progreso, niveles, insignias. El ranking de muestra no se
 ///   enlaza mientras se decide si hace falta (D12, ADR-0026).
 abstract final class AppRoutes {
   static const welcome = '/bienvenida';
@@ -69,6 +69,9 @@ abstract final class AppRoutes {
   // Perfil
   static const profile = '/perfil';
   static const badges = '/perfil/insignias';
+
+  /// Los niveles del río y cómo se suben (ADR-0036).
+  static const levels = '/perfil/niveles';
   static const ranking = '/perfil/ranking';
 
   /// Alertas de crecida (ADR-0031): para todos, también un invitado.

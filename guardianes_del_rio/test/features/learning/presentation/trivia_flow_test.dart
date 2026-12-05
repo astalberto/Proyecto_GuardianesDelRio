@@ -150,10 +150,7 @@ void main() {
     await tester.pumpAndSettle();
     await _playWholeTrivia(tester);
 
-    expect(
-      find.textContaining('Hoy ya sumaste Gotas XP con esta trivia'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Hoy esta trivia ya no suma'), findsOneWidget);
     expect(_headerPoints('78 XP'), findsOneWidget);
   });
 
