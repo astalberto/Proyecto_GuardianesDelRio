@@ -90,7 +90,7 @@ void main() {
 
   test('un reporte hecho con la lista en pausa llega al reanudarla', () async {
     // Riverpod pausa la lista del centro "Reportar" mientras el formulario
-    // está encima (ADR-0036).
+    // está encima (ADR-0037).
     final lists = <List<Report>>[];
     final subscription = repository.watchMyReports('u1').listen(lists.add);
     addTearDown(subscription.cancel);

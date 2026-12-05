@@ -50,7 +50,7 @@ final class WatchRecentFloodAlertsUseCase {
 }
 
 /// Los sectores que cubre alguna alerta vigente: el mapa los resalta con el
-/// filtro "Inundación" (ADR-0036).
+/// filtro "Inundación" (ADR-0037).
 Set<String> activeFloodSectorIds(List<FloodAlert> alerts) => {
   for (final alert in alerts)
     if (alert.active) ...alert.sectorIds,

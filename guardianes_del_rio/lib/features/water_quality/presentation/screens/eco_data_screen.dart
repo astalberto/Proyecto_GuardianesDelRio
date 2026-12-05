@@ -23,7 +23,7 @@ import '../../domain/entities/river_eco_data.dart';
 import '../viewmodels/eco_data_viewmodel.dart';
 
 /// Sensores y calidad del agua (RF-05, patrón Detalle de datos, estándar §9):
-/// el estado de los ríos en tres bloques (ADR-0036). Primero las alertas de
+/// el estado de los ríos en tres bloques (ADR-0037). Primero las alertas de
 /// crecida con "Qué hacer"; luego los sensores, que todavía no existen (D5)
 /// y no muestran valores; al final lo que documenta el periódico, cada dato
 /// con su fuente y el sector donde se registró.

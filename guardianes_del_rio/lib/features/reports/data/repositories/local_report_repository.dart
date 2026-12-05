@@ -77,7 +77,7 @@ final class LocalReportRepository implements ReportRepository {
 
   /// Escucha los cambios desde el primer momento y los guarda mientras la
   /// suscripción está en pausa: Riverpod pausa la de una pantalla que quedó
-  /// debajo de otra (el centro "Reportar" debajo del formulario, ADR-0036), y
+  /// debajo de otra (el centro "Reportar" debajo del formulario, ADR-0037), y
   /// un cambio de esa pausa no se puede perder.
   @override
   Stream<List<Report>> watchMyReports(String uid) {

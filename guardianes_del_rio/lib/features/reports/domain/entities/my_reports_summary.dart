@@ -1,6 +1,6 @@
 import 'report.dart';
 
-/// Resumen de los reportes propios para Inicio y Perfil (ADR-0036): cuántos
+/// Resumen de los reportes propios para Inicio y Perfil (ADR-0037): cuántos
 /// hizo, cuántos esperan a la moderación, cuántos se aprobaron y el último.
 final class MyReportsSummary {
   const MyReportsSummary({

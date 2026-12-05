@@ -6,7 +6,7 @@ import '../../../../core/navigation/app_routes.dart';
 import '../../domain/entities/incoming_push.dart';
 import '../viewmodels/incoming_push_viewmodel.dart';
 
-/// Envuelve la app con barra (lo pone el router, ADR-0036): con la app
+/// Envuelve la app con barra (lo pone el router, ADR-0037): con la app
 /// abierta, un aviso push no aparece en el sistema, así que se muestra abajo
 /// con su acción. Un aviso tocado en la bandeja lleva a su pantalla.
 class ForegroundPushListener extends ConsumerWidget {

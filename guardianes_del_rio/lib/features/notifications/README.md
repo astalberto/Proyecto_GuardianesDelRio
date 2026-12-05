@@ -1,8 +1,8 @@
 # notifications — Notificaciones
 
-**Dueño:** Alberto · **Requerimientos:** RF-10 (notificaciones) · **Decisiones:** [ADR-0031](../../../../docs/adr/0031-alertas-de-crecida-con-el-pronostico-de-geoglows.md) (pronóstico de GEOGLOWS) y [ADR-0032](../../../../docs/adr/0032-advertencias-oficiales-del-inamhi-en-cap.md) (advertencias oficiales del INAMHI) · [ADR-0036](../../../../docs/adr/0036-reorganizacion-de-la-informacion-de-la-app.md) (reorganización: las alertas pasan a `core/`, temas por zona).
+**Dueño:** Alberto · **Requerimientos:** RF-10 (notificaciones) · **Decisiones:** [ADR-0031](../../../../docs/adr/0031-alertas-de-crecida-con-el-pronostico-de-geoglows.md) (pronóstico de GEOGLOWS) y [ADR-0032](../../../../docs/adr/0032-advertencias-oficiales-del-inamhi-en-cap.md) (advertencias oficiales del INAMHI) · [ADR-0037](../../../../docs/adr/0037-reorganizacion-de-la-informacion-de-la-app.md) (reorganización: las alertas pasan a `core/`, temas por zona).
 
-Los avisos push. Las alertas de crecida en sí (entidad, repositorio, `WatchRecentFloodAlertsUseCase` y sus widgets) viven en `core/` desde ADR-0036, y Eco-Datos las muestra con "Qué hacer". Aquí quedan la suscripción a los avisos de crecida, con la zona elegida; el aviso de cambio de estado de un reporte (ADR-0034), donde `reportPushSyncProvider` suscribe la cuenta a su tema opaco (`pushTopic` de `POST /me`) y la desuscribe al cerrar sesión; y lo que llega con la app abierta o se toca en la bandeja. Faltan los recordatorios.
+Los avisos push. Las alertas de crecida en sí (entidad, repositorio, `WatchRecentFloodAlertsUseCase` y sus widgets) viven en `core/` desde ADR-0037, y Eco-Datos las muestra con "Qué hacer". Aquí quedan la suscripción a los avisos de crecida, con la zona elegida; el aviso de cambio de estado de un reporte (ADR-0034), donde `reportPushSyncProvider` suscribe la cuenta a su tema opaco (`pushTopic` de `POST /me`) y la desuscribe al cerrar sesión; y lo que llega con la app abierta o se toca en la bandeja. Faltan los recordatorios.
 
 | Capa | Piezas |
 |---|---|

@@ -16,7 +16,7 @@ import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../viewmodels/flood_alerts_viewmodel.dart';
 
-/// Avisos de crecida en el teléfono (RF-10, ADR-0031 y ADR-0036): activarlos,
+/// Avisos de crecida en el teléfono (RF-10, ADR-0031 y ADR-0037): activarlos,
 /// elegir la zona y desactivarlos. Las alertas mismas viven en Eco-Datos; esta
 /// pantalla es una preferencia, así que cuelga de "Cuenta y privacidad". La
 /// ve cualquiera, también un invitado: es seguridad.

@@ -16,7 +16,7 @@ class MainActivity : FlutterActivity() {
     }
 
     /**
-     * Canal de importancia alta para las alertas de crecida (ADR-0036): suena y
+     * Canal de importancia alta para las alertas de crecida (ADR-0037): suena y
      * aparece arriba de la pantalla. El backend envía esos avisos con
      * `channel_id = flood_alerts`; los demás (el estado de un reporte) van al
      * canal por defecto. Crearlo otra vez no cambia lo que la persona ajustó.

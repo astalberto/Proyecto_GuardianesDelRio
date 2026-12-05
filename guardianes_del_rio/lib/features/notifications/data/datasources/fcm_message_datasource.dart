@@ -7,7 +7,7 @@ typedef PushPayload = ({
   Map<String, dynamic> data,
 });
 
-/// Los mensajes que llegan a la app (ADR-0036). Con la app abierta FCM no
+/// Los mensajes que llegan a la app (ADR-0037). Con la app abierta FCM no
 /// muestra la notificación: la app la recibe por [foreground].
 class FcmMessageDataSource {
   FcmMessageDataSource([FirebaseMessaging? messaging])

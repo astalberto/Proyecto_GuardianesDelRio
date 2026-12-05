@@ -24,7 +24,7 @@ import '../../../../core/widgets/state_views.dart';
 import '../../domain/get_home_content_usecase.dart';
 import '../../home_providers.dart';
 
-/// Inicio (patrón Dashboard, estándar §9), en el orden de ADR-0036: la
+/// Inicio (patrón Dashboard, estándar §9), en el orden de ADR-0037: la
 /// alerta vigente (si hay), el saludo con las Gotas XP, la misión del día,
 /// el estado de los reportes, el río destacado y los accesos. Lo que ya está
 /// en la barra (el mapa, Retos, Reportar) no se repite.

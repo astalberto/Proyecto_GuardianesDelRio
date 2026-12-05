@@ -151,7 +151,7 @@ class _Confirmation extends StatelessWidget {
   }
 }
 
-/// Reportar: raíz del botón central de la barra (ADR-0036). Arriba, hacer
+/// Reportar: raíz del botón central de la barra (ADR-0037). Arriba, hacer
 /// un reporte nuevo; abajo, "Mis reportes" con el estado de cada uno, del más
 /// nuevo al más viejo (RF-07).
 class ReportsScreen extends ConsumerWidget {

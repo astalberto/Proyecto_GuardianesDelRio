@@ -1,6 +1,6 @@
 # water_quality — Eco-Datos y calidad del agua
 
-**Dueño:** Cody · **Requerimientos:** RF-05 · **Decisiones:** ADR-0016 y ADR-0036 (el estado del río vive aquí).
+**Dueño:** Cody · **Requerimientos:** RF-05 · **Decisiones:** ADR-0016 y ADR-0037 (el estado del río vive aquí).
 
 | Capa | Piezas |
 |---|---|

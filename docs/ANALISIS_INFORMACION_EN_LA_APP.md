@@ -3,7 +3,7 @@
 > **Fecha:** 2026-12-04, sobre la rama `feature/mvp-cierre`.
 > **Cómo se hizo:** leyendo el código de las rutas (`core/navigation/`) y de las pantallas (`features/*/presentation/`): qué muestra cada una y a dónde lleva cada botón. No se probó en un teléfono; las rutas y los enlaces citados se pueden comprobar en el código.
 > **Qué es:** un diagnóstico con propuestas. No cambia código. Mover rutas toca `core/navigation/`, que es compartido (cambio aprobado por los tres), y cambiar la barra inferior es una enmienda del estándar (§8.2).
-> **Aplicado:** los cambios 1 a 14, en la rama `feature/app-informacion-reorganizada` ([ADR-0036](adr/0036-reorganizacion-de-la-informacion-de-la-app.md) y enmienda E-07), sin la aprobación de los tres; difiere en que se conserva el tema `flood-alerts` en vez de crear `flood-alerts-todas`. El 15 (sensores reales) espera a D5.
+> **Aplicado:** los cambios 1 a 14, en la rama `feature/app-informacion-reorganizada` ([ADR-0037](adr/0037-reorganizacion-de-la-informacion-de-la-app.md) y enmienda E-07), sin la aprobación de los tres; difiere en que se conserva el tema `flood-alerts` en vez de crear `flood-alerts-todas`. El 15 (sensores reales) espera a D5.
 
 ---
 

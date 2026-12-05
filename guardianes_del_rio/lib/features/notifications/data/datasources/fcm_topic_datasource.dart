@@ -7,11 +7,11 @@ import 'package:flutter/foundation.dart';
 const floodAlertsTopic = 'flood-alerts';
 
 /// El tema de una zona (`flood-alerts-sur`, `-centro`, `-norte`), o el de
-/// toda Loja si [zoneId] es `null` (ADR-0036).
+/// toda Loja si [zoneId] es `null` (ADR-0037).
 String floodAlertsTopicFor(String? zoneId) =>
     zoneId == null ? floodAlertsTopic : '$floodAlertsTopic-$zoneId';
 
-/// FCM por tema (ADR-0031 y ADR-0036): el teléfono se suscribe al tema de
+/// FCM por tema (ADR-0031 y ADR-0037): el teléfono se suscribe al tema de
 /// toda Loja o al de su zona, y el backend envía a esos temas. Nadie guarda el token del teléfono.
 class FcmTopicDataSource {
   FcmTopicDataSource([FirebaseMessaging? messaging])

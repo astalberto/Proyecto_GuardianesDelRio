@@ -19,7 +19,7 @@ import 'package:mocktail/mocktail.dart';
 import '../helpers/fixtures.dart';
 import '../helpers/pump_app.dart';
 
-// Las alertas de crecida viven en `core/` (ADR-0036): las muestran Eco-Datos,
+// Las alertas de crecida viven en `core/` (ADR-0037): las muestran Eco-Datos,
 // Inicio y el mapa.
 
 final _now = DateTime(2026, 12, 3, 15);

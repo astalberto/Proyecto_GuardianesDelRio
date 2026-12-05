@@ -8,7 +8,7 @@ import 'gdr_pressable.dart';
 
 /// Navegación inferior del estándar (§8.2 y enmiendas E-03 y E-07): Inicio ·
 /// Mapa · [Reportar] · Retos · Perfil. Reportar es el botón lima del centro:
-/// la acción principal de la app (ADR-0026 y ADR-0036). Mientras no existan
+/// la acción principal de la app (ADR-0026 y ADR-0037). Mientras no existan
 /// los tótems (D1), ocupa el lugar de Escanear.
 class GdrBottomBar extends StatelessWidget {
   const GdrBottomBar({

@@ -50,7 +50,7 @@ import 'app_shell.dart';
 /// `core/` que importa features. Cuando una pantalla muestra algo de otra
 /// feature (el resumen de "Mis reportes" en Inicio y en Perfil), recibe aquí
 /// el widget de la feature dueña, así ninguna feature importa a otra
-/// (ADR-0036).
+/// (ADR-0037).
 final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ref.read(sessionRepositoryProvider);
   final refresh = _SessionRefresh(session.watchSession());
@@ -93,7 +93,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       StatefulShellRoute.indexedStack(
         // Los avisos que llegan con la app abierta se muestran encima de
-        // cualquier sección (ADR-0036).
+        // cualquier sección (ADR-0037).
         builder: (context, state, navigationShell) => ForegroundPushListener(
           child: AppShell(navigationShell: navigationShell),
         ),
@@ -196,7 +196,7 @@ GoRoute _homeRoutes() => GoRoute(
           builder: (context, state) =>
               LessonScreen(lessonId: state.pathParameters['lessonId']!),
           routes: [
-            // La trivia de una lección se queda en Lecciones (ADR-0036).
+            // La trivia de una lección se queda en Lecciones (ADR-0037).
             GoRoute(
               path: 'trivia',
               builder: (context, state) => _gated(
@@ -242,7 +242,7 @@ GoRoute _mapRoutes() => GoRoute(
   ],
 );
 
-/// Reportar (botón central, ADR-0036): crear un reporte sin cambiar de
+/// Reportar (botón central, ADR-0037): crear un reporte sin cambiar de
 /// sección y seguir los propios.
 GoRoute _reportRoutes() => GoRoute(
   path: AppRoutes.reports,
@@ -325,7 +325,7 @@ GoRoute _profileRoutes() => GoRoute(
       path: 'cuenta',
       builder: (context, state) => const AccountSettingsScreen(),
       routes: [
-        // Avisos de crecida en el teléfono (ADR-0031 y ADR-0036): sin cuenta.
+        // Avisos de crecida en el teléfono (ADR-0031 y ADR-0037): sin cuenta.
         GoRoute(
           path: 'avisos',
           builder: (context, state) => const FloodNoticesScreen(),

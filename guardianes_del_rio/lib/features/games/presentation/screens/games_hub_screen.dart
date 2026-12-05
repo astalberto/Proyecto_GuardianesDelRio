@@ -18,7 +18,7 @@ import '../viewmodels/games_hub_viewmodel.dart';
 import '../widgets/game_card.dart';
 
 /// Retos: raíz de la pestaña Retos (patrón Listado / Hub, §9; ADR-0028):
-/// las misiones arriba (ADR-0036), métricas, el reto destacado, los retos del
+/// las misiones arriba (ADR-0037), métricas, el reto destacado, los retos del
 /// río y los juegos del periódico por zona, con su retícula y nota al pie.
 class GamesHubScreen extends ConsumerWidget {
   const GamesHubScreen({super.key});
@@ -111,7 +111,7 @@ final class _Rewards {
 
 /// Métricas resumen (2 columnas, patrón Hub).
 /// Misiones: la parte con objetivo de las Gotas XP, junto a los retos
-/// (ADR-0036). Muestra cuántas siguen en curso y abre la lista.
+/// (ADR-0037). Muestra cuántas siguen en curso y abre la lista.
 class _MissionsSection extends ConsumerWidget {
   const _MissionsSection();
 

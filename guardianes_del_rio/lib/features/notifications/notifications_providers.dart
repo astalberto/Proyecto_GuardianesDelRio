@@ -18,7 +18,7 @@ import 'domain/usecases/report_push_usecases.dart';
 
 // Composición de dependencias de notifications (ADR-0012). Las alertas de
 // crecida se leen en `core/` (las muestran Eco-Datos, Inicio y el mapa); aquí
-// quedan los avisos push: la suscripción por zona (ADR-0036), el aviso de un
+// quedan los avisos push: la suscripción por zona (ADR-0037), el aviso de un
 // reporte (ADR-0034) y lo que llega con la app abierta. Sin Firebase (web de
 // desarrollo, pruebas) no hay push.
 

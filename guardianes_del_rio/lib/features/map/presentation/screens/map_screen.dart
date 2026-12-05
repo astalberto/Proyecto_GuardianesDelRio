@@ -159,7 +159,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             title: 'Mapa de los ríos',
           ),
         ),
-        // Solo con una alerta vigente; sin ella no ocupa lugar (ADR-0036).
+        // Solo con una alerta vigente; sin ella no ocupa lugar (ADR-0037).
         const ActiveFloodAlertBanner(
           padding: EdgeInsets.fromLTRB(AppSpace.screen, 0, AppSpace.screen, 8),
         ),

@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-12-04, rama `feature/app-informacion-reorganizada`: la reorganización de la información de la app (ADR-0036, E-07) suma su aprobación a "Los tres", cierra el aviso con la app abierta y deja pendiente probarla en un teléfono. Las actualizaciones anteriores están en el historial de git.
+> **Última actualización:** 2026-12-04, rama `feature/app-informacion-reorganizada`: la reorganización de la información de la app (ADR-0037, E-07) suma su aprobación a "Los tres", cierra el aviso con la app abierta y deja pendiente probarla en un teléfono. Las actualizaciones anteriores están en el historial de git.
 
 ---
 
@@ -47,9 +47,9 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 
 - **Decidir cómo proteger `main`.** GitHub no lo permite en este repo privado del plan gratuito, así que hace falta otra solución. No hacerlo público mientras las claves viejas sigan en el historial, aunque ya estén rotadas.
 - **Aprobar lo pendiente.** Esta es la única lista; el estado de cada ADR está en [adr/README.md](adr/README.md).
-  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0036. La 0036 (reorganización de la información de la app) se aplicó sin aprobación en la rama `feature/app-informacion-reorganizada` y toca módulos de los tres;
+  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0037. La 0037 (reorganización de la información de la app) se aplicó sin aprobación en la rama `feature/app-informacion-reorganizada` y toca módulos de los tres;
   - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1) y las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}`, `reports` y `publicReports`;
-  - las enmiendas E-01 y E-03 a E-07 del estándar (E-07: Reportar en el centro de la barra, ADR-0036). Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
+  - las enmiendas E-01 y E-03 a E-07 del estándar (E-07: Reportar en el centro de la barra, ADR-0037). Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
 - La revisión docente de las lecciones, las trivias y los retos.
 - Decidir si se redacta el nombre de la persona menor en la transcripción del periódico.
 - La cirugía de los documentos de contenido y ADR-0014.
@@ -145,7 +145,7 @@ Cada foto va como `img_rio_zamora_<n>.webp` (1440 px, sin EXIF, ≤ 350 KB); des
 
 ### Alertas de crecida: probar y cerrar (ADR-0031 y ADR-0032)
 
-**What:** La rama `feature/notifications-alertas-crecida` tiene las alertas de crecida con el pronóstico de GEOGLOWS y las advertencias oficiales del INAMHI: el backend, la regla de `alerts/`, el seed `config/flood_watch`, el cron y la pantalla de avisos (hoy `/perfil/cuenta/avisos`, ADR-0036). Falta:
+**What:** La rama `feature/notifications-alertas-crecida` tiene las alertas de crecida con el pronóstico de GEOGLOWS y las advertencias oficiales del INAMHI: el backend, la regla de `alerts/`, el seed `config/flood_watch`, el cron y la pantalla de avisos (hoy `/perfil/cuenta/avisos`, ADR-0037). Falta:
 - probarla en un teléfono contra `dev`: recargar el seed y desplegar la regla;
 - crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` (y, cuando exista Render, `CRON_KEY`) en GitHub;
 - conseguir la aprobación de los tres.
@@ -156,7 +156,7 @@ Cada foto va como `img_rio_zamora_<n>.webp` (1440 px, sin EXIF, ≤ 350 KB); des
 - el push en iOS necesita APNs, que requiere cuenta de Apple;
 - revisar los umbrales (2 y 5 años de periodo de retorno, provisionales) cuando llegue la temporada de marzo a mayo;
 - el workflow vive en `.github/workflows/`, que lidera Cody (PROJECT_STRUCTURE), así que hay que avisarle;
-- *(hecho en la rama `feature/app-informacion-reorganizada`, ADR-0036: el aviso con la app abierta escucha `onMessage`, el canal `flood_alerts` es de importancia alta y hay temas por zona; falta probarlo en un teléfono, ver "Reorganización de la información: probar en un teléfono")*
+- *(hecho en la rama `feature/app-informacion-reorganizada`, ADR-0037: el aviso con la app abierta escucha `onMessage`, el canal `flood_alerts` es de importancia alta y hay temas por zona; falta probarlo en un teléfono, ver "Reorganización de la información: probar en un teléfono")*
 - **retención de `alerts/`:** nada borra las alertas viejas. Purgar las de `expiresAt` de más de 30 días en `flood_check.py`, o documentar la retención;
 - **workflow:** fijar las actions por SHA y las dependencias con un lock, porque el job maneja la service account. GitHub apaga los `schedule` tras 60 días sin actividad en repos públicos: revisarlo antes de marzo.
 
@@ -168,7 +168,7 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 **Priority:** P1
 **Depends on:** aprobar ADR-0031 y ADR-0032
 
-### Reorganización de la información: probar en un teléfono (ADR-0036)
+### Reorganización de la información: probar en un teléfono (ADR-0037)
 
 **What:** Recorrer en el Pixel 8 la rama `feature/app-informacion-reorganizada`:
 - la barra con Reportar en el centro, a 360 de ancho y con el texto al 130 %;
@@ -184,9 +184,9 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 
 **Effort:** S
 **Priority:** P1
-**Depends on:** aprobar ADR-0036 y E-07
+**Depends on:** aprobar ADR-0037 y E-07
 
-### Reorganización de la información: lo que dejó la revisión (ADR-0036)
+### Reorganización de la información: lo que dejó la revisión (ADR-0037)
 
 **What:** Lo menor que encontró la revisión de arquitectura y no entró en la rama:
 - "vigente" se calcula solo cuando llega un cambio de `alerts/`: sin cambios, el aviso de Inicio y el resaltado del mapa siguen después de `expiresAt`. Recalcular con un temporizador hasta el próximo vencimiento;
@@ -197,7 +197,7 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 
 **Effort:** S
 **Priority:** P3
-**Depends on:** aprobar ADR-0036
+**Depends on:** aprobar ADR-0037
 
 ### Encender la foto de los reportes en `dev`
 
@@ -215,7 +215,7 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 
 **What:**
 - Poner `PUSH_TOPIC_SECRET` en `backend/.env` y en Render.
-- *(hecho en la rama `feature/app-informacion-reorganizada`, ADR-0036: el aviso con la app abierta ofrece "Ver mis reportes")*
+- *(hecho en la rama `feature/app-informacion-reorganizada`, ADR-0037: el aviso con la app abierta ofrece "Ver mis reportes")*
 - Agregar una prueba contra el emulador de `delete_all` con `publicReports`.
 - Recorrerlo en un teléfono.
 

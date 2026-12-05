@@ -1,4 +1,4 @@
-# ADR-0036: Reorganización de la información de la app
+# ADR-0037: Reorganización de la información de la app
 
 - **Estado:** Propuesta (2026-12-04). Implementada en la rama `feature/app-informacion-reorganizada`, sin la aprobación de los dueños ni de los tres.
   - Cambia la barra inferior (enmienda E-07 del estándar), mueve las alertas de crecida a `core/`, borra el ranking (D12) y agrega temas de FCM por zona (contrato con el backend, API_CONTRACTS).

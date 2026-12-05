@@ -6,7 +6,7 @@
 /// `← {Padre}` (plan §2.5).
 ///
 /// Cada pantalla pertenece a una sola sección de la barra inferior
-/// (ADR-0036):
+/// (ADR-0037):
 /// - **Inicio:** dashboard, Eco-Datos (alertas, sensores y datos del
 ///   periódico), Lecciones con su trivia y su resultado.
 /// - **Mapa:** mapa de los ríos, ficha del río y ficha del sector.
@@ -95,7 +95,7 @@ abstract final class AppRoutes {
   /// cerrar sesión y eliminar la cuenta.
   static const accountSettings = '/perfil/cuenta';
 
-  /// Avisos de crecida en el teléfono y su zona (ADR-0031 y ADR-0036). Las
+  /// Avisos de crecida en el teléfono y su zona (ADR-0031 y ADR-0037). Las
   /// alertas se ven en Eco-Datos.
   static const floodNotices = '/perfil/cuenta/avisos';
 

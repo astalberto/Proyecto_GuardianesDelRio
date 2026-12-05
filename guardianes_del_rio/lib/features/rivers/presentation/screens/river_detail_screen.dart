@@ -182,7 +182,7 @@ class _RiverBody extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.md),
         ],
-        // El estado del río (alertas y datos) vive en Eco-Datos (ADR-0036).
+        // El estado del río (alertas y datos) vive en Eco-Datos (ADR-0037).
         GdrButton.secondary(
           label: 'Estado de este río',
           icon: AppIcons.data,

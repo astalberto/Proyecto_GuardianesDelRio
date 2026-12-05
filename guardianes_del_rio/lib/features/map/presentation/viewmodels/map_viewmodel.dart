@@ -19,7 +19,7 @@ final class MapUiState {
 
   final MapContent content;
 
-  /// Los sectores que cubre una alerta de crecida vigente (ADR-0036). Llegan
+  /// Los sectores que cubre una alerta de crecida vigente (ADR-0037). Llegan
   /// en vivo y aparte del contenido: el mapa no espera por ellos.
   final Set<String> alertSectorIds;
   final SectorTopic? topic;
@@ -43,7 +43,7 @@ final class MapUiState {
   bool get hasSelection => selectedSectorId != null || selectedRiverId != null;
 
   /// Con el filtro "Inundación" y una alerta de crecida vigente, se
-  /// resaltan los sectores que cubre la alerta (ADR-0036).
+  /// resaltan los sectores que cubre la alerta (ADR-0037).
   bool get showsFloodAlert =>
       topic == SectorTopic.flood && alertSectorIds.isNotEmpty;
 

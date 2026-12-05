@@ -20,7 +20,7 @@ import '../../../../core/widgets/state_views.dart';
 
 /// Perfil y progreso (patrón Colección / Perfil, estándar §9): el avance, las
 /// insignias y "Mis reportes". La cuenta, los avisos y la privacidad están en
-/// "Cuenta y privacidad" (ADR-0036). Un invitado ve cómo crear su cuenta.
+/// "Cuenta y privacidad" (ADR-0037). Un invitado ve cómo crear su cuenta.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key, this.reportsSection});
 

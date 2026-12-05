@@ -4,7 +4,7 @@ import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
 import '../../../helpers/fixtures.dart';
 import '../../../helpers/pump_app.dart';
 
-// Las fichas enlazan lo que antes no se alcanzaba (ADR-0036): la lección del
+// Las fichas enlazan lo que antes no se alcanzaba (ADR-0037): la lección del
 // sector y el estado del río en Eco-Datos.
 void main() {
   testWidgets('la ficha del sector abre su lección', (tester) async {

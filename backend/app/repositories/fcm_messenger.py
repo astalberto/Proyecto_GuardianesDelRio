@@ -9,7 +9,7 @@ from app.firebase import get_app
 
 class FcmMessenger:
     """Prioridad alta en Android: es un aviso de seguridad. Con `channel`, Android lo muestra
-    en ese canal (`flood_alerts` es de importancia alta: suena y aparece arriba, ADR-0036)."""
+    en ese canal (`flood_alerts` es de importancia alta: suena y aparece arriba, ADR-0037)."""
 
     def send_to_topic(
         self, topic: str, *, title: str, body: str, data: dict[str, str], channel: str | None = None

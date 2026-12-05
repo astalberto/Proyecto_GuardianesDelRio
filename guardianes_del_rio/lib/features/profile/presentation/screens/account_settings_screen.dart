@@ -22,7 +22,7 @@ import '../viewmodels/account_viewmodel.dart';
 import '../viewmodels/delete_account_viewmodel.dart';
 import '../viewmodels/sign_out_viewmodel.dart';
 
-/// Cuenta y privacidad (ADR-0036): con cuenta, el alias, la verificación del
+/// Cuenta y privacidad (ADR-0037): con cuenta, el alias, la verificación del
 /// correo y la contraseña (ADR-0026); para todos, los avisos de crecida, la
 /// privacidad y cerrar sesión. "Eliminar mi cuenta" va al final. Un invitado
 /// ve cómo crear su cuenta en lugar de la sección de cuenta.

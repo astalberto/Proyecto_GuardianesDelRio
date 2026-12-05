@@ -493,7 +493,7 @@ El estándar no tenía fotos: solo ilustración (§7.2). Esta enmienda las suma 
 - **Río destacado de Inicio:** la primera foto va arriba de la tarjeta, en 16:9 y con `radius.lg`, seguida de su crédito.
 - **Qué fotos entran:** licencia libre con crédito (CC0, CC BY y CC BY-SA), sin personas identificables ni nadie dentro del río ni manipulando residuos (como §7.2), y siempre del lugar que dicen mostrar. Cada una lleva un texto alternativo que describe lo que se ve.
 
-### E-07 · Reportar en el centro y nuevo árbol de navegación — *propuesta (2026-12-04, rama `feature/app-informacion-reorganizada`, [ADR-0036](adr/0036-reorganizacion-de-la-informacion-de-la-app.md))*
+### E-07 · Reportar en el centro y nuevo árbol de navegación — *propuesta (2026-12-04, rama `feature/app-informacion-reorganizada`, [ADR-0037](adr/0037-reorganizacion-de-la-informacion-de-la-app.md))*
 
 Sale del análisis de la información de la app ([ANALISIS_INFORMACION_EN_LA_APP.md](ANALISIS_INFORMACION_EN_LA_APP.md)). Usa valores ya declarados y no agrega colores, radios ni sombras.
 

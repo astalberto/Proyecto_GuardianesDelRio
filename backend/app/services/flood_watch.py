@@ -46,7 +46,7 @@ from app.services.push import PushMessenger
 logger = logging.getLogger("guardianes.flood_watch")
 
 #: Tema de FCM de toda Loja. Es contrato con la app (API_CONTRACTS): `flood-alerts` para
-#: quien no elige zona y `flood-alerts-{zona}` para cada zona (ADR-0036).
+#: quien no elige zona y `flood-alerts-{zona}` para cada zona (ADR-0037).
 FLOOD_TOPIC = "flood-alerts"
 #: Canal de Android de importancia alta que crea la app (`MainActivity.kt`).
 FLOOD_CHANNEL = "flood_alerts"

@@ -22,7 +22,7 @@ final class SectorFact<T> {
     required this.value,
   });
 
-  /// Para enlazar el dato con la ficha del sector (ADR-0036).
+  /// Para enlazar el dato con la ficha del sector (ADR-0037).
   final String sectorId;
   final String sectorName;
   final T value;

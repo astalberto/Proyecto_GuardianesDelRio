@@ -117,7 +117,7 @@ void main() {
   ) async {
     await pumpGuardianesApp(tester, location: AppRoutes.waterQuality);
 
-    // Primero las alertas (ADR-0036); sin Firebase no hay ninguna.
+    // Primero las alertas (ADR-0037); sin Firebase no hay ninguna.
     expect(find.text('Alertas'), findsOneWidget);
     expect(find.text('Sin alertas en los últimos 7 días'), findsOneWidget);
     // El aviso honesto, con el botón para llamar al 911.

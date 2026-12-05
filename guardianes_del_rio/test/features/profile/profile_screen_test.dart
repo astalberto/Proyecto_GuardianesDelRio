@@ -66,7 +66,7 @@ void main() {
     expect(find.text('Nivel 2 · Explorador de Piedra'), findsOneWidget);
     expect(find.text('3 días'), findsOneWidget);
     expect(find.text('120 / 300'), findsOneWidget);
-    // Retos = juegos + trivias (ADR-0036).
+    // Retos = juegos + trivias (ADR-0037).
     expect(find.bySemanticsLabel('2, lecciones'), findsOneWidget);
     expect(find.bySemanticsLabel('4, retos'), findsOneWidget);
     expect(find.bySemanticsLabel('1, misiones'), findsOneWidget);
@@ -155,7 +155,7 @@ void main() {
       'Cuenta y privacidad': AppRoutes.accountSettings,
     };
 
-    // Misiones vive en Retos y el ranking se borró (ADR-0036).
+    // Misiones vive en Retos y el ranking se borró (ADR-0037).
     expect(find.text('Ver misiones'), findsNothing);
     expect(find.text('Ver el ranking →'), findsNothing);
     for (final MapEntry(key: label, value: location) in destinations.entries) {

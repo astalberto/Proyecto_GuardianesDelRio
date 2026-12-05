@@ -229,7 +229,7 @@ final myReportsViewModelProvider =
       MyReportsViewModel.new,
     );
 
-/// Resumen de los reportes propios (ADR-0036), para Inicio y Perfil.
+/// Resumen de los reportes propios (ADR-0037), para Inicio y Perfil.
 final myReportsSummaryProvider =
     Provider.autoDispose<AsyncValue<MyReportsSummary>>(
       (ref) =>

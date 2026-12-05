@@ -21,7 +21,7 @@ final class FloodAlertsState {
 }
 
 /// ViewModel de los avisos de crecida: si llegan al teléfono, de qué zona y
-/// cómo activarlos (ADR-0031 y ADR-0036).
+/// cómo activarlos (ADR-0031 y ADR-0037).
 class FloodAlertsViewModel extends AsyncNotifier<FloodAlertsState> {
   @override
   Future<FloodAlertsState> build() async => FloodAlertsState(

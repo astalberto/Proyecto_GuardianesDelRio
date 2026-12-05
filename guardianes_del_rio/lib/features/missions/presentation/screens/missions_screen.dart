@@ -12,7 +12,7 @@ import '../../../../core/widgets/state_views.dart';
 import '../viewmodels/missions_viewmodel.dart';
 import '../widgets/mission_card.dart';
 
-/// Misiones ambientales, dentro de Retos (ADR-0036): la parte con objetivo
+/// Misiones ambientales, dentro de Retos (ADR-0037): la parte con objetivo
 /// de las Gotas XP. Inicio tiene la misión del día como atajo. El avance se
 /// actualiza solo al jugar, porque lo publica el backend.
 class MissionsScreen extends ConsumerWidget {

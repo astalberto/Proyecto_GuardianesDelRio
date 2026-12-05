@@ -93,7 +93,7 @@ void main() {
       );
       expect(find.text('¡Hola, Anónimo!'), findsOneWidget);
       expect(find.textContaining('Gotas XP'), findsWidgets);
-      // Lo que ya está en la barra no se repite (ADR-0036).
+      // Lo que ya está en la barra no se repite (ADR-0037).
       expect(find.text('Mapa de Loja'), findsNothing);
       expect(find.text('Ir a los retos →'), findsNothing);
 

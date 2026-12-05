@@ -2,7 +2,7 @@
 
 Se envía a un tema (`flood-alerts`, `flood-alerts-{zona}` o el opaco de una cuenta) y no a
 tokens: el backend no guarda ningún token ni dato del teléfono. `channel` es el canal de
-Android donde se muestra (`flood_alerts`, de importancia alta, ADR-0036); sin él, el canal
+Android donde se muestra (`flood_alerts`, de importancia alta, ADR-0037); sin él, el canal
 por defecto. La implementación con FCM está en `repositories/fcm_messenger.py`.
 FCM no tiene emulador, así que con el Emulator Suite se usa `LogMessenger`, que solo
 deja el mensaje en el log.

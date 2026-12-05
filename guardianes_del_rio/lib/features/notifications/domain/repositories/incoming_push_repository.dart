@@ -1,6 +1,6 @@
 import '../entities/incoming_push.dart';
 
-/// Los avisos push que llegan a la app (ADR-0036).
+/// Los avisos push que llegan a la app (ADR-0037).
 abstract interface class IncomingPushRepository {
   /// Los que llegan con la app abierta: el sistema no los muestra.
   Stream<IncomingPush> foreground();

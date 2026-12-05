@@ -1,6 +1,6 @@
 import '../../../core/navigation/app_routes.dart';
 
-/// Desde dónde se abrió una trivia (ADR-0036). La de una lección se queda en
+/// Desde dónde se abrió una trivia (ADR-0037). La de una lección se queda en
 /// Lecciones (Inicio): al terminar, el resultado vuelve a Lecciones. Una
 /// trivia suelta vive en Retos.
 enum TriviaOrigin {

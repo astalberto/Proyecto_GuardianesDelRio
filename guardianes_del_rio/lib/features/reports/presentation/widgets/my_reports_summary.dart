@@ -18,7 +18,7 @@ import '../../domain/entities/my_reports_summary.dart';
 import '../viewmodels/report_viewmodels.dart';
 import 'report_widgets.dart';
 
-// Resúmenes de "Mis reportes" para otras secciones (ADR-0036). Son de esta
+// Resúmenes de "Mis reportes" para otras secciones (ADR-0037). Son de esta
 // feature; Inicio y Perfil los reciben del router, así ninguna feature
 // importa a otra (regla 4).
 

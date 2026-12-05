@@ -13,7 +13,7 @@ import '../viewmodels/explore_viewmodel.dart';
 import '../widgets/lesson_card.dart';
 
 /// Lecciones (antes Explora): el hub de lecciones, dentro de Inicio. Cada
-/// lección tiene su trivia en la misma sección (ADR-0036).
+/// lección tiene su trivia en la misma sección (ADR-0037).
 class ExploreScreen extends ConsumerWidget {
   const ExploreScreen({super.key});
 

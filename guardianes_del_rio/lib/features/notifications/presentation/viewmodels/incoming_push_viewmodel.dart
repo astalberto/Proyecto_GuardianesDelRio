@@ -4,7 +4,7 @@ import '../../domain/entities/incoming_push.dart';
 import '../../notifications_providers.dart';
 
 /// Los avisos que llegan con la app abierta: el sistema no los muestra, así
-/// que los muestra `ForegroundPushListener` (ADR-0036).
+/// que los muestra `ForegroundPushListener` (ADR-0037).
 class ForegroundPushViewModel extends StreamNotifier<IncomingPush> {
   @override
   Stream<IncomingPush> build() =>

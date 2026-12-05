@@ -4,7 +4,7 @@ import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
 import '../../helpers/fixtures.dart';
 import '../../helpers/pump_app.dart';
 
-// Dónde vive cada cosa después de reorganizar la información (ADR-0036).
+// Dónde vive cada cosa después de reorganizar la información (ADR-0037).
 void main() {
   testWidgets('Misiones es una sección de Retos y vuelve a Retos', (
     tester,

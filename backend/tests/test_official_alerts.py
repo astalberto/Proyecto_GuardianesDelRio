@@ -293,7 +293,7 @@ def test_a_severe_advisory_over_loja_creates_one_warning_and_one_push() -> None:
         "source": "inamhi",
         "level": "warning",
     }
-    # Y uno por zona tocada (A3 Sur, B2 Centro), dicho para la zona (ADR-0036).
+    # Y uno por zona tocada (A3 Sur, B2 Centro), dicho para la zona (ADR-0037).
     assert [p["topic"] for p in messenger.all] == [FLOOD_TOPIC, "flood-alerts-sur", "flood-alerts-centro"]
     assert messenger.all[2]["title"] == "Lluvias fuertes en tu zona (Centro)"
     assert "Advertencia del INAMHI hasta el 4/12 a las 19:00" in messenger.all[2]["body"]
