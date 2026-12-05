@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -93,13 +94,14 @@ final class SimulatedProgressRepository implements ProgressEventRepository {
       );
     }
 
-    final eventPoints = ledger.rules.pointsByEvent[event.type] ?? 0;
+    final day = _dayKey(now);
+    final eventPoints = ledger.pointsFor(event.type, event.refId, day);
     ledger.add(
       _RecordedEvent(
         id: event.id,
         type: event.type,
         refId: event.refId,
-        day: _dayKey(now),
+        day: day,
         points: eventPoints,
       ),
     );
@@ -118,7 +120,7 @@ final class SimulatedProgressRepository implements ProgressEventRepository {
           id: '${event.uid}_${mission.id}_mission_completed',
           type: ProgressEventType.missionCompleted,
           refId: mission.id,
-          day: _dayKey(now),
+          day: day,
           points: mission.rewardPoints,
         ),
       );
@@ -243,11 +245,58 @@ final class _Ledger {
             event.type == type && (refId == null || event.refId == refId),
       );
 
+  /// Gotas XP del evento: lo nuevo suma siempre; repetir un contenido que ya
+  /// se hizo otro día suma hasta el tope del día (ADR-0036). Las recompensas
+  /// de misión no cuentan para el tope.
+  int pointsFor(ProgressEventType type, String refId, String day) {
+    final points = rules.pointsByEvent[type] ?? 0;
+    final cap = rules.repeatCap;
+    if (cap == null ||
+        !cap.eventTypes.contains(type) ||
+        _ofType(type, refId: refId).isEmpty) {
+      return points;
+    }
+    return math.max(0, math.min(points, cap.daily - _repeatPointsOn(day)));
+  }
+
+  /// Lo que sumaron las repeticiones el día [day].
+  int _repeatPointsOn(String day) {
+    final cap = rules.repeatCap;
+    if (cap == null) return 0;
+    final seen = <(ProgressEventType, String)>{};
+    var points = 0;
+    for (final event in _events) {
+      final repeated = !seen.add((event.type, event.refId));
+      if (repeated && event.day == day && cap.eventTypes.contains(event.type)) {
+        points += event.points;
+      }
+    }
+    return points;
+  }
+
+  List<LevelRule> get _levels =>
+      [...rules.levels]..sort((a, b) => a.minPoints.compareTo(b.minPoints));
+
   PlayerProgress snapshot(DateTime now) {
     final total = _events.fold<int>(0, (sum, event) => sum + event.points);
+    final cap = rules.repeatCap;
     return PlayerProgress(
       totalPoints: total,
       level: _levelFor(total),
+      levels: [
+        for (final level in _levels)
+          LevelTier(
+            number: level.level,
+            name: level.name,
+            minPoints: level.minPoints,
+            description: level.description,
+          ),
+      ],
+      repeats: RepeatAllowance(
+        earnedToday: _repeatPointsOn(_dayKey(now)),
+        dailyCap: cap?.daily,
+        eventTypes: cap?.eventTypes ?? const [],
+      ),
       streakDays: _streak(now),
       lessonsCompleted: _distinctRefs(ProgressEventType.lessonCompleted),
       quizzesCompleted: _ofType(ProgressEventType.quizCompleted).length,
@@ -262,8 +311,7 @@ final class _Ledger {
       {for (final event in _ofType(type, refId: refId)) event.refId}.length;
 
   PlayerLevel _levelFor(int points) {
-    final levels = [...rules.levels]
-      ..sort((a, b) => a.minPoints.compareTo(b.minPoints));
+    final levels = _levels;
     var index = 0;
     for (var i = 0; i < levels.length; i++) {
       if (points >= levels[i].minPoints) index = i;
@@ -276,6 +324,7 @@ final class _Ledger {
       nextMinPoints: index + 1 < levels.length
           ? levels[index + 1].minPoints
           : null,
+      description: level.description,
     );
   }
 
@@ -299,6 +348,7 @@ final class _Ledger {
     final (current, target) = switch (rule) {
       BadgeRule(comingSoon: true) => (0, 1),
       BadgeRule(:final pointsThreshold?) => (totalPoints, pointsThreshold),
+      BadgeRule(:final level?) => (_levelFor(totalPoints).number, level),
       BadgeRule(:final eventType?) => (
         _distinctRefs(eventType, refId: rule.refId),
         rule.count ?? 1,

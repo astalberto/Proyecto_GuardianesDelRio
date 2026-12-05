@@ -11,16 +11,18 @@
     },
     "contentRewards": { "A1": "river_story", "eco-malacatos": "eco_report" },
     "levels": [
-      { "level": 1, "name": "Arcilla", "minPoints": 0 },
-      { "level": 2, "name": "Piedra", "minPoints": 50 },
-      { "level": 3, "name": "Hierro", "minPoints": 120 }
+      { "level": 1, "name": "Arcilla", "minPoints": 0, "description": "El primer paso." },
+      { "level": 2, "name": "Piedra", "minPoints": 50, "description": "Ya sumas con constancia." },
+      { "level": 3, "name": "Hierro", "minPoints": 120, "description": "El nivel más alto de la prueba." }
     ],
+    "repeatCap": { "daily": 25, "eventTypes": ["question_answered", "quiz_completed", "game_completed"] },
     "badges": [
       { "id": "primera-trivia", "name": "Primera trivia", "description": "Completa una trivia.", "icon": "trophy", "rule": { "eventType": "quiz_completed", "count": 1 } },
       { "id": "guardian-a", "name": "Guardián A", "description": "Completa la trivia A.", "icon": "medal", "rule": { "eventType": "quiz_completed", "refId": "leccion-a", "count": 1 } },
       { "id": "dos-lecciones", "name": "Lector", "description": "Termina dos lecciones.", "icon": "book", "rule": { "eventType": "lesson_completed", "count": 2 } },
       { "id": "cien-gotas", "name": "Cien gotas", "description": "Junta 100 Gotas XP.", "icon": "drop", "rule": { "pointsThreshold": 100 } },
-      { "id": "explorador", "name": "Explorador", "description": "Muy pronto.", "icon": "map", "comingSoon": true }
+      { "id": "explorador", "name": "Explorador", "description": "Muy pronto.", "icon": "map", "comingSoon": true },
+      { "id": "nivel-hierro", "name": "De hierro", "description": "Llega al nivel 3.", "icon": "shield", "rule": { "level": 3 } }
     ],
     "missions": [
       { "id": "trivia-del-dia", "kind": "daily", "title": "Trivia del día", "description": "Completa una trivia hoy.", "goal": { "eventType": "quiz_completed", "count": 1 }, "rewardPoints": 15 },
@@ -330,6 +332,84 @@
         }
       ],
       "checks": [{ "at": "2026-11-19T20:00:00", "expect": { "totalPoints": 20, "streakDays": 2 } }]
+    },
+    {
+      "name": "repetir suma hasta el tope del día, lo nuevo siempre suma y el tope vuelve a cero al día siguiente",
+      "uid": "u1",
+      "steps": [
+        {
+          "at": "2026-11-16T10:00:00",
+          "type": "quiz_completed",
+          "refId": "leccion-a",
+          "id": "u1_leccion-a_quiz_completed_20261116",
+          "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 35, "level": 1 }
+        },
+        {
+          "at": "2026-11-16T10:05:00",
+          "type": "quiz_completed",
+          "refId": "leccion-b",
+          "id": "u1_leccion-b_quiz_completed_20261116",
+          "result": { "status": "processed", "pointsAwarded": 20, "totalPoints": 55, "level": 2, "newBadgeIds": [] }
+        },
+        {
+          "at": "2026-11-16T10:10:00",
+          "type": "question_answered",
+          "refId": "q-1",
+          "id": "u1_q-1_question_answered_20261116",
+          "result": { "status": "processed", "pointsAwarded": 2, "totalPoints": 57, "level": 2 }
+        },
+        {
+          "at": "2026-11-17T10:00:00",
+          "type": "quiz_completed",
+          "refId": "leccion-a",
+          "id": "u1_leccion-a_quiz_completed_20261117",
+          "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 92, "level": 2, "completedMissionIds": ["trivia-del-dia_20261117"] }
+        },
+        {
+          "at": "2026-11-17T10:05:00",
+          "type": "quiz_completed",
+          "refId": "leccion-b",
+          "id": "u1_leccion-b_quiz_completed_20261117",
+          "result": { "status": "processed", "pointsAwarded": 5, "totalPoints": 97, "level": 2 }
+        },
+        {
+          "at": "2026-11-17T10:10:00",
+          "type": "question_answered",
+          "refId": "q-1",
+          "id": "u1_q-1_question_answered_20261117",
+          "result": { "status": "processed", "pointsAwarded": 0, "totalPoints": 97, "level": 2 }
+        },
+        {
+          "at": "2026-11-17T10:15:00",
+          "type": "game_completed",
+          "refId": "A5-sopa",
+          "id": "u1_A5-sopa_game_completed_20261117",
+          "result": { "status": "processed", "pointsAwarded": 10, "totalPoints": 107, "level": 2, "newBadgeIds": ["cien-gotas"] }
+        },
+        {
+          "at": "2026-11-18T10:00:00",
+          "type": "quiz_completed",
+          "refId": "leccion-b",
+          "id": "u1_leccion-b_quiz_completed_20261118",
+          "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 142, "level": 3, "newBadgeIds": ["nivel-hierro"], "completedMissionIds": ["trivia-del-dia_20261118"] }
+        }
+      ],
+      "checks": [
+        { "at": "2026-11-16T20:00:00", "expect": { "repeats": { "earnedToday": 0, "dailyCap": 25 }, "badges": { "nivel-hierro": "inProgress" } } },
+        {
+          "at": "2026-11-17T20:00:00",
+          "expect": {
+            "totalPoints": 107,
+            "repeats": { "earnedToday": 25, "dailyCap": 25 },
+            "missions": { "tres-preguntas": { "id": "tres-preguntas_20261116", "current": 2, "completed": false } }
+          }
+        },
+        {
+          "at": "2026-11-18T20:00:00",
+          "expect": { "totalPoints": 142, "level": 3, "nextMinPoints": null, "repeats": { "earnedToday": 20 }, "badges": { "nivel-hierro": "unlocked" } }
+        },
+        { "at": "2026-11-19T09:00:00", "expect": { "repeats": { "earnedToday": 0 } } }
+      ]
     }
   ],
   "invalidIds": [

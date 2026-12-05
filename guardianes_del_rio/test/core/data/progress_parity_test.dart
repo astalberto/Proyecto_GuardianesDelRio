@@ -110,6 +110,10 @@ Map<String, Object?> _progressView(PlayerProgress progress) => {
   'quizzesCompleted': progress.quizzesCompleted,
   'gamesCompleted': progress.gamesCompleted,
   'missionsCompleted': progress.missionsCompleted,
+  'repeats': {
+    'earnedToday': progress.repeats?.earnedToday,
+    'dailyCap': progress.repeats?.dailyCap,
+  },
   'badges': {for (final badge in progress.badges) badge.id: badge.state.name},
   'missions': {
     for (final mission in progress.missions)

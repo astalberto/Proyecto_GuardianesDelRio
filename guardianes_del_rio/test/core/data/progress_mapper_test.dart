@@ -22,6 +22,20 @@ void main() {
     expect(progress.level.number, 1);
     expect(progress.level.name, 'Arcilla');
     expect(progress.level.nextMinPoints, 50);
+    expect(progress.level.description, 'El primer paso.');
+    expect(
+      [for (final tier in progress.levels) (tier.number, tier.minPoints)],
+      [(1, 0), (2, 50), (3, 120)],
+    );
+    expect(progress.nextLevel?.name, 'Piedra');
+    expect(progress.pointsToNextLevel, 15);
+    expect(progress.repeats?.earnedToday, 0);
+    expect(progress.repeats?.dailyCap, 25);
+    expect(progress.repeats?.eventTypes, [
+      ProgressEventType.questionAnswered,
+      ProgressEventType.quizCompleted,
+      ProgressEventType.gameCompleted,
+    ]);
     expect(progress.streakDays, 1);
     expect(progress.quizzesCompleted, 1);
     expect(progress.missionsCompleted, 1);
@@ -33,12 +47,29 @@ void main() {
         'dos-lecciones': BadgeState.locked,
         'cien-gotas': BadgeState.inProgress,
         'explorador': BadgeState.comingSoon,
+        'nivel-hierro': BadgeState.inProgress,
       },
     );
     final cienGotas = progress.badges.firstWhere(
       (badge) => badge.id == 'cien-gotas',
     );
     expect((cienGotas.current, cienGotas.target), (35, 100));
+  });
+
+  test('un resumen anterior a ADR-0036 se lee sin escalera ni tope', () {
+    final old = {...example}
+      ..remove('levels')
+      ..remove('repeats')
+      ..['level'] = ({...example['level'] as Map<String, dynamic>}
+        ..remove('description'));
+
+    final progress = playerProgressFromJson(old);
+
+    expect(progress.levels, isEmpty);
+    expect(progress.repeats, isNull);
+    expect(progress.level.description, isEmpty);
+    expect(progress.nextLevel, isNull);
+    expect(progress.pointsToNextLevel, 15);
   });
 
   test('las misiones conservan su vigencia en hora de Ecuador', () {

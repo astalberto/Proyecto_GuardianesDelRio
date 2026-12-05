@@ -23,6 +23,10 @@
         "window": "trivia-del-dia_20261118",
         "count": 1
       }
+    },
+    "repeat": {
+      "day": null,
+      "points": 0
     }
   },
   "totalPoints": 35,
@@ -30,7 +34,37 @@
     "number": 1,
     "name": "Arcilla",
     "minPoints": 0,
-    "nextMinPoints": 50
+    "nextMinPoints": 50,
+    "description": "El primer paso."
+  },
+  "levels": [
+    {
+      "number": 1,
+      "name": "Arcilla",
+      "minPoints": 0,
+      "description": "El primer paso."
+    },
+    {
+      "number": 2,
+      "name": "Piedra",
+      "minPoints": 50,
+      "description": "Ya sumas con constancia."
+    },
+    {
+      "number": 3,
+      "name": "Hierro",
+      "minPoints": 120,
+      "description": "El nivel más alto de la prueba."
+    }
+  ],
+  "repeats": {
+    "earnedToday": 0,
+    "dailyCap": 25,
+    "eventTypes": [
+      "question_answered",
+      "quiz_completed",
+      "game_completed"
+    ]
   },
   "streakDays": 1,
   "lessonsCompleted": 0,
@@ -82,6 +116,15 @@
       "state": "comingSoon",
       "current": 0,
       "target": 1
+    },
+    {
+      "id": "nivel-hierro",
+      "name": "De hierro",
+      "description": "Llega al nivel 3.",
+      "iconName": "shield",
+      "state": "inProgress",
+      "current": 1,
+      "target": 3
     }
   ],
   "missions": [

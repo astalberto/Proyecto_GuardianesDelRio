@@ -41,6 +41,7 @@ def summary_view(summary: dict[str, Any]) -> dict[str, Any]:
         "totalPoints": summary["totalPoints"],
         "level": summary["level"]["number"],
         "nextMinPoints": summary["level"]["nextMinPoints"],
+        "repeats": {"earnedToday": summary["repeats"]["earnedToday"], "dailyCap": summary["repeats"]["dailyCap"]},
         "streakDays": summary["streakDays"],
         "lessonsCompleted": summary["lessonsCompleted"],
         "quizzesCompleted": summary["quizzesCompleted"],
