@@ -121,8 +121,10 @@ final class FloodAlert {
 
 /// Zona de la ciudad de un sector, por la letra de su ID: A es Sur, B es
 /// Centro y C es Norte (periódico del taller). `null` si no sigue esa forma.
+/// La misma regla usa el backend (`zones_of` en `flood_watch.py`) y coincide
+/// con los `sectorIds` de `firebase/seeds/zones.json`.
 Zone? zoneOfSector(String sectorId) =>
-    switch (sectorId.isEmpty ? '' : sectorId[0]) {
+    switch (sectorId.isEmpty ? '' : sectorId[0].toUpperCase()) {
       'A' => Zone.south,
       'B' => Zone.center,
       'C' => Zone.north,

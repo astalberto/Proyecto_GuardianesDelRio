@@ -240,7 +240,8 @@ def zone_topic(zone: str) -> str:
 
 
 def zones_of(sector_ids: tuple[str, ...] | list[str]) -> list[str]:
-    """Las zonas que tocan los sectores, en el orden Sur, Centro, Norte."""
+    """Las zonas que tocan los sectores, en el orden Sur, Centro, Norte. La letra del ID decide
+    (A, B, C), como `zoneOfSector` en la app; coincide con `firebase/seeds/zones.json`."""
     found = {ZONE_BY_PREFIX.get(sector_id[:1].upper()) for sector_id in sector_ids}
     return [zone for zone in ZONE_LABELS if zone in found]
 

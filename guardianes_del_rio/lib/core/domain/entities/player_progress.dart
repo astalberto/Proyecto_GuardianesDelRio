@@ -194,6 +194,11 @@ final class PlayerProgress {
       ? LevelTierState.current
       : LevelTierState.upcoming;
 
+  /// Las misiones en curso; `null` si todavía no hay misiones.
+  int? get openMissions => missions.isEmpty
+      ? null
+      : missions.where((mission) => !mission.completed).length;
+
   MissionStatus? get dailyMission {
     for (final mission in missions) {
       if (mission.cadence == MissionCadence.daily) return mission;

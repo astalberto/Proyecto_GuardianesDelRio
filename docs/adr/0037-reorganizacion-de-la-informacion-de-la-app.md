@@ -69,7 +69,8 @@
   - **Un tema `flood-alerts-todas`,** como proponía el análisis. Conservar `flood-alerts` no rompe a los teléfonos ya suscritos.
 - **Consecuencias:**
   - La lista de reportes queda abierta debajo del formulario. Riverpod pausa la suscripción de una pantalla tapada, así que el repositorio local de reportes guarda los cambios mientras está en pausa; sin eso se perdía el reporte recién enviado.
-  - Una alerta que toca dos zonas sale en tres mensajes. Si falla uno, la próxima pasada reenvía todos: un tema puede recibirla dos veces, pero ninguno se queda sin ella.
+  - Una alerta que toca dos zonas sale en tres mensajes. Si falla uno, la próxima pasada reenvía todos: ninguno se queda sin ella, y como cada aviso lleva el `alertId` como `tag` de Android, el reenvío reemplaza al de la bandeja en vez de duplicarlo.
+  - "Vigente" se recalcula cuando vence una alerta, aunque Firestore no cambie: el aviso de Inicio y el resaltado del mapa se apagan a tiempo.
   - Los teléfonos ya suscritos siguen en `flood-alerts` (toda Loja) hasta que elijan una zona.
   - iOS sigue sin push hasta configurar APNs (TODOS).
   - No se probó en un teléfono: el canal de importancia alta y los avisos con la app abierta faltan validarse en el Android físico (plan §2.5).
