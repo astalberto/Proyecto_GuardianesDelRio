@@ -121,7 +121,7 @@ class ProgressService:
             if not enabled:
                 raise ApiError(422, "activity_disabled", f"La actividad {ref_id} está deshabilitada")
         if event_type in LESSON_TYPES:
-            self._check_lesson_event(event_type, ref_id, payload)
+            payload = self._check_lesson_event(event_type, ref_id, payload)
         if event_type == "content_viewed":
             expected = self.rules().content_rewards.get(ref_id)
             if expected is None or payload.get("contentType") != expected:
@@ -141,25 +141,35 @@ class ProgressService:
             now=now,
         )
 
-    def _check_lesson_event(self, event_type: str, ref_id: str, payload: dict[str, Any]) -> None:
+    def _check_lesson_event(self, event_type: str, ref_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         """La lección o la pregunta existen en Firestore y las respuestas son de esa lección
-        (API_CONTRACTS §3.4). Las reglas dan puntos fijos por tipo: el puntaje de la trivia
-        todavía no se calcula, pero sus respuestas ya tienen que poder calcularse."""
+        (API_CONTRACTS §3.4). Devuelve el payload que se guarda: solo los campos validados,
+        así que un `score` u otra clave que mande el cliente no llega a `progress_events`.
+        Las reglas dan puntos fijos por tipo: el puntaje de la trivia todavía no se calcula,
+        pero sus respuestas ya tienen que poder calcularse."""
         catalog = self._store.lesson_catalog()
         if event_type == "question_answered":
-            options = next((qs[ref_id] for qs in catalog.values() if ref_id in qs), None)
+            options = next((questions[ref_id] for questions in catalog.values() if ref_id in questions), None)
             if options is None:
                 raise ApiError(422, "unknown_question", f"La pregunta {ref_id} no existe")
-            if not _valid_index(payload.get("selectedIndex"), options):
+            selected = payload.get("selectedIndex")
+            if not _valid_index(selected, options):
                 raise ApiError(422, "invalid_payload", "selectedIndex no es una opción de la pregunta")
-            return
+            return {"selectedIndex": selected}
         questions = catalog.get(ref_id)
         if questions is None:
             raise ApiError(422, "unknown_lesson", f"La lección {ref_id} no existe")
-        if event_type == "quiz_completed":
-            problem = _check_answers(payload.get("answers"), questions)
-            if problem:
-                raise ApiError(422, "invalid_payload", problem)
+        if event_type == "lesson_completed":
+            return {}
+        problem = _check_answers(payload.get("answers"), questions)
+        if problem:
+            raise ApiError(422, "invalid_payload", problem)
+        return {
+            "answers": [
+                {"questionId": answer["questionId"], "selectedIndex": answer["selectedIndex"]}
+                for answer in payload["answers"]
+            ]
+        }
 
     def record_server_event(self, *, uid: str, event_type: str, ref_id: str, now: datetime) -> EventResult:
         """Registra un evento que emite el backend, no la app (`SERVER_TYPES`, ADR-0030).

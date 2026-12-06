@@ -17,9 +17,18 @@ from app.services.progress import Commit
 
 
 class FirestoreProgressStore:
-    def __init__(self, client: firestore.Client, *, games_ttl_seconds: float = 300) -> None:
+    def __init__(
+        self,
+        client: firestore.Client,
+        *,
+        games_ttl_seconds: float = 300,
+        lessons_ttl_seconds: float = 3600,
+        monotonic: Callable[[], float] = time.monotonic,
+    ) -> None:
         self._db = client
         self._games_ttl = games_ttl_seconds
+        self._lessons_ttl = lessons_ttl_seconds
+        self._monotonic = monotonic
         self._games: dict[str, tuple[float, dict[str, bool]]] = {}
         self._lessons: tuple[float, dict[str, dict[str, int]]] | None = None
 
@@ -33,25 +42,28 @@ class FirestoreProgressStore:
         cuota: un cambio del admin tarda hasta `games_ttl_seconds` en llegar."""
         game_id = activity_id.split("-", 1)[0]
         cached = self._games.get(game_id)
-        if cached is None or time.monotonic() - cached[0] > self._games_ttl:
+        if cached is None or self._monotonic() - cached[0] > self._games_ttl:
             snapshot = self._db.document(f"games/{game_id}").get()
             activities = (snapshot.to_dict() or {}).get("activities", []) if snapshot.exists else []
             states = {activity.get("id"): activity.get("enabled", True) is not False for activity in activities}
-            cached = (time.monotonic(), states)
+            cached = (self._monotonic(), states)
             self._games[game_id] = cached
         return cached[1].get(activity_id)
 
     def lesson_catalog(self) -> dict[str, dict[str, int]]:
         """Las lecciones de `lessons/` con sus preguntas de `lessons/{id}/questions` (ADR-0019):
-        `{lessonId: {questionId: número de opciones}}`. Con caché, por la cuota: son unas 60
-        lecturas, y un cambio del admin tarda hasta `games_ttl_seconds` en llegar."""
-        if self._lessons is None or time.monotonic() - self._lessons[0] > self._games_ttl:
-            catalog: dict[str, dict[str, int]] = {doc.id: {} for doc in self._db.collection("lessons").stream()}
-            for question in self._db.collection_group("questions").stream():
-                lesson = question.reference.parent.parent
-                if lesson is not None and lesson.parent.id == "lessons" and lesson.id in catalog:
-                    catalog[lesson.id][question.id] = len((question.to_dict() or {}).get("options") or [])
-            self._lessons = (time.monotonic(), catalog)
+        `{lessonId: {questionId: número de opciones}}`. Cuesta una lectura por lección y otra
+        por pregunta (hoy 14 y 42), así que se guarda `lessons_ttl_seconds`: las lecciones
+        solo cambian con el seed, y lo que edite el admin tarda eso en llegar."""
+        if self._lessons is None or self._monotonic() - self._lessons[0] > self._lessons_ttl:
+            catalog = {
+                lesson.id: {
+                    question.id: len((question.to_dict() or {}).get("options") or [])
+                    for question in lesson.reference.collection("questions").stream()
+                }
+                for lesson in self._db.collection("lessons").stream()
+            }
+            self._lessons = (self._monotonic(), catalog)
         return self._lessons[1]
 
     def read_state(self, uid: str) -> engine.State:

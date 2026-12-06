@@ -135,15 +135,27 @@ def test_the_store_reads_enabled_from_the_game_document(db: firestore.Client) ->
 
 
 def test_the_store_reads_the_lessons_and_their_questions(db: firestore.Client) -> None:
-    # Una subcolección `questions` fuera de `lessons/` no es de una lección.
-    db.document("encuestas/e1/questions/q-ajena").set({"options": ["sí", "no"]})
     store = FirestoreProgressStore(db)
 
     catalog = store.lesson_catalog()
 
     assert catalog["leccion-a"] == {"q-1": 3, "q-2": 3}
     assert catalog["leccion-b"] == {"q-3": 3, "q-4": 3}
-    assert all("q-ajena" not in questions for questions in catalog.values())
+
+
+def test_the_lesson_catalog_is_read_again_only_after_its_ttl(db: firestore.Client) -> None:
+    clock = [1000.0]
+    store = FirestoreProgressStore(db, lessons_ttl_seconds=3600, monotonic=lambda: clock[0])
+    assert "leccion-tardia" not in store.lesson_catalog()
+    db.document("lessons/leccion-tardia").set({"id": "leccion-tardia"})
+
+    clock[0] += 3599
+    cached = store.lesson_catalog()
+    clock[0] += 2
+    fresh = store.lesson_catalog()
+
+    assert "leccion-tardia" not in cached
+    assert fresh["leccion-tardia"] == {}
 
 
 def test_concurrent_events_of_one_user_add_up(db: firestore.Client, uid: str) -> None:

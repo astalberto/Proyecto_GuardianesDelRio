@@ -238,6 +238,33 @@ def test_a_lesson_or_question_that_exists_is_processed(
     assert event["id"] in store.events
 
 
+def test_only_the_validated_fields_of_the_payload_are_saved(client: TestClient, store: MemoryProgressStore) -> None:
+    # Regla 5: un `score` u otra clave del cliente no llega a progress_events.
+    quiz_answers = [{**answer, "correct": True} for answer in answers("leccion-a")["answers"]]
+    quiz = {**QUIZ, "payload": {"answers": quiz_answers, "score": 5}}
+    question = {**QUESTION, "payload": {"selectedIndex": 2, "score": 1}}
+
+    responses = [client.post("/events", json=event) for event in (quiz, question)]
+
+    assert [response.status_code for response in responses] == [200, 200]
+    assert store.events[QUIZ["id"]]["payload"] == answers("leccion-a")
+    assert store.events[QUESTION["id"]]["payload"] == {"selectedIndex": 2}
+
+
+def test_a_lesson_without_questions_can_be_completed_but_has_no_quiz(
+    client: TestClient, store: MemoryProgressStore
+) -> None:
+    store.lessons = {**store.lessons, "leccion-sin-trivia": {}}
+    lesson = {**LESSON, "id": "u1_leccion-sin-trivia_lesson_completed", "refId": "leccion-sin-trivia"}
+    quiz = {**QUIZ, "id": "u1_leccion-sin-trivia_quiz_completed_20261118", "refId": "leccion-sin-trivia"}
+
+    completed = client.post("/events", json=lesson)
+    quizzed = client.post("/events", json=quiz)
+
+    assert completed.status_code == 200
+    assert (quizzed.status_code, error_code(quizzed)) == (422, "invalid_payload")
+
+
 def test_without_rules_the_api_answers_503(client: TestClient, store: MemoryProgressStore) -> None:
     store.rules = None
 
