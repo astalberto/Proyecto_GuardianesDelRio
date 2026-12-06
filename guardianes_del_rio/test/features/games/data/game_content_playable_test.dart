@@ -2,12 +2,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/data/content/content_assets.dart';
 import 'package:guardianes_del_rio/features/games/data/repositories/game_repository_impl.dart';
+import 'package:guardianes_del_rio/features/games/domain/entities/bridge_play.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/classify_play.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/crossword_play.dart';
+import 'package:guardianes_del_rio/features/games/domain/entities/drain_play.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/estimate_play.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/game.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/grid_cell.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/river_cleaner_play.dart';
+import 'package:guardianes_del_rio/features/games/domain/entities/riverbank_play.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/word_search_play.dart';
 
 /// Cada reto del contenido empaquetado se puede terminar de verdad: si una
@@ -27,7 +30,8 @@ void main() {
   Iterable<T> configs<T extends GameConfig>() =>
       offered.map((activity) => activity.config).whereType<T>();
 
-  test('los Retos ofrecen las 9 actividades de ADR-0028', () {
+  test('los Retos ofrecen las 9 actividades de ADR-0028 y las 3 de '
+      'ADR-0038', () {
     expect(offered.map((activity) => activity.id), [
       'A5-wordsearch',
       'A5-quiz',
@@ -38,6 +42,9 @@ void main() {
       'GDR-estimar',
       'GDR-mitos',
       'GDR-limpiador',
+      'GDR-puente',
+      'GDR-desague',
+      'GDR-ribera',
     ]);
     expect(configs<WordSearchConfig>(), hasLength(2));
     expect(configs<CrosswordConfig>(), hasLength(1));
@@ -45,6 +52,9 @@ void main() {
     expect(configs<ClassifyConfig>(), hasLength(2));
     expect(configs<EstimateConfig>(), hasLength(1));
     expect(configs<RiverCleanerConfig>(), hasLength(1));
+    expect(configs<BridgeConfig>(), hasLength(1));
+    expect(configs<DrainConfig>(), hasLength(1));
+    expect(configs<RiverbankConfig>(), hasLength(1));
   });
 
   test('las sopas de letras se resuelven con la pista', () {
@@ -109,6 +119,68 @@ void main() {
         play = play.tick(config.timeLimit!);
         expect(play.isComplete, isTrue, reason: mode.name);
       }
+    }
+  });
+
+  test('el puente se aguanta sacando la basura a tiempo, con y sin reloj', () {
+    for (final config in configs<BridgeConfig>()) {
+      expect(config.sourceLabel, isNotNull);
+      for (final mode in BridgeMode.values) {
+        var play = BridgePlay.start(config, mode: mode);
+        var steps = 0;
+        // Alguien atento: cada paso de la pantalla saca la basura que se ve.
+        while (!play.isOver && steps++ < 2000) {
+          for (var index = 0; index < play.items.length; index++) {
+            final drifting = play.items[index];
+            if (drifting.visible && drifting.item.isTrash) {
+              play = play.tap(index).$1;
+            }
+          }
+          play = play.tick(const Duration(milliseconds: 200));
+        }
+        expect(play.isComplete, isTrue, reason: mode.name);
+        expect(play.stuck, 0, reason: mode.name);
+      }
+    }
+  });
+
+  test('cada objeto del desagüe se separa bien y dice su fuente', () {
+    for (final config in configs<DrainConfig>()) {
+      expect(config.timePerCard, const Duration(seconds: 12));
+      var play = DrainPlay.start(config, mode: DrainMode.timed);
+      for (final card in config.cards) {
+        expect(card.sourceLabel, isNotNull, reason: card.text);
+        expect(card.iconName, isNotNull, reason: card.text);
+        if (card.sourceUrl case final url?) {
+          expect(url, startsWith('https://'), reason: card.text);
+        }
+        final (decided, outcome) = play.choose(card.answer);
+        expect(outcome, DrainOutcome.right, reason: card.text);
+        play = decided.next();
+      }
+      expect(play.isComplete, isTrue);
+      expect(play.riverHealth, 1);
+      expect(
+        config.cards.where((card) => card.sourceUrl != null),
+        isNotEmpty,
+        reason: 'Cita al menos una fuente oficial (ADR-0038)',
+      );
+    }
+  });
+
+  test('cada tramo de la ribera se restaura y cada opción dice su fuente', () {
+    for (final config in configs<RiverbankConfig>()) {
+      var play = RiverbankPlay.start(config);
+      for (final stretch in config.stretches) {
+        for (final choice in stretch.choices) {
+          expect(choice.sourceLabel, isNotNull, reason: choice.label);
+        }
+        final good = stretch.choices.indexWhere((choice) => choice.isGood);
+        expect(play.choose(good).$2, RiverbankResult.restored);
+        play = play.choose(good).$1.next();
+      }
+      expect(play.isComplete, isTrue);
+      expect(play.extraAttempts, 0);
     }
   });
 }

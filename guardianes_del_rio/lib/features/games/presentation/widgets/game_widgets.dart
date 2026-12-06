@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -25,6 +27,9 @@ IconData activityTypeIcon(GameActivityType type) => switch (type) {
   GameActivityType.reportCheck => AppIcons.report,
   GameActivityType.mythOrFact => AppIcons.mythOrFact,
   GameActivityType.estimate => AppIcons.estimate,
+  GameActivityType.bridgeUnclog => AppIcons.bridge,
+  GameActivityType.hazardDrain => AppIcons.hazardDrain,
+  GameActivityType.riverbank => AppIcons.riverbank,
   GameActivityType.comic ||
   GameActivityType.story ||
   GameActivityType.joke ||
@@ -195,24 +200,112 @@ class GameSolvedPanel extends StatelessWidget {
   }
 }
 
-/// Fuente del dato en el periódico, debajo de la explicación (ADR-0028).
-class SourceNote extends StatelessWidget {
-  const SourceNote(this.sourceLabel, {super.key});
+/// Fuente del dato, debajo de la explicación: una sección del periódico
+/// (ADR-0028) o una fuente oficial con su página (ADR-0038).
+class SourceNote extends ConsumerWidget {
+  const SourceNote(this.sourceLabel, {super.key, this.url});
 
   final String sourceLabel;
 
+  /// Solo en las fuentes oficiales: la página que respalda el dato.
+  final String? url;
+
+  Future<void> _open(BuildContext context, WidgetRef ref, String url) async {
+    final opened = await ref.read(openExternalLinkUseCaseProvider)(
+      Uri.parse(url),
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No pudimos abrir la fuente.')),
+      );
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const Icon(AppIcons.book, size: 16, color: AppColors.textMuted),
-      const SizedBox(width: AppSpace.xs),
-      Expanded(
-        child: Text(
-          'Fuente: periódico del taller · $sourceLabel',
-          style: AppText.helper.copyWith(color: AppColors.textMuted),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final url = this.url;
+    final official = url != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              official ? AppIcons.shield : AppIcons.book,
+              size: 16,
+              color: AppColors.textMuted,
+            ),
+            const SizedBox(width: AppSpace.xs),
+            Expanded(
+              child: Text(
+                official
+                    ? 'Fuente oficial: $sourceLabel'
+                    : 'Fuente: periódico del taller · $sourceLabel',
+                style: AppText.helper.copyWith(color: AppColors.textMuted),
+              ),
+            ),
+          ],
         ),
-      ),
+        if (official)
+          GdrTextLink(
+            label: 'Ver la fuente',
+            arrow: true,
+            onPressed: () => _open(context, ref, url),
+          ),
+      ],
+    );
+  }
+}
+
+/// Un botón por categoría, uno debajo del otro: los textos largos ("Aléjate y
+/// luego repórtalo") no se cortan con el texto al 130 %.
+class CategoryButtons extends StatelessWidget {
+  const CategoryButtons({
+    super.key,
+    required this.categories,
+    required this.onChoose,
+  });
+
+  final List<ClassifyCategory> categories;
+  final ValueChanged<String> onChoose;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (index, category) in categories.indexed) ...[
+        if (index > 0) const SizedBox(height: AppSpace.sm),
+        GdrButton.secondary(
+          label: category.label,
+          icon: contentIcon(category.iconName),
+          onPressed: () => onChoose(category.id),
+        ),
+      ],
+    ],
+  );
+}
+
+/// Elegir cómo jugar antes de empezar: contra reloj o sin tiempo.
+class GameModeButtons extends StatelessWidget {
+  const GameModeButtons({
+    super.key,
+    required this.timedLabel,
+    required this.onTimed,
+    required this.onRelaxed,
+  });
+
+  final String timedLabel;
+  final VoidCallback onTimed;
+  final VoidCallback onRelaxed;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      GdrButton(label: timedLabel, onPressed: onTimed),
+      const SizedBox(height: AppSpace.md),
+      GdrButton.secondary(label: 'Sin tiempo', onPressed: onRelaxed),
     ],
   );
 }

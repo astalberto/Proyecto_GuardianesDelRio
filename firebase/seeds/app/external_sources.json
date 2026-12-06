@@ -1,0 +1,23 @@
+{
+  "_nota": "Fuentes oficiales que pueden citar los retos propios de la app, además del periódico (ADR-0038). Solo páginas del Estado ecuatoriano (gob.ec) o FAOLEX, la base legal de la FAO que publica las normas del Registro Oficial. «supports» copia lo que respalda cada dato, para revisarlo sin abrir la página; «checked» es la fecha en que se leyó. El exportador valida el registro y pone la etiqueta y el enlace en cada dato que cita una fuente con {\"externalId\": ...}.",
+  "sources": [
+    {
+      "id": "mae-pilas-2013",
+      "publisher": "Ministerio del Ambiente del Ecuador",
+      "title": "Acuerdo Ministerial 022: Instructivo para la gestión integral de pilas usadas (Registro Oficial 943, 29 de abril de 2013)",
+      "label": "Ministerio del Ambiente · Acuerdo 022 de 2013 (pilas usadas)",
+      "url": "https://faolex.fao.org/docs/pdf/ecu139960.pdf",
+      "checked": "2026-12-05",
+      "supports": "Art. 14, num. 9: la etiqueta de las pilas nuevas advierte «La pila usada es un desecho peligroso para la salud y el ambiente» y que «deberán devolverse al momento de adquirir una nueva». Art. 16, num. 2: el usuario final «deberá retornar las pilas usadas al comercializador, distribuidor y/o centro de acopio autorizados». Art. 3: regula las pilas de óxido de mercurio, níquel-cadmio, níquel-hidruro metálico, níquel-hierro e ion-litio (las recargables)."
+    },
+    {
+      "id": "inec-hogares-2014",
+      "publisher": "Instituto Nacional de Estadística y Censos (INEC)",
+      "title": "Cuatro de cada diez hogares clasifican los residuos en Ecuador (27 de febrero de 2015, con la encuesta de diciembre de 2014)",
+      "label": "INEC · Información ambiental en hogares 2014",
+      "url": "https://www.ecuadorencifras.gob.ec/cuatro-de-cada-diez-hogares-clasifican-los-residuos-en-ecuador/",
+      "checked": "2026-12-05",
+      "supports": "La principal disposición de los desechos farmacéuticos fue «Depositar con el resto de la basura» (83,46 %). Del total de hogares que desecharon pilas, el 77,52 % las depositó con el resto de la basura."
+    }
+  ]
+}

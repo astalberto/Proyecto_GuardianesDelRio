@@ -95,6 +95,20 @@ abstract final class AppIcons {
   static const tire = LucideIcons.lifeBuoy;
   static const can = LucideIcons.cupSoda;
 
+  // Destapa el puente, Antes de que llegue al río y Ribera viva (ADR-0038).
+  static const bridge = LucideIcons.bridge;
+  static const hazardDrain = LucideIcons.batteryWarning;
+  static const riverbank = LucideIcons.shrub;
+  static const battery = LucideIcons.batteryLow;
+  static const pill = LucideIcons.pill;
+  static const cookingOil = LucideIcons.cookingPot;
+  static const fruitPeel = LucideIcons.banana;
+  static const flower = LucideIcons.flower;
+  static const smallMammal = LucideIcons.rabbit;
+  static const axe = LucideIcons.axe;
+  static const wall = LucideIcons.brickWall;
+  static const fence = LucideIcons.fence;
+
   /// Ícono por el nombre que trae el contenido (insignias y juegos). Si el
   /// nombre no se conoce, una estrella: el texto siempre acompaña al ícono.
   static IconData byName(String name) => switch (name) {
@@ -126,6 +140,17 @@ abstract final class AppIcons {
     'warning' => warning,
     'check' => checkCircle,
     'cross' => wrongCircle,
+    'bridge' => bridge,
+    'battery' => battery,
+    'pill' => pill,
+    'oil' => cookingOil,
+    'peel' => fruitPeel,
+    'flower' => flower,
+    'rabbit' => smallMammal,
+    'axe' => axe,
+    'wall' => wall,
+    'fence' => fence,
+    'shrub' => riverbank,
     _ => star,
   };
 }

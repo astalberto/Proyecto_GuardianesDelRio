@@ -38,7 +38,7 @@ Una decisión por archivo. Esta tabla es el **único lugar** con la lista y el e
 | [0025](0025-reportes-en-el-servidor-con-envio-sin-conexion.md) | Reportes en el servidor, con envío sin conexión | Propuesta | 2026-11-22 | ✅ | Que un invitado reporte, reemplazado por 0026 |
 | [0026](0026-plataforma-de-reportes-para-jovenes-con-cuentas-propias-y-google.md) | Plataforma de reportes para jóvenes y público general, con cuentas propias y Google | Aceptada | 2026-11-23 | ✅ (#18) | Los roles, cambiados por 0029 |
 | [0027](0027-gotas-xp-por-actividad-informativa.md) | Gotas XP por actividad informativa | Aceptada | 2026-11-23 | ✅ (#25) | — |
-| [0028](0028-retos-de-concientizacion-para-jovenes-y-adultos.md) | Retos de concientización para jóvenes y adultos (D11) | Propuesta (de Josué) | 2026-11-25 | ✅ (#19) | — |
+| [0028](0028-retos-de-concientizacion-para-jovenes-y-adultos.md) | Retos de concientización para jóvenes y adultos (D11) | Propuesta (de Josué) | 2026-11-25 | ✅ (#19) | Las fuentes de un reto, ampliadas a fuentes oficiales por 0038 |
 | [0029](0029-perfil-de-administracion-y-dos-roles.md) | Perfil de administración y dos roles | Propuesta | 2026-11-28 | ✅ (#21) | — |
 | [0030](0030-moderacion-de-reportes-y-retiro-de-reports-all.md) | Moderación de reportes y retiro de `GET /reports/all` | Propuesta | 2026-12-03 | ✅ (#24) | — |
 | [0031](0031-alertas-de-crecida-con-el-pronostico-de-geoglows.md) | Alertas de crecida con el pronóstico de GEOGLOWS | Propuesta | 2026-12-03 | ✅ (#29) | — |
@@ -47,6 +47,7 @@ Una decisión por archivo. Esta tabla es el **único lugar** con la lista y el e
 | [0034](0034-historial-del-reporte-y-aviso-por-tema-opaco.md) | Historial del reporte y aviso por un tema opaco | Propuesta | 2026-12-04 | ✅ (#32) | — |
 | [0035](0035-capa-publica-de-reportes-aprobados.md) | Capa pública de reportes aprobados (`publicReports`) | Propuesta | 2026-12-04 | ✅ (#32) | — |
 | [0036](0036-niveles-del-rio-y-tope-diario-de-lo-repetible.md) | Niveles del río y tope diario de lo repetible | Propuesta | 2026-12-05 | ✅ (#33) | — |
-| [0037](0037-reorganizacion-de-la-informacion-de-la-app.md) | Reorganización de la información: Reportar en el centro, alertas en `core/`, avisos por zona y ranking borrado | Propuesta | 2026-12-04 | ✅ (rama `feature/app-informacion-reorganizada`) | El ranking de muestra (D12) y Escanear en la barra mientras no exista D1 |
+| [0037](0037-reorganizacion-de-la-informacion-de-la-app.md) | Reorganización de la información: Reportar en el centro, alertas en `core/`, avisos por zona y ranking borrado | Propuesta | 2026-12-04 | ✅ (#34) | El ranking de muestra (D12) y Escanear en la barra mientras no exista D1 |
+| [0038](0038-retos-ambientales-y-fuentes-oficiales.md) | Retos ambientales (puente, desagüe y ribera) y fuentes oficiales | Propuesta (de Josué) | 2026-12-05 | — (rama `feature/games-retos-ambientales`) | Enmienda la decisión 5 de 0028 |
 
-**Resumen al 2026-12-05:** 35 ADR: 10 aceptadas por el grupo (0001–0008, 0026 y 0027), 1 aceptada por su dueño (0019) y 24 propuestas. 0010 no se usa y 0014 está reservada.
+**Resumen al 2026-12-05:** 36 ADR: 10 aceptadas por el grupo (0001–0008, 0026 y 0027), 1 aceptada por su dueño (0019) y 25 propuestas. 0010 no se usa y 0014 está reservada.

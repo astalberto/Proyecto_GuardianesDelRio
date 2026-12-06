@@ -1,6 +1,6 @@
 # ADR-0028: Retos de concientización para jóvenes y adultos (D11)
 
-- **Estado:** Propuesta de Josué (2026-11-25), sobre la dirección que el grupo fijó en ADR-0026 (decisión 9): "se rediseñan hacia la concientización ambiental para jóvenes y adultos. Josué presenta la propuesta en su propio ADR". Se aprueba en el PR del código. Cambia el estándar de diseño (enmienda E-03, la pestaña) y la forma de las actividades en DATA_MODEL, pero no el esquema de eventos.
+- **Estado:** Propuesta de Josué (2026-11-25), sobre la dirección que el grupo fijó en ADR-0026 (decisión 9): "se rediseñan hacia la concientización ambiental para jóvenes y adultos. Josué presenta la propuesta en su propio ADR". Se aprueba en el PR del código. Cambia el estándar de diseño (enmienda E-03, la pestaña) y la forma de las actividades en DATA_MODEL, pero no el esquema de eventos. La decisión 5 (de dónde salen los datos) la amplía [ADR-0038](0038-retos-ambientales-y-fuentes-oficiales.md), que suma fuentes oficiales al periódico.
 - **Contexto:**
   - Las 11 actividades de la Zona de juegos (ADR-0024) se escribieron para niños de 8 a 12 años. Cinco de ellas son adaptaciones de ilustraciones del periódico, con un tono infantil que no encaja con el público nuevo: el laberinto, une con líneas, el reto visual, el detective y encuentra los errores.
   - Con ADR-0026 la app es informativa y de reportes ciudadanos. Los juegos tienen que llevar a entender el río y a actuar, y sobre todo a reportar.

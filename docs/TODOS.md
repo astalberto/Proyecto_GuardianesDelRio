@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-12-05, rama `feature/gamification-validar-refid-lecciones`: `POST /events` valida el `refId` y las respuestas de los eventos de lecciones. Se cierra esa tarea y queda "Puntuar la trivia en el servidor"; "Los tres" suma los códigos nuevos, Josué el aviso de reintentar ante un 422, y "Desplegar la API en Render" el orden con el seed de `dev`. Las actualizaciones anteriores están en el historial de git.
+> **Última actualización:** 2026-12-05, rama `feature/games-retos-ambientales`: tres retos ambientales y fuentes oficiales (ADR-0038). Se suma "Retos ambientales: revisar y cerrar". Josué y "Los tres" ganan sus pendientes, y "Desplegar la API en Render" suma los retos nuevos al orden con el seed de `dev`. Las actualizaciones anteriores están en el historial de git.
 
 ---
 
@@ -19,7 +19,7 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 - **Alertas de crecida** (ADR-0031 y ADR-0032, en `main` con #29). Falta probarlas en un teléfono contra `dev`, crear el secret del cron y la aprobación de los tres. Ver "Alertas de crecida: probar y cerrar".
 - **Cierre del MVP** (#32): encender la foto en `dev` y poner `PUSH_TOPIC_SECRET`. Ver "Encender la foto de los reportes en `dev`" y "Aviso por push del cambio de estado de un reporte: cerrar".
 - **Recorrido en un teléfono:** el panel de admin, la moderación y las Gotas XP informativas, contra `dev`. Ver "Recorrido del panel de administración en un teléfono".
-- **Validación de lecciones en `POST /events`** (rama `feature/gamification-validar-refid-lecciones`, sin integrar): antes de correrla contra `dev`, recargar el seed de `dev` (ver "Desplegar la API en Render"). Lo que queda, puntuar la trivia, espera a D6. Ver "Puntuar la trivia en el servidor".
+- **Validación de lecciones en `POST /events`** (en `main` desde #36): antes de correrla contra `dev`, recargar el seed de `dev` (ver "Desplegar la API en Render"). Lo que queda, puntuar la trivia, espera a D6. Ver "Puntuar la trivia en el servidor".
 - **Niveles del río** (ADR-0036, en `main` desde #33): revisar la escalera, el tope de 100 y las insignias de hito. Ver "Niveles del río: probar y cerrar".
 - `pointsRule` y los valores finales de D6. El tope diario ya tiene propuesta (ADR-0036). Ver "Topes anti-farming".
 - Borrar del teléfono lo que deja una cuenta eliminada.
@@ -40,6 +40,7 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 
 ### Josué
 
+- **Retos ambientales** (ADR-0038, rama `feature/games-retos-ambientales`, sin integrar): abrir el PR con la revisión de Cody y de los tres, recargar `dev` y probarlos en un teléfono. Ver "Retos ambientales: revisar y cerrar".
 - Revisar los juegos deshabilitados y las 7 lecciones nuevas (#32).
 - Las tres dificultades por sector (Sprint 8).
 - Repetir el recorrido en un Android de gama básica y a 360 de ancho.
@@ -49,8 +50,8 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 
 - **Decidir cómo proteger `main`.** GitHub no lo permite en este repo privado del plan gratuito, así que hace falta otra solución. No hacerlo público mientras las claves viejas sigan en el historial, aunque ya estén rotadas.
 - **Aprobar lo pendiente.** Esta es la única lista; el estado de cada ADR está en [adr/README.md](adr/README.md).
-  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0037. La 0037 (reorganización de la información de la app) se aplicó sin aprobación en la rama `feature/app-informacion-reorganizada` y toca módulos de los tres;
-  - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1) y las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}`, `reports` y `publicReports`, y los 422 nuevos de `POST /events` para las lecciones (`unknown_lesson`, `unknown_question` e `invalid_payload`, rama `feature/gamification-validar-refid-lecciones`);
+  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0038. La 0037 (reorganización de la información de la app) se integró sin aprobación (#34) y toca módulos de los tres. La 0038 (retos ambientales y fuentes oficiales) toca el exportador de Cody y `core/theme/app_icons.dart`;
+  - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1) y las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}`, `reports` y `publicReports`, los 422 nuevos de `POST /events` para las lecciones (`unknown_lesson`, `unknown_question` e `invalid_payload`, #36) y las formas de los retos ambientales y de `source` con `externalId` (DATA_MODEL, ADR-0038);
   - las enmiendas E-01 y E-03 a E-07 del estándar (E-07: Reportar en el centro de la barra, ADR-0037). Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
 - La revisión docente de las lecciones, las trivias y los retos.
 - Decidir si se redacta el nombre de la persona menor en la transcripción del periódico.
@@ -81,6 +82,25 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 **Effort:** M
 **Priority:** P2
 **Depends on:** la revisión docente de las lecciones nuevas
+
+### Retos ambientales: revisar y cerrar (ADR-0038)
+
+**What:** Cerrar los tres retos de la rama `feature/games-retos-ambientales`: "Destapa el puente", "Antes de que llegue al río" y "Ribera viva".
+
+**Why:** Ya se juegan de punta a punta en las pruebas y en capturas a 360 de ancho con el texto al 130 % (TRAZABILIDAD §8.16). Faltan la revisión, el contenido en `dev` y el teléfono.
+
+**Context:**
+- **Revisiones del PR:** Cody revisa `export_app_content.py` (validaciones de los tres `play` y del registro de fuentes); los tres revisan `core/theme/app_icons.dart` (íconos nuevos) y ADR-0038.
+- **Recargar `dev`** con el seed nuevo (`SCHEMA_VERSION` 4). Hasta entonces, la app con Firebase usa el contenido empaquetado y el backend da 422 `unknown_activity` a los retos nuevos (ver "Desplegar la API en Render").
+- **Revisión docente** de los textos de los tres retos.
+- **Datos que hay que vigilar:**
+  - **Cifras del INEC:** salen de la encuesta de 2014. Son dos: 83 de cada 100 hogares botaban las medicinas con el resto de la basura, y 78 de cada 100 de los que botaron pilas las mezclaron con la basura común. Hay una de 2024 en ecuadorencifras.gob.ec, pero no se verificó su texto. Si trae las mismas preguntas, cambiar la entrada `inec-hogares-2014` del registro y su `checked`.
+  - **Puntos de recolección en Loja:** no se verificaron los de pilas ni los de medicinas vencidas, así que el reto dice "a un punto de recolección", sin nombrar ninguno. Si el municipio o el ARCSA publican una lista en un sitio `gob.ec`, se puede sumar al registro.
+- **Teléfono:** recorrer los tres retos, sobre todo "Destapa el puente" (el único con tiempo y movimiento) en un Android de gama básica. También probar "Ver la fuente", que abre el PDF de FAOLEX y la página del INEC.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** el PR de la rama
 
 ### Fotos del Zamora en Loja
 
@@ -142,6 +162,8 @@ Cada foto va como `img_rio_zamora_<n>.webp` (1440 px, sin EXIF, ≤ 350 KB); des
 **Context:** TESTING_DEPLOYMENT §4. El arranque en frío (30–60 s) ya lo cubre la cola de eventos: lo que no llega queda pendiente y se reintenta. `dev` ya tiene `config/gamification` (recargado el 2026-12-03). `PHOTO_UPLOADS_ENABLED` se queda en `false` (D9).
 
 **Primero el seed, después el backend (2026-12-05):** desde la rama `feature/gamification-validar-refid-lecciones`, `POST /events` rechaza una lección que no está en `lessons/`. `dev` tiene el seed de antes de #32 (7 lecciones): si ese backend corre contra `dev` (en Render o con `uvicorn` local) y la app usa el contenido empaquetado (14 lecciones), los eventos de las 7 nuevas dan 422 `unknown_lesson` y la cola los descarta. Hay que recargar el seed de `dev` antes, y lo mismo con cada lección nueva. Si el backend ya estaba corriendo, las lecciones nuevas tardan hasta 1 hora en contar (la caché del catálogo); reiniciarlo las toma enseguida.
+
+Lo mismo pasa con los retos: `POST /events` rechaza un `game_completed` de una actividad que no está en `games/` (422 `unknown_activity`). Los tres retos de ADR-0038 necesitan el seed con `SCHEMA_VERSION` 4 en `dev` antes de jugarlos contra ese backend.
 
 **Effort:** S
 **Priority:** P1

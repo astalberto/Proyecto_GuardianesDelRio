@@ -17,7 +17,9 @@ Además de copiar, protege a los lectores:
 - de los juegos exporta solo lo que la app usa: nunca las respuestas de los quizzes del periódico;
 - arma el "Saber más" de cada lección con el texto del periódico que cita, sin copiarlo a mano
   (firebase/seeds/lessons/, ADR-0019);
-- solo acepta fotos de ríos con licencia libre, autor, fuente y un peso acotado (ADR-0033).
+- solo acepta fotos de ríos con licencia libre, autor, fuente y un peso acotado (ADR-0033);
+- cada dato de un reto propio cita el periódico o una fuente oficial del registro
+  (app/external_sources.json: solo gob.ec o FAOLEX, ADR-0038).
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 SEEDS = ROOT / "firebase" / "seeds"
@@ -65,6 +68,9 @@ GAME_TYPES = {
     "myth_or_fact",
     "report_check",
     "estimate",
+    "bridge_unclog",
+    "hazard_drain",
+    "riverbank",
 }
 # Lo que la app sabe jugar (ADR-0028). Una actividad del periódico de otro tipo de GAME_TYPES
 # se marca con «retired» en app/game_overlay.json, o el contenido no se genera.
@@ -77,11 +83,20 @@ APP_PLAYABLE_TYPES = {
     "myth_or_fact",
     "report_check",
     "estimate",
+    "bridge_unclog",
+    "hazard_drain",
+    "riverbank",
 }
-# Los retos que se juegan con los datos de `play` (ADR-0024 y ADR-0028).
-PLAY_TYPES = {"river_cleaner", "myth_or_fact", "report_check", "estimate"}
+# Los retos que se juegan con los datos de `play` (ADR-0024, ADR-0028 y ADR-0038).
+PLAY_TYPES = {"river_cleaner", "myth_or_fact", "report_check", "estimate", "bridge_unclog", "hazard_drain", "riverbank"}
 # Clasificar tarjetas en categorías: "Mitos y datos" y "¿Esto se reporta?".
 CLASSIFY_TYPES = {"myth_or_fact", "report_check"}
+# Fuentes oficiales externas que un reto puede citar además del periódico (ADR-0038): solo
+# páginas del Estado ecuatoriano (`gob.ec`) y la base legal de la FAO, que publica las normas.
+OFFICIAL_HOST_SUFFIXES = (".gob.ec",)
+OFFICIAL_HOSTS = {"faolex.fao.org"}
+EXTERNAL_SOURCE_FIELDS = ("id", "publisher", "title", "label", "url", "checked", "supports")
+ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # Qué ofrece la app al terminar un reto de clasificar: "Hacer un reporte".
 FOLLOW_UPS = {"report"}
 DIFFICULTIES = {"easy", "medium"}
@@ -116,8 +131,9 @@ Json = dict[str, Any]
 # Forma del contenido de la app (sectores, juegos y lecciones). Va en cada documento, en el
 # contenido empaquetado y en Firestore: la app solo confía en Firestore si coincide
 # con lo empaquetado (ADR-0021). Súbela cuando cambie la forma. 3: los retos de ADR-0028
-# (tipos myth_or_fact, report_check y estimate, y el contrarreloj del Limpiador).
-SCHEMA_VERSION = 3
+# (tipos myth_or_fact, report_check y estimate, y el contrarreloj del Limpiador). 4: los retos
+# de ADR-0038 (bridge_unclog, hazard_drain y riverbank) y las fuentes oficiales (`sourceUrl`).
+SCHEMA_VERSION = 4
 
 
 class ContentError(Exception):
@@ -291,17 +307,21 @@ def build_game(raw: Json, overlay: Json) -> Json:
 def build_app_game(raw: Json, library: Json) -> Json:
     """Retos propios de la app (`app/app_games.json`): sin zona y destacados en los Retos.
 
-    Cada tarjeta y pregunta que cita al periódico (`source`) suma `sourceLabel`, el nombre
-    del sector o de la página, que la app muestra junto a la explicación (ADR-0028).
+    Lo que cita una fuente (`source`) suma `sourceLabel`, que la app muestra junto a la
+    explicación: el nombre del sector o de la página del periódico (ADR-0028), o el de una
+    fuente oficial, que además suma `sourceUrl` (ADR-0038).
     """
     fields = ("id", "type", "title", "description", "instructions", "difficulty", "play")
     activities = []
     for raw_activity in raw["activities"]:
         activity = {k: copy.deepcopy(raw_activity[k]) for k in fields if raw_activity.get(k)}
-        for item in [*activity.get("play", {}).get("cards", []), *activity.get("play", {}).get("questions", [])]:
+        for item in sourced_items(activity.get("play") or {}):
             label = source_label(item.get("source"), library)
             if label:
                 item["sourceLabel"] = label
+            url = source_url(item.get("source"), library)
+            if url:
+                item["sourceUrl"] = url
         activities.append(activity)
     return {
         "id": raw["id"],
@@ -317,11 +337,13 @@ def content_library(
     home: Json,
     raw_games: list[Json],
     names: dict[str, str] | None = None,
+    external: list[Json] | None = None,
 ) -> Json:
-    """Lo que el contenido de la app puede citar del periódico: secciones, portada y actividades.
+    """Lo que el contenido de la app puede citar: secciones y portada del periódico,
+    actividades y fuentes oficiales.
 
     `names` lleva el nombre corto de cada sector, para la etiqueta de la fuente (ADR-0019 y
-    ADR-0028).
+    ADR-0028). `external` es el registro de fuentes oficiales (ADR-0038).
     """
     return {
         "sections": {
@@ -332,11 +354,37 @@ def content_library(
         "pages": {"home": home.get("paragraphs", [])},
         "activities": {activity["id"]: activity for game in raw_games for activity in game["activities"]},
         "names": names or {},
+        "external": {entry.get("id"): entry for entry in external or []},
     }
 
 
+def load_external_sources(seeds: Path) -> list[Json]:
+    """El registro de fuentes oficiales (`app/external_sources.json`, ADR-0038)."""
+    path = seeds / "app" / "external_sources.json"
+    return load_json(path)["sources"] if path.exists() else []
+
+
+def sourced_items(play: Json) -> list[Json]:
+    """Lo que cita una fuente en los datos de un reto: tarjetas, preguntas, opciones de la
+    ribera y el propio reto (el efecto represa del puente)."""
+    items: list[Json] = [*play.get("cards", []), *play.get("questions", [])]
+    items += [choice for stretch in play.get("stretches", []) for choice in stretch.get("choices", [])]
+    if "source" in play:
+        items.append(play)
+    return items
+
+
+def _external_source(source: Any, library: Json) -> Json | None:
+    if not isinstance(source, dict) or set(source) != {"externalId"}:
+        return None
+    return library["external"].get(source["externalId"])
+
+
 def source_label(source: Any, library: Json) -> str | None:
-    """Cómo se nombra la fuente en la app: "Puerta de la Ciudad (B2)" o la portada."""
+    """Cómo se nombra la fuente en la app: "Puerta de la Ciudad (B2)", la portada o la
+    etiqueta de una fuente oficial ("INEC · …")."""
+    if external := _external_source(source, library):
+        return external.get("label")
     if _cited_paragraphs(source, library) is None:
         return None
     if "page" in source:
@@ -344,6 +392,12 @@ def source_label(source: Any, library: Json) -> str | None:
     sector_id = source["sectorId"]
     name = library["names"].get(sector_id)
     return f"{name} ({sector_id})" if name else sector_id
+
+
+def source_url(source: Any, library: Json) -> str | None:
+    """La página de una fuente oficial; el periódico no tiene (está dentro de la app)."""
+    external = _external_source(source, library)
+    return external.get("url") if external else None
 
 
 def _cited_paragraphs(source: Any, library: Json) -> list[str] | None:
@@ -420,6 +474,7 @@ def build_all(seeds: Path | None = None) -> dict[str, Any]:
         load_json(home_path) if home_path.exists() else {},
         raw_games,
         names={sector["id"]: sector["shortName"] for sector in sectors},
+        external=load_external_sources(seeds),
     )
     raw_lessons = [load_json(path) for path in sorted((seeds / "lessons").glob("*.json"))]
     return {
@@ -563,6 +618,12 @@ def _play_problems(kind: str, play: Any) -> list[str]:
         return _estimate_problems(play)
     if kind == "river_cleaner":
         return _cleaner_problems(play)
+    if kind == "bridge_unclog":
+        return _bridge_problems(play)
+    if kind == "hazard_drain":
+        return _drain_problems(play)
+    if kind == "riverbank":
+        return _riverbank_problems(play)
     return []
 
 
@@ -614,6 +675,59 @@ def _classify_problems(play: Json) -> list[str]:
     return problems
 
 
+def _bridge_problems(play: Json) -> list[str]:
+    """Destapa el puente (ADR-0038): meta sin tiempo, tapón y velocidad contra reloj."""
+    items = play.get("items") or []
+    limit = play.get("timeLimitSeconds")
+    for key in ("goal", "capacity"):
+        if not _is_int(play.get(key)) or play[key] < 1:
+            return [f"«{key}» debe ser un número entero positivo"]
+    travel = play.get("travelSeconds")
+    if not _is_int(travel) or not 3 <= travel <= 20:
+        return ["«travelSeconds» debe ser un número entero entre 3 y 20"]
+    if not any(item.get("trash") for item in items) or all(item.get("trash") for item in items):
+        return ["«items» necesita basura y también algo que sea parte del río"]
+    if limit is not None and (not _is_int(limit) or limit < 15):
+        return ["«timeLimitSeconds» debe ser un número entero de al menos 15"]
+    return []
+
+
+def _drain_problems(play: Json) -> list[str]:
+    """Antes de que llegue al río (ADR-0038): un reto de clasificar con tiempo por objeto."""
+    problems = _classify_problems(play)
+    seconds = play.get("secondsPerCard")
+    if seconds is not None and (not _is_int(seconds) or seconds < 5):
+        problems.append("«secondsPerCard» debe ser un número entero de al menos 5")
+    return problems
+
+
+def _riverbank_problems(play: Json) -> list[str]:
+    """Ribera viva (ADR-0038): cada tramo se puede restaurar y tiene algo que lo daña."""
+    stretches = play.get("stretches")
+    if not isinstance(stretches, list) or len(stretches) < 2:
+        return ["«stretches» necesita al menos 2 tramos"]
+    problems: list[str] = []
+    for i, stretch in enumerate(stretches, start=1):
+        choices = stretch.get("choices")
+        if not stretch.get("place") or not stretch.get("problem"):
+            problems.append(f"tramo {i}: necesita «place» y «problem»")
+        if not (stretch.get("visitor") or {}).get("message"):
+            problems.append(f"tramo {i}: necesita la fauna que vuelve («visitor» con «message»)")
+        if not isinstance(choices, list) or len(choices) < 2:
+            problems.append(f"tramo {i}: «choices» necesita al menos 2 opciones")
+            continue
+        if not all(choice.get("label") and choice.get("explanation") for choice in choices):
+            problems.append(f"tramo {i}: cada opción necesita «label» y «explanation»")
+        if not all(isinstance(choice.get("good"), bool) for choice in choices):
+            problems.append(f"tramo {i}: «good» de cada opción tiene que ser true o false")
+        elif all(choice["good"] for choice in choices) or not any(choice["good"] for choice in choices):
+            problems.append(f"tramo {i}: necesita una opción que proteja la orilla y otra que la dañe")
+        labels = [choice.get("label") for choice in choices]
+        if len(set(labels)) != len(labels):
+            problems.append(f"tramo {i}: dos opciones dicen lo mismo")
+    return problems
+
+
 def _estimate_problems(play: Json) -> list[str]:
     questions = play.get("questions")
     if not isinstance(questions, list) or len(questions) < 3:
@@ -642,20 +756,67 @@ def validate_retired(overlay: Json, raw_games: list[Json]) -> list[str]:
     ]
 
 
+def _cited_items(kind: str, play: Json) -> list[tuple[str, Json]]:
+    """Lo que tiene que citar una fuente en cada tipo de reto, con cómo se nombra en un error."""
+    if kind in CLASSIFY_TYPES or kind == "hazard_drain":
+        return [(f"tarjeta {i}", card) for i, card in enumerate(play.get("cards") or [], start=1)]
+    if kind == "estimate":
+        return [(f"pregunta {i}", question) for i, question in enumerate(play.get("questions") or [], start=1)]
+    if kind == "riverbank":
+        return [
+            (f"tramo {i}, opción {j}", choice)
+            for i, stretch in enumerate(play.get("stretches") or [], start=1)
+            for j, choice in enumerate(stretch.get("choices") or [], start=1)
+        ]
+    if kind == "bridge_unclog":
+        return [("el reto", play)]
+    return []
+
+
 def validate_game_sources(games: list[Json], library: Json) -> list[str]:
-    """Cada tarjeta y pregunta de un reto cita una sección o una página del periódico (ADR-0028)."""
+    """Cada dato de un reto cita una sección o una página del periódico (ADR-0028) o una
+    fuente oficial del registro (ADR-0038)."""
     errors: list[str] = []
     for game in games:
         for activity in game["activities"]:
-            play = activity.get("play") or {}
-            kind = activity["type"]
-            items = play.get("cards") if kind in CLASSIFY_TYPES else play.get("questions") if kind == "estimate" else None
-            noun = "tarjeta" if kind in CLASSIFY_TYPES else "pregunta"
-            for i, item in enumerate(items or [], start=1):
-                if _cited_paragraphs(item.get("source"), library) is None:
+            for where, item in _cited_items(activity["type"], activity.get("play") or {}):
+                source = item.get("source")
+                if _external_source(source, library) is None and _cited_paragraphs(source, library) is None:
                     errors.append(
-                        f"{activity['id']}: {noun} {i}: su «source» no cita una sección ni una página del periódico que exista"
+                        f"{activity['id']}: {where}: su «source» no cita una sección ni una página del periódico "
+                        "que exista, ni una fuente oficial del registro"
                     )
+    return errors
+
+
+def validate_external_sources(registry: list[Json], games: list[Json]) -> list[str]:
+    """El registro de fuentes oficiales (ADR-0038): completo, de páginas oficiales y citado."""
+    where = "app/external_sources.json"
+    errors: list[str] = []
+    seen: set[str] = set()
+    for index, entry in enumerate(registry, start=1):
+        name = entry.get("id") or f"fuente {index}"
+        missing = [field for field in EXTERNAL_SOURCE_FIELDS if not str(entry.get(field) or "").strip()]
+        if missing:
+            errors.append(f"{where}: {name}: faltan {', '.join(missing)}")
+        if entry.get("id") in seen:
+            errors.append(f"{where}: {name}: ID repetido")
+        if entry.get("id"):
+            seen.add(entry["id"])
+        url = urlparse(str(entry.get("url") or ""))
+        host = url.hostname or ""
+        if entry.get("url") and (url.scheme != "https" or not (host in OFFICIAL_HOSTS or host.endswith(OFFICIAL_HOST_SUFFIXES))):
+            errors.append(f"{where}: {name}: la URL tiene que ser https y de una página oficial (gob.ec o FAOLEX)")
+        if entry.get("checked") and not ISO_DATE.match(str(entry["checked"])):
+            errors.append(f"{where}: {name}: «checked» va como AAAA-MM-DD")
+    cited = {
+        item["source"]["externalId"]
+        for game in games
+        for activity in game["activities"]
+        for item in sourced_items(activity.get("play") or {})
+        if isinstance(item.get("source"), dict) and "externalId" in item["source"]
+    }
+    errors += [f"{where}: {source_id}: ningún reto la cita" for source_id in sorted(seen - cited)]
     return errors
 
 
@@ -861,13 +1022,15 @@ def validate(content: dict[str, Any], seeds: Path | None = None) -> list[str]:
     seeds = seeds or SEEDS
     raw_sectors = [load_json(path) for path in sorted((seeds / "sectors").glob("*.json"))]
     raw_games = load_json(seeds / "games.json")
-    library = content_library(raw_sectors, load_json(seeds / "home.json"), raw_games)
+    external = load_external_sources(seeds)
+    library = content_library(raw_sectors, load_json(seeds / "home.json"), raw_games, external=external)
     rivers = content["rivers.json"]["rivers"]
     errors: list[str] = [
         *validate_gamification(content["gamification.json"]),
         *validate_games(content["games.json"], seeds),
         *validate_retired(load_json(seeds / "app" / "game_overlay.json"), raw_games),
         *validate_game_sources(content["games.json"], library),
+        *validate_external_sources(external, content["games.json"]),
         *validate_minors(raw_sectors),
         *validate_priorities(rivers, content["sectors.json"]),
         *validate_river_photos(rivers),

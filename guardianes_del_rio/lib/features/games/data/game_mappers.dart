@@ -78,6 +78,33 @@ GameConfig? _configFromJson(GameActivityType type, Json json) {
       for (final question in play['questions'] as List)
         _estimateFromJson(question as Json),
     ], explanation: play['explanation'] as String?),
+    GameActivityType.bridgeUnclog when play != null => BridgeConfig(
+      goal: play['goal'] as int,
+      capacity: play['capacity'] as int,
+      travelTime: _seconds(play['travelSeconds'])!,
+      items: [
+        for (final item in play['items'] as List)
+          _riverItemFromJson(item as Json),
+      ],
+      timeLimit: _seconds(play['timeLimitSeconds']),
+      explanation: play['explanation'] as String?,
+      sourceLabel: play['sourceLabel'] as String?,
+    ),
+    GameActivityType.hazardDrain when play != null => DrainConfig(
+      categories: [
+        for (final category in play['categories'] as List)
+          _categoryFromJson(category as Json),
+      ],
+      cards: [
+        for (final card in play['cards'] as List) _cardFromJson(card as Json),
+      ],
+      timePerCard: _seconds(play['secondsPerCard']),
+      explanation: play['explanation'] as String?,
+    ),
+    GameActivityType.riverbank when play != null => RiverbankConfig([
+      for (final stretch in play['stretches'] as List)
+        _stretchFromJson(stretch as Json),
+    ], explanation: play['explanation'] as String?),
     _ => null,
   };
 }
@@ -108,6 +135,33 @@ ClassifyCard _cardFromJson(Json json) => ClassifyCard(
   answer: json['answer'] as String,
   explanation: json['explanation'] as String,
   sourceLabel: json['sourceLabel'] as String?,
+  sourceUrl: json['sourceUrl'] as String?,
+  iconName: json['icon'] as String?,
+);
+
+RiverbankStretch _stretchFromJson(Json json) {
+  final visitor = json['visitor'] as Json;
+  return RiverbankStretch(
+    place: json['place'] as String,
+    problem: json['problem'] as String,
+    choices: [
+      for (final choice in json['choices'] as List)
+        _choiceFromJson(choice as Json),
+    ],
+    visitor: RiverbankVisitor(
+      message: visitor['message'] as String,
+      iconName: visitor['icon'] as String?,
+    ),
+  );
+}
+
+RiverbankChoice _choiceFromJson(Json json) => RiverbankChoice(
+  label: json['label'] as String,
+  isGood: json['good'] == true,
+  explanation: json['explanation'] as String,
+  iconName: json['icon'] as String?,
+  sourceLabel: json['sourceLabel'] as String?,
+  sourceUrl: json['sourceUrl'] as String?,
 );
 
 EstimateQuestion _estimateFromJson(Json json) => EstimateQuestion(

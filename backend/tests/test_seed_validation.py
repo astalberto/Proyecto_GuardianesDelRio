@@ -169,18 +169,59 @@ CLEANER_PLAY = {
     "penaltySeconds": 3,
     "items": [{"name": "Botella", "trash": True}, {"name": "Pez", "trash": False}],
 }
+BRIDGE_PLAY = {
+    "goal": 5,
+    "capacity": 3,
+    "travelSeconds": 7,
+    "timeLimitSeconds": 60,
+    "items": [{"name": "Funda", "trash": True}, {"name": "Hoja", "trash": False}],
+    "source": SECTION,
+}
+DRAIN_PLAY = {
+    "secondsPerCard": 12,
+    "categories": [{"id": "organic", "label": "Orgánico"}, {"id": "apart", "label": "Aparte"}],
+    "cards": [
+        card("Cáscaras", "organic"),
+        card("Pilas", "apart", source={"externalId": "mae-pilas"}),
+        card("Medicinas", "apart"),
+    ],
+}
+
+
+def choice(label: str, good: bool, **fields: Any) -> dict[str, Any]:
+    return {"label": label, "good": good, "explanation": "Lo dice el periódico.", "source": SECTION, **fields}
+
+
+def stretch(**fields: Any) -> dict[str, Any]:
+    return {
+        "place": "Capulí I",
+        "problem": "La orilla se desmorona.",
+        "visitor": {"message": "Volvió el mirlo"},
+        "choices": [choice("Sembrar sauces", True), choice("Rellenar con escombros", False)],
+        **fields,
+    }
+
+
+RIVERBANK_PLAY = {"stretches": [stretch(), stretch(place="Jipiro")]}
+PLAYS = {
+    "myth_or_fact": MYTHS_PLAY,
+    "report_check": MYTHS_PLAY,
+    "estimate": ESTIMATE_PLAY,
+    "river_cleaner": CLEANER_PLAY,
+    "bridge_unclog": BRIDGE_PLAY,
+    "hazard_drain": DRAIN_PLAY,
+    "riverbank": RIVERBANK_PLAY,
+}
 
 
 def challenge(activity_id: str = "GDR-mitos", kind: str = "myth_or_fact", **fields: Any) -> dict[str, Any]:
     """Un reto propio de la app, con sus datos para jugar."""
-    play = {"myth_or_fact": MYTHS_PLAY, "report_check": MYTHS_PLAY, "estimate": ESTIMATE_PLAY}.get(kind, CLEANER_PLAY)
-    activity = {"id": activity_id, "type": kind, "title": "Reto", "description": "Un reto.", "play": play}
+    activity = {"id": activity_id, "type": kind, "title": "Reto", "description": "Un reto.", "play": PLAYS[kind]}
     return {**activity, **fields}
 
 
 def with_play(kind: str = "myth_or_fact", **changes: Any) -> dict[str, Any]:
-    play = {"myth_or_fact": MYTHS_PLAY, "estimate": ESTIMATE_PLAY, "river_cleaner": CLEANER_PLAY}[kind]
-    return {**play, **changes}
+    return {**PLAYS[kind], **changes}
 
 
 def app_game(*activities: dict[str, Any]) -> dict[str, Any]:
@@ -226,6 +267,9 @@ def test_minimal_games_are_valid(content_seed) -> None:
             challenge("GDR-reportar", "report_check"),
             challenge("GDR-estimar", "estimate"),
             challenge("GDR-limpiador", "river_cleaner"),
+            challenge("GDR-puente", "bridge_unclog"),
+            challenge("GDR-desague", "hazard_drain"),
+            challenge("GDR-ribera", "riverbank"),
         ),
     ]
     assert export.validate_games(games) == []
@@ -251,20 +295,29 @@ def test_every_offered_game_can_be_played() -> None:
     assert all(activity["type"] in export.APP_PLAYABLE_TYPES for activity in offered)
     assert all("play" in activity for activity in offered if activity["type"] in export.PLAY_TYPES)
     gdr = next(game for game in games if game["id"] == "GDR")
-    assert [activity["id"] for activity in gdr["activities"]] == ["GDR-reportar", "GDR-estimar", "GDR-mitos", "GDR-limpiador"]
+    assert [activity["id"] for activity in gdr["activities"]] == [
+        "GDR-reportar",
+        "GDR-estimar",
+        "GDR-mitos",
+        "GDR-limpiador",
+        "GDR-puente",
+        "GDR-desague",
+        "GDR-ribera",
+    ]
 
 
 def test_app_challenges_name_their_source() -> None:
     gdr = next(game for game in export.build_all()["games.json"] if game["id"] == "GDR")
-    items = [
-        item
-        for activity in gdr["activities"]
-        for item in [*activity["play"].get("cards", []), *activity["play"].get("questions", [])]
-    ]
+    items = [item for activity in gdr["activities"] for item in export.sourced_items(activity["play"])]
+    official = [item for item in items if "externalId" in item["source"]]
 
-    assert len(items) == 21
+    # 21 tarjetas y preguntas de ADR-0028; 8 tarjetas, 11 opciones y el puente de ADR-0038.
+    assert len(items) == 41
     assert all(item["sourceLabel"] for item in items)
     assert "Puerta de la Ciudad (B2)" in {item["sourceLabel"] for item in items}
+    assert len(official) == 3
+    assert all(item["sourceUrl"].startswith("https://") for item in official)
+    assert all("sourceUrl" not in item for item in items if item not in official)
 
 
 @pytest.mark.parametrize(
@@ -421,6 +474,124 @@ def test_app_challenges_name_their_source() -> None:
             "GDR-limpiador: «penaltySeconds» necesita «timeLimitSeconds»",
             id="penalty-without-race",
         ),
+        pytest.param(
+            [app_game(challenge("GDR-puente", "bridge_unclog", play=with_play("bridge_unclog", capacity=0)))],
+            {},
+            "GDR-puente: «capacity» debe ser un número entero positivo",
+            id="bridge-without-capacity",
+        ),
+        pytest.param(
+            [app_game(challenge("GDR-puente", "bridge_unclog", play=with_play("bridge_unclog", travelSeconds=1)))],
+            {},
+            "GDR-puente: «travelSeconds» debe ser un número entero entre 3 y 20",
+            id="bridge-too-fast",
+        ),
+        pytest.param(
+            [
+                app_game(
+                    challenge(
+                        "GDR-puente",
+                        "bridge_unclog",
+                        play=with_play("bridge_unclog", items=[{"name": "Funda", "trash": True}]),
+                    )
+                )
+            ],
+            {},
+            "GDR-puente: «items» necesita basura y también algo que sea parte del río",
+            id="bridge-only-trash",
+        ),
+        pytest.param(
+            [app_game(challenge("GDR-puente", "bridge_unclog", play=with_play("bridge_unclog", timeLimitSeconds=10)))],
+            {},
+            "GDR-puente: «timeLimitSeconds» debe ser un número entero de al menos 15",
+            id="bridge-too-short-a-race",
+        ),
+        pytest.param(
+            [app_game(challenge("GDR-desague", "hazard_drain", play=with_play("hazard_drain", secondsPerCard=2)))],
+            {},
+            "GDR-desague: «secondsPerCard» debe ser un número entero de al menos 5",
+            id="drain-too-little-time",
+        ),
+        pytest.param(
+            [app_game(challenge("GDR-desague", "hazard_drain", play=with_play("hazard_drain", cards=DRAIN_PLAY["cards"][:2])))],
+            {},
+            "GDR-desague: «cards» necesita al menos 3 tarjetas",
+            id="drain-two-cards",
+        ),
+        pytest.param(
+            [app_game(challenge("GDR-ribera", "riverbank", play=with_play("riverbank", stretches=[stretch()])))],
+            {},
+            "GDR-ribera: «stretches» necesita al menos 2 tramos",
+            id="riverbank-one-stretch",
+        ),
+        pytest.param(
+            [
+                app_game(
+                    challenge(
+                        "GDR-ribera",
+                        "riverbank",
+                        play=with_play(
+                            "riverbank",
+                            stretches=[stretch(choices=[choice("Sauces", True), choice("Alisos", True)]), stretch()],
+                        ),
+                    )
+                )
+            ],
+            {},
+            "GDR-ribera: tramo 1: necesita una opción que proteja la orilla y otra que la dañe",
+            id="riverbank-nothing-harms",
+        ),
+        pytest.param(
+            [
+                app_game(
+                    challenge(
+                        "GDR-ribera",
+                        "riverbank",
+                        play=with_play("riverbank", stretches=[stretch(), stretch(choices=[choice("Sauces", "sí"), choice("Talar", False)])]),
+                    )
+                )
+            ],
+            {},
+            "GDR-ribera: tramo 2: «good» de cada opción tiene que ser true o false",
+            id="riverbank-good-as-text",
+        ),
+        pytest.param(
+            [app_game(challenge("GDR-ribera", "riverbank", play=with_play("riverbank", stretches=[stretch(visitor={}), stretch()])))],
+            {},
+            "GDR-ribera: tramo 1: necesita la fauna que vuelve",
+            id="riverbank-without-visitor",
+        ),
+        pytest.param(
+            [
+                app_game(
+                    challenge(
+                        "GDR-ribera",
+                        "riverbank",
+                        play=with_play(
+                            "riverbank",
+                            stretches=[stretch(choices=[choice("Sauces", True), choice("Sauces", False)]), stretch()],
+                        ),
+                    )
+                )
+            ],
+            {},
+            "GDR-ribera: tramo 1: dos opciones dicen lo mismo",
+            id="riverbank-repeated-choice",
+        ),
+        pytest.param(
+            [
+                app_game(
+                    challenge(
+                        "GDR-ribera",
+                        "riverbank",
+                        play=with_play("riverbank", stretches=[stretch(choices=[choice("Sauces", True)]), stretch()]),
+                    )
+                )
+            ],
+            {},
+            "GDR-ribera: tramo 1: «choices» necesita al menos 2 opciones",
+            id="riverbank-one-choice",
+        ),
         pytest.param([game(quiz(difficulty="extrema"))], None, "A5-quiz: dificultad desconocida", id="unknown-difficulty"),
         pytest.param(
             [{"id": "GDR", "title": "Propios", "activities": [joke("GDR-chiste")]}],
@@ -438,26 +609,52 @@ def test_validate_games_reports_each_check(
     assert_single_error(export.validate_games(games), fragment)
 
 
+def official_source(**fields: Any) -> dict[str, Any]:
+    source = {
+        "id": "mae-pilas",
+        "publisher": "Ministerio del Ambiente del Ecuador",
+        "title": "Acuerdo Ministerial 022",
+        "label": "Ministerio del Ambiente · Acuerdo 022",
+        "url": "https://faolex.fao.org/docs/pdf/ecu139960.pdf",
+        "checked": "2026-12-05",
+        "supports": "Art. 16: devolver las pilas usadas.",
+    }
+    return {**source, **fields}
+
+
 GAMES_LIBRARY = export.content_library(
     [{"id": "A3", "sections": [{"id": "parque", "paragraphs": ["El parque une tres barrios."]}]}],
     {"paragraphs": ["Portada."]},
     [],
     names={"A3": "La Tebaida"},
+    external=[official_source()],
 )
+NOT_CITED = "su «source» no cita una sección ni una página del periódico que exista, ni una fuente oficial del registro"
 
 
-def test_challenge_sources_must_exist_in_the_newspaper() -> None:
+def test_challenge_sources_must_exist_in_the_newspaper_or_the_registry() -> None:
     lost = card("Sin fuente.", "fact", source={"sectorId": "A3", "sectionId": "no-existe"})
+    unknown = card("Fuente que no está.", "apart", source={"externalId": "no-registrada"})
     games = [
         app_game(
             challenge(play=with_play(cards=[lost, *MYTHS_PLAY["cards"]])),
             challenge("GDR-estimar", "estimate", play=with_play("estimate", questions=[*ESTIMATE_PLAY["questions"], estimate_question(source={"page": "contraportada"})])),
+            challenge("GDR-desague", "hazard_drain", play=with_play("hazard_drain", cards=[*DRAIN_PLAY["cards"], unknown])),
+            challenge(
+                "GDR-ribera",
+                "riverbank",
+                play=with_play("riverbank", stretches=[stretch(), stretch(choices=[choice("Sauces", True), choice("Talar", False, source=None)])]),
+            ),
+            challenge("GDR-puente", "bridge_unclog", play={k: v for k, v in BRIDGE_PLAY.items() if k != "source"}),
         )
     ]
 
     assert export.validate_game_sources(games, GAMES_LIBRARY) == [
-        "GDR-mitos: tarjeta 1: su «source» no cita una sección ni una página del periódico que exista",
-        "GDR-estimar: pregunta 4: su «source» no cita una sección ni una página del periódico que exista",
+        f"GDR-mitos: tarjeta 1: {NOT_CITED}",
+        f"GDR-estimar: pregunta 4: {NOT_CITED}",
+        f"GDR-desague: tarjeta 4: {NOT_CITED}",
+        f"GDR-ribera: tramo 2, opción 2: {NOT_CITED}",
+        f"GDR-puente: el reto: {NOT_CITED}",
     ]
 
 
@@ -467,10 +664,71 @@ def test_challenge_sources_must_exist_in_the_newspaper() -> None:
         pytest.param(SECTION, "La Tebaida (A3)", id="sector-with-name"),
         pytest.param({"page": "home"}, "Portada del periódico", id="front-page"),
         pytest.param({"sectorId": "A3", "sectionId": "no-existe"}, None, id="missing-section"),
+        pytest.param({"externalId": "mae-pilas"}, "Ministerio del Ambiente · Acuerdo 022", id="official-source"),
+        pytest.param({"externalId": "no-registrada"}, None, id="unknown-official-source"),
+        pytest.param({"externalId": "mae-pilas", "sectorId": "A3"}, None, id="mixed-source"),
     ],
 )
-def test_source_label_names_the_sector_or_the_page(source: dict[str, Any], label: str | None) -> None:
+def test_source_label_names_the_sector_the_page_or_the_official_source(source: dict[str, Any], label: str | None) -> None:
     assert export.source_label(source, GAMES_LIBRARY) == label
+
+
+def test_only_official_sources_have_a_url() -> None:
+    assert export.source_url({"externalId": "mae-pilas"}, GAMES_LIBRARY) == "https://faolex.fao.org/docs/pdf/ecu139960.pdf"
+    assert export.source_url(SECTION, GAMES_LIBRARY) is None
+
+
+def test_build_app_game_labels_choices_and_the_bridge() -> None:
+    raw = app_game(challenge("GDR-ribera", "riverbank"), challenge("GDR-puente", "bridge_unclog"), challenge("GDR-desague", "hazard_drain"))
+    built = export.build_app_game(raw, GAMES_LIBRARY)
+    riverbank, bridge, drain = built["activities"]
+
+    assert riverbank["play"]["stretches"][0]["choices"][0]["sourceLabel"] == "La Tebaida (A3)"
+    assert bridge["play"]["sourceLabel"] == "La Tebaida (A3)"
+    assert drain["play"]["cards"][1]["sourceLabel"] == "Ministerio del Ambiente · Acuerdo 022"
+    assert drain["play"]["cards"][1]["sourceUrl"] == "https://faolex.fao.org/docs/pdf/ecu139960.pdf"
+    # El registro no se toca al exportar: la tarjeta original no cambia.
+    assert "sourceLabel" not in DRAIN_PLAY["cards"][1]
+
+
+DRAIN_GAMES = [app_game(challenge("GDR-desague", "hazard_drain"))]
+
+
+def test_a_cited_official_source_is_valid() -> None:
+    assert export.validate_external_sources([official_source()], DRAIN_GAMES) == []
+
+
+@pytest.mark.parametrize(
+    ("registry", "fragment"),
+    [
+        pytest.param([official_source(), official_source()], "mae-pilas: ID repetido", id="repeated-id"),
+        pytest.param([official_source(supports="")], "mae-pilas: faltan supports", id="missing-field"),
+        pytest.param(
+            [official_source(url="http://www.ambiente.gob.ec/pilas")],
+            "mae-pilas: la URL tiene que ser https y de una página oficial",
+            id="not-https",
+        ),
+        pytest.param(
+            [official_source(url="https://www.eluniverso.com/pilas")],
+            "mae-pilas: la URL tiene que ser https y de una página oficial",
+            id="not-official",
+        ),
+        pytest.param(
+            [official_source(url="https://gob.ec.ejemplo.com/pilas")],
+            "mae-pilas: la URL tiene que ser https y de una página oficial",
+            id="lookalike-domain",
+        ),
+        pytest.param([official_source(checked="5/12/2026")], "mae-pilas: «checked» va como AAAA-MM-DD", id="checked-format"),
+        pytest.param([official_source(), official_source(id="sin-uso")], "sin-uso: ningún reto la cita", id="unused"),
+    ],
+)
+def test_validate_external_sources_reports_each_check(registry: list[dict[str, Any]], fragment: str) -> None:
+    assert_single_error(export.validate_external_sources(registry, DRAIN_GAMES), fragment)
+
+
+def test_a_gob_ec_page_is_official() -> None:
+    registry = [official_source(url="https://www.ecuadorencifras.gob.ec/hogares/")]
+    assert export.validate_external_sources(registry, DRAIN_GAMES) == []
 
 
 def test_retired_activities_must_exist_in_the_newspaper() -> None:

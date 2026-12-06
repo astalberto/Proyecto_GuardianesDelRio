@@ -18,7 +18,7 @@ App móvil informativa y de reportes ciudadanos sobre los ríos de Loja (Ecuador
 
 - `docs/PLAN_DE_IMPLEMENTACION.md` — sprints, quién hace qué, decisiones pendientes (D1–D12), línea de corte del MVP.
 - `docs/ESTANDAR_DE_DISENO.md` — **única fuente de verdad visual**: tokens, componentes, patrones de pantalla. La UI no usa valores fuera de él.
-- **Barra inferior (D2):** Inicio · Mapa · [Escanear] · Retos · Perfil (estándar §8.2; reemplaza RF-09). La rama `feature/app-informacion-reorganizada` pone Reportar en el centro hasta que se apruebe D1 (ADR-0037 y enmienda E-07, propuestas). En el código la pestaña ya se llama Retos (ADR-0028); el estándar y el plan dirán "Retos" cuando se apruebe la enmienda E-03, hoy propuesta. Misiones vive dentro de Inicio.
+- **Barra inferior (D2):** Inicio · Mapa · [Escanear] · Retos · Perfil (estándar §8.2; reemplaza RF-09). Desde #34, Reportar va en el centro hasta que se apruebe D1 (ADR-0037 y enmienda E-07, propuestas). En el código la pestaña ya se llama Retos (ADR-0028); el estándar y el plan dirán "Retos" cuando se apruebe la enmienda E-03, hoy propuesta. Misiones vive dentro de Retos desde ADR-0037.
 - **Recompensa = "Gotas XP".** Los retos y las misiones otorgan Gotas XP (fuentes distintas de la misma economía), siempre calculadas en el backend. Los valores, topes, niveles y canjes se diseñan en el Sprint 6 (D6); hasta entonces son provisionales y viven como datos/configuración, nunca hardcodeados en la app.
 - `docs/architecture/ARCHITECTURE.md` — capas, flujos, responsabilidades Firebase vs API.
 - `docs/architecture/PROJECT_STRUCTURE.md` — dónde vive cada pieza (seguir exactamente).
@@ -76,13 +76,18 @@ firebase deploy --only firestore:rules        # solo desde main
 
 Resumen corto. El estado completo (qué hay en `main`, las pruebas y la infraestructura) vive en `docs/TRAZABILIDAD.md`, «Estado»; lo pendiente, en `docs/TODOS.md`; las ADR y su estado, en `docs/adr/README.md`. Aquí no se repiten conteos de pruebas ni bitácoras por rama.
 
-- **`main`** integra todo hasta #33 (2026-12-05): cuentas con correo y Google, Retos, panel de administración y moderación, Gotas XP, alertas de crecida, fotos de los ríos, el cierre del MVP (foto, historial y push del reporte, capa de aprobados en el mapa y 14 lecciones) y los 10 niveles del río con el tope diario de lo repetible (ADR-0036).
+- **`main`** integra todo hasta #36 (2026-12-05). Incluye:
+  - cuentas con correo y Google, Retos, el panel de administración con moderación, Gotas XP, alertas de crecida y fotos de los ríos;
+  - el cierre del MVP: foto, historial y push del reporte, capa de aprobados en el mapa y 14 lecciones;
+  - los 10 niveles del río, con el tope diario de lo repetible (ADR-0036);
+  - la reorganización de la información (ADR-0037): Reportar en el centro de la barra, Misiones en Retos, alertas en `core/` y avisos por zona;
+  - la validación de los eventos de lecciones en `POST /events`.
 - **Dos modos** (ADR-0020). El **local** (`flutter run`) funciona sin cuenta ni backend: contenido empaquetado en `assets/content/` (generado desde `firebase/seeds/` con `backend/scripts/export_app_content.py`), progreso simulado con las reglas provisionales de `gamification.json` y reportes en el teléfono. El **servidor** se activa con `--dart-define=API_BASE_URL` y Firebase: sesión con Firebase Auth, contenido de Firestore con lo empaquetado de respaldo (ADR-0021), Gotas XP por `POST /events` con cola sin conexión (ADR-0022) y reportes por `POST /reports/new` (ADR-0025). Un invitado solo lee.
-- **Siguen como "Próximamente":** el escáner y el QR completado (D1) y el recorrido de misión. El ranking es de muestra y no se enlaza (D12).
-- **Rama sin integrar:** `feature/app-informacion-reorganizada` (ADR-0037, propuesta): Reportar en el centro de la barra, "Mis reportes" en Inicio y Perfil, alertas de crecida en `core/` y en Eco-Datos, "Cuenta y privacidad", Misiones en Retos (ya no en Inicio), avisos por zona, y borra el ranking de muestra y las pantallas "Próximamente".
-- **Infraestructura pendiente:** la API no está en Render, el CI solo tiene el cron de las alertas y `main` no está protegida. En `dev` faltan la foto de reportes (secret y preset de Cloudinary), `PUSH_TOPIC_SECRET` y recargar el seed y las reglas con #31 y #32.
+- **Sin pantalla:** el escáner y el QR (D1), el recorrido de misión y el ranking (D12). ADR-0037 borró sus pantallas "Próximamente" y el ranking de muestra.
+- **Rama sin integrar:** `feature/games-retos-ambientales` (ADR-0038, propuesta). Trae tres retos ambientales ("Destapa el puente", "Antes de que llegue al río" y "Ribera viva") y fuentes oficiales para los retos, de un registro que valida el exportador (solo `gob.ec` y FAOLEX). Sube `SCHEMA_VERSION` a 4.
+- **Infraestructura pendiente:** la API no está en Render, el CI solo tiene el cron de las alertas y `main` no está protegida. En `dev` faltan la foto de reportes (secret y preset de Cloudinary), `PUSH_TOPIC_SECRET` y recargar el seed y las reglas con #31 y #32 (y con el esquema 4 cuando entre ADR-0038).
 - **Brechas** entre el estándar y la arquitectura: los canjes no están en DATA_MODEL ni en API_CONTRACTS (D6); los tótems QR solo tienen la propuesta ADR-0009 (D1).
-- **Falta aprobar** casi todas las ADR desde la 0009, los contratos y las enmiendas E-01 y E-03 a E-06: la lista única está en `docs/TODOS.md`, «Los tres».
+- **Falta aprobar** casi todas las ADR desde la 0009, los contratos y las enmiendas E-01 y E-03 a E-07: la lista única está en `docs/TODOS.md`, «Los tres».
 
 ## Skill routing
 
