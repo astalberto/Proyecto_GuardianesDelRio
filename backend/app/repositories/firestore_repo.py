@@ -21,6 +21,7 @@ class FirestoreProgressStore:
         self._db = client
         self._games_ttl = games_ttl_seconds
         self._games: dict[str, tuple[float, dict[str, bool]]] = {}
+        self._lessons: tuple[float, dict[str, dict[str, int]]] | None = None
 
     def read_rules(self) -> dict[str, Any] | None:
         snapshot = self._db.document("config/gamification").get()
@@ -39,6 +40,19 @@ class FirestoreProgressStore:
             cached = (time.monotonic(), states)
             self._games[game_id] = cached
         return cached[1].get(activity_id)
+
+    def lesson_catalog(self) -> dict[str, dict[str, int]]:
+        """Las lecciones de `lessons/` con sus preguntas de `lessons/{id}/questions` (ADR-0019):
+        `{lessonId: {questionId: número de opciones}}`. Con caché, por la cuota: son unas 60
+        lecturas, y un cambio del admin tarda hasta `games_ttl_seconds` en llegar."""
+        if self._lessons is None or time.monotonic() - self._lessons[0] > self._games_ttl:
+            catalog: dict[str, dict[str, int]] = {doc.id: {} for doc in self._db.collection("lessons").stream()}
+            for question in self._db.collection_group("questions").stream():
+                lesson = question.reference.parent.parent
+                if lesson is not None and lesson.parent.id == "lessons" and lesson.id in catalog:
+                    catalog[lesson.id][question.id] = len((question.to_dict() or {}).get("options") or [])
+            self._lessons = (time.monotonic(), catalog)
+        return self._lessons[1]
 
     def read_state(self, uid: str) -> engine.State:
         snapshot = self._db.document(f"progress/{uid}").get()

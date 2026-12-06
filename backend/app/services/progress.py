@@ -12,6 +12,9 @@ from app.errors import ApiError
 from app.services import points_engine as engine
 from app.services.event_ids import check_event_id, server_event_id
 
+#: Tipos cuyo `refId` es una lección (o, en `question_answered`, una de sus preguntas).
+LESSON_TYPES = frozenset({"lesson_completed", "quiz_completed", "question_answered"})
+
 
 class RulesUnavailable(Exception):
     """Falta `config/gamification` o no se puede leer."""
@@ -34,6 +37,10 @@ class ProgressStore(Protocol):
 
     def activity_enabled(self, activity_id: str) -> bool | None:
         """`True` o `False` según `enabled`; `None` si la actividad no existe."""
+        ...
+
+    def lesson_catalog(self) -> dict[str, dict[str, int]]:
+        """`{lessonId: {questionId: número de opciones}}` de `lessons/` y sus `questions`."""
         ...
 
     def submit(
@@ -113,6 +120,8 @@ class ProgressService:
                 raise ApiError(422, "unknown_activity", f"La actividad {ref_id} no existe")
             if not enabled:
                 raise ApiError(422, "activity_disabled", f"La actividad {ref_id} está deshabilitada")
+        if event_type in LESSON_TYPES:
+            self._check_lesson_event(event_type, ref_id, payload)
         if event_type == "content_viewed":
             expected = self.rules().content_rewards.get(ref_id)
             if expected is None or payload.get("contentType") != expected:
@@ -131,6 +140,26 @@ class ProgressService:
             },
             now=now,
         )
+
+    def _check_lesson_event(self, event_type: str, ref_id: str, payload: dict[str, Any]) -> None:
+        """La lección o la pregunta existen en Firestore y las respuestas son de esa lección
+        (API_CONTRACTS §3.4). Las reglas dan puntos fijos por tipo: el puntaje de la trivia
+        todavía no se calcula, pero sus respuestas ya tienen que poder calcularse."""
+        catalog = self._store.lesson_catalog()
+        if event_type == "question_answered":
+            options = next((qs[ref_id] for qs in catalog.values() if ref_id in qs), None)
+            if options is None:
+                raise ApiError(422, "unknown_question", f"La pregunta {ref_id} no existe")
+            if not _valid_index(payload.get("selectedIndex"), options):
+                raise ApiError(422, "invalid_payload", "selectedIndex no es una opción de la pregunta")
+            return
+        questions = catalog.get(ref_id)
+        if questions is None:
+            raise ApiError(422, "unknown_lesson", f"La lección {ref_id} no existe")
+        if event_type == "quiz_completed":
+            problem = _check_answers(payload.get("answers"), questions)
+            if problem:
+                raise ApiError(422, "invalid_payload", problem)
 
     def record_server_event(self, *, uid: str, event_type: str, ref_id: str, now: datetime) -> EventResult:
         """Registra un evento que emite el backend, no la app (`SERVER_TYPES`, ADR-0030).
@@ -186,3 +215,24 @@ class ProgressService:
         rules = self.rules()
         commit = self._store.save_summary(uid, lambda state: Commit(state, engine.snapshot(state, rules, now), []))
         return commit.summary
+
+
+def _valid_index(value: Any, options: int) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and 0 <= value < options
+
+
+def _check_answers(answers: Any, questions: dict[str, int]) -> str | None:
+    """Por qué las respuestas de `quiz_completed` no valen, o `None` si valen."""
+    if not isinstance(answers, list) or not answers:
+        return "quiz_completed lleva answers: [{questionId, selectedIndex}, ...]"
+    seen: set[str] = set()
+    for answer in answers:
+        question_id = answer.get("questionId") if isinstance(answer, dict) else None
+        if not isinstance(question_id, str) or question_id not in questions:
+            return f"{question_id!r} no es una pregunta de esta lección"
+        if question_id in seen:
+            return f"{question_id} está respondida dos veces"
+        seen.add(question_id)
+        if not _valid_index(answer.get("selectedIndex"), questions[question_id]):
+            return f"selectedIndex de {question_id} no es una opción de la pregunta"
+    return None

@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 import firebase_admin
 import httpx
 import pytest
-from fakes import golden_cases
+from fakes import answers, golden_cases
 from fastapi.testclient import TestClient
 from google.auth.credentials import AnonymousCredentials
 from google.cloud import firestore
@@ -49,6 +49,12 @@ def db() -> firestore.Client:
     client.document("games/A5").set(
         {"id": "A5", "activities": [{"id": "A5-sopa"}, {"id": "A5-apagada", "enabled": False}]}
     )
+    for lesson_id, questions in golden_cases()["lessons"].items():
+        client.document(f"lessons/{lesson_id}").set({"id": lesson_id})
+        for question_id, options in questions.items():
+            client.document(f"lessons/{lesson_id}/questions/{question_id}").set(
+                {"id": question_id, "options": [f"opción {n}" for n in range(options)], "correctIndex": 0}
+            )
     return client
 
 
@@ -86,10 +92,16 @@ def _submit(service: ProgressService, uid: str, event_type: str, ref_id: str, *,
         event_id=event_id,
         event_type=event_type,
         ref_id=ref_id,
-        payload={},
+        payload=_payload(event_type, ref_id),
         client_created_at=None,
         now=NOW,
     )
+
+
+def _payload(event_type: str, ref_id: str) -> dict[str, object]:
+    if event_type == "quiz_completed":
+        return answers(ref_id)
+    return {"selectedIndex": 0} if event_type == "question_answered" else {}
 
 
 def _event_ids(db: firestore.Client, uid: str) -> list[str]:
@@ -120,6 +132,18 @@ def test_the_store_reads_enabled_from_the_game_document(db: firestore.Client) ->
     assert store.activity_enabled("A5-apagada") is False
     assert store.activity_enabled("A5-nada") is None
     assert store.activity_enabled("Z9-nada") is None
+
+
+def test_the_store_reads_the_lessons_and_their_questions(db: firestore.Client) -> None:
+    # Una subcolección `questions` fuera de `lessons/` no es de una lección.
+    db.document("encuestas/e1/questions/q-ajena").set({"options": ["sí", "no"]})
+    store = FirestoreProgressStore(db)
+
+    catalog = store.lesson_catalog()
+
+    assert catalog["leccion-a"] == {"q-1": 3, "q-2": 3}
+    assert catalog["leccion-b"] == {"q-3": 3, "q-4": 3}
+    assert all("q-ajena" not in questions for questions in catalog.values())
 
 
 def test_concurrent_events_of_one_user_add_up(db: firestore.Client, uid: str) -> None:
@@ -167,7 +191,12 @@ def test_a_guest_token_from_the_emulator_is_rejected(db: firestore.Client, emula
 
 def test_an_account_token_from_the_emulator_scores_through_the_api(db: firestore.Client, emulator_admin: None) -> None:
     uid, token = _emulator_token({"email": f"{uuid.uuid4().hex[:8]}@ejemplo.com", "password": "secreta123"})
-    event = {"id": f"{uid}_leccion-a_quiz_completed_20261118", "type": "quiz_completed", "refId": "leccion-a"}
+    event = {
+        "id": f"{uid}_leccion-a_quiz_completed_20261118",
+        "type": "quiz_completed",
+        "refId": "leccion-a",
+        "payload": answers("leccion-a"),
+    }
     api.dependency_overrides[get_progress_service] = lambda: _service(db)
     api.dependency_overrides[get_now] = lambda: NOW
     try:

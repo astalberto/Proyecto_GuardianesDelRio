@@ -20,11 +20,19 @@ def golden_cases() -> dict[str, Any]:
     return json.loads(CASES_FILE.read_text(encoding="utf-8"))
 
 
+def answers(lesson_id: str) -> dict[str, Any]:
+    """Payload de `quiz_completed` que responde la primera opción de cada pregunta de una
+    lección de `progress_cases.json` (`lessons`)."""
+    questions = golden_cases()["lessons"][lesson_id]
+    return {"answers": [{"questionId": question, "selectedIndex": 0} for question in questions]}
+
+
 class MemoryProgressStore:
     """`ProgressStore` en memoria con la misma regla que Firestore: un evento se crea una sola vez.
 
     `decide_runs` cuenta las veces que corrió `decide`; `retries` la hace correr de más,
-    como cuando Firestore reintenta una transacción.
+    como cuando Firestore reintenta una transacción. Las lecciones son las de
+    `progress_cases.json` salvo que se pasen otras.
     """
 
     def __init__(
@@ -33,11 +41,13 @@ class MemoryProgressStore:
         *,
         activities: set[str] | None = None,
         disabled: set[str] | None = None,
+        lessons: dict[str, dict[str, int]] | None = None,
         retries: int = 0,
     ) -> None:
         self.rules = rules
         self.activities = activities or set()
         self.disabled = disabled or set()
+        self.lessons = golden_cases()["lessons"] if lessons is None else lessons
         self.retries = retries
         self.events: dict[str, dict[str, Any]] = {}
         self.progress: dict[str, dict[str, Any]] = {}
@@ -50,6 +60,9 @@ class MemoryProgressStore:
         if activity_id not in self.activities:
             return None
         return activity_id not in self.disabled
+
+    def lesson_catalog(self) -> dict[str, dict[str, int]]:
+        return copy.deepcopy(self.lessons)
 
     def read_state(self, uid: str) -> engine.State:
         document = self.progress.get(uid)
