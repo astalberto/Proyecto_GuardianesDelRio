@@ -6,11 +6,11 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-12-04, rama `feature/app-informacion-reorganizada`: la reorganización de la información de la app (ADR-0037, E-07) suma su aprobación a "Los tres", cierra el aviso con la app abierta y deja pendiente probarla en un teléfono. Las actualizaciones anteriores están en el historial de git.
+> **Última actualización:** 2026-12-05, rama `feature/gamification-validar-refid-lecciones`: `POST /events` valida el `refId` y las respuestas de los eventos de lecciones. Se cierra esa tarea y queda "Puntuar la trivia en el servidor"; "Los tres" suma los códigos nuevos, Josué el aviso de reintentar ante un 422, y "Desplegar la API en Render" el orden con el seed de `dev`. Las actualizaciones anteriores están en el historial de git.
 
 ---
 
-## Lo que sigue (2026-12-04)
+## Lo que sigue (2026-12-05)
 
 El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) está en [TRAZABILIDAD.md](TRAZABILIDAD.md), «Estado», y el calendario, en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4 y §5. Esta sección solo dice qué queda abierto y de quién es; el detalle está en cada ítem. Para probar en un teléfono: [guardianes_del_rio/README.md](../guardianes_del_rio/README.md).
 
@@ -19,7 +19,7 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 - **Alertas de crecida** (ADR-0031 y ADR-0032, en `main` con #29). Falta probarlas en un teléfono contra `dev`, crear el secret del cron y la aprobación de los tres. Ver "Alertas de crecida: probar y cerrar".
 - **Cierre del MVP** (#32): encender la foto en `dev` y poner `PUSH_TOPIC_SECRET`. Ver "Encender la foto de los reportes en `dev`" y "Aviso por push del cambio de estado de un reporte: cerrar".
 - **Recorrido en un teléfono:** el panel de admin, la moderación y las Gotas XP informativas, contra `dev`. Ver "Recorrido del panel de administración en un teléfono".
-- Validar el `refId` de lecciones y trivias en `POST /events`.
+- **Validación de lecciones en `POST /events`** (rama `feature/gamification-validar-refid-lecciones`, sin integrar): antes de correrla contra `dev`, recargar el seed de `dev` (ver "Desplegar la API en Render"). Lo que queda, puntuar la trivia, espera a D6. Ver "Puntuar la trivia en el servidor".
 - **Niveles del río** (ADR-0036, en `main` desde #33): revisar la escalera, el tope de 100 y las insignias de hito. Ver "Niveles del río: probar y cerrar".
 - `pointsRule` y los valores finales de D6. El tope diario ya tiene propuesta (ADR-0036). Ver "Topes anti-farming".
 - Borrar del teléfono lo que deja una cuenta eliminada.
@@ -43,13 +43,14 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 - Revisar los juegos deshabilitados y las 7 lecciones nuevas (#32).
 - Las tres dificultades por sector (Sprint 8).
 - Repetir el recorrido en un Android de gama básica y a 360 de ancho.
+- Que la lección y la trivia no inviten a reintentar ante un 422 de `POST /events`. Ver "Un 422 de `POST /events` invita a reintentar en la lección y la trivia".
 
 ### Los tres
 
 - **Decidir cómo proteger `main`.** GitHub no lo permite en este repo privado del plan gratuito, así que hace falta otra solución. No hacerlo público mientras las claves viejas sigan en el historial, aunque ya estén rotadas.
 - **Aprobar lo pendiente.** Esta es la única lista; el estado de cada ADR está en [adr/README.md](adr/README.md).
   - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0037. La 0037 (reorganización de la información de la app) se aplicó sin aprobación en la rama `feature/app-informacion-reorganizada` y toca módulos de los tres;
-  - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1) y las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}`, `reports` y `publicReports`;
+  - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1) y las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}`, `reports` y `publicReports`, y los 422 nuevos de `POST /events` para las lecciones (`unknown_lesson`, `unknown_question` e `invalid_payload`, rama `feature/gamification-validar-refid-lecciones`);
   - las enmiendas E-01 y E-03 a E-07 del estándar (E-07: Reportar en el centro de la barra, ADR-0037). Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
 - La revisión docente de las lecciones, las trivias y los retos.
 - Decidir si se redacta el nombre de la persona menor en la transcripción del periódico.
@@ -140,6 +141,8 @@ Cada foto va como `img_rio_zamora_<n>.webp` (1440 px, sin EXIF, ≤ 350 KB); des
 
 **Context:** TESTING_DEPLOYMENT §4. El arranque en frío (30–60 s) ya lo cubre la cola de eventos: lo que no llega queda pendiente y se reintenta. `dev` ya tiene `config/gamification` (recargado el 2026-12-03). `PHOTO_UPLOADS_ENABLED` se queda en `false` (D9).
 
+**Primero el seed, después el backend (2026-12-05):** desde la rama `feature/gamification-validar-refid-lecciones`, `POST /events` rechaza una lección que no está en `lessons/`. `dev` tiene el seed de antes de #32 (7 lecciones): si ese backend corre contra `dev` (en Render o con `uvicorn` local) y la app usa el contenido empaquetado (14 lecciones), los eventos de las 7 nuevas dan 422 `unknown_lesson` y la cola los descarta. Hay que recargar el seed de `dev` antes, y lo mismo con cada lección nueva. Si el backend ya estaba corriendo, las lecciones nuevas tardan hasta 1 hora en contar (la caché del catálogo); reiniciarlo las toma enseguida.
+
 **Effort:** S
 **Priority:** P1
 **Depends on:** cuenta de Render
@@ -229,7 +232,7 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 
 **What:** Que `test_concurrent_events_of_one_user_add_up` (`backend/tests/test_emulator.py`) pase siempre, o explicar por qué no puede.
 
-**Why:** El 2026-11-22 falló una de dos veces, también corrido solo y sin los cambios de reportes: `ValueError: Failed to commit transaction in 5 attempts`. Volvió a fallar una de dos veces el 2026-11-24, en la rama de cuentas. El 2026-12-03 falló **siempre** (4 de 4), también con una copia del `backend/` de `main`: ya no es solo intermitente en esta máquina. Una prueba que falla al azar deja de creerse, y esta es la que cuida que dos eventos simultáneos no se pisen.
+**Why:** El 2026-11-22 falló una de dos veces, también corrido solo y sin los cambios de reportes: `ValueError: Failed to commit transaction in 5 attempts`. Volvió a fallar una de dos veces el 2026-11-24, en la rama de cuentas. El 2026-12-03 falló **siempre** (4 de 4), también con una copia del `backend/` de `main`: ya no es solo intermitente en esta máquina. El 2026-12-05 pasó en una corrida, en la rama `feature/gamification-validar-refid-lecciones` (7 de 7 en `test_emulator.py`); una corrida no alcanza para darla por arreglada. Una prueba que falla al azar deja de creerse, y esta es la que cuida que dos eventos simultáneos no se pisen.
 
 **Context:** Varios eventos del mismo usuario en paralelo compiten por `progress/{uid}` en una transacción. El cliente de Python reintenta 5 veces por defecto; con muchos hilos contra el emulador, puede no alcanzar. Opciones: subir `max_attempts` en `FirestoreProgressStore.submit`, o bajar la concurrencia de la prueba a lo que la app hace de verdad (la cola envía de a uno).
 
@@ -322,17 +325,29 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 **Priority:** P1
 **Depends on:** El `refId` a nivel actividad
 
-### Validar el `refId` de lecciones y trivias en `POST /events`
+### Puntuar la trivia en el servidor
 
-**What:** Que el backend compruebe que la lección de `lesson_completed` y `quiz_completed` existe y, cuando las preguntas estén en Firestore, recalcule la trivia.
+**What:** Que `POST /events` calcule el puntaje de `quiz_completed` con las respuestas que ya valida y el `correctIndex` de `lessons/{id}/questions`, cuando las reglas lo usen.
 
-**Why:** Hoy el backend solo valida el `refId` de `game_completed`. Un cliente alterado puede inventar lecciones y sumar Gotas XP por cada `refId` nuevo (ADR-0022, brecha documentada).
+**Why:** Hoy las reglas dan puntos fijos por tipo: una trivia suma lo mismo con todas bien que con todas mal, así que el puntaje todavía no importa. Cuando D6 dé puntos por acierto, el servidor tiene que calcularlo sin creerle a la app (regla 5).
 
-**Context:** API_CONTRACTS §3.4 lo pide. Las reglas actuales dan puntos fijos por tipo, así que el puntaje de la trivia todavía no importa. Desde el 2026-11-20 las lecciones están en `lessons/{id}` y sus preguntas, con `correctIndex`, en `lessons/{id}/questions` (ADR-0019): el backend ya las puede leer.
+**Context:** Desde el 2026-12-05 (rama `feature/gamification-validar-refid-lecciones`) el backend valida la lección, las preguntas y `selectedIndex`, y guarda en `progress_events/{id}.payload` solo `{answers: [{questionId, selectedIndex}]}` (API_CONTRACTS §3.4). El catálogo de `FirestoreProgressStore.lesson_catalog()` guarda solo el número de opciones de cada pregunta: para puntuar hace falta también `correctIndex`. **Falta decidir** si se exigen todas las preguntas de la lección (hoy basta un subconjunto; la app manda todas) o se puntúa en proporción. Los dos motores cambian juntos, con casos en `progress_cases.json` (ADR-0022).
 
 **Effort:** S
-**Priority:** P1
-**Depends on:** nada: las lecciones ya están en el seed y en `dev`.
+**Priority:** P2
+**Depends on:** D6 y `pointsRule` (ver "`pointsRule` alimenta el motor de puntos y no existe en ningún documento")
+
+### Un 422 de `POST /events` invita a reintentar en la lección y la trivia
+
+**What:** Que la lección y la trivia no digan "Inténtalo otra vez en un momento" cuando `POST /events` rechaza el evento con un 422 (`ValidationFailure`).
+
+**Why:** `LessonViewModel.complete()` y `TriviaViewModel.finish()` devuelven `false` ante cualquier `Failure`, y `lesson_screen.dart` y `trivia_screen.dart` muestran ese mensaje: la lección no se completa y la trivia no llega a su resultado. Pero reintentar vuelve a dar 422, porque el evento es el mismo. Desde la validación de lecciones pasa, por ejemplo, con una lección que el backend no conoce (ver "Desplegar la API en Render").
+
+**Context:** Dueño: Josué (`learning`). `ApiProgressEventRepository` ya separa los casos: lo temporal queda pendiente, y un 403 o un 422 se descartan de la cola y se lanzan como `Failure`. La pantalla tiene que distinguir un `ValidationFailure` de un error que sí vale la pena reintentar.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
 
 ### Niveles del río: probar y cerrar (ADR-0036)
 
@@ -542,6 +557,19 @@ Cada cambio necesita la revisión de su dueño, y los de contenido, también la 
 ## Completed
 
 _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregando la fecha y el commit o PR que lo cerró._
+
+### Validar el `refId` de lecciones y trivias en `POST /events`
+
+**What:** Que el backend compruebe que la lección de `lesson_completed` y `quiz_completed` existe y, cuando las preguntas estén en Firestore, recalcule la trivia.
+
+**Why:** Hoy el backend solo valida el `refId` de `game_completed`. Un cliente alterado puede inventar lecciones y sumar Gotas XP por cada `refId` nuevo (ADR-0022, brecha documentada).
+
+**Context:** API_CONTRACTS §3.4 lo pide. Las reglas actuales dan puntos fijos por tipo, así que el puntaje de la trivia todavía no importa. Desde el 2026-11-20 las lecciones están en `lessons/{id}` y sus preguntas, con `correctIndex`, en `lessons/{id}/questions` (ADR-0019): el backend ya las puede leer.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** nada: las lecciones ya están en el seed y en `dev`.
+**Cerrado (2026-12-05):** en la rama `feature/gamification-validar-refid-lecciones`, sin integrar. Commits `b4a03d1` y `2b3f2e6`: `POST /events` valida la lección, la pregunta y las respuestas contra `lessons/` (422 `unknown_lesson`, `unknown_question` o `invalid_payload`) y guarda en `progress_events` solo lo validado. Cierra la desviación 29 salvo el puntaje de la trivia, que sigue en "Puntuar la trivia en el servidor".
 
 ### Foto en los reportes
 

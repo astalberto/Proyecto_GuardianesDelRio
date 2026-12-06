@@ -103,7 +103,7 @@ Las reglas se **prueban** con el Emulator Suite (tests de reglas en CI, ver TEST
 
 - Los puntos, niveles, insignias, progreso y ranking **solo** los escribe el backend (reglas: `write: if false`). Un cliente modificado no puede otorgarse nada.
 - Idempotencia por ID determinista + transacción: el replay de eventos no duplica puntos (detalle en ARCHITECTURE.md §3).
-- El backend **recalcula** los resultados de quizzes con las respuestas crudas; nunca acepta un "score" del cliente. Para minijuegos aplica la `pointsRule` del servidor con topes por día.
+- El backend **valida** las respuestas crudas de las trivias contra la lección (API_CONTRACTS §3.4) y descarta lo que no validó: nunca acepta un "score" del cliente. Todavía no calcula el puntaje, porque los puntos son fijos por tipo (D6). Para minijuegos aplica la `pointsRule` del servidor con topes por día.
 - Limitación aceptada en v1: `correctIndex` de las preguntas es legible por el cliente (necesario para feedback inmediato offline, RNF-02). Mitigaciones: topes diarios de puntos por tipo de evento, 1 intento puntuable por día, y es una app educativa — el incentivo de trampa es bajo. Si se vuelve problema: endpoint de corrección server-side para modo online (registrado como deuda en ADR-0006).
 - Rate limiting básico en la API (por uid/IP) contra abuso.
 

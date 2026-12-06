@@ -19,7 +19,7 @@
      - La fecha del ID está entre 7 días antes y 1 día después del día de Ecuador (UTC−5) del servidor. Así entran los eventos que esperaron sin conexión.
      - En `game_completed`, la actividad existe en `games`.
      - Los días se cuentan en hora de Ecuador y los puntos cuentan en el día en que se procesan, como en el motor de Dart.
-  4. **Hueco conocido:** mientras las lecciones no estén en Firestore (ADR-0019), el backend no valida el `refId` de `lesson_completed`, `quiz_completed` ni `question_answered`, ni recalcula el puntaje de la trivia. El riesgo es acotado: los puntos por tipo son fijos y cada ID diario puntúa una sola vez.
+  4. **Hueco conocido:** mientras las lecciones no estén en Firestore (ADR-0019), el backend no valida el `refId` de `lesson_completed`, `quiz_completed` ni `question_answered`, ni recalcula el puntaje de la trivia. El riesgo es acotado: los puntos por tipo son fijos y cada ID diario puntúa una sola vez. *(Se cerró en parte el 2026-12-05: ver la actualización.)*
   5. **`POST /progress/refresh`** recalcula el resumen con la hora actual, para que las misiones diarias y semanales cambien de ventana aunque no lleguen eventos. La app lo llama al iniciar.
   6. **Errores.** El cuerpo es siempre `{error: {code, message, requestId}}`. Sin `config/gamification`, la respuesta es 503 `rules_unavailable`.
   7. **App.**
@@ -35,3 +35,10 @@
   - Cada regla de D6 se edita en dos motores, pero los casos compartidos detectan el que se olvide.
   - Al recargar las reglas en `config/gamification`, conviene renovar la caché del backend (TTL corto).
   - Falta limitar la frecuencia de llamadas (SECURITY §5): queda como TODO.
+- **Actualización (2026-12-05, validación de las lecciones):**
+  - El hueco del punto 4 se cierra en parte, en la rama `feature/gamification-validar-refid-lecciones`: `POST /events` valida el `refId` de `lesson_completed`, `quiz_completed` y `question_answered` contra `lessons/` y sus `questions` (ADR-0019), y las respuestas de la trivia. Las reglas y los códigos están en API_CONTRACTS §3.4.
+  - En `progress_events` se guarda solo lo validado: un `score` del cliente se descarta.
+  - La trivia sigue sin puntuarse en el servidor, porque las reglas dan puntos fijos por tipo. Calcular el puntaje queda para cuando D6 (`pointsRule`) lo use.
+  - Costo: además de las 2 lecturas por evento del punto 1, el catálogo de lecciones se lee fuera de la transacción y se guarda 1 hora. Cada recarga cuesta una lectura por lección y otra por pregunta: hoy 56 (14 lecciones y 42 preguntas). Con el proceso siempre arriba son como mucho unas 24 recargas al día, cerca de 1.350 lecturas; cada arranque del proceso puede sumar una.
+  - Lo que cambie el admin en una pregunta (por ejemplo, el número de opciones) tarda hasta 1 hora en llegar.
+  - La validación corre antes de buscar el duplicado: si cambió una pregunta, reenviar un evento ya procesado puede dar 422 en vez de `duplicate`. La cola de la app trata los dos igual: lo descarta.
