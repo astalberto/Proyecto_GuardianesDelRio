@@ -118,10 +118,7 @@ class _MissionsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(playerProgressProvider).value;
-    final missions = progress?.missions ?? const [];
-    final open = missions.isEmpty
-        ? null
-        : missions.where((m) => !m.completed).length;
+    final open = progress?.openMissions;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/domain/entities/player_progress.dart';
+import 'package:guardianes_del_rio/core/domain/events/progress_event.dart';
 
 const _ladder = [
   LevelTier(number: 1, name: 'Gota', minPoints: 0),
@@ -7,7 +8,7 @@ const _ladder = [
   LevelTier(number: 3, name: 'Quebrada', minPoints: 250),
 ];
 
-PlayerProgress _at(int points) {
+PlayerProgress _at(int points, {List<MissionStatus> missions = const []}) {
   final index = _ladder.lastIndexWhere((tier) => points >= tier.minPoints);
   final tier = _ladder[index];
   return PlayerProgress(
@@ -27,11 +28,41 @@ PlayerProgress _at(int points) {
     gamesCompleted: 0,
     missionsCompleted: 0,
     badges: const [],
-    missions: const [],
+    missions: missions,
   );
 }
 
+MissionStatus _mission(String id, {required bool completed}) => MissionStatus(
+  id: id,
+  ruleId: id,
+  cadence: MissionCadence.weekly,
+  title: id,
+  description: id,
+  eventType: ProgressEventType.lessonCompleted,
+  rewardPoints: 10,
+  current: completed ? 1 : 0,
+  target: 1,
+  completed: completed,
+  startsAt: DateTime(2026, 12, 1),
+  endsAt: DateTime(2026, 12, 8),
+);
+
 void main() {
+  test('las misiones en curso; sin misiones, ninguna cifra', () {
+    expect(_at(0).openMissions, isNull, reason: 'no "Todas cumplidas"');
+    expect(
+      _at(
+        0,
+        missions: [
+          _mission('a', completed: true),
+          _mission('b', completed: false),
+        ],
+      ).openMissions,
+      1,
+    );
+    expect(_at(0, missions: [_mission('a', completed: true)]).openMissions, 0);
+  });
+
   test('el siguiente nivel, lo que falta y el avance dentro del nivel', () {
     final progress = _at(175);
 

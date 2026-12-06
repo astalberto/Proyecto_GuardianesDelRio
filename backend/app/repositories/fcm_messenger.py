@@ -18,9 +18,15 @@ class FcmMessenger:
             topic=topic,
             notification=messaging.Notification(title=title, body=body),
             data=data,
-            android=messaging.AndroidConfig(
-                priority="high",
-                notification=messaging.AndroidNotification(channel_id=channel) if channel else None,
-            ),
+            android=messaging.AndroidConfig(priority="high", notification=android_notification(data, channel)),
         )
         messaging.send(message, app=get_app())
+
+
+def android_notification(data: dict[str, str], channel: str | None) -> messaging.AndroidNotification | None:
+    """Con `alertId`, el aviso lleva ese `tag`: si la próxima pasada lo reenvía (falló otro tema),
+    reemplaza al de la bandeja en vez de mostrarse dos veces."""
+    tag = data.get("alertId")
+    if channel is None and tag is None:
+        return None
+    return messaging.AndroidNotification(channel_id=channel, tag=tag)

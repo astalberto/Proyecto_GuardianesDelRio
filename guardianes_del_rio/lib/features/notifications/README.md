@@ -13,7 +13,7 @@ Los avisos push. Las alertas de crecida en sí (entidad, repositorio, `WatchRece
 
 **Ruta:** `/perfil/cuenta/avisos`, desde "Cuenta y privacidad", para todos, también para un invitado.
 
-**Android:** el canal `flood_alerts`, de importancia alta, lo crea `MainActivity`; el backend lo pide con `channel_id`. Falta probarlo en un teléfono. iOS sigue sin push (APNs).
+**Android:** el canal `flood_alerts`, de importancia alta, lo crea `MainActivity`; el backend lo pide con `channel_id` y pone el `alertId` como `tag`, para que un reenvío reemplace al aviso de la bandeja. Falta probarlo en un teléfono. iOS sigue sin push (APNs).
 
 **Privacidad:** el push va a un tema de FCM, así que nadie guarda el token del teléfono. La zona la elige la persona y no se usa su ubicación. El backend no la guarda; FCM sabe a qué tema está suscrito el token del teléfono, sin `uid` ni cuenta. Las alertas no llevan datos personales.
 
