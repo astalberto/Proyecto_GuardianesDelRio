@@ -6,7 +6,7 @@ import json
 from datetime import UTC, datetime
 
 import pytest
-from fakes import REPO, MemoryProgressStore, golden_cases
+from fakes import REPO, MemoryProgressStore, answers, golden_cases
 
 from app.repositories.firestore_repo import _progress_document
 from app.services import points_engine as engine
@@ -23,7 +23,7 @@ def submit_quiz(service: ProgressService, *, day: str = "20261118", now: datetim
         event_id=f"u1_leccion-a_quiz_completed_{day}",
         event_type="quiz_completed",
         ref_id="leccion-a",
-        payload={},
+        payload=answers("leccion-a"),
         client_created_at=None,
         now=now,
     )
@@ -138,7 +138,7 @@ def submit_repeat(service: ProgressService, ref_id: str, *, day: str = "20261118
         event_id=f"u1_{ref_id}_quiz_completed_{day}",
         event_type="quiz_completed",
         ref_id=ref_id,
-        payload={},
+        payload=answers(ref_id),
         client_created_at=None,
         now=NOW,
     )

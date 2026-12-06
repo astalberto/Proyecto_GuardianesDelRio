@@ -283,6 +283,11 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
   - la revisión de Cody y la aprobación de los tres de ADR-0033 y la enmienda E-06
   - el recorrido en un Android de gama básica
 
+**Avance (2026-12-05, rama `feature/gamification-validar-refid-lecciones`), F2.2 (ADR-0022):** `POST /events` valida contra `lessons/` la lección de `lesson_completed` y `quiz_completed`, la pregunta de `question_answered` y las respuestas de la trivia, y guarda solo lo validado (API_CONTRACTS §3.4). La trivia sigue sin puntuarse en el servidor: espera a D6.
+- **Falta:**
+  - la aprobación de los tres de los códigos nuevos (`unknown_lesson`, `unknown_question`, `invalid_payload`)
+  - recargar el seed de `dev` antes de correr este backend contra él (TODOS)
+
 ### Sprint 5 — Jugar y calidad del agua (F2.4 · RF-05 · inicio de F3.2)
 
 | Quién | Historia | Tareas |

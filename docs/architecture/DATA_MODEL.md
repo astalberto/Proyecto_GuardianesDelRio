@@ -95,9 +95,9 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 ### Question
 - **Responsabilidad:** pregunta reutilizable (en lección, trivia o misión).
 - **Atributos:** `id`, `text`, `type` (`multiple_choice`|`true_false`), `options[]`, `correctIndex`, `feedbackCorrect`, `feedbackWrong`, `difficulty`, `tags[]` (río/sector).
-- **ID:** slug fijo del seed (`q-sauce`), único dentro de su lección.
+- **ID:** slug fijo del seed (`q-sauce`), único entre todas las lecciones: es el `refId` de `question_answered`, con el que el backend encuentra la pregunta (API_CONTRACTS §3.4). Lo comprueba `export_app_content.py`.
 - **`source` (ADR-0019):** una sección o página como en `LessonStep`, o la actividad del periódico de la que sale: `{activityId, questionId?}` (por ejemplo `A5-quiz`).
-- **Persistencia:** `lessons/{lessonId}/questions/{questionId}`. En `assets/content/lessons.json` van dentro de su lección, en `questions[]`, y `FirestoreContentSource` las vuelve a juntar al leer Firestore. ⚠️ `correctIndex` es legible por el cliente en v1 (feedback inmediato offline); mitigación: el backend recalcula el puntaje con las respuestas enviadas, no acepta "aciertos" del cliente. Ver SECURITY.md §5.
+- **Persistencia:** `lessons/{lessonId}/questions/{questionId}`. En `assets/content/lessons.json` van dentro de su lección, en `questions[]`, y `FirestoreContentSource` las vuelve a juntar al leer Firestore. ⚠️ `correctIndex` es legible por el cliente en v1 (feedback inmediato offline); mitigación: el backend valida las respuestas enviadas (API_CONTRACTS §3.4) y descarta lo que no validó, como "aciertos" o un `score` del cliente; todavía no calcula el puntaje. Ver SECURITY.md §5.
 - **Validaciones:** 2–4 opciones; `correctIndex` en rango.
 - **En el cliente:** `features/learning/domain/entities/question.dart`; las validaciones (2 a 4 opciones, 2 en verdadero o falso, `correctIndex` en rango) son `assert`. Los datos inválidos los rechaza antes `export_app_content.py`, que además exige las dos retroalimentaciones y un `source` que exista.
 
@@ -278,7 +278,7 @@ La app usa el contenido empaquetado si algún documento no trae el `schemaVersio
 
 | Documento | Campos |
 |---|---|
-| `progress_events/{id}` | `uid`, `type`, `refId`, `payload`, `clientCreatedAt`, `day` (yyyymmdd, hora de Ecuador), `points`, `processedAt` y `source: "server"` en los que registra el backend (`report_approved`, ADR-0030). Create-only: el ID determinista es la idempotencia. También guarda los `mission_completed` derivados. |
+| `progress_events/{id}` | `uid`, `type`, `refId`, `payload` (*(propuesta, ADR-0022)* en los eventos de lecciones, solo lo que validó el backend: API_CONTRACTS §3.4), `clientCreatedAt`, `day` (yyyymmdd, hora de Ecuador), `points`, `processedAt` y `source: "server"` en los que registra el backend (`report_approved`, ADR-0030). Create-only: el ID determinista es la idempotencia. También guarda los `mission_completed` derivados. |
 | `progress/{uid}` | `state`: `totalPoints`, `counts` (eventos por tipo), `refs` (`refId` distintos por tipo), `streak` (`lastDay`, `run`), `missions` (por regla: `window` y `count`) y *(propuesta, ADR-0036)* `repeat` (`day`, `points`: lo usado del tope ese día). Además, el resumen con la forma de `PlayerProgress`: `totalPoints`, `level` (`number`, `name`, `minPoints`, `nextMinPoints` y *(ADR-0036)* `description`), *(ADR-0036)* `levels[]` (`number`, `name`, `minPoints`, `description`) y `repeats` (`earnedToday`, `dailyCap`, `eventTypes`), `streakDays`, `lessonsCompleted`, `quizzesCompleted`, `gamesCompleted`, `missionsCompleted`, `badges[]`, `missions[]` y `computedAt`. Solo lo escribe el backend; lo lee el propio usuario. |
 
 ### Alertas de crecida (ADR-0031, propuesta)

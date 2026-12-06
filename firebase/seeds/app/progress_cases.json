@@ -1,5 +1,5 @@
 {
-  "_nota": "Casos compartidos del motor de Gotas XP (ADR-0022, decisiones D5 y D12). Los corren guardianes_del_rio/test/core/data/progress_parity_test.dart (motor de la app, modo local) y backend/tests/test_points_parity.py (motor del servidor): si un motor cambia solo, fallan. Las horas son locales: del teléfono en la app y de Ecuador (UTC-5) en el servidor. Las reglas son de prueba, no las de D6. Cada paso trae el ID que arma la app; invalidIds son IDs que la app nunca arma y el servidor rechaza.",
+  "_nota": "Casos compartidos del motor de Gotas XP (ADR-0022, decisiones D5 y D12). Los corren guardianes_del_rio/test/core/data/progress_parity_test.dart (motor de la app, modo local) y backend/tests/test_points_parity.py (motor del servidor): si un motor cambia solo, fallan. Las horas son locales: del teléfono en la app y de Ecuador (UTC-5) en el servidor. Las reglas son de prueba, no las de D6. Cada paso trae el ID que arma la app; invalidIds son IDs que la app nunca arma y el servidor rechaza. lessons son las lecciones de prueba con sus preguntas y el número de opciones: el servidor rechaza una lección o una pregunta que no está ahí.",
   "rules": {
     "points": {
       "question_answered": 2,
@@ -31,6 +31,7 @@
     ],
     "sampleRanking": []
   },
+  "lessons": { "leccion-a": { "q-1": 3, "q-2": 3 }, "leccion-b": { "q-3": 3, "q-4": 3 } },
   "cases": [
     {
       "name": "sin eventos: nivel 1 y todo en cero",
@@ -66,6 +67,7 @@
           "at": "2026-11-18T10:00:00",
           "type": "quiz_completed",
           "refId": "leccion-a",
+          "payload": { "answers": [{ "questionId": "q-1", "selectedIndex": 0 }, { "questionId": "q-2", "selectedIndex": 1 }] },
           "id": "u1_leccion-a_quiz_completed_20261118",
           "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 35, "level": 1, "newBadgeIds": ["primera-trivia", "guardian-a"], "completedMissionIds": ["trivia-del-dia_20261118"] }
         },
@@ -73,6 +75,7 @@
           "at": "2026-11-18T10:30:00",
           "type": "quiz_completed",
           "refId": "leccion-a",
+          "payload": { "answers": [{ "questionId": "q-1", "selectedIndex": 0 }, { "questionId": "q-2", "selectedIndex": 1 }] },
           "id": "u1_leccion-a_quiz_completed_20261118",
           "result": { "status": "duplicate", "pointsAwarded": 0, "totalPoints": 35, "level": 1, "newBadgeIds": [], "completedMissionIds": [] }
         }
@@ -107,6 +110,7 @@
           "at": "2026-11-18T10:00:00",
           "type": "quiz_completed",
           "refId": "leccion-a",
+          "payload": { "answers": [{ "questionId": "q-1", "selectedIndex": 0 }, { "questionId": "q-2", "selectedIndex": 1 }] },
           "id": "u1_leccion-a_quiz_completed_20261118",
           "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 35, "level": 1 }
         },
@@ -114,6 +118,7 @@
           "at": "2026-11-19T16:00:00",
           "type": "quiz_completed",
           "refId": "leccion-b",
+          "payload": { "answers": [{ "questionId": "q-3", "selectedIndex": 2 }, { "questionId": "q-4", "selectedIndex": 0 }] },
           "id": "u1_leccion-b_quiz_completed_20261119",
           "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 70, "level": 2, "newBadgeIds": [], "completedMissionIds": ["trivia-del-dia_20261119"] }
         }
@@ -133,6 +138,7 @@
           "at": "2026-11-16T09:00:00",
           "type": "question_answered",
           "refId": "q-1",
+          "payload": { "selectedIndex": 1 },
           "id": "u1_q-1_question_answered_20261116",
           "result": { "status": "processed", "pointsAwarded": 2, "totalPoints": 2, "level": 1, "newBadgeIds": [], "completedMissionIds": [] }
         },
@@ -140,6 +146,7 @@
           "at": "2026-11-17T09:00:00",
           "type": "question_answered",
           "refId": "q-2",
+          "payload": { "selectedIndex": 1 },
           "id": "u1_q-2_question_answered_20261117",
           "result": { "status": "processed", "pointsAwarded": 2, "totalPoints": 4, "level": 1 }
         },
@@ -147,6 +154,7 @@
           "at": "2026-11-18T09:00:00",
           "type": "question_answered",
           "refId": "q-3",
+          "payload": { "selectedIndex": 1 },
           "id": "u1_q-3_question_answered_20261118",
           "result": { "status": "processed", "pointsAwarded": 27, "totalPoints": 31, "level": 1, "newBadgeIds": [], "completedMissionIds": ["tres-preguntas_20261116"] }
         },
@@ -154,6 +162,7 @@
           "at": "2026-11-23T09:00:00",
           "type": "question_answered",
           "refId": "q-4",
+          "payload": { "selectedIndex": 1 },
           "id": "u1_q-4_question_answered_20261123",
           "result": { "status": "processed", "pointsAwarded": 2, "totalPoints": 33, "level": 1, "newBadgeIds": [], "completedMissionIds": [] }
         }
@@ -224,6 +233,7 @@
           "at": "2026-11-16T10:00:00",
           "type": "quiz_completed",
           "refId": "leccion-a",
+          "payload": { "answers": [{ "questionId": "q-1", "selectedIndex": 0 }, { "questionId": "q-2", "selectedIndex": 1 }] },
           "id": "u1_leccion-a_quiz_completed_20261116",
           "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 35, "level": 1 }
         },
@@ -231,6 +241,7 @@
           "at": "2026-11-17T10:00:00",
           "type": "quiz_completed",
           "refId": "leccion-a",
+          "payload": { "answers": [{ "questionId": "q-1", "selectedIndex": 0 }, { "questionId": "q-2", "selectedIndex": 1 }] },
           "id": "u1_leccion-a_quiz_completed_20261117",
           "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 70, "level": 2 }
         },
@@ -238,6 +249,7 @@
           "at": "2026-11-19T10:00:00",
           "type": "quiz_completed",
           "refId": "leccion-a",
+          "payload": { "answers": [{ "questionId": "q-1", "selectedIndex": 0 }, { "questionId": "q-2", "selectedIndex": 1 }] },
           "id": "u1_leccion-a_quiz_completed_20261119",
           "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 105, "level": 2, "newBadgeIds": ["cien-gotas"], "completedMissionIds": ["trivia-del-dia_20261119"] }
         }
@@ -341,6 +353,7 @@
           "at": "2026-11-16T10:00:00",
           "type": "quiz_completed",
           "refId": "leccion-a",
+          "payload": { "answers": [{ "questionId": "q-1", "selectedIndex": 0 }, { "questionId": "q-2", "selectedIndex": 1 }] },
           "id": "u1_leccion-a_quiz_completed_20261116",
           "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 35, "level": 1 }
         },
@@ -348,6 +361,7 @@
           "at": "2026-11-16T10:05:00",
           "type": "quiz_completed",
           "refId": "leccion-b",
+          "payload": { "answers": [{ "questionId": "q-3", "selectedIndex": 2 }, { "questionId": "q-4", "selectedIndex": 0 }] },
           "id": "u1_leccion-b_quiz_completed_20261116",
           "result": { "status": "processed", "pointsAwarded": 20, "totalPoints": 55, "level": 2, "newBadgeIds": [] }
         },
@@ -355,6 +369,7 @@
           "at": "2026-11-16T10:10:00",
           "type": "question_answered",
           "refId": "q-1",
+          "payload": { "selectedIndex": 1 },
           "id": "u1_q-1_question_answered_20261116",
           "result": { "status": "processed", "pointsAwarded": 2, "totalPoints": 57, "level": 2 }
         },
@@ -362,6 +377,7 @@
           "at": "2026-11-17T10:00:00",
           "type": "quiz_completed",
           "refId": "leccion-a",
+          "payload": { "answers": [{ "questionId": "q-1", "selectedIndex": 0 }, { "questionId": "q-2", "selectedIndex": 1 }] },
           "id": "u1_leccion-a_quiz_completed_20261117",
           "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 92, "level": 2, "completedMissionIds": ["trivia-del-dia_20261117"] }
         },
@@ -369,6 +385,7 @@
           "at": "2026-11-17T10:05:00",
           "type": "quiz_completed",
           "refId": "leccion-b",
+          "payload": { "answers": [{ "questionId": "q-3", "selectedIndex": 2 }, { "questionId": "q-4", "selectedIndex": 0 }] },
           "id": "u1_leccion-b_quiz_completed_20261117",
           "result": { "status": "processed", "pointsAwarded": 5, "totalPoints": 97, "level": 2 }
         },
@@ -376,6 +393,7 @@
           "at": "2026-11-17T10:10:00",
           "type": "question_answered",
           "refId": "q-1",
+          "payload": { "selectedIndex": 1 },
           "id": "u1_q-1_question_answered_20261117",
           "result": { "status": "processed", "pointsAwarded": 0, "totalPoints": 97, "level": 2 }
         },
@@ -390,6 +408,7 @@
           "at": "2026-11-18T10:00:00",
           "type": "quiz_completed",
           "refId": "leccion-b",
+          "payload": { "answers": [{ "questionId": "q-3", "selectedIndex": 2 }, { "questionId": "q-4", "selectedIndex": 0 }] },
           "id": "u1_leccion-b_quiz_completed_20261118",
           "result": { "status": "processed", "pointsAwarded": 35, "totalPoints": 142, "level": 3, "newBadgeIds": ["nivel-hierro"], "completedMissionIds": ["trivia-del-dia_20261118"] }
         }
