@@ -1,5 +1,5 @@
 {
-  "_nota": "Retos propios de la app, que no vienen de una página del periódico (ADR-0024 y ADR-0028). Van aparte de firebase/seeds/games.json para no atribuirlos al taller, pero cada tarjeta y pregunta cita la sección del periódico que la respalda (source, como las lecciones de ADR-0019). Sin zoneId: son de todo el río y los Retos los destacan arriba. Esperan revisión docente.",
+  "_nota": "Retos propios de la app, que no vienen de una página del periódico (ADR-0024, ADR-0028 y ADR-0038). Van aparte de firebase/seeds/games.json para no atribuirlos al taller, pero cada dato cita la sección del periódico que lo respalda (source, como las lecciones de ADR-0019) o una fuente oficial de app/external_sources.json ({\"externalId\": ...}, ADR-0038). Sin zoneId: son de todo el río y los Retos los destacan arriba. Esperan revisión docente.",
   "games": [
     {
       "id": "GDR",
@@ -223,6 +223,225 @@
               { "name": "Ave", "icon": "bird", "trash": false }
             ],
             "explanation": "La basura que llega al río se atora bajo los puentes y lo enferma. Cada basura que no botas es una que nadie tiene que sacar."
+          }
+        },
+        {
+          "id": "GDR-puente",
+          "type": "bridge_unclog",
+          "title": "Destapa el puente",
+          "description": "Saca la basura antes de que tape el puente y desborde el río.",
+          "instructions": "Toca la basura antes de que llegue al puente. Si se atoran 5, el río se desborda. Los peces, las hojas y las aves pasan por debajo: déjalos seguir.",
+          "difficulty": "medium",
+          "play": {
+            "goal": 12,
+            "capacity": 5,
+            "travelSeconds": 7,
+            "timeLimitSeconds": 60,
+            "items": [
+              { "name": "Funda", "icon": "bag", "trash": true },
+              { "name": "Botella", "icon": "bottle", "trash": true },
+              { "name": "Pez", "icon": "fish", "trash": false },
+              { "name": "Escombro", "icon": "debris", "trash": true },
+              { "name": "Llanta", "icon": "tire", "trash": true },
+              { "name": "Hoja", "icon": "leaf", "trash": false },
+              { "name": "Lata", "icon": "can", "trash": true },
+              { "name": "Ave", "icon": "bird", "trash": false }
+            ],
+            "explanation": "La basura que se bota en la calle viaja con el río y se atora bajo los puentes. En una tormenta, esos tapones hacen que el agua se salga justo antes de ellos.",
+            "source": { "sectorId": "B2", "sectionId": "efecto-represa" }
+          }
+        },
+        {
+          "id": "GDR-desague",
+          "type": "hazard_drain",
+          "title": "Antes de que llegue al río",
+          "description": "8 objetos bajan por el desagüe: sepáralos antes de que lleguen al río.",
+          "instructions": "Decide a dónde va cada objeto: con lo orgánico, con lo reciclable o aparte, a un punto de recolección. Lo mal separado ensucia el río.",
+          "difficulty": "easy",
+          "play": {
+            "secondsPerCard": 12,
+            "categories": [
+              { "id": "organic", "label": "Orgánico: lo que se pudre", "icon": "leaf" },
+              { "id": "recyclable", "label": "Reciclable", "icon": "recycle" },
+              { "id": "apart", "label": "Aparte, a un punto de recolección", "icon": "warning" }
+            ],
+            "cards": [
+              {
+                "text": "Pilas recargables gastadas",
+                "icon": "battery",
+                "answer": "apart",
+                "explanation": "Van aparte. La norma ecuatoriana dice que la pila usada es un desecho peligroso para la salud y el ambiente, y pide devolverla al comercio o a un centro de acopio autorizado.",
+                "source": { "externalId": "mae-pilas-2013" }
+              },
+              {
+                "text": "Cáscaras de fruta",
+                "icon": "peel",
+                "answer": "organic",
+                "explanation": "Van con lo orgánico. En el río también contaminan: el Malacatos recibe vertidos orgánicos que, junto con otros desechos, amenazan la salud y la biodiversidad.",
+                "source": { "sectorId": "A2", "sectionId": "la-indiferencia", "paragraphs": [0] }
+              },
+              {
+                "text": "Medicinas vencidas",
+                "icon": "pill",
+                "answer": "apart",
+                "explanation": "Van aparte, en una funda cerrada, a un punto o campaña de recolección; nunca al inodoro ni al desagüe. En 2014, la mayoría de los hogares del Ecuador (83 de cada 100) las botaba con el resto de la basura.",
+                "source": { "externalId": "inec-hogares-2014" }
+              },
+              {
+                "text": "Botella de plástico",
+                "icon": "bottle",
+                "answer": "recyclable",
+                "explanation": "Va con lo reciclable. En Sauces Norte se acumulan plásticos, llantas y desechos domésticos en las orillas y dentro del río.",
+                "source": { "sectorId": "C5", "sectionId": "factura-del-desorden", "paragraphs": [0] }
+              },
+              {
+                "text": "Aceite usado de la sartén",
+                "icon": "oil",
+                "answer": "apart",
+                "explanation": "Va aparte: déjalo enfriar, guárdalo en una botella cerrada y entrégalo en un punto o campaña de recolección. Lo que se va por el desagüe puede llegar al río sin tratar: en Sauces Norte II, gran parte de las aguas residuales llega sin depurar.",
+                "source": { "sectorId": "C6", "sectionId": "trayectoria-del-agua", "paragraphs": [0] }
+              },
+              {
+                "text": "Hojas secas del patio",
+                "icon": "leaf",
+                "answer": "organic",
+                "explanation": "Van con lo orgánico o al compost. Botadas al río, las hojas acumuladas pueden obstaculizar el paso del agua.",
+                "source": { "sectorId": "B2", "sectionId": "tipos-de-vegetacion", "paragraphs": [2] }
+              },
+              {
+                "text": "Pilas del control remoto",
+                "icon": "battery",
+                "answer": "apart",
+                "explanation": "Van aparte: guárdalas en un frasco y llévalas a un punto o campaña de recolección. En 2014, de los hogares del Ecuador que botaron pilas, 78 de cada 100 las mezclaron con la basura común.",
+                "source": { "externalId": "inec-hogares-2014" }
+              },
+              {
+                "text": "Lata de gaseosa vacía",
+                "icon": "can",
+                "answer": "recyclable",
+                "explanation": "Va con lo reciclable. Si termina en el río, se suma a la basura: en El Comil, muchas personas usan el río como botadero.",
+                "source": { "sectorId": "C4", "sectionId": "rio-de-memoria", "paragraphs": [0] }
+              }
+            ],
+            "explanation": "Lo peligroso nunca va al río ni al desagüe: sepáralo y entrégalo en un punto o campaña de recolección. Pregunta en tu municipio dónde está el más cercano."
+          }
+        },
+        {
+          "id": "GDR-ribera",
+          "type": "riverbank",
+          "title": "Ribera viva",
+          "description": "Restaura 4 tramos de la orilla y trae de vuelta a su fauna.",
+          "instructions": "En cada tramo, elige qué hacer. Si eliges algo que daña la orilla, la app te explica por qué y pruebas otra opción.",
+          "difficulty": "easy",
+          "play": {
+            "stretches": [
+              {
+                "place": "Capulí I",
+                "problem": "La orilla se desmorona junto al sendero y la lluvia arrastra la tierra al río.",
+                "visitor": { "message": "Volvió el mirlo", "icon": "bird" },
+                "choices": [
+                  {
+                    "label": "Rellenar con escombros",
+                    "icon": "debris",
+                    "good": false,
+                    "explanation": "Los escombros de la orilla terminan en el río: en Capulí I, los residuos y escombros que lo obstruyen ya causaron desbordamientos.",
+                    "source": { "sectorId": "A2", "sectionId": "topografia" }
+                  },
+                  {
+                    "label": "Sembrar sauces y faiques",
+                    "icon": "tree",
+                    "good": true,
+                    "explanation": "Los sauces y los faiques estabilizan los taludes y protegen la ribera de la erosión.",
+                    "source": { "sectorId": "C2", "sectionId": "horizontes-verdes", "paragraphs": [0] }
+                  },
+                  {
+                    "label": "Talar lo que queda para despejar",
+                    "icon": "axe",
+                    "good": false,
+                    "explanation": "Quitar la vegetación debilita el suelo, aumenta la erosión y facilita que la basura llegue al río.",
+                    "source": { "sectorId": "A2", "sectionId": "descuido-de-la-flora", "paragraphs": [0] }
+                  }
+                ]
+              },
+              {
+                "place": "Puerta de la Ciudad",
+                "problem": "Un tramo junto al Malacatos quedó sin árboles: no hay sombra y el suelo se seca.",
+                "visitor": { "message": "Volvieron los colibríes", "icon": "bird" },
+                "choices": [
+                  {
+                    "label": "Cubrir la orilla de cemento",
+                    "icon": "wall",
+                    "good": false,
+                    "explanation": "Donde se canalizó con muros de hormigón se perdió la vegetación de la ribera, y el agua corre más rápido en las lluvias fuertes.",
+                    "source": { "sectorId": "C4", "sectionId": "rio-de-memoria", "paragraphs": [4] }
+                  },
+                  {
+                    "label": "Llenarlo de eucaliptos",
+                    "icon": "tree",
+                    "good": false,
+                    "explanation": "El eucalipto crece rápido, pero puede secar el entorno si abunda.",
+                    "source": { "sectorId": "C3", "sectionId": "bajo-la-sombra", "paragraphs": [2] }
+                  },
+                  {
+                    "label": "Sembrar molles y sauces criollos",
+                    "icon": "tree",
+                    "good": true,
+                    "explanation": "Protegen el suelo de la erosión, mantienen la humedad y dan refugio a las aves y a los pequeños animales.",
+                    "source": { "sectorId": "B2", "sectionId": "tipos-de-vegetacion", "paragraphs": [0] }
+                  }
+                ]
+              },
+              {
+                "place": "Sauces Norte I",
+                "problem": "El talud junto al cauce quedó pelado y se desmorona con la lluvia.",
+                "visitor": { "message": "Volvieron los insectos polinizadores", "icon": "flower" },
+                "choices": [
+                  {
+                    "label": "Sembrar alisos",
+                    "icon": "tree",
+                    "good": true,
+                    "explanation": "El aliso brinda frescura y protege los taludes.",
+                    "source": { "sectorId": "C3", "sectionId": "bajo-la-sombra", "paragraphs": [2] }
+                  },
+                  {
+                    "label": "Llevar el ganado a pastar en la orilla",
+                    "icon": "fence",
+                    "good": false,
+                    "explanation": "En Sauces Norte I, el ganado en los bordes del cauce, sin control, causó contaminación y pérdida del paisaje natural.",
+                    "source": { "sectorId": "C5", "sectionId": "rio-que-pide-atencion", "paragraphs": [0] }
+                  },
+                  {
+                    "label": "Botar ahí la basura del barrio",
+                    "icon": "trash",
+                    "good": false,
+                    "explanation": "Botar la basura donde no hay recolección contamina el ecosistema, deteriora el paisaje y atrae fauna nociva.",
+                    "source": { "sectorId": "A2", "sectionId": "bordes-habitados", "paragraphs": [0] }
+                  }
+                ]
+              },
+              {
+                "place": "Parque Jipiro",
+                "problem": "Un claro junto al río perdió sus árboles y la fauna ya no tiene dónde refugiarse.",
+                "visitor": { "message": "Volvieron las aves y los pequeños mamíferos", "icon": "rabbit" },
+                "choices": [
+                  {
+                    "label": "Quitar los arbustos y la hierba que quedan",
+                    "icon": "axe",
+                    "good": false,
+                    "explanation": "Perder los hábitats naturales reduce la fauna que dispersa semillas, controla plagas y poliniza: aves, insectos, pequeños mamíferos y reptiles.",
+                    "source": { "sectorId": "A2", "sectionId": "cultivos-en-suelo-de-riesgo", "paragraphs": [1] }
+                  },
+                  {
+                    "label": "Sembrar guayacanes y cedros",
+                    "icon": "tree",
+                    "good": true,
+                    "explanation": "Especies nativas como el guayacán, el cedro y el aliso dan sombra y refugio a la fauna del parque.",
+                    "source": { "sectorId": "C1", "sectionId": "entorno-vivo", "paragraphs": [0] }
+                  }
+                ]
+              }
+            ],
+            "explanation": "Las plantas nativas sostienen la orilla, guardan la humedad y dan casa a la fauna. Sin ellas, la lluvia arrastra la tierra y la basura al río."
           }
         }
       ]

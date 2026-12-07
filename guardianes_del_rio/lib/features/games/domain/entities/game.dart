@@ -61,6 +61,15 @@ enum GameActivityType {
   reportCheck('report_check', 'Situaciones'),
   mythOrFact('myth_or_fact', 'Mitos'),
   estimate('estimate', 'Estimación'),
+
+  /// Destapa el puente (ADR-0038).
+  bridgeUnclog('bridge_unclog', 'Minijuego'),
+
+  /// Antes de que llegue al río: separar desechos peligrosos (ADR-0038).
+  hazardDrain('hazard_drain', 'Separar'),
+
+  /// Ribera viva: restaurar la orilla con plantas nativas (ADR-0038).
+  riverbank('riverbank', 'Restaurar'),
   comic('comic', 'Historieta', isGame: false),
   story('story', 'Relato', isGame: false),
   joke('joke', 'Chiste', isGame: false),
@@ -256,6 +265,8 @@ final class ClassifyCard {
     required this.answer,
     required this.explanation,
     this.sourceLabel,
+    this.sourceUrl,
+    this.iconName,
   });
 
   final String text;
@@ -264,8 +275,15 @@ final class ClassifyCard {
   final String answer;
   final String explanation;
 
-  /// De dónde sale el dato en el periódico ("Puerta de la Ciudad (B2)").
+  /// De dónde sale el dato: una sección del periódico ("Puerta de la Ciudad
+  /// (B2)") o una fuente oficial ("INEC · …", ADR-0038).
   final String? sourceLabel;
+
+  /// Solo en las fuentes oficiales: la página que respalda el dato.
+  final String? sourceUrl;
+
+  /// El objeto que se separa en "Antes de que llegue al río".
+  final String? iconName;
 }
 
 /// Qué ofrece la app al terminar un reto de clasificar.
@@ -355,5 +373,142 @@ final class EstimateConfig extends GameConfig {
       assert(questions.isNotEmpty);
 
   final List<EstimateQuestion> questions;
+  final String? explanation;
+}
+
+/// Destapa el puente (ADR-0038): la basura baja hacia un puente y, si se
+/// atora, lo tapa; con el tapón lleno el río se desborda ("efecto represa"
+/// del periódico). Los seres vivos se dejan pasar.
+final class BridgeConfig extends GameConfig {
+  BridgeConfig({
+    required this.goal,
+    required this.capacity,
+    required this.travelTime,
+    required List<RiverItem> items,
+    this.timeLimit,
+    this.explanation,
+    this.sourceLabel,
+  }) : items = List.unmodifiable(items),
+       assert(goal > 0 && capacity > 0),
+       assert(travelTime > Duration.zero),
+       assert(items.any((item) => item.isTrash)),
+       assert(items.any((item) => !item.isTrash));
+
+  /// Sin tiempo: la basura que hay que sacar para completar el reto.
+  final int goal;
+
+  /// Contra reloj: la basura atorada que tapa el puente y desborda el río.
+  final int capacity;
+
+  /// Lo que tarda algo en bajar hasta el puente, contra reloj.
+  final Duration travelTime;
+
+  /// Lo que baja por el río, en el orden en que aparece (se repite).
+  final List<RiverItem> items;
+
+  /// Lo que hay que aguantar sin que el río se desborde; sin él, solo hay
+  /// modo sin tiempo.
+  final Duration? timeLimit;
+  final String? explanation;
+
+  /// La sección del periódico que cuenta el efecto represa.
+  final String? sourceLabel;
+}
+
+/// Antes de que llegue al río (ADR-0038): un objeto baja por el desagüe y
+/// hay que decidir a dónde va antes de que llegue al agua. Las categorías y
+/// las tarjetas son las de un reto de clasificar, con [timePerCard].
+final class DrainConfig extends GameConfig {
+  DrainConfig({
+    required List<ClassifyCategory> categories,
+    required List<ClassifyCard> cards,
+    this.timePerCard,
+    this.explanation,
+  }) : categories = List.unmodifiable(categories),
+       cards = List.unmodifiable(cards),
+       assert(categories.length >= 2),
+       assert(cards.isNotEmpty),
+       assert(timePerCard == null || timePerCard > Duration.zero),
+       assert(
+         cards.every(
+           (card) => categories.any((category) => category.id == card.answer),
+         ),
+         'Cada tarjeta responde con una de las categorías',
+       );
+
+  final List<ClassifyCategory> categories;
+  final List<ClassifyCard> cards;
+
+  /// Lo que tarda cada objeto en llegar al río; sin él, solo hay modo sin
+  /// tiempo.
+  final Duration? timePerCard;
+
+  /// Se muestra al terminar.
+  final String? explanation;
+
+  ClassifyCategory? category(String id) {
+    for (final category in categories) {
+      if (category.id == id) return category;
+    }
+    return null;
+  }
+}
+
+/// Lo que se puede hacer en un tramo de la ribera.
+final class RiverbankChoice {
+  const RiverbankChoice({
+    required this.label,
+    required this.isGood,
+    required this.explanation,
+    this.iconName,
+    this.sourceLabel,
+    this.sourceUrl,
+  });
+
+  final String label;
+
+  /// Protege la orilla (plantas nativas) o la daña.
+  final bool isGood;
+  final String explanation;
+  final String? iconName;
+  final String? sourceLabel;
+  final String? sourceUrl;
+}
+
+/// La fauna que vuelve a un tramo restaurado.
+final class RiverbankVisitor {
+  const RiverbankVisitor({required this.message, this.iconName});
+
+  /// Lo que se cuenta al restaurar el tramo: "Volvió el mirlo".
+  final String message;
+  final String? iconName;
+}
+
+/// Un tramo de la orilla con un problema.
+final class RiverbankStretch {
+  RiverbankStretch({
+    required this.place,
+    required this.problem,
+    required List<RiverbankChoice> choices,
+    required this.visitor,
+  }) : choices = List.unmodifiable(choices),
+       assert(choices.any((choice) => choice.isGood)),
+       assert(choices.any((choice) => !choice.isGood));
+
+  /// Dónde está, en el periódico ("Capulí I").
+  final String place;
+  final String problem;
+  final List<RiverbankChoice> choices;
+  final RiverbankVisitor visitor;
+}
+
+/// Ribera viva (ADR-0038): se restaura la orilla tramo por tramo eligiendo
+/// qué hacer en cada uno.
+final class RiverbankConfig extends GameConfig {
+  RiverbankConfig(List<RiverbankStretch> stretches, {this.explanation})
+    : stretches = List.unmodifiable(stretches),
+      assert(stretches.isNotEmpty);
+
+  final List<RiverbankStretch> stretches;
   final String? explanation;
 }

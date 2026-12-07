@@ -45,8 +45,9 @@ void main() {
 
       expect(games.map((game) => game.id), ['A5', 'B4', 'C7', 'GDR']);
       expect(games.map((game) => game.zone), [...Zone.values, null]);
-      // Sin las 5 retiradas (ADR-0028) y con los 4 retos de la app.
-      expect(games.map((game) => game.activities.length), [3, 2, 4, 4]);
+      // Sin las 5 retiradas (ADR-0028) y con los 7 retos de la app
+      // (ADR-0028 y ADR-0038).
+      expect(games.map((game) => game.activities.length), [3, 2, 4, 7]);
       expect(games.last.featured, isTrue);
     });
 
@@ -85,8 +86,9 @@ void main() {
       final games = await repository.getGames();
       final hub = [for (final game in games) ...game.hubActivities];
 
-      // 6 del periódico y de la app que quedan, y 3 retos nuevos (ADR-0028).
-      expect(hub, hasLength(9));
+      // 6 del periódico y de la app que quedan, 3 retos de ADR-0028 y 3 de
+      // ADR-0038.
+      expect(hub, hasLength(12));
       expect(hub.every((activity) => activity.isPlayable), isTrue);
       for (final activity in hub) {
         expect(activity.type.isGame, isTrue, reason: activity.id);

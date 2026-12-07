@@ -107,7 +107,16 @@ void main() {
       GameActivityType.fromId('report_check'),
       GameActivityType.reportCheck,
     );
-    expect(GameActivityType.values, hasLength(12));
+    expect(
+      GameActivityType.fromId('bridge_unclog'),
+      GameActivityType.bridgeUnclog,
+    );
+    expect(
+      GameActivityType.fromId('hazard_drain'),
+      GameActivityType.hazardDrain,
+    );
+    expect(GameActivityType.fromId('riverbank'), GameActivityType.riverbank);
+    expect(GameActivityType.values, hasLength(15));
     expect(() => GameActivityType.fromId('ajedrez'), throwsArgumentError);
     expect(
       () => GameActivityType.fromId('maze'),

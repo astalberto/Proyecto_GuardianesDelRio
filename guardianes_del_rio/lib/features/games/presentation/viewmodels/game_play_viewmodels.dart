@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/failure.dart';
+import '../../domain/entities/bridge_play.dart';
 import '../../domain/entities/classify_play.dart';
 import '../../domain/entities/crossword_play.dart';
+import '../../domain/entities/drain_play.dart';
 import '../../domain/entities/estimate_play.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/grid_cell.dart';
 import '../../domain/entities/river_cleaner_play.dart';
+import '../../domain/entities/riverbank_play.dart';
 import '../../domain/entities/word_search_play.dart';
 import '../../games_providers.dart';
 
@@ -125,6 +128,75 @@ final riverCleanerViewModelProvider = NotifierProvider.autoDispose
       RiverCleanerViewModel.new,
     );
 
+class BridgeViewModel extends Notifier<BridgePlay> {
+  BridgeViewModel(this.config);
+
+  final BridgeConfig config;
+
+  @override
+  BridgePlay build() => BridgePlay.start(config);
+
+  /// Empieza una partida nueva en [mode] (o la reinicia).
+  void start(BridgeMode mode) => state = BridgePlay.start(config, mode: mode);
+
+  BridgeTapResult tap(int index) {
+    final (play, result) = state.tap(index);
+    state = play;
+    return result;
+  }
+
+  void tick(Duration elapsed) => state = state.tick(elapsed);
+}
+
+final bridgeViewModelProvider = NotifierProvider.autoDispose
+    .family<BridgeViewModel, BridgePlay, BridgeConfig>(BridgeViewModel.new);
+
+class DrainViewModel extends Notifier<DrainPlay> {
+  DrainViewModel(this.config);
+
+  final DrainConfig config;
+
+  @override
+  DrainPlay build() => DrainPlay.start(config);
+
+  void start(DrainMode mode) => state = DrainPlay.start(config, mode: mode);
+
+  DrainOutcome? choose(String categoryId) {
+    final (play, outcome) = state.choose(categoryId);
+    state = play;
+    return outcome;
+  }
+
+  void tick(Duration elapsed) => state = state.tick(elapsed);
+
+  void next() => state = state.next();
+}
+
+final drainViewModelProvider = NotifierProvider.autoDispose
+    .family<DrainViewModel, DrainPlay, DrainConfig>(DrainViewModel.new);
+
+class RiverbankViewModel extends Notifier<RiverbankPlay> {
+  RiverbankViewModel(this.config);
+
+  final RiverbankConfig config;
+
+  @override
+  RiverbankPlay build() => RiverbankPlay.start(config);
+
+  RiverbankResult choose(int choiceIndex) {
+    final (play, result) = state.choose(choiceIndex);
+    state = play;
+    return result;
+  }
+
+  void next() => state = state.next();
+}
+
+final riverbankViewModelProvider = NotifierProvider.autoDispose
+    .family<RiverbankViewModel, RiverbankPlay, RiverbankConfig>(
+      RiverbankViewModel.new,
+    );
+
 /// Récord del contrarreloj de una actividad, guardado en el teléfono
 /// (ADR-0028). `null` si todavía no hay.
 class CleanerRecordViewModel extends AsyncNotifier<int?> {
@@ -161,5 +233,8 @@ void restartGamePlay(WidgetRef ref, GameConfig config) => switch (config) {
   ClassifyConfig() => ref.invalidate(classifyViewModelProvider(config)),
   EstimateConfig() => ref.invalidate(estimateViewModelProvider(config)),
   RiverCleanerConfig() => ref.invalidate(riverCleanerViewModelProvider(config)),
+  BridgeConfig() => ref.invalidate(bridgeViewModelProvider(config)),
+  DrainConfig() => ref.invalidate(drainViewModelProvider(config)),
+  RiverbankConfig() => ref.invalidate(riverbankViewModelProvider(config)),
   TriviaConfig() => null,
 };

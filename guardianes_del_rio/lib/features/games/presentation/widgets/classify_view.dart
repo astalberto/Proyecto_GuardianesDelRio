@@ -103,7 +103,7 @@ class _ClassifyViewState extends ConsumerState<ClassifyView> {
         ],
         const SizedBox(height: AppSpace.block),
         if (answer == null)
-          _CategoryButtons(
+          CategoryButtons(
             categories: widget.config.categories,
             onChoose: _choose,
           )
@@ -128,30 +128,6 @@ class _ClassifyViewState extends ConsumerState<ClassifyView> {
       ],
     );
   }
-}
-
-/// Un botón por categoría, uno debajo del otro: los textos largos ("Aléjate y
-/// luego repórtalo") no se cortan con el texto al 130 %.
-class _CategoryButtons extends StatelessWidget {
-  const _CategoryButtons({required this.categories, required this.onChoose});
-
-  final List<ClassifyCategory> categories;
-  final ValueChanged<String> onChoose;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final (index, category) in categories.indexed) ...[
-        if (index > 0) const SizedBox(height: AppSpace.sm),
-        GdrButton.secondary(
-          label: category.label,
-          icon: contentIcon(category.iconName),
-          onPressed: () => onChoose(category.id),
-        ),
-      ],
-    ],
-  );
 }
 
 /// Lo que se respondió, cuál era la respuesta y por qué, con su fuente.
@@ -182,7 +158,7 @@ class _AnswerPanel extends StatelessWidget {
           Text(card.explanation, style: AppText.body),
           if (sourceLabel != null) ...[
             const SizedBox(height: AppSpace.sm),
-            SourceNote(sourceLabel),
+            SourceNote(sourceLabel, url: card.sourceUrl),
           ],
         ],
       ),

@@ -16,10 +16,13 @@ import '../../domain/entities/game.dart';
 import '../../domain/usecases/game_activity_usecases.dart';
 import '../viewmodels/game_activity_viewmodel.dart';
 import '../viewmodels/game_play_viewmodels.dart';
+import '../widgets/bridge_view.dart';
 import '../widgets/classify_view.dart';
 import '../widgets/crossword_view.dart';
+import '../widgets/drain_view.dart';
 import '../widgets/estimate_view.dart';
 import '../widgets/river_cleaner_view.dart';
+import '../widgets/riverbank_view.dart';
 import '../widgets/word_search_view.dart';
 
 /// Un reto (estándar §13, "Minijuego"; ADR-0028): la mecánica de la actividad
@@ -119,6 +122,24 @@ class _GameBoard extends ConsumerWidget {
       ),
       final RiverCleanerConfig config => RiverCleanerView(
         activityId: state.content.activity.id,
+        config: config,
+        reward: reward,
+        onSolved: onSolved,
+        saving: saving,
+      ),
+      final BridgeConfig config => BridgeView(
+        config: config,
+        reward: reward,
+        onSolved: onSolved,
+        saving: saving,
+      ),
+      final DrainConfig config => DrainView(
+        config: config,
+        reward: reward,
+        onSolved: onSolved,
+        saving: saving,
+      ),
+      final RiverbankConfig config => RiverbankView(
         config: config,
         reward: reward,
         onSolved: onSolved,

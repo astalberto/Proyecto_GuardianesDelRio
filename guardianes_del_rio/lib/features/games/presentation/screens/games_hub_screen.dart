@@ -89,9 +89,9 @@ class GamesHubScreen extends ConsumerWidget {
         ),
         const GdrFootnote(
           'Los retos del río usan datos del periódico «Alojario», del Taller '
-          'de proyectos urbano arquitectónicos II, y dicen de dónde sale cada '
-          'uno; los juegos de cada zona son los del propio periódico. Sus '
-          'textos esperan revisión docente.',
+          'de proyectos urbano arquitectónicos II, y de fuentes oficiales, y '
+          'dicen de dónde sale cada uno; los juegos de cada zona son los del '
+          'propio periódico. Sus textos esperan revisión docente.',
         ),
       ],
     );
