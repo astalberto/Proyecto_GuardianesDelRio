@@ -64,6 +64,8 @@ Sector testSector(
   ],
   bool highPriority = false,
   String? lessonId,
+  String? headline,
+  List<SectorSection> sections = const [],
 }) => Sector(
   id: id,
   lessonId: lessonId,
@@ -71,7 +73,7 @@ Sector testSector(
   order: 1,
   name: name,
   shortName: name,
-  headline: 'Titular de $name',
+  headline: headline ?? 'Titular de $name',
   riverIds: riverIds,
   location: GeoPoint(lat: lat, lng: -79.2),
   topics: topics,
@@ -82,6 +84,7 @@ Sector testSector(
   species: species,
   testimonies: testimonies,
   highPriority: highPriority,
+  sections: sections,
 );
 
 /// Catálogo pequeño para pruebas, sin leer assets.

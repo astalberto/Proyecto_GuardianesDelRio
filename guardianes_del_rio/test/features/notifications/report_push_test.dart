@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/data/api/account_api.dart';
 import 'package:guardianes_del_rio/core/data/api/api_client.dart';
 import 'package:guardianes_del_rio/features/notifications/data/datasources/fcm_topic_datasource.dart';
+import 'package:guardianes_del_rio/features/notifications/data/datasources/push_preferences_source.dart';
 import 'package:guardianes_del_rio/features/notifications/data/repositories/fcm_report_push_repository.dart';
 import 'package:guardianes_del_rio/features/notifications/domain/repositories/report_push_repository.dart';
 import 'package:guardianes_del_rio/features/notifications/domain/usecases/report_push_usecases.dart';
@@ -48,7 +49,11 @@ void main() {
           }),
         ),
       );
-      push = FcmReportPushRepository(fcm, api, preferences);
+      push = FcmReportPushRepository(
+        fcm,
+        api,
+        PushPreferencesSource(preferences),
+      );
     });
 
     test('pide el tema a POST /me una vez y se suscribe', () async {

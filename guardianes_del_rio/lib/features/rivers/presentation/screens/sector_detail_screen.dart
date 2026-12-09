@@ -176,6 +176,15 @@ class _StoryTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Una sección sin texto todavía no se muestra, ni se cuenta.
+    final sections = [
+      for (final section in sector.sections)
+        if (section.paragraphs.isNotEmpty || section.items.isNotEmpty) section,
+    ];
+    // En varios sectores el titular es el de la primera sección.
+    final repeatsHeadline =
+        sections.isNotEmpty &&
+        sections.first.title.trim() == sector.headline.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -185,14 +194,12 @@ class _StoryTab extends StatelessWidget {
           message: sector.funFact,
         ),
         const SizedBox(height: AppSpace.block),
-        SectionTitle('Del periódico', count: '${sector.sections.length}'),
-        Text(sector.headline, style: AppText.titleTile),
-        const SizedBox(height: AppSpace.sm),
-        _SectionsCard([
-          for (final section in sector.sections)
-            if (section.paragraphs.isNotEmpty || section.items.isNotEmpty)
-              section,
-        ]),
+        SectionTitle('Del periódico', count: '${sections.length}'),
+        if (!repeatsHeadline) ...[
+          Text(sector.headline, style: AppText.titleTile),
+          const SizedBox(height: AppSpace.sm),
+        ],
+        _SectionsCard(sections),
         if (sector.news.isNotEmpty) ...[
           const SizedBox(height: AppSpace.md),
           const SectionTitle('Titulares'),

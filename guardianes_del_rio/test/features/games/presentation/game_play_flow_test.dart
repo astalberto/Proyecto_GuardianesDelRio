@@ -9,6 +9,7 @@ import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
 import 'package:guardianes_del_rio/core/widgets/reward_widgets.dart';
 
 import '../../../helpers/pump_app.dart';
+import '../../../helpers/scripted_progress.dart';
 
 /// Sin conexión y sin cola: el envío falla.
 final class _BrokenProgress implements ProgressEventRepository {
@@ -322,4 +323,30 @@ void main() {
     expect(find.text('¡Reto completado!'), findsNothing);
     expect(find.text('Ver mi resultado →'), findsOneWidget);
   });
+
+  testWidgets(
+    'si el servidor rechaza el reto (422), termina sin invitar a reintentar',
+    (tester) async {
+      await pumpGuardianesApp(
+        tester,
+        location: AppRoutes.game('GDR-mitos'),
+        progress: ScriptedProgress(rejects: {ProgressEventType.gameCompleted}),
+      );
+
+      await scrollAndTap(tester, find.text('Mito'));
+      await scrollAndTap(tester, find.text('Siguiente tarjeta →'));
+      await scrollAndTap(tester, find.text('Dato'));
+      await _seeResult(tester);
+
+      expect(find.textContaining('Inténtalo otra vez'), findsNothing);
+      expect(
+        _rewardHero(
+          'No pudimos registrar este reto, así que no sumó Gotas XP.',
+        ),
+        findsOneWidget,
+      );
+      await scrollTo(tester, find.text('No se pudo registrar'));
+      expect(find.text('No se pudo registrar'), findsOneWidget);
+    },
+  );
 }

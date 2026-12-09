@@ -1,11 +1,34 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/domain/events/event_result.dart';
+import '../../../../core/domain/events/reward_summary.dart';
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/lesson.dart';
 import '../../domain/entities/question.dart';
-import '../../../../core/domain/events/reward_summary.dart';
 import '../../domain/usecases/get_lesson_usecase.dart';
 import '../../learning_providers.dart';
+
+/// Qué pasó con `lesson_completed`, para que la pantalla diga por qué una
+/// lección terminada no sumó Gotas XP.
+enum LessonSave {
+  /// El backend la registró: con Gotas XP, o sin ellas si ya estaba hecha.
+  recorded,
+
+  /// Sin internet: el evento quedó en la cola y se envía después.
+  pending,
+
+  /// Sesión de invitado en el modo servidor: no se envía ni suma.
+  notCounted,
+
+  /// El servidor la rechazó (422): reintentar daría lo mismo.
+  rejected;
+
+  static LessonSave of(EventStatus status) => switch (status) {
+    EventStatus.processed || EventStatus.duplicate => recorded,
+    EventStatus.pending => pending,
+    EventStatus.notCounted => notCounted,
+  };
+}
 
 /// Estado de una lección en curso (F1.4): paso actual, respuestas de los
 /// bloques de preguntas y lo ganado al terminar.
@@ -18,6 +41,7 @@ final class LessonState {
     this.rewards = const RewardSummary.empty(),
     this.completing = false,
     this.completed = false,
+    this.save,
   });
 
   final LessonContent content;
@@ -31,6 +55,9 @@ final class LessonState {
   final RewardSummary rewards;
   final bool completing;
   final bool completed;
+
+  /// Cómo quedó guardada la lección; `null` mientras no se termina.
+  final LessonSave? save;
 
   Lesson get lesson => content.lesson;
   int get stepCount => lesson.steps.length;
@@ -54,6 +81,7 @@ final class LessonState {
     RewardSummary? rewards,
     bool? completing,
     bool? completed,
+    LessonSave? save,
   }) => LessonState(
     content: content,
     step: step ?? this.step,
@@ -62,6 +90,7 @@ final class LessonState {
     rewards: rewards ?? this.rewards,
     completing: completing ?? this.completing,
     completed: completed ?? this.completed,
+    save: save ?? this.save,
   );
 }
 
@@ -130,8 +159,10 @@ class LessonViewModel extends AsyncNotifier<LessonState> {
     state = AsyncData(current._copy(step: current.step - 1));
   }
 
-  /// Termina la lección. Devuelve `false` si no se pudo guardar: la
-  /// persona puede reintentar sin perder nada.
+  /// Termina la lección. Devuelve `false` si no se pudo guardar y vale la
+  /// pena reintentar (sin conexión, servidor caído): la persona no pierde
+  /// nada. Si el servidor la rechaza (422), la lección termina igual, sin
+  /// Gotas XP: reintentar enviaría el mismo evento.
   Future<bool> complete() async {
     final current = state.value;
     if (current == null ||
@@ -153,6 +184,17 @@ class LessonViewModel extends AsyncNotifier<LessonState> {
           completing: false,
           completed: true,
           rewards: ready.rewards.addEvent(result),
+          save: LessonSave.of(result.status),
+        ),
+      );
+      return true;
+    } on ValidationFailure {
+      if (!ref.mounted) return false;
+      state = AsyncData(
+        ready._copy(
+          completing: false,
+          completed: true,
+          save: LessonSave.rejected,
         ),
       );
       return true;

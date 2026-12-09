@@ -165,8 +165,9 @@ class TriviaViewModel extends AsyncNotifier<TriviaState> {
   }
 
   /// Envía la trivia y guarda el resultado en [lastQuizOutcomeProvider].
-  /// Devuelve `false` si no se pudo enviar: la persona puede reintentar
-  /// sin perder sus respuestas.
+  /// Devuelve `false` si no se pudo enviar y vale la pena reintentar: la
+  /// persona no pierde sus respuestas. Si el servidor la rechaza (422), el
+  /// resultado se muestra igual, sin las Gotas XP de terminarla.
   Future<bool> finish() async {
     final current = state.value;
     if (current == null || !current.isComplete || current.finishing) {
@@ -190,6 +191,19 @@ class TriviaViewModel extends AsyncNotifier<TriviaState> {
               answers: ready.answers,
               rewards: ready.rewards.addQuiz(result),
               status: result.status,
+            ),
+          );
+      return true;
+    } on ValidationFailure {
+      if (!ref.mounted) return false;
+      ref
+          .read(lastQuizOutcomeProvider.notifier)
+          .record(
+            QuizOutcome(
+              quiz: ready.quiz,
+              answers: ready.answers,
+              rewards: ready.rewards,
+              status: QuizSubmissionStatus.rejected,
             ),
           );
       return true;

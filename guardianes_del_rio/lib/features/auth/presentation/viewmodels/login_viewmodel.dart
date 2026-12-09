@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/core_providers.dart';
-import '../../../../core/domain/repositories/session_repository.dart';
 import '../../../../core/domain/usecases/session_usecases.dart';
 import '../../../../core/error/failure.dart';
 import '../../auth_providers.dart';
@@ -60,8 +59,7 @@ class LoginViewModel extends Notifier<LoginState> {
 
   /// Quien llega desde "Necesitas una cuenta" ya tiene una sesión de
   /// invitado: el botón de volver lleva a Inicio, no a la Bienvenida.
-  bool get hasGuestSession =>
-      ref.read(sessionRepositoryProvider).status == SessionStatus.signedIn;
+  bool get hasGuestSession => ref.read(signInAsGuestUseCaseProvider).hasSession;
 
   void setMode(AccountMode mode) {
     if (state.submitting || state.mode == mode) return;

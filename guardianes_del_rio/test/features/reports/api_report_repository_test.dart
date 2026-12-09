@@ -11,6 +11,7 @@ import 'package:guardianes_del_rio/features/reports/data/datasources/cloudinary_
 import 'package:guardianes_del_rio/features/reports/data/datasources/report_api_datasource.dart';
 import 'package:guardianes_del_rio/features/reports/data/datasources/report_firestore_datasource.dart';
 import 'package:guardianes_del_rio/features/reports/data/repositories/api_report_repository.dart';
+import 'package:guardianes_del_rio/features/reports/data/datasources/report_local_source.dart';
 import 'package:guardianes_del_rio/features/reports/data/repositories/local_report_repository.dart';
 import 'package:guardianes_del_rio/features/reports/domain/entities/report.dart';
 import 'package:guardianes_del_rio/features/reports/domain/repositories/report_photo_repository.dart';
@@ -83,7 +84,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     firestore = FakeFirebaseFirestore();
     saved = LocalReportRepository(
-      await SharedPreferences.getInstance(),
+      ReportLocalSource(await SharedPreferences.getInstance()),
       const FakeSession(),
     );
     sent = [];

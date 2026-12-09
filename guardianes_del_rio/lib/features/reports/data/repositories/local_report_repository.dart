@@ -1,44 +1,32 @@
 import 'dart:async';
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/domain/repositories/session_repository.dart';
 import '../../domain/entities/report.dart';
 import '../../domain/repositories/report_repository.dart';
+import '../datasources/report_local_source.dart';
 
 /// Reportes guardados en el teléfono (MVP local, ADR-0016). Quedan en
 /// "Recibido": sin la API no hay moderación, y la app no finge que la hubo.
 /// Con `POST /reports` (RF-07) se reemplaza en `reports_providers.dart`.
 final class LocalReportRepository implements ReportRepository {
   LocalReportRepository(
-    this._preferences,
+    this._source,
     this._session, {
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
-  final SharedPreferences _preferences;
+  final ReportLocalSource _source;
   final SessionRepository _session;
   final DateTime Function() _clock;
   final _changes = StreamController<void>.broadcast();
 
-  static String _key(String uid) => 'local_reports_v1_$uid';
-
   /// Reportes de [uid] guardados en el teléfono, del más nuevo al más viejo.
-  List<Report> read(String uid) {
-    final stored = _preferences.getString(_key(uid));
-    if (stored == null) return [];
-    return [
-      for (final item in jsonDecode(stored) as List)
-        _fromJson(item as Map<String, dynamic>),
-    ];
-  }
+  List<Report> read(String uid) => [
+    for (final item in _source.read(uid)) _fromJson(item),
+  ];
 
   Future<void> _write(String uid, List<Report> reports) async {
-    await _preferences.setString(
-      _key(uid),
-      jsonEncode([for (final item in reports) _toJson(item)]),
-    );
+    await _source.write(uid, [for (final item in reports) _toJson(item)]);
     _changes.add(null);
   }
 

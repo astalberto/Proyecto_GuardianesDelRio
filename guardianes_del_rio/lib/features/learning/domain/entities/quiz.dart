@@ -42,6 +42,10 @@ enum QuizSubmissionStatus {
 
   /// Sin conexión: el evento quedó en la cola y se enviará después.
   pending,
+
+  /// El servidor rechazó el envío (422): no suma, y reintentar enviaría lo
+  /// mismo.
+  rejected,
 }
 
 /// Respuesta del backend al quiz (API_CONTRACTS.md §3.4).

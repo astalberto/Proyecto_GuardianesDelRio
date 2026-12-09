@@ -6,11 +6,11 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-12-05, rama `feature/games-retos-ambientales`: tres retos ambientales y fuentes oficiales (ADR-0038). Se suma "Retos ambientales: revisar y cerrar". Josué y "Los tres" ganan sus pendientes, y "Desplegar la API en Render" suma los retos nuevos al orden con el seed de `dev`. Las actualizaciones anteriores están en el historial de git.
+> **Última actualización:** 2026-12-09, rama `feature/app-revision-integral`: revisión de toda la app. Se cierran "Un 422 de `POST /events` invita a reintentar en la lección y la trivia" y "Un alias propuesto puede caer en una palabra bloqueada". ADR-0038 ya está en `main` (#37). Cada dueño suma la revisión de lo que la rama toca en su módulo, y "Los tres" suman E-08 y los cambios de `core/`. Las actualizaciones anteriores están en el historial de git.
 
 ---
 
-## Lo que sigue (2026-12-05)
+## Lo que sigue (2026-12-09)
 
 El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) está en [TRAZABILIDAD.md](TRAZABILIDAD.md), «Estado», y el calendario, en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4 y §5. Esta sección solo dice qué queda abierto y de quién es; el detalle está en cada ítem. Para probar en un teléfono: [guardianes_del_rio/README.md](../guardianes_del_rio/README.md).
 
@@ -26,7 +26,7 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 - Limitar la frecuencia de llamadas a la API.
 - Resumen al vincular un invitado y qué hacer con los anónimos huérfanos (P3).
 - Correos de la cuenta en español. Lo puede hacer otro integrante.
-- El test de alias propuestos falla a veces. Ver "Un alias propuesto puede caer en una palabra bloqueada".
+- Revisar lo que `feature/app-revision-integral` toca en sus módulos: `alias.propose()` (backend), `PushPreferencesSource` en `notifications` y `LoginViewModel` en `auth`.
 
 ### Cody
 
@@ -37,14 +37,15 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 - Quitar "con una persona adulta" de sus textos (E-02). Eco-Datos ya se corrigió en #32.
 - `rivers` y `species` como colecciones.
 - Revisar las fotos de los ríos (ADR-0033, #31) y fotografiar el Zamora en Loja. Ver "Fotos del Zamora en Loja".
+- Revisar lo que `feature/app-revision-integral` toca en sus módulos: `ReportLocalSource` en `reports` y "Del periódico" de la ficha del sector en `rivers`.
 
 ### Josué
 
-- **Retos ambientales** (ADR-0038, rama `feature/games-retos-ambientales`, sin integrar): abrir el PR con la revisión de Cody y de los tres, recargar `dev` y probarlos en un teléfono. Ver "Retos ambientales: revisar y cerrar".
+- **Revisión de la app** (rama `feature/app-revision-integral`, sin integrar): abrir el PR, con la revisión de Alberto, de Cody y de los tres. El estado está en [TRAZABILIDAD.md](TRAZABILIDAD.md), «Estado».
+- **Retos ambientales** (ADR-0038, en `main` desde #37): recargar `dev` y probarlos en un teléfono. Ver "Retos ambientales: revisar y cerrar".
 - Revisar los juegos deshabilitados y las 7 lecciones nuevas (#32).
 - Las tres dificultades por sector (Sprint 8).
 - Repetir el recorrido en un Android de gama básica y a 360 de ancho.
-- Que la lección y la trivia no inviten a reintentar ante un 422 de `POST /events`. Ver "Un 422 de `POST /events` invita a reintentar en la lección y la trivia".
 
 ### Los tres
 
@@ -52,7 +53,7 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 - **Aprobar lo pendiente.** Esta es la única lista; el estado de cada ADR está en [adr/README.md](adr/README.md).
   - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0038. La 0037 (reorganización de la información de la app) se integró sin aprobación (#34) y toca módulos de los tres. La 0038 (retos ambientales y fuentes oficiales) toca el exportador de Cody y `core/theme/app_icons.dart`;
   - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1) y las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}`, `reports` y `publicReports`, los 422 nuevos de `POST /events` para las lecciones (`unknown_lesson`, `unknown_question` e `invalid_payload`, #36) y las formas de los retos ambientales y de `source` con `externalId` (DATA_MODEL, ADR-0038);
-  - las enmiendas E-01 y E-03 a E-07 del estándar (E-07: Reportar en el centro de la barra, ADR-0037). Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
+  - las enmiendas E-01 y E-03 a E-08 del estándar (E-07: Reportar en el centro de la barra, ADR-0037; E-08: métricas que se apilan con el texto grande, rama `feature/app-revision-integral`), y los cambios de `core/` de esa rama: `GdrRow` y `SignInAsGuestUseCase.hasSession`. Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
 - La revisión docente de las lecciones, las trivias y los retos.
 - Decidir si se redacta el nombre de la persona menor en la transcripción del periódico.
 - La cirugía de los documentos de contenido y ADR-0014.
@@ -85,12 +86,12 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 
 ### Retos ambientales: revisar y cerrar (ADR-0038)
 
-**What:** Cerrar los tres retos de la rama `feature/games-retos-ambientales`: "Destapa el puente", "Antes de que llegue al río" y "Ribera viva".
+**What:** Cerrar los tres retos de ADR-0038, en `main` desde #37: "Destapa el puente", "Antes de que llegue al río" y "Ribera viva".
 
 **Why:** Ya se juegan de punta a punta en las pruebas y en capturas a 360 de ancho con el texto al 130 % (TRAZABILIDAD §8.16). Faltan la revisión, el contenido en `dev` y el teléfono.
 
 **Context:**
-- **Revisiones del PR:** Cody revisa `export_app_content.py` (validaciones de los tres `play` y del registro de fuentes); los tres revisan `core/theme/app_icons.dart` (íconos nuevos) y ADR-0038.
+- **Aprobación:** ADR-0038 sigue en "Los tres": Cody revisa `export_app_content.py` (validaciones de los tres `play` y del registro de fuentes), y los tres, `core/theme/app_icons.dart` (íconos nuevos) y la ADR.
 - **Recargar `dev`** con el seed nuevo (`SCHEMA_VERSION` 4). Hasta entonces, la app con Firebase usa el contenido empaquetado y el backend da 422 `unknown_activity` a los retos nuevos (ver "Desplegar la API en Render").
 - **Revisión docente** de los textos de los tres retos.
 - **Datos que hay que vigilar:**
@@ -100,7 +101,7 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 
 **Effort:** S
 **Priority:** P1
-**Depends on:** el PR de la rama
+**Depends on:** recargar `dev`
 
 ### Fotos del Zamora en Loja
 
@@ -262,17 +263,6 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 **Priority:** P2
 **Depends on:** None
 
-### Un alias propuesto puede caer en una palabra bloqueada
-
-**What:** Que `test_a_proposed_alias_always_passes` (`backend/tests/test_alias.py`) no falle nunca: `alias.propose()` no debería poder armar un alias que `alias.validate()` rechace.
-
-**Why:** El 2026-12-04 falló una vez en `verify.mjs --scope=all`, con `InvalidAlias: Ese alias no está permitido`, en una rama que no toca el backend. Después pasó 5 de 5 veces corriéndolo solo. Si pasa en la app, el alias que propone el servidor no se puede guardar.
-
-**Context:** La prueba pide 200 alias al azar. Por el traceback, lo más probable es que alguna combinación de las palabras de `propose()` forme por dentro una palabra bloqueada de 5 letras o más, porque `validate()` busca esas palabras también dentro del texto unido. No se reprodujo con una semilla fija. La solución puede ser que `propose()` valide lo que arma y reintente, o que las listas de palabras de `propose()` se prueben contra la lista de bloqueadas.
-
-**Effort:** S
-**Priority:** P2
-**Depends on:** None
 
 ### Automatizar el recorrido de punta a punta contra los emuladores
 
@@ -359,17 +349,6 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 **Priority:** P2
 **Depends on:** D6 y `pointsRule` (ver "`pointsRule` alimenta el motor de puntos y no existe en ningún documento")
 
-### Un 422 de `POST /events` invita a reintentar en la lección y la trivia
-
-**What:** Que la lección y la trivia no digan "Inténtalo otra vez en un momento" cuando `POST /events` rechaza el evento con un 422 (`ValidationFailure`).
-
-**Why:** `LessonViewModel.complete()` y `TriviaViewModel.finish()` devuelven `false` ante cualquier `Failure`, y `lesson_screen.dart` y `trivia_screen.dart` muestran ese mensaje: la lección no se completa y la trivia no llega a su resultado. Pero reintentar vuelve a dar 422, porque el evento es el mismo. Desde la validación de lecciones pasa, por ejemplo, con una lección que el backend no conoce (ver "Desplegar la API en Render").
-
-**Context:** Dueño: Josué (`learning`). `ApiProgressEventRepository` ya separa los casos: lo temporal queda pendiente, y un 403 o un 422 se descartan de la cola y se lanzan como `Failure`. La pantalla tiene que distinguir un `ValidationFailure` de un error que sí vale la pena reintentar.
-
-**Effort:** S
-**Priority:** P2
-**Depends on:** None
 
 ### Niveles del río: probar y cerrar (ADR-0036)
 
@@ -995,3 +974,29 @@ _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregan
 **Context:** De las dos salidas posibles (consentimiento firmado o alias con rango de edad) se eligió el alias: no necesita trámite y conserva el testimonio.
 
 **Cerrado:** 2026-11-18, rama `feature/content-seudonimizar-menores`. Los seeds traen `author` como alias y `ageRange`, y los validadores rechazan una edad exacta menor de 18. `dev` se recargó con los seudónimos el 2026-12-03.
+
+### Un 422 de `POST /events` invita a reintentar en la lección y la trivia
+
+**What:** Que la lección y la trivia no digan "Inténtalo otra vez en un momento" cuando `POST /events` rechaza el evento con un 422 (`ValidationFailure`).
+
+**Why:** `LessonViewModel.complete()` y `TriviaViewModel.finish()` devuelven `false` ante cualquier `Failure`, y `lesson_screen.dart` y `trivia_screen.dart` muestran ese mensaje: la lección no se completa y la trivia no llega a su resultado. Pero reintentar vuelve a dar 422, porque el evento es el mismo. Desde la validación de lecciones pasa, por ejemplo, con una lección que el backend no conoce (ver "Desplegar la API en Render").
+
+**Context:** Dueño: Josué (`learning`). `ApiProgressEventRepository` ya separa los casos: lo temporal queda pendiente, y un 403 o un 422 se descartan de la cola y se lanzan como `Failure`. La pantalla tiene que distinguir un `ValidationFailure` de un error que sí vale la pena reintentar.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+**Cerrado (2026-12-09):** en la rama `feature/app-revision-integral`, sin integrar. Ante un `ValidationFailure`, la lección (`LessonSave.rejected`), la trivia (`QuizSubmissionStatus.rejected`) y los retos (`GameOutcome.rejected`) terminan sin Gotas XP, explican que no se pudo registrar y no ofrecen reintentar. De paso, la lección dice que sus Gotas XP llegan con el internet cuando quedó pendiente, y que sin cuenta no suman, en vez de "Ya habías terminado esta lección". Pruebas en `lesson_flow_test.dart`, `trivia_flow_test.dart`, `game_play_flow_test.dart` y `game_activity_viewmodel_test.dart`.
+
+### Un alias propuesto puede caer en una palabra bloqueada
+
+**What:** Que `test_a_proposed_alias_always_passes` (`backend/tests/test_alias.py`) no falle nunca: `alias.propose()` no debería poder armar un alias que `alias.validate()` rechace.
+
+**Why:** El 2026-12-04 falló una vez en `verify.mjs --scope=all`, con `InvalidAlias: Ese alias no está permitido`, en una rama que no toca el backend. Después pasó 5 de 5 veces corriéndolo solo. Si pasa en la app, el alias que propone el servidor no se puede guardar.
+
+**Context:** La prueba pide 200 alias al azar. Por el traceback, lo más probable es que alguna combinación de las palabras de `propose()` forme por dentro una palabra bloqueada de 5 letras o más, porque `validate()` busca esas palabras también dentro del texto unido. No se reprodujo con una semilla fija. La solución puede ser que `propose()` valide lo que arma y reintente, o que las listas de palabras de `propose()` se prueben contra la lista de bloqueadas.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+**Cerrado (2026-12-09):** en la rama `feature/app-revision-integral`, sin integrar. Con los números leídos como letras, 10 de las 126.000 combinaciones forman una palabra bloqueada (por ejemplo, `Pava de Monte 7450`). `propose()` ahora valida lo que arma y sortea otra vez, hasta 20 veces. `test_propose_draws_again_when_the_number_forms_a_blocked_word` fija el sorteo y fallaba antes del cambio. Revisa Alberto.

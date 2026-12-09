@@ -7,7 +7,7 @@ Los avisos push. Las alertas de crecida en sí (entidad, repositorio, `WatchRece
 | Capa | Piezas |
 |---|---|
 | `domain/` | `FloodAlertSettings` (activado y zona), `AlertSubscriptionResult`, `IncomingPush` con `PushKind` · contratos `AlertSubscriptionRepository`, `IncomingPushRepository` y `ReportPushRepository` · `GetFloodAlertSettingsUseCase`, `SetFloodAlertsEnabledUseCase`, `SetFloodAlertZoneUseCase`, `WatchForegroundPushUseCase`, `WatchOpenedPushUseCase`, `SyncReportPushUseCase` |
-| `data/` | `FcmTopicDataSource` (permiso y temas `flood-alerts` o `flood-alerts-{sur,centro,norte}`) · `FcmMessageDataSource` (`onMessage` y el aviso tocado) · `FcmAlertSubscriptionRepository` (recuerda en el teléfono si se activó y la zona; al cambiarla se suscribe al tema nuevo antes de dejar el viejo), `FcmIncomingPushRepository`, `FcmReportPushRepository` y los sustitutos sin Firebase |
+| `data/` | `FcmTopicDataSource` (permiso y temas `flood-alerts` o `flood-alerts-{sur,centro,norte}`) · `FcmMessageDataSource` (`onMessage` y el aviso tocado) · `PushPreferencesSource` (lo que el teléfono recuerda en `shared_preferences`: si se activaron los avisos, la zona y el tema de la cuenta) · `FcmAlertSubscriptionRepository` (al cambiar la zona se suscribe al tema nuevo antes de dejar el viejo), `FcmIncomingPushRepository`, `FcmReportPushRepository` y los sustitutos sin Firebase |
 | `presentation/` | `FloodNoticesScreen` + `FloodAlertsViewModel` (activar y elegir la zona) · `ForegroundPushListener` con `ForegroundPushViewModel` y `OpenedPushViewModel`: con la app abierta muestra el aviso abajo con "Ver qué hacer" o "Ver mis reportes" |
 | Composición | `notifications_providers.dart` (ADR-0012) |
 

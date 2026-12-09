@@ -57,6 +57,19 @@ def test_invalid_aliases(value: str, reason: str) -> None:
         alias.validate(value)
 
 
+def test_propose_draws_again_when_the_number_forms_a_blocked_word(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Con los números leídos como letras, «Pava de Monte 7450» contiene una palabra
+    # bloqueada: le pasa a 10 de las 126.000 combinaciones posibles.
+    with pytest.raises(alias.InvalidAlias):
+        alias.validate("Pava de Monte 7450")
+    draws = iter([alias._ANIMALS.index("Pava de Monte"), 6450, alias._ANIMALS.index("Garza"), 234])
+    monkeypatch.setattr(alias.secrets, "randbelow", lambda _: next(draws))
+
+    assert alias.propose() == "Garza 1234"
+
+
 def test_a_proposed_alias_always_passes() -> None:
     for _ in range(200):
         proposed = alias.propose()

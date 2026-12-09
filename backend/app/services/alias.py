@@ -80,10 +80,23 @@ def validate(alias: str) -> str:
     return clean
 
 
+#: Sorteos antes de rendirse. Fallan 10 de las 126.000 combinaciones, así que no se llega.
+_PROPOSE_ATTEMPTS = 20
+
+
 def propose() -> str:
-    """Un alias inicial al azar, como `Colibrí 4821`. Siempre pasa `validate`."""
-    animal = _ANIMALS[secrets.randbelow(len(_ANIMALS))]
-    return validate(f"{animal} {1000 + secrets.randbelow(9000)}")
+    """Un alias inicial al azar, como `Colibrí 4821`. Siempre pasa `validate`.
+
+    Con los números leídos como letras (`_LEET`), unas pocas combinaciones forman una
+    palabra bloqueada (`Pava de Monte 7450`): esas se descartan y se sortea otra.
+    """
+    for _ in range(_PROPOSE_ATTEMPTS):
+        animal = _ANIMALS[secrets.randbelow(len(_ANIMALS))]
+        try:
+            return validate(f"{animal} {1000 + secrets.randbelow(9000)}")
+        except InvalidAlias:
+            continue
+    raise RuntimeError("No se pudo proponer un alias válido")
 
 
 def _fold(text: str) -> str:

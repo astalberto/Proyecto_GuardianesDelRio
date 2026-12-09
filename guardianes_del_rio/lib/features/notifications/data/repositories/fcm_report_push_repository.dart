@@ -1,39 +1,33 @@
-import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../../../core/data/api/account_api.dart';
 import '../../domain/repositories/report_push_repository.dart';
 import '../datasources/fcm_topic_datasource.dart';
+import '../datasources/push_preferences_source.dart';
 
 /// El tema de la cuenta sale de `POST /me` (idempotente) y el teléfono lo
 /// recuerda, con su `uid`, para no pedirlo en cada inicio y para poder
 /// desuscribirse al salir: FCM no deja preguntar a qué temas está suscrito.
 final class FcmReportPushRepository implements ReportPushRepository {
-  const FcmReportPushRepository(this._fcm, this._api, this._preferences);
+  const FcmReportPushRepository(this._fcm, this._api, this._saved);
 
   final FcmTopicDataSource _fcm;
   final AccountApi _api;
-  final SharedPreferences _preferences;
-
-  static const _uidKey = 'report_push_uid_v1';
-  static const _topicKey = 'report_push_topic_v1';
+  final PushPreferencesSource _saved;
 
   @override
   Future<void> follow(String uid) async {
-    if (_preferences.getString(_uidKey) == uid) return;
+    if (_saved.reportUid == uid) return;
     await unfollow();
     final topic = (await _api.ensure())['pushTopic'];
     if (topic is! String || topic.isEmpty) return;
     await _fcm.subscribe(topic);
-    await _preferences.setString(_uidKey, uid);
-    await _preferences.setString(_topicKey, topic);
+    await _saved.setReportFollow(uid, topic);
   }
 
   @override
   Future<void> unfollow() async {
-    final topic = _preferences.getString(_topicKey);
+    final topic = _saved.reportTopic;
     if (topic != null) await _fcm.unsubscribe(topic);
-    await _preferences.remove(_uidKey);
-    await _preferences.remove(_topicKey);
+    await _saved.clearReportFollow();
   }
 }
 
