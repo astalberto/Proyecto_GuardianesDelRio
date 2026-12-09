@@ -158,24 +158,33 @@ class _DailyMissionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          // Chip a la izquierda y plazo a la derecha (§8.4); con el texto
+          // grande, el plazo baja a su propia línea en vez de partir el chip.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpace.xs,
+            runSpacing: AppSpace.xs,
             children: [
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: GdrChip(
-                    'Misión del día · ${formatReward(mission.rewardPoints)}',
-                    variant: GdrChipVariant.reward,
-                  ),
-                ),
+              GdrChip(
+                'Misión del día · ${formatReward(mission.rewardPoints)}',
+                variant: GdrChipVariant.reward,
               ),
-              const SizedBox(width: AppSpace.xs),
-              const Icon(AppIcons.clock, size: 14, color: AppColors.textMuted),
-              const SizedBox(width: AppSpace.xxs),
-              Text(
-                formatRemaining(remaining),
-                semanticsLabel: 'Termina en ${formatRemaining(remaining)}',
-                style: AppText.helper,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    AppIcons.clock,
+                    size: 14,
+                    color: AppColors.textMuted,
+                  ),
+                  const SizedBox(width: AppSpace.xxs),
+                  Text(
+                    formatRemaining(remaining),
+                    semanticsLabel: 'Termina en ${formatRemaining(remaining)}',
+                    style: AppText.helper,
+                  ),
+                ],
               ),
             ],
           ),

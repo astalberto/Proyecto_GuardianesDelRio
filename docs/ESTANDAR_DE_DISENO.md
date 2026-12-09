@@ -523,3 +523,12 @@ Perfil y progreso ── Premios e insignias
 - **Aviso de alerta vigente (Inicio y Mapa):** una tarjeta con el estado Advertencia de §3.3 (fondo `#FFFBEB` y borde ámbar `#92400E` de 1) y `radius.lg`, solo mientras hay una alerta vigente. Lleva el ícono de crecida, "Alerta de crecida vigente" o "Vigilancia de crecida vigente", el nombre de la alerta y "Ver qué hacer →" en teal. Abre Eco-Datos. Es región viva para el lector de pantalla.
 - **Selector de zona (Avisos de crecida):** píldoras `GdrChoicePill` con "Toda Loja", "Zona Sur", "Zona Centro" y "Zona Norte". La elegida lleva check y borde teal.
 - **§14, nomenclatura:** "Reto diario" pasa a llamarse "Misión del día" (es una misión, no un reto de la pestaña Retos).
+
+### E-08 · Métricas que se apilan con el texto grande — *propuesta (2026-12-09, rama `feature/app-revision-integral`)*
+
+Sale de la revisión de la app a 360 de ancho con el texto al 130 %. En la ficha del río y en la del sector, tres métricas en columnas iguales dejaban 65–77 de ancho para la etiqueta, y Flutter partía una palabra a la mitad ("registrada-s", "especie-s"). No agrega valores nuevos.
+
+- **§8.4, métricas internas en fila (`GdrRow`):** siguen en columnas iguales y de la misma altura mientras cada una quepa sin partir una palabra. Si alguna no cabe, todas se apilan a lo ancho, una debajo de otra, con el mismo gap y la misma tarjeta (valor arriba, etiqueta debajo). Perfil, Insignias y Retos siguen en fila; la ficha del río y la del sector, con el texto grande, las apilan.
+- **§8.4, fila superior de una tarjeta:** el chip a la izquierda y el dato a la derecha, en `space-between`. Si los dos no caben, el dato baja a su propia línea y el chip no se parte (la "Misión del día" de Inicio).
+
+Implementación: `guardianes_del_rio/lib/core/widgets/gdr_common.dart` (`GdrRow`), con la prueba `test/core/widgets/gdr_row_test.dart`.

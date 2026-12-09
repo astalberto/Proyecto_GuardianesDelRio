@@ -9,6 +9,7 @@ import 'package:guardianes_del_rio/core/widgets/brand_header.dart';
 
 import '../../../helpers/fixtures.dart';
 import '../../../helpers/pump_app.dart';
+import '../../../helpers/scripted_progress.dart';
 
 const _lessonId = 'leccion-malacatos-1';
 
@@ -135,6 +136,30 @@ void main() {
       reason: '4 respuestas y la trivia',
     );
   });
+
+  testWidgets(
+    'si el servidor rechaza la trivia (422), muestra el resultado sin invitar '
+    'a reintentar',
+    (tester) async {
+      final app = await pumpGuardianesApp(
+        tester,
+        location: AppRoutes.trivia(_lessonId),
+        rules: mvpProgressRules(),
+        progress: ScriptedProgress(rejects: {ProgressEventType.quizCompleted}),
+      );
+
+      await _playWholeTrivia(tester);
+
+      expect(find.textContaining('Inténtalo otra vez'), findsNothing);
+      expect(app.location, AppRoutes.triviaResult(_lessonId));
+      expect(find.text('Acertaste 3 de 4 preguntas.'), findsOneWidget);
+      await scrollTo(tester, find.text('No se pudo registrar'));
+      expect(
+        find.textContaining('terminar esta trivia no sumó Gotas XP'),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('repetir la trivia el mismo día no suma y lo explica', (
     tester,

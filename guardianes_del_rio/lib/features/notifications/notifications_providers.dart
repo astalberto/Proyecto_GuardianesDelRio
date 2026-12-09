@@ -6,6 +6,7 @@ import '../../core/data/api/account_api.dart';
 import '../../core/data/firebase/firebase_providers.dart';
 import 'data/datasources/fcm_message_datasource.dart';
 import 'data/datasources/fcm_topic_datasource.dart';
+import 'data/datasources/push_preferences_source.dart';
 import 'data/repositories/fcm_alert_subscription_repository.dart';
 import 'data/repositories/fcm_incoming_push_repository.dart';
 import 'data/repositories/fcm_report_push_repository.dart';
@@ -28,6 +29,10 @@ final _pushAvailableProvider = Provider<bool>(
   (ref) => !kIsWeb && ref.watch(firebaseAvailableProvider),
 );
 
+final _pushPreferencesProvider = Provider<PushPreferencesSource>(
+  (ref) => PushPreferencesSource(ref.watch(sharedPreferencesProvider)),
+);
+
 final alertSubscriptionRepositoryProvider =
     Provider<AlertSubscriptionRepository>((ref) {
       if (!ref.watch(_pushAvailableProvider)) {
@@ -35,7 +40,7 @@ final alertSubscriptionRepositoryProvider =
       }
       return FcmAlertSubscriptionRepository(
         FcmTopicDataSource(),
-        ref.watch(sharedPreferencesProvider),
+        ref.watch(_pushPreferencesProvider),
       );
     });
 
@@ -84,7 +89,7 @@ final reportPushRepositoryProvider = Provider<ReportPushRepository>((ref) {
   return FcmReportPushRepository(
     FcmTopicDataSource(),
     AccountApi(ref.watch(apiClientProvider)),
-    ref.watch(sharedPreferencesProvider),
+    ref.watch(_pushPreferencesProvider),
   );
 });
 

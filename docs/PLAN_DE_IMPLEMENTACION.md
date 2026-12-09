@@ -135,7 +135,7 @@ Guardianes del Río es una app para teléfono. No hay versión web ni de escrito
 | Cuentas | 3 – 16 dic | Registro con correo y Google, CRUD de la cuenta, acceso con cuenta (ADR-0026), API en Render, recorrido en un teléfono físico. Josué: propuesta y ADR de D11 |
 | Cierre del MVP | 17 – 31 dic | Gotas XP por actividad informativa (ADR-0027), moderación de reportes, foto en reportes, capa de reportes aprobados en el mapa, prueba en un Android de gama básica |
 
-**Avance (2026-12-04):** del Sprint de cuentas está en `main` todo salvo la API en Render (#18 y #27, con Google real en un Pixel 8), y Josué entregó D11 (ADR-0028, #19). El cierre del MVP se adelantó y está en `main` (#24, #25 y #32); quedan el recorrido en un teléfono y el Android de gama básica. La reorganización de la información de la app (ADR-0037) está en una rama sin integrar ni aprobar. El detalle está en [TRAZABILIDAD.md](TRAZABILIDAD.md), «Estado»: esta tabla no lleva notas de avance.
+**Avance (2026-12-09):** del Sprint de cuentas está en `main` todo salvo la API en Render (#18 y #27, con Google real en un Pixel 8), y Josué entregó D11 (ADR-0028, #19). El cierre del MVP se adelantó y está en `main` (#24, #25 y #32); quedan el recorrido en un teléfono y el Android de gama básica. La reorganización de la información (ADR-0037) y los retos ambientales (ADR-0038) están en `main` sin aprobar (#34 y #37). Una revisión de toda la app espera su PR. El detalle está en [TRAZABILIDAD.md](TRAZABILIDAD.md), «Estado»: esta tabla no lleva notas de avance.
 
 **Tabla original (referencia):**
 
@@ -365,6 +365,8 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 - La retroalimentación de las lecciones ya no empieza con "¡Muy bien!", "¡Exacto!", "¡Bien!" o "¡Casi!", porque el titular ya dice "¡Correcto!" o "Era la B: …". Dos textos de error que eran pistas ("Piensa en…") ahora explican.
 
 Faltan la revisión docente y la misma pasada en los módulos de Cody y en `core/` (TODOS).
+
+**Avance (2026-12-09, rama `feature/app-revision-integral`), F5.2 adelantado:** una revisión de toda la app con `main` hasta #37. Corrige cuatro errores: un 422 de `POST /events` ya no invita a reintentar en la lección, la trivia y los retos; la lección ya no dice "Ya habías terminado" cuando quedó pendiente o sin cuenta; un alias propuesto ya no puede formar una palabra bloqueada; y la ficha del sector cuenta bien sus secciones. Además, tres repositorios dejan de usar `SharedPreferences` fuera de `datasources/` y `LoginViewModel` deja de leer un repositorio. Con capturas a 360 de ancho y el texto al 130 % se corrigieron las métricas que partían palabras (E-08) y el chip de la misión del día. Faltan el PR y las revisiones de Alberto, Cody y los tres.
 
 ---
 

@@ -7,6 +7,7 @@ import 'data/datasources/cloudinary_upload_datasource.dart';
 import 'data/datasources/photo_picker_datasource.dart';
 import 'data/datasources/report_api_datasource.dart';
 import 'data/datasources/report_firestore_datasource.dart';
+import 'data/datasources/report_local_source.dart';
 import 'data/repositories/api_report_repository.dart';
 import 'data/repositories/local_report_repository.dart';
 import 'data/repositories/report_photo_repository_impl.dart';
@@ -21,7 +22,7 @@ import 'domain/usecases/report_usecases.dart';
 final reportRepositoryProvider = Provider<ReportRepository>((ref) {
   final session = ref.watch(sessionRepositoryProvider);
   final saved = LocalReportRepository(
-    ref.watch(sharedPreferencesProvider),
+    ReportLocalSource(ref.watch(sharedPreferencesProvider)),
     session,
   );
   ref.onDispose(saved.dispose);

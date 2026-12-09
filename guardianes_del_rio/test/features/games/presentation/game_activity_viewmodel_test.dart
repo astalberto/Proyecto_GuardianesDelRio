@@ -94,6 +94,24 @@ void main() {
     expect(current().saveFailed, isFalse);
   });
 
+  test(
+    'si el servidor la rechaza (422), termina sin Gotas XP ni reintento',
+    () async {
+      answer(() => Future.error(const ValidationFailure('unknown_activity')));
+      final viewModel = await load();
+
+      expect(await viewModel.complete(), isTrue);
+
+      final outcome = current().outcome!;
+      expect(outcome.rejected, isTrue);
+      expect(outcome.pending, isFalse);
+      expect(outcome.rewards.earned, 0);
+      expect(current().saveFailed, isFalse);
+      expect(await viewModel.complete(), isTrue, reason: 'no se reenvía');
+      verify(() => events.submit(any())).called(1);
+    },
+  );
+
   test('"Jugar otra vez" vuelve al tablero', () async {
     answer(() async => processed(0));
     final viewModel = await load();

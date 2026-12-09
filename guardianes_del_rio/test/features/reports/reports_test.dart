@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
+import 'package:guardianes_del_rio/features/reports/data/datasources/report_local_source.dart';
 import 'package:guardianes_del_rio/features/reports/data/repositories/local_report_repository.dart';
 import 'package:guardianes_del_rio/features/reports/domain/entities/report.dart';
 import 'package:guardianes_del_rio/features/reports/domain/repositories/report_photo_repository.dart';
@@ -62,7 +63,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     repository = LocalReportRepository(
-      await SharedPreferences.getInstance(),
+      ReportLocalSource(await SharedPreferences.getInstance()),
       const FakeSession(),
       clock: () => DateTime(2026, 11, 18, 9),
     );

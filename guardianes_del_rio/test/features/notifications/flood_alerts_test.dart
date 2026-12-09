@@ -6,6 +6,7 @@ import 'package:guardianes_del_rio/core/domain/entities/zone.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/core/widgets/safety_disclaimer.dart';
 import 'package:guardianes_del_rio/features/notifications/data/datasources/fcm_topic_datasource.dart';
+import 'package:guardianes_del_rio/features/notifications/data/datasources/push_preferences_source.dart';
 import 'package:guardianes_del_rio/features/notifications/data/repositories/fcm_alert_subscription_repository.dart';
 import 'package:guardianes_del_rio/features/notifications/domain/entities/flood_alert_settings.dart';
 import 'package:guardianes_del_rio/features/notifications/domain/entities/incoming_push.dart';
@@ -144,7 +145,10 @@ void main() {
       'con permiso se suscribe al tema de toda Loja y lo recuerda',
       () async {
         when(fcm.requestPermission).thenAnswer((_) async => true);
-        final repository = FcmAlertSubscriptionRepository(fcm, preferences);
+        final repository = FcmAlertSubscriptionRepository(
+          fcm,
+          PushPreferencesSource(preferences),
+        );
 
         expect(await repository.enable(), AlertSubscriptionResult.enabled);
         verify(() => fcm.subscribe('flood-alerts')).called(1);
@@ -160,7 +164,10 @@ void main() {
       'cambiar de zona con los avisos activados cambia de tema y lo recuerda',
       () async {
         when(fcm.requestPermission).thenAnswer((_) async => true);
-        final repository = FcmAlertSubscriptionRepository(fcm, preferences);
+        final repository = FcmAlertSubscriptionRepository(
+          fcm,
+          PushPreferencesSource(preferences),
+        );
         await repository.enable();
 
         await repository.setZone(Zone.north);
@@ -182,7 +189,10 @@ void main() {
         'se deja la próxima vez', () async {
       when(fcm.requestPermission).thenAnswer((_) async => true);
       when(fcm.hasPermission).thenAnswer((_) async => true);
-      final repository = FcmAlertSubscriptionRepository(fcm, preferences);
+      final repository = FcmAlertSubscriptionRepository(
+        fcm,
+        PushPreferencesSource(preferences),
+      );
       await repository.enable();
       when(() => fcm.unsubscribe('flood-alerts'))
           .thenThrow(Exception('sin red'));
@@ -197,7 +207,10 @@ void main() {
     });
 
     test('con los avisos apagados, la zona solo se guarda', () async {
-      final repository = FcmAlertSubscriptionRepository(fcm, preferences);
+      final repository = FcmAlertSubscriptionRepository(
+        fcm,
+        PushPreferencesSource(preferences),
+      );
 
       await repository.setZone(Zone.south);
 
@@ -218,7 +231,10 @@ void main() {
           'flood_alerts_zone_v1': 'centro',
         });
         preferences = await SharedPreferences.getInstance();
-        final repository = FcmAlertSubscriptionRepository(fcm, preferences);
+        final repository = FcmAlertSubscriptionRepository(
+          fcm,
+          PushPreferencesSource(preferences),
+        );
 
         // Tras reinstalar, la preferencia vuelve con la copia de Android: se
         // suscribe otra vez al tema de su zona.
@@ -234,7 +250,10 @@ void main() {
       'sin APNs (iOS) dice que no se puede, no que falta conexión',
       () async {
         when(fcm.canReceive).thenAnswer((_) async => false);
-        final repository = FcmAlertSubscriptionRepository(fcm, preferences);
+        final repository = FcmAlertSubscriptionRepository(
+          fcm,
+          PushPreferencesSource(preferences),
+        );
 
         expect(await repository.enable(), AlertSubscriptionResult.unavailable);
         verifyNever(fcm.requestPermission);
@@ -243,7 +262,10 @@ void main() {
 
     test('sin permiso no se suscribe', () async {
       when(fcm.requestPermission).thenAnswer((_) async => false);
-      final repository = FcmAlertSubscriptionRepository(fcm, preferences);
+      final repository = FcmAlertSubscriptionRepository(
+        fcm,
+        PushPreferencesSource(preferences),
+      );
 
       expect(
         await repository.enable(),
@@ -256,7 +278,10 @@ void main() {
     test('un error de FCM llega como NetworkFailure', () async {
       when(fcm.requestPermission).thenAnswer((_) async => true);
       when(() => fcm.subscribe(any())).thenThrow(Exception('sin red'));
-      final repository = FcmAlertSubscriptionRepository(fcm, preferences);
+      final repository = FcmAlertSubscriptionRepository(
+        fcm,
+        PushPreferencesSource(preferences),
+      );
 
       await expectLater(repository.enable(), throwsA(isA<NetworkFailure>()));
       expect(await repository.isEnabled(), isFalse);

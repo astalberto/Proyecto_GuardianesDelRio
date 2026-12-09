@@ -8,12 +8,21 @@ import '../../games_providers.dart';
 
 /// Cómo terminó la partida, según el backend.
 final class GameOutcome {
-  const GameOutcome({required this.rewards, required this.status});
+  const GameOutcome({required this.rewards, required EventStatus this.status});
+
+  /// El servidor rechazó `game_completed` (422): la partida terminó, pero no
+  /// se registró ni sumó. Reintentar enviaría el mismo evento.
+  const GameOutcome.rejected()
+    : rewards = const RewardSummary.empty(),
+      status = null;
 
   final RewardSummary rewards;
-  final EventStatus status;
+
+  /// `null` si el servidor rechazó el evento.
+  final EventStatus? status;
 
   bool get pending => status == EventStatus.pending;
+  bool get rejected => status == null;
 }
 
 final class GameActivityState {
@@ -63,8 +72,9 @@ class GameActivityViewModel extends AsyncNotifier<GameActivityState> {
     content: await ref.watch(getGameActivityUseCaseProvider)(activityId),
   );
 
-  /// Guarda el final de la partida. Devuelve `false` si no se pudo enviar
-  /// (la pantalla ofrece reintentar).
+  /// Guarda el final de la partida. Devuelve `false` si no se pudo enviar y
+  /// vale la pena reintentar (la pantalla lo ofrece). Si el servidor la
+  /// rechaza (422), la partida termina igual, sin Gotas XP.
   Future<bool> complete() async {
     final ready = state.value;
     if (ready == null || ready.isFinished || ready.saving) {
@@ -84,6 +94,16 @@ class GameActivityViewModel extends AsyncNotifier<GameActivityState> {
             rewards: const RewardSummary.empty().addEvent(result),
             status: result.status,
           ),
+        ),
+      );
+      return true;
+    } on ValidationFailure {
+      if (!ref.mounted) return false;
+      state = AsyncData(
+        ready.copyWith(
+          saving: false,
+          saveFailed: false,
+          outcome: const GameOutcome.rejected(),
         ),
       );
       return true;

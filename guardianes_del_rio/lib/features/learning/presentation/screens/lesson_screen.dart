@@ -302,10 +302,37 @@ class _LessonCompleted extends StatelessWidget {
           rewards: state.rewards,
           headline: '¡Lección completada!',
           detail: 'Ahora sabes más sobre los ríos de Loja.',
-          noPointsMessage:
+          noPointsMessage: switch (state.save) {
+            LessonSave.pending =>
+              'Tus Gotas XP se suman cuando vuelva el internet.',
+            LessonSave.notCounted =>
+              'Sin cuenta, las lecciones no suman Gotas XP. Con una, tu '
+                  'avance queda guardado.',
+            LessonSave.rejected =>
+              'No pudimos registrar esta lección, así que no sumó Gotas XP.',
+            LessonSave.recorded || null =>
               'Ya habías terminado esta lección: tus Gotas XP siguen '
-              'guardadas.',
+                  'guardadas.',
+          },
         ),
+        if (state.save == LessonSave.pending) ...[
+          const SizedBox(height: AppSpace.block),
+          const InfoBox(
+            title: 'Sin internet',
+            message:
+                'Tu lección quedó guardada en este teléfono. Se envía sola '
+                'cuando vuelva la conexión.',
+          ),
+        ],
+        if (state.save == LessonSave.rejected) ...[
+          const SizedBox(height: AppSpace.block),
+          const InfoBox(
+            title: 'No se pudo registrar',
+            message:
+                'No es tu culpa y no hace falta repetirla: lo que aprendiste '
+                'sigue siendo tuyo.',
+          ),
+        ],
         const SizedBox(height: AppSpace.block),
         PointsComparison(state.rewards),
         const SizedBox(height: AppSpace.block),

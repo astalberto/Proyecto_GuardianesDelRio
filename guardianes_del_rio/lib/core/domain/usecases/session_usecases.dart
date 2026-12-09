@@ -13,6 +13,9 @@ final class SignInAsGuestUseCase {
 
   final SessionRepository _session;
 
+  /// Ya hay una sesión abierta (la de un invitado, si está en "Entrar").
+  bool get hasSession => _session.status == SessionStatus.signedIn;
+
   Future<AppUser> call() => _session.signInAsGuest();
 }
 

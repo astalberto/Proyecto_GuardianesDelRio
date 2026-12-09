@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
@@ -140,27 +143,146 @@ class GdrMetric extends StatelessWidget {
   }
 }
 
-/// Reparte [children] en columnas iguales con el gap del estándar (§5.2).
-class GdrRow extends StatelessWidget {
-  const GdrRow({super.key, required this.children, this.gap = AppSpace.sm});
+/// Reparte [children] en columnas iguales y de la misma altura, con el gap del
+/// estándar (§5.2). Si alguno no cabe en su columna sin partir una palabra
+/// (texto al 130 % dentro de una tarjeta, plan §2.1), los apila a lo ancho.
+class GdrRow extends MultiChildRenderObjectWidget {
+  const GdrRow({super.key, required super.children, this.gap = AppSpace.sm});
 
-  final List<Widget> children;
   final double gap;
 
   @override
-  Widget build(BuildContext context) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (index, child) in children.indexed) ...[
-            if (index > 0) SizedBox(width: gap),
-            Expanded(child: child),
-          ],
-        ],
-      ),
+  RenderObject createRenderObject(BuildContext context) => _RenderGdrRow(gap);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderGdrRow).gap = gap;
+  }
+}
+
+final class _GdrRowParentData extends ContainerBoxParentData<RenderBox> {}
+
+final class _RenderGdrRow extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _GdrRowParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _GdrRowParentData> {
+  _RenderGdrRow(this._gap);
+
+  double _gap;
+  set gap(double value) {
+    if (value == _gap) return;
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _GdrRowParentData) {
+      child.parentData = _GdrRowParentData();
+    }
+  }
+
+  List<RenderBox> get _children => [
+    for (var child = firstChild; child != null; child = childAfter(child))
+      child,
+  ];
+
+  double get _gaps => _gap * (childCount - 1);
+
+  /// El ancho de cada columna, o `null` si alguno no cabe en la suya y hay
+  /// que apilarlos. Sin ancho máximo, la columna es la del más ancho.
+  double? _columnFor(double width) {
+    final children = _children;
+    if (width.isInfinite) {
+      return children.fold<double>(
+        0,
+        (widest, child) =>
+            math.max(widest, child.getMaxIntrinsicWidth(double.infinity)),
+      );
+    }
+    final column = (width - _gaps) / childCount;
+    final fits = children.every(
+      (child) => child.getMinIntrinsicWidth(double.infinity) <= column + 0.01,
+    );
+    return fits ? column : null;
+  }
+
+  double _rowHeight(double column) => _children.fold<double>(
+    0,
+    (tallest, child) => math.max(tallest, child.getMaxIntrinsicHeight(column)),
+  );
+
+  Size _layout(BoxConstraints constraints, {required bool dry}) {
+    if (childCount == 0) return constraints.smallest;
+    final width = constraints.maxWidth;
+    final column = _columnFor(width);
+    if (column != null) {
+      final height = _rowHeight(column);
+      var x = 0.0;
+      for (final child in _children) {
+        if (!dry) {
+          child.layout(BoxConstraints.tight(Size(column, height)));
+          (child.parentData! as _GdrRowParentData).offset = Offset(x, 0);
+        }
+        x += column + _gap;
+      }
+      return constraints.constrain(Size(x - _gap, height));
+    }
+    var y = 0.0;
+    for (final (index, child) in _children.indexed) {
+      if (index > 0) y += _gap;
+      final childConstraints = BoxConstraints.tightFor(width: width);
+      if (dry) {
+        y += child.getDryLayout(childConstraints).height;
+      } else {
+        child.layout(childConstraints, parentUsesSize: true);
+        (child.parentData! as _GdrRowParentData).offset = Offset(0, y);
+        y += child.size.height;
+      }
+    }
+    return constraints.constrain(Size(width, y));
+  }
+
+  @override
+  void performLayout() => size = _layout(constraints, dry: false);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _layout(constraints, dry: true);
+
+  @override
+  double computeMinIntrinsicWidth(double height) => _children.fold<double>(
+    0,
+    (widest, child) => math.max(widest, child.getMinIntrinsicWidth(height)),
+  );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _columnFor(double.infinity)! * childCount + _gaps;
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _heightFor(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _heightFor(width);
+
+  double _heightFor(double width) {
+    if (childCount == 0) return 0;
+    final column = _columnFor(width);
+    if (column != null) return _rowHeight(column);
+    return _children.fold<double>(
+      _gaps,
+      (total, child) => total + child.getMaxIntrinsicHeight(width),
     );
   }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
 
 enum InfoBoxTone { info, safety, success, warning, onDark }

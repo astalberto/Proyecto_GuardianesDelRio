@@ -182,10 +182,21 @@ class _GameResult extends ConsumerWidget {
           detail: content.activity.title,
           noPointsMessage: outcome.pending
               ? 'Tus Gotas XP se suman cuando vuelva el internet.'
+              : outcome.rejected
+              ? 'No pudimos registrar este reto, así que no sumó Gotas XP.'
               : 'Hoy este reto ya no suma: ya lo hiciste hoy o llegaste al '
                     'tope de lo que repites. Mañana vuelve a sumar, o prueba un '
                     'reto nuevo.',
         ),
+        if (outcome.rejected) ...[
+          const SizedBox(height: AppSpace.block),
+          const InfoBox(
+            title: 'No se pudo registrar',
+            message:
+                'No es tu culpa, y repetirlo no cambiaría nada. Prueba otro '
+                'reto.',
+          ),
+        ],
         // ¿Esto se reporta? lleva a reportar de verdad (ADR-0028).
         if (reportNext) ...[
           const SizedBox(height: AppSpace.block),

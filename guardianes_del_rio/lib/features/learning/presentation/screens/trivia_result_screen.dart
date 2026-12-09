@@ -54,6 +54,7 @@ class TriviaResultScreen extends ConsumerWidget {
     }
     final rewards = outcome.rewards;
     final pending = outcome.status == QuizSubmissionStatus.pending;
+    final rejected = outcome.status == QuizSubmissionStatus.rejected;
     return GdrScreen(
       children: [
         ScreenHeader(
@@ -68,6 +69,8 @@ class TriviaResultScreen extends ConsumerWidget {
           detail: 'Acertaste ${outcome.correct} de ${outcome.total} preguntas.',
           noPointsMessage: pending
               ? 'Tus Gotas XP se suman cuando vuelva el internet.'
+              : rejected
+              ? 'No pudimos registrar esta trivia, así que no sumó Gotas XP.'
               : 'Hoy esta trivia ya no suma: ya la hiciste hoy o llegaste al '
                     'tope de lo que repites. Mañana vuelve a sumar, y lo nuevo '
                     'suma siempre.',
@@ -78,6 +81,13 @@ class TriviaResultScreen extends ConsumerWidget {
             message:
                 'Tu trivia quedó guardada en este teléfono. Se envía sola '
                 'cuando vuelva la conexión.',
+          ),
+        if (rejected)
+          const InfoBox(
+            title: 'No se pudo registrar',
+            message:
+                'Tus respuestas están abajo, pero terminar esta trivia no sumó '
+                'Gotas XP. No es tu culpa, y repetirla no cambiaría nada.',
           ),
         _AnswersReview(outcome),
         PointsComparison(rewards),
