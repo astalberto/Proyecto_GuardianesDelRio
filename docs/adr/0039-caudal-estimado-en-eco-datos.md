@@ -28,7 +28,7 @@
   - **Decir si el caudal es "normal para el mes":** en los 3 tramos que se compararon (154 días, de julio a diciembre de 2026), el pronóstico que guarda GEOGLOWS sale entre 1.4 y 1.6 veces más alto que su propia simulación histórica. En julio y agosto habría dicho "más de lo normal" en al menos 2 de cada 3 días.
   - **Guardar el historial:** nada lo usa todavía.
 - **Consecuencias:**
-  - **Para verlo en el modo servidor** hay que desplegar la regla nueva en `dev` y crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV`: sin él, el cron no escribe nada. Hasta entonces, la pantalla dice "Sin caudal por ahora". El modo local ya muestra datos reales.
+  - **Para verlo en el modo servidor**, en `dev` faltan tres pasos: recargar el seed, que trae los tramos (`config/flood_watch`); desplegar la regla nueva; y crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` en GitHub. Sin el secret, el cron solo simula la pasada; sin los tramos, termina en verde sin hacer nada. Hasta entonces, la pantalla dice "Sin caudal por ahora". El modo local ya muestra datos reales.
   - **Umbrales:** esa diferencia también puede afectar a ADR-0031, porque sus umbrales salen de la simulación histórica: las alertas podrían avisar de más. Es una señal, no una medida: la comparación usó el promedio del pronóstico, y las alertas usan la mediana. Se revisan con la temporada de marzo a mayo (TODOS).
   - **GEOGLOWS es un modelo global:** en ríos pequeños puede equivocarse. Nadie lo ha comparado todavía con una medición en Loja.
   - **D5 sigue abierta** para el pH, la turbidez y los sensores. Si la UNL da acceso, un DataSource nuevo alimenta la misma pantalla.

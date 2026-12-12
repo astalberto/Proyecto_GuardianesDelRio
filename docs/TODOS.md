@@ -16,7 +16,7 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 
 ### Alberto
 
-- **Alertas de crecida** (ADR-0031 y ADR-0032, en `main` con #29). **Lo primero es crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` en GitHub:** sin él, el cron solo simula la pasada, y ni las alertas ni el caudal de Eco-Datos llegan a `dev`. Faltan también la prueba en un teléfono contra `dev` y la aprobación de los tres. Ver "Alertas de crecida: probar y cerrar".
+- **Alertas de crecida** (ADR-0031 y ADR-0032, en `main` con #29). **Lo primero es encender la vigilancia en `dev`:** recargar el seed, desplegar las reglas y crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` en GitHub. Hasta entonces no llegan ni las alertas ni el caudal de Eco-Datos. Faltan también la prueba en un teléfono contra `dev` y la aprobación de los tres. Ver "Alertas de crecida: probar y cerrar".
 - **Cierre del MVP** (#32): encender la foto en `dev` y poner `PUSH_TOPIC_SECRET`. Ver "Encender la foto de los reportes en `dev`" y "Aviso por push del cambio de estado de un reporte: cerrar".
 - **Recorrido en un teléfono:** el panel de admin, la moderación y las Gotas XP informativas, contra `dev`. Ver "Recorrido del panel de administración en un teléfono".
 - **Validación de lecciones en `POST /events`** (en `main` desde #36): antes de correrla contra `dev`, recargar el seed de `dev` (ver "Desplegar la API en Render"). Lo que queda, puntuar la trivia, espera a D6. Ver "Puntuar la trivia en el servidor".
@@ -176,8 +176,11 @@ Lo mismo pasa con los retos: `POST /events` rechaza un `game_completed` de una a
 ### Alertas de crecida: probar y cerrar (ADR-0031 y ADR-0032)
 
 **What:** Las alertas de crecida con el pronóstico de GEOGLOWS y las advertencias oficiales del INAMHI están en `main` (#29): el backend, la regla de `alerts/`, el seed `config/flood_watch`, el cron y la pantalla de avisos (hoy `/perfil/cuenta/avisos`, ADR-0037). Falta:
-- crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` (y, cuando exista Render, `CRON_KEY`) en GitHub. **Es lo primero:** sin él, el cron solo simula la pasada y no escribe nada en `dev`, ni las alertas ni el caudal de Eco-Datos (ADR-0039);
-- probarlas en un teléfono contra `dev`: recargar el seed y desplegar las reglas (`alerts/` y, cuando se integre, `riverFlows/`);
+- **encender la vigilancia en `dev`, que es lo primero.** Hasta entonces no llegan ni las alertas ni el caudal de Eco-Datos (ADR-0039). Son tres pasos:
+  - recargar el seed: `dev` se recargó antes de #29 y no tiene los tramos (`config/flood_watch`). Sin ellos, el cron termina en verde sin hacer nada;
+  - desplegar las reglas (`alerts/` y, cuando se integre, `riverFlows/`);
+  - crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` (y, cuando exista Render, `CRON_KEY`) en GitHub. Sin él, el cron solo simula la pasada;
+- probarlas en un teléfono contra `dev`;
 - conseguir la aprobación de los tres.
 
 **Why:** RF-10 pide alertas de lluvias intensas o crecidas, y la temporada crítica es de marzo a mayo.
@@ -186,6 +189,7 @@ Lo mismo pasa con los retos: `POST /events` rechaza un `game_completed` de una a
 - el push en iOS necesita APNs, que requiere cuenta de Apple;
 - revisar los umbrales (2 y 5 años de periodo de retorno, provisionales) antes de la temporada de marzo a mayo: ver "Los umbrales de crecida podrían avisar de más";
 - **el cron falla a veces:** de 69 corridas entre el 4 y el 12 de diciembre fallaron 10, 4 de ellas seguidas el día 9 (unas 12 horas sin una pasada buena). Fallaron al simular, es decir, GEOGLOWS o el INAMHI no respondieron bien; para saber cuál, hay que abrir el registro con una cuenta de GitHub. Evaluar un reintento dentro de la misma corrida;
+- **sin `config/flood_watch`, el cron termina en verde:** `flood_check.py` trata igual que falte la configuración y que la vigilancia esté apagada a propósito. Si falta, debería dejar el job en rojo;
 - **decir cuándo fue la última revisión:** "Sin alertas en los últimos 7 días" se lee igual si todo está tranquilo o si el cron está caído. Con `riverFlows/{tramo}.updatedAt` (ADR-0039), el bloque de alertas ya podría decir cuándo se revisó por última vez;
 - el workflow vive en `.github/workflows/`, que lidera Cody (PROJECT_STRUCTURE), así que hay que avisarle;
 - *(hecho en la rama `feature/app-informacion-reorganizada`, ADR-0037: el aviso con la app abierta escucha `onMessage`, el canal `flood_alerts` es de importancia alta y hay temas por zona; falta probarlo en un teléfono, ver "Reorganización de la información: probar en un teléfono")*
