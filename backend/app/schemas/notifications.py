@@ -1,4 +1,4 @@
-"""Respuesta de `POST /notify/flood-check` (ADR-0031): qué pasó con cada tramo."""
+"""Respuesta de `POST /notify/flood-check` (ADR-0031 y ADR-0039): qué pasó con cada tramo."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ class ReachCheck(BaseModel):
     peakAt: datetime | None = None
     alertId: str | None = None
     detail: str | None = None
+    flowSaved: bool | None = None
 
 
 class FloodCheckOut(BaseModel):
@@ -48,6 +49,7 @@ class FloodCheckOut(BaseModel):
                     peakAt=result.peak_at,
                     alertId=result.alert_id,
                     detail=result.detail,
+                    flowSaved=result.flow_saved,
                 )
                 for result in summary.results
             ],

@@ -21,7 +21,7 @@ Los IDs son fijos para que el seed sea idempotente (`set()` sobrescribe en lugar
 
 ## Capa de la app (`app/`)
 
-`app/` guarda lo que el periódico no trae: ubicación y textos de nivel 1 de cada sector, ríos con sus fotos (`photos[]`: asset, texto alternativo, autor, licencia CC0, CC BY o CC BY-SA y fuente; ADR-0033), trazado (OpenStreetMap), reglas provisionales de Gotas XP y, en `game_overlay.json`, los textos de los Retos, la lección de cada trivia, la dificultad y `retired` en las actividades del periódico que la app ya no ofrece (ADR-0028). `app_games.json` trae los retos propios de la app, aparte del periódico: "¿Esto se reporta?", "Mitos y datos", "¿Cuánto crees?" y el Limpiador de Ríos. Cada tarjeta y pregunta cita su `source` en el periódico, con la forma de las lecciones. **No se sube tal cual**: `backend/scripts/export_app_content.py` la combina con este seed y genera `guardianes_del_rio/assets/content/` (ADR-0015), y `seed_firestore.py` sube a Firestore esa misma forma de `sectors`, `games` y `lessons`, con `schemaVersion`, más las reglas en `config/gamification` (ADR-0021).
+`app/` guarda lo que el periódico no trae: ubicación y textos de nivel 1 de cada sector, ríos con sus fotos (`photos[]`: asset, texto alternativo, autor, licencia CC0, CC BY o CC BY-SA y fuente; ADR-0033), trazado (OpenStreetMap), reglas provisionales de Gotas XP y, en `game_overlay.json`, los textos de los Retos, la lección de cada trivia, la dificultad y `retired` en las actividades del periódico que la app ya no ofrece (ADR-0028). `app_games.json` trae los retos propios de la app, aparte del periódico: "¿Esto se reporta?", "Mitos y datos", "¿Cuánto crees?" y el Limpiador de Ríos. Cada tarjeta y pregunta cita su `source` en el periódico, con la forma de las lecciones. `flood_watch.json` trae los tramos y los umbrales de la vigilancia de crecidas (ADR-0031): `seed_firestore.py` lo sube a `config/flood_watch`, y el exportador saca de ahí `flow_reaches.json`, con lo que la app necesita para pedir el caudal en el modo local (ADR-0039). **No se sube tal cual**: `backend/scripts/export_app_content.py` la combina con este seed y genera `guardianes_del_rio/assets/content/` (ADR-0015), y `seed_firestore.py` sube a Firestore esa misma forma de `sectors`, `games` y `lessons`, con `schemaVersion`, más las reglas en `config/gamification` (ADR-0021).
 
 ## Lecciones (`lessons/`)
 
@@ -67,7 +67,7 @@ Enum `service`: `market`, `health_center`, `public_high_school`, `private_high_s
 
 ## Pendientes principales de revisión
 
-1. **Menores de edad**: sus testimonios en B2 y C3 ya van con alias y rango de edad (LOPDP). Los validadores rechazan una edad exacta menor de 18. Falta recargar `dev`, que todavía guarda la versión anterior.
+1. **Menores de edad**: sus testimonios en B2 y C3 ya van con alias y rango de edad (LOPDP). Los validadores rechazan una edad exacta menor de 18. `dev` se recargó con los alias el 2026-12-03.
 2. Tablas de proximidad repetidas en el original: **C6 = B2** y **C5 = C2**. Además, C5 y C6 se contradicen en la cobertura de servicios del mismo barrio.
 3. Errores que están en el propio periódico y se dejaron tal cual: B2 dice "río Zamora y río Catamayo"; C4 habla del "río Malacatos" en Motupe y Comil; la población de C1 parece ser la de toda la ciudad.
 4. Quiz A5, pregunta 2: ninguna opción es claramente correcta.

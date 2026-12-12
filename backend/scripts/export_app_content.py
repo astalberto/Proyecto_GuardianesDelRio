@@ -19,7 +19,9 @@ Además de copiar, protege a los lectores:
   (firebase/seeds/lessons/, ADR-0019);
 - solo acepta fotos de ríos con licencia libre, autor, fuente y un peso acotado (ADR-0033);
 - cada dato de un reto propio cita el periódico o una fuente oficial del registro
-  (app/external_sources.json: solo gob.ec o FAOLEX, ADR-0038).
+  (app/external_sources.json: solo gob.ec o FAOLEX, ADR-0038);
+- empaqueta los tramos de app/flood_watch.json, para que el modo local pida su caudal sin
+  el backend (ADR-0039).
 """
 
 from __future__ import annotations
@@ -127,6 +129,9 @@ QUESTION_FIELDS = (
 PAGES = ("home",)
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 Json = dict[str, Any]
+
+# Lo que la app usa de cada tramo de `app/flood_watch.json` (ADR-0039).
+FLOW_REACH_FIELDS = ("id", "riverId", "label", "geoglowsRiverId", "sectorIds", "thresholds")
 
 # Forma del contenido de la app (sectores, juegos y lecciones). Va en cada documento, en el
 # contenido empaquetado y en Firestore: la app solo confía en Firestore si coincide
@@ -489,7 +494,27 @@ def build_all(seeds: Path | None = None) -> dict[str, Any]:
         "sectors.json": sectors,
         "rivers.json": {"attribution": geometry["attribution"], "rivers": rivers},
         "gamification.json": gamification,
+        "flow_reaches.json": build_flow_reaches(load_json(app_seeds / "flood_watch.json")),
     }
+
+
+def build_flow_reaches(flood_watch: Json) -> list[Json]:
+    """Los tramos vigilados, en su orden (de aguas arriba a aguas abajo), para que la app pida su
+    caudal en el modo local. En el modo servidor llega con todo en `riverFlows/` (ADR-0039)."""
+    return [{field: reach[field] for field in FLOW_REACH_FIELDS} for reach in flood_watch["reaches"]]
+
+
+def validate_flow_reaches(reaches: list[Json], rivers: list[Json], sectors: list[Json]) -> list[str]:
+    """Cada tramo es de un río y unos sectores que la app conoce; `parse_config` valida el resto."""
+    river_ids, sector_ids = {river["id"] for river in rivers}, {sector["id"] for sector in sectors}
+    errors = []
+    for reach in reaches:
+        if reach["riverId"] not in river_ids:
+            errors.append(f"app/flood_watch.json: el tramo {reach['id']} es de un río que no existe: {reach['riverId']}")
+        for sector_id in reach["sectorIds"]:
+            if sector_id not in sector_ids:
+                errors.append(f"app/flood_watch.json: el tramo {reach['id']} cita el sector {sector_id}, que no existe")
+    return errors
 
 
 def eco_content_id(river_id: str) -> str:
@@ -1034,6 +1059,7 @@ def validate(content: dict[str, Any], seeds: Path | None = None) -> list[str]:
         *validate_minors(raw_sectors),
         *validate_priorities(rivers, content["sectors.json"]),
         *validate_river_photos(rivers),
+        *validate_flow_reaches(content["flow_reaches.json"], rivers, content["sectors.json"]),
         *validate_lessons(
             content["lessons.json"],
             library,

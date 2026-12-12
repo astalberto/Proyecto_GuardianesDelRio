@@ -71,7 +71,7 @@ Responsabilidades (y nada más — regla 11, no duplicar lógica con el cliente)
 2. **Verificación de identidad**: cada endpoint exige el ID token de Firebase; la API lo verifica con Admin SDK y extrae `uid` + rol.
 3. **Ranking (F3.3)**: agrega y publica el ranking seudonimizado.
 4. **Reportes ciudadanos (RF-07)**: creación con foto (subida firmada a Cloudinary), moderación y cambio de estado.
-5. **Proxy/caché de calidad del agua**: consume la API externa, normaliza al contrato `WaterQualityMeasurement` y cachea en Firestore para que la app lea offline.
+5. **Proxy/caché de calidad del agua**: consume la API externa, normaliza al contrato `WaterQualityMeasurement` y cachea en Firestore para que la app lea offline. Espera un proveedor (D5). Con el caudal estimado ya funciona así: la vigilancia de crecidas guarda el pronóstico de GEOGLOWS en `riverFlows/` (ADR-0039).
 6. **Notificaciones**: envío FCM y endpoints de recordatorio invocados por cron externo.
 7. **Administración**: asignación de roles (custom claims), carga de contenido para el panel (F1.5).
 
@@ -82,9 +82,9 @@ FastAPI genera automáticamente la especificación **OpenAPI** (`/docs`), que cu
 | Riesgo / pendiente | Impacto | Mitigación |
 |---|---|---|
 | **Cold start del free tier de Render** (~30–60 s tras 15 min sin tráfico) | Primer `POST /events` del día puede tardar | (a) Cola local con reintento: el evento no se pierde y la UI no bloquea (optimistic UI); (b) el cron de notificaciones ya "despierta" la API periódicamente; (c) migrar a instancia paga o a Blaze+Functions es un cambio solo de despliegue, no de arquitectura |
-| **API externa de calidad del agua no confirmada** | El módulo de Cody podría quedarse sin fuente | El contrato `WaterQualityRepository` se programa contra un `FakeWaterQualityDataSource` con datos del periódico (índice ilustrativo, RNF: marcar dato como oficial/estimado/editorial). Si la API existe, solo se implementa el DataSource real |
+| **API externa de calidad del agua no confirmada** | El módulo de Cody podría quedarse sin fuente | El contrato `WaterQualityRepository` se programa contra un `FakeWaterQualityDataSource` con datos del periódico (índice ilustrativo, RNF: marcar dato como oficial/estimado/editorial). Si la API existe, solo se implementa el DataSource real. Mientras tanto, Eco-Datos muestra el caudal estimado de GEOGLOWS (ADR-0039) y los datos del periódico (ADR-0016) |
 | Cuotas Spark (50k lecturas/día Firestore) | Suficiente para piloto; riesgo si el uso crece mucho | Modelar lecturas con documentos agregados (ej. ranking en 1 doc), caché offline agresiva |
-| Límite de FCM/cron para alertas de crecidas (RF-10, F2) | Un cron que falla deja de avisar | Implementadas en `main` (#29, ADR-0031 y ADR-0032): push por el tema `flood-alerts` (o el de la zona elegida, `flood-alerts-{sur,centro,norte}`, ADR-0037), sin tokens, y cron de GitHub Actions (`flood-check.yml`) que llama a `POST /notify/flood-check` |
+| Límite de FCM/cron para alertas de crecidas (RF-10, F2) | Un cron que falla deja de avisar | Implementadas en `main` (#29, ADR-0031 y ADR-0032): push por el tema `flood-alerts` (o el de la zona elegida, `flood-alerts-{sur,centro,norte}`, ADR-0037), sin tokens, y cron de GitHub Actions (`flood-check.yml`) que corre `backend/scripts/flood_check.py`, lo mismo que `POST /notify/flood-check`, sin depender de Render |
 | Panel web administrativo (RF admin) | No está en el alcance móvil | v1: carga por scripts Python + endpoints admin de la API; panel web es fase posterior |
 | Contenido del río Punzara (observación §6 de requerimientos) | Decisión editorial, no técnica | El modelo de datos soporta N ríos; decidir con el equipo |
 
@@ -156,7 +156,7 @@ Dependencias reales que el diagrama refleja (y las que **no** existen):
 - Los ViewModels **no** tocan Firebase ni HTTP: solo la capa Data lo hace (reglas 1 y 14).
 - La app **nunca** escribe puntos/eventos/ranking en Firestore: solo la API vía Admin SDK (regla 8).
 - La API **no** sirve el contenido de lectura (eso sería duplicar a Firestore, regla 11): el cliente lee contenido directo del SDK.
-- La API externa de calidad del agua solo la conoce el backend; la app consume el dato ya normalizado/cacheado.
+- La API externa de calidad del agua solo la conoce el backend; la app consume el dato ya normalizado/cacheado. Hay una excepción (ADR-0039): en el modo local, sin backend, la app le pide el caudal a GEOGLOWS.
 
 ### 2.2 Flujos clave
 

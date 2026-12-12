@@ -65,6 +65,7 @@ Sector testSector(
   bool highPriority = false,
   String? lessonId,
   String? headline,
+  String? shortName,
   List<SectorSection> sections = const [],
 }) => Sector(
   id: id,
@@ -72,7 +73,7 @@ Sector testSector(
   zone: zone,
   order: 1,
   name: name,
-  shortName: name,
+  shortName: shortName ?? name,
   headline: headline ?? 'Titular de $name',
   riverIds: riverIds,
   location: GeoPoint(lat: lat, lng: -79.2),

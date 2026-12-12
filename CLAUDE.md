@@ -76,19 +76,20 @@ firebase deploy --only firestore:rules        # solo desde main
 
 Resumen corto. El estado completo (qué hay en `main`, las pruebas y la infraestructura) vive en `docs/TRAZABILIDAD.md`, «Estado»; lo pendiente, en `docs/TODOS.md`; las ADR y su estado, en `docs/adr/README.md`. Aquí no se repiten conteos de pruebas ni bitácoras por rama.
 
-- **`main`** integra todo hasta #37 (2026-12-06). Incluye:
+- **`main`** integra todo hasta #38 (2026-12-09). Incluye:
   - cuentas con correo y Google, Retos, el panel de administración con moderación, Gotas XP, alertas de crecida y fotos de los ríos;
   - el cierre del MVP: foto, historial y push del reporte, capa de aprobados en el mapa y 14 lecciones;
   - los 10 niveles del río, con el tope diario de lo repetible (ADR-0036);
   - la reorganización de la información (ADR-0037): Reportar en el centro de la barra, Misiones en Retos, alertas en `core/` y avisos por zona;
   - la validación de los eventos de lecciones en `POST /events`;
-  - tres retos ambientales con fuentes oficiales de un registro que valida el exportador (ADR-0038, `SCHEMA_VERSION` 4).
+  - tres retos ambientales con fuentes oficiales de un registro que valida el exportador (ADR-0038, `SCHEMA_VERSION` 4);
+  - la revisión de toda la app (#38): un 422 de `POST /events` ya no invita a reintentar, `SharedPreferences` sale de los repositorios y las métricas se apilan con el texto grande (E-08).
 - **Dos modos** (ADR-0020). El **local** (`flutter run`) funciona sin cuenta ni backend: contenido empaquetado en `assets/content/` (generado desde `firebase/seeds/` con `backend/scripts/export_app_content.py`), progreso simulado con las reglas provisionales de `gamification.json` y reportes en el teléfono. El **servidor** se activa con `--dart-define=API_BASE_URL` y Firebase: sesión con Firebase Auth, contenido de Firestore con lo empaquetado de respaldo (ADR-0021), Gotas XP por `POST /events` con cola sin conexión (ADR-0022) y reportes por `POST /reports/new` (ADR-0025). Un invitado solo lee.
 - **Sin pantalla:** el escáner y el QR (D1), el recorrido de misión y el ranking (D12). ADR-0037 borró sus pantallas "Próximamente" y el ranking de muestra.
-- **Rama sin integrar:** `feature/app-revision-integral`, una revisión de toda la app. Corrige el 422 de `POST /events` en lecciones, trivias y retos, el alias propuesto con palabra bloqueada y el conteo de "Del periódico". Además, mueve `SharedPreferences` a `data/datasources/` en `notifications` y `reports`, y apila las métricas con el texto grande (E-08).
-- **Infraestructura pendiente:** la API no está en Render, el CI solo tiene el cron de las alertas y `main` no está protegida. En `dev` faltan la foto de reportes (secret y preset de Cloudinary), `PUSH_TOPIC_SECRET` y recargar el seed y las reglas con #31, #32 y #37 (esquema 4).
+- **Rama sin integrar:** `feature/water-quality-caudal-estimado` (ADR-0039 y E-09, propuestas). Eco-Datos muestra el caudal que calcula el modelo de GEOGLOWS, siempre como "Estimado", en lugar del "Pronto" de los sensores. En el modo servidor lo guarda en `riverFlows/` la misma pasada que decide las alertas; en el modo local lo pide la app, y es la única excepción a que la API externa solo la conozca el backend. Las lecturas de sensores y la calidad del agua siguen sin proveedor (D5). Además, `GdrScreen` separa para el lector de pantalla cada texto y cada botón.
+- **Infraestructura pendiente:** la API no está en Render, el CI solo tiene el cron de las alertas y `main` no está protegida. En GitHub falta el secret `FIREBASE_SERVICE_ACCOUNT_DEV`: sin él, el cron solo simula la pasada y no escribe nada en `dev`. En `dev` faltan la foto de reportes (secret y preset de Cloudinary), `PUSH_TOPIC_SECRET` y recargar el seed y las reglas con #31, #32 y #37 (esquema 4).
 - **Brechas** entre el estándar y la arquitectura: los canjes no están en DATA_MODEL ni en API_CONTRACTS (D6); los tótems QR solo tienen la propuesta ADR-0009 (D1).
-- **Falta aprobar** casi todas las ADR desde la 0009, los contratos y las enmiendas E-01 y E-03 a E-08: la lista única está en `docs/TODOS.md`, «Los tres».
+- **Falta aprobar** casi todas las ADR desde la 0009, los contratos y las enmiendas E-01 y E-03 a E-09: la lista única está en `docs/TODOS.md`, «Los tres».
 
 ## Skill routing
 

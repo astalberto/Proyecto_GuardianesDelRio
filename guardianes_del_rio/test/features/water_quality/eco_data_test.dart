@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/widgets/safety_disclaimer.dart';
 import 'package:guardianes_del_rio/core/domain/entities/river.dart';
@@ -10,6 +11,7 @@ import 'package:guardianes_del_rio/features/water_quality/domain/entities/river_
 import 'package:guardianes_del_rio/features/water_quality/domain/usecases/get_eco_data_usecase.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/fake_river_flow_repository.dart';
 import '../../helpers/pump_app.dart';
 
 class _MockRivers extends Mock implements RiverRepository {}
@@ -51,6 +53,16 @@ final _zamora = River(
   moreInfo: '',
   course: const [],
 );
+
+/// Sube por la lista hasta que [finder] se construya otra vez.
+Future<void> _scrollBack(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    -150,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
   test(
@@ -123,19 +135,67 @@ void main() {
     // El aviso honesto, con el botón para llamar al 911.
     await scrollTo(tester, find.text(SafetyDisclaimer.message));
     expect(find.text('Llamar al 911'), findsWidgets);
-    // Los sensores llegarán (D5): el bloque no muestra valores.
-    await scrollTo(tester, find.text('Pronto'));
-    expect(find.textContaining('no mostramos valores en vivo'), findsOneWidget);
+    // El caudal del río elegido, siempre como estimación (ADR-0039).
+    await scrollTo(tester, find.text('Río Malacatos (centro)'));
+    expect(find.text('Estimado'), findsOneWidget);
+    expect(find.text('Sin crecida prevista'), findsOneWidget);
+    // Los sensores son de la UNL: la app no muestra sus lecturas (D5).
+    await scrollTo(tester, find.text('Abrir HydroMet, de la UNL →'));
+    expect(find.textContaining('todavía no recibe esas'), findsOneWidget);
     await scrollTo(tester, find.text('Río Malacatos'));
-    expect(find.text('Río Malacatos'), findsOneWidget);
     expect(find.text('Dato editorial'), findsOneWidget);
 
+    await _scrollBack(tester, find.text('Zamora'));
     await scrollAndTap(tester, find.text('Zamora'));
+    expect(find.text('Río Malacatos (centro)'), findsNothing);
     await scrollTo(tester, find.text('Río Zamora'));
     expect(find.text('Río Zamora'), findsOneWidget);
 
     await scrollTo(tester, find.textContaining('Dato editorial, no medición'));
     expect(find.textContaining('Dato editorial, no medición'), findsOneWidget);
+  });
+
+  testWidgets('cambiar de río o desplazarse no vuelve a pedir el caudal', (
+    tester,
+  ) async {
+    final flows = FakeRiverFlowRepository();
+    await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.waterQuality,
+      flows: flows,
+    );
+
+    await scrollTo(tester, find.text('Zamora'));
+    await scrollAndTap(tester, find.text('Zamora'));
+    // Arriba del todo la lista suelta el río, que queda lejos de la vista.
+    await _scrollBack(tester, find.text('Sensores y calidad del agua'));
+    expect(find.text('Zamora', skipOffstage: false), findsNothing);
+    await scrollTo(tester, find.text('Malacatos'));
+    await scrollAndTap(tester, find.text('Malacatos'));
+    await scrollTo(tester, find.text('Río Malacatos (centro)'));
+
+    expect(flows.requests, 1);
+  });
+
+  testWidgets('sin conexión, el caudal se reintenta y lo demás se ve', (
+    tester,
+  ) async {
+    final flows = FakeRiverFlowRepository(null, const NetworkFailure());
+    await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.waterQuality,
+      flows: flows,
+    );
+
+    await scrollTo(tester, find.text('Intentar otra vez'));
+    expect(find.text('Parece que no hay conexión'), findsOneWidget);
+    await scrollTo(tester, find.text('Río Malacatos'));
+
+    flows.failure = null;
+    await _scrollBack(tester, find.text('Intentar otra vez'));
+    await scrollAndTap(tester, find.text('Intentar otra vez'));
+    expect(find.text('Río Malacatos (centro)'), findsOneWidget);
+    expect(flows.requests, 2);
   });
 
   testWidgets('enlaza los avisos y abre el río que pide la ficha', (

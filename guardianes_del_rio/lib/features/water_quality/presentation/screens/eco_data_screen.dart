@@ -20,13 +20,17 @@ import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/river_eco_data.dart';
+import '../../domain/entities/river_flow.dart';
 import '../viewmodels/eco_data_viewmodel.dart';
+import '../viewmodels/river_flows_viewmodel.dart';
+import '../widgets/river_flow_block.dart';
+import '../widgets/sensors_block.dart';
 
 /// Sensores y calidad del agua (RF-05, patrón Detalle de datos, estándar §9):
-/// el estado de los ríos en tres bloques (ADR-0037). Primero las alertas de
-/// crecida con "Qué hacer"; luego los sensores, que todavía no existen (D5)
-/// y no muestran valores; al final lo que documenta el periódico, cada dato
-/// con su fuente y el sector donde se registró.
+/// el estado de los ríos, de lo urgente a lo editorial (ADR-0037 y ADR-0039).
+/// Primero las alertas de crecida con "Qué hacer". Después, del río elegido:
+/// el caudal estimado por un modelo, qué sensores hay y lo que documenta el
+/// periódico, cada dato con su fuente.
 class EcoDataScreen extends ConsumerStatefulWidget {
   const EcoDataScreen({super.key, this.initialRiverId});
 
@@ -54,6 +58,9 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(ecoDataViewModelProvider);
+    // Se escucha aquí y no en su bloque: al volver arriba, la lista suelta el
+    // bloque, y al bajar otra vez se volvería a pedir el caudal.
+    final flows = ref.watch(riverFlowsViewModelProvider);
     return GdrScreen(
       children: [
         const ScreenHeader(
@@ -62,15 +69,13 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
           overline: 'Eco-Datos',
           title: 'Sensores y calidad del agua',
           description:
-              'Las alertas de crecida y lo que el periódico del taller '
-              'documenta de cada río. Todavía no hay sensores.',
+              'Las alertas de crecida, el caudal estimado de cada río y lo que '
+              'documenta el periódico del taller.',
         ),
         FloodAlertsBlock(
           onManageNotices: () => context.go(AppRoutes.floodNotices),
         ),
         const SafetyDisclaimer(),
-        const _SensorsSoon(),
-        const SectionTitle('Lo que documenta el periódico'),
         AsyncValueView(
           value: data,
           onRetry: () => ref.invalidate(ecoDataViewModelProvider),
@@ -89,6 +94,9 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
                     (item) => item.river.id == _selectedRiverId,
                     orElse: () => rivers.first,
                   ),
+                  flows: flows,
+                  onRetryFlows: () =>
+                      ref.invalidate(riverFlowsViewModelProvider),
                   onSelect: (id) {
                     setState(() => _selectedRiverId = id);
                     ref
@@ -117,12 +125,16 @@ class _EcoBody extends StatelessWidget {
   const _EcoBody({
     required this.rivers,
     required this.selected,
+    required this.flows,
     required this.onSelect,
+    required this.onRetryFlows,
   });
 
   final List<RiverEcoData> rivers;
   final RiverEcoData selected;
+  final AsyncValue<List<ReachFlow>> flows;
   final ValueChanged<String> onSelect;
+  final VoidCallback onRetryFlows;
 
   @override
   Widget build(BuildContext context) {
@@ -133,6 +145,7 @@ class _EcoBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const SectionTitle('Elige un río'),
         GdrSegmentedFilters<String>(
           options: [
             for (final item in rivers)
@@ -143,6 +156,15 @@ class _EcoBody extends StatelessWidget {
           padding: EdgeInsets.zero,
         ),
         const SizedBox(height: AppSpace.block),
+        RiverFlowBlock(
+          flows: flows,
+          riverId: data.river.id,
+          onRetry: onRetryFlows,
+        ),
+        const SizedBox(height: AppSpace.block),
+        const SensorsBlock(),
+        const SizedBox(height: AppSpace.block),
+        const SectionTitle('Lo que documenta el periódico'),
         _StatusHero(data),
         const SizedBox(height: AppSpace.block),
         _IndexCard(
@@ -234,38 +256,6 @@ class _EcoBody extends StatelessWidget {
           'arquitectónicos II (enero 2026). Dato editorial, no medición. El '
           'estado es "Necesita cuidado" cuando la mitad o más de los sectores '
           'del río documentan contaminación.',
-        ),
-      ],
-    );
-  }
-}
-
-/// Los sensores van a llegar (D5), pero todavía no hay fuente: el bloque lo
-/// dice y no muestra valores, para que el título no prometa algo que la
-/// pantalla no tiene.
-class _SensorsSoon extends StatelessWidget {
-  const _SensorsSoon();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SectionTitle('Sensores', count: 'Pronto'),
-        GdrCard(
-          child: Row(
-            children: [
-              const GdrIconBadge(icon: AppIcons.data),
-              const SizedBox(width: AppSpace.md),
-              Expanded(
-                child: Text(
-                  'Pronto verás aquí las mediciones de sensores en los ríos. '
-                  'Mientras tanto, no mostramos valores en vivo.',
-                  style: AppText.body,
-                ),
-              ),
-            ],
-          ),
         ),
       ],
     );

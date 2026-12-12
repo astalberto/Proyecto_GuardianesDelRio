@@ -115,7 +115,7 @@ void main() {
 
   group('WatchRecentFloodAlertsUseCase', () {
     test(
-      'pide los últimos 7 días, ordena y pone los nombres de los sectores',
+      'pide los últimos 7 días, ordena y pone el nombre corto del sector',
       () async {
         final alerts = _MockAlerts();
         when(() => alerts.watchSince(any())).thenAnswer(
@@ -126,7 +126,11 @@ void main() {
         );
         final useCase = WatchRecentFloodAlertsUseCase(
           alerts,
-          FakeRiverRepository(),
+          FakeRiverRepository(
+            sectors: [
+              testSector('A3', 'Sector La Tebaida', shortName: 'La Tebaida'),
+            ],
+          ),
           now: () => _now,
         );
 
@@ -345,7 +349,7 @@ void main() {
       expect(find.text('Vigente'), findsNWidgets(2));
       expect(find.text('Pronóstico'), findsOneWidget);
       expect(
-        find.textContaining('Pico pronosticado: 31,3 m³/s el 4 de diciembre'),
+        find.textContaining('Pico pronosticado: 31.3 m³/s el 4 de diciembre'),
         findsOneWidget,
       );
       expect(find.text('Sectores cercanos: La Tebaida, X9.'), findsOneWidget);

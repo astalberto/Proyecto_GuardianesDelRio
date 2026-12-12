@@ -1,4 +1,5 @@
-"""Alertas de crecida con el pronóstico de GEOGLOWS (ADR-0031): cliente, servicio y seed."""
+"""Alertas de crecida con el pronóstico de GEOGLOWS (ADR-0031) y el caudal que se guarda
+para la app (ADR-0039): cliente, servicio y seed."""
 
 from __future__ import annotations
 
@@ -7,6 +8,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import flood_check
 import httpx
 import pytest
 
@@ -99,6 +101,19 @@ class MemoryAlertStore:
 
     def mark_pushed(self, alert_id: str, at: datetime) -> None:
         self.alerts[alert_id]["pushedAt"] = at
+
+
+class MemoryFlowStore:
+    """`riverFlows/` en memoria, o un Firestore que falla."""
+
+    def __init__(self, fail: bool = False) -> None:
+        self.docs: dict[str, dict[str, Any]] = {}
+        self.fail = fail
+
+    def save(self, reach_id: str, data: dict[str, Any]) -> None:
+        if self.fail:
+            raise RuntimeError("Firestore caído")
+        self.docs[reach_id] = dict(data)
 
 
 class SinglePeakProvider:
@@ -410,6 +425,95 @@ def test_a_broken_config_is_a_clear_server_error() -> None:
 def test_parse_config_names_the_broken_field(broken: dict[str, Any], fragment: str) -> None:
     with pytest.raises(ValueError, match=fragment):
         parse_config(config(broken))
+
+
+# --- Caudal para la app (ADR-0039) ---------------------------------------------------
+
+
+def two_reaches() -> dict[str, Any]:
+    return config(reach(), reach("jipiro", 620593550, riverId="jipiro", label="río Jipiro", sectorIds=["C1"]))
+
+
+def test_saves_the_forecast_of_each_reach_without_asking_geoglows_again() -> None:
+    provider = FakeProvider({620783441: 12.0, 620593550: 3.0})
+    flows = MemoryFlowStore()
+    service = FloodWatchService(provider, MemoryAlertStore(two_reaches()), RecordingMessenger(), flows=flows)
+    summary = service.check(NOW)
+
+    assert provider.calls == [620783441, 620593550]
+    assert [r.flow_saved for r in summary.results] == [True, True]
+    assert [(doc["reachId"], doc["order"]) for doc in flows.docs.values()] == [("malacatos-centro", 0), ("jipiro", 1)]
+    doc = flows.docs["malacatos-centro"]
+    # Desde el último punto que ya pasó hasta las 72 h: el de las 100 h queda fuera.
+    assert doc["times"][0] == NOW - timedelta(hours=1)
+    assert max(doc["times"]) == NOW + timedelta(hours=54)
+    assert len(doc["times"]) == len(doc["flows"]) == 5
+    assert max(doc["flows"]) == 12.0
+    assert doc["thresholds"] == {"watch": 20.0, "warning": 30.0}
+    assert doc["updatedAt"] == NOW
+
+
+def test_the_saved_flow_says_it_is_modelled_and_carries_no_personal_data() -> None:
+    flows = MemoryFlowStore()
+    FloodWatchService(FakeProvider({620783441: 12.0}), MemoryAlertStore(config()), RecordingMessenger(), flows=flows).check(NOW)
+    (doc,) = flows.docs.values()
+    assert doc["source"] == "geoglows" and doc["modelled"] is True and doc["unit"] == "m3/s"
+    assert set(doc) == {
+        "reachId", "riverId", "label", "sectorIds", "order", "times", "flows",
+        "thresholds", "unit", "source", "modelled", "updatedAt",
+    }  # fmt: skip
+
+
+def test_running_again_replaces_the_flow_instead_of_adding_documents() -> None:
+    peaks: dict[int, float | Exception] = {620783441: 12.0}
+    flows = MemoryFlowStore()
+    service = FloodWatchService(FakeProvider(peaks), MemoryAlertStore(config()), RecordingMessenger(), flows=flows)
+    service.check(NOW)
+    peaks[620783441] = 15.0
+    service.check(NOW + timedelta(hours=3))
+    assert list(flows.docs) == ["malacatos-centro"]
+    assert max(flows.docs["malacatos-centro"]["flows"]) == 15.0
+    assert flows.docs["malacatos-centro"]["updatedAt"] == NOW + timedelta(hours=3)
+
+
+def test_a_flow_that_cannot_be_saved_never_stops_the_alert() -> None:
+    store, messenger = MemoryAlertStore(two_reaches()), RecordingMessenger()
+    provider = FakeProvider({620783441: 40.0, 620593550: 40.0})
+    summary = FloodWatchService(provider, store, messenger, flows=MemoryFlowStore(fail=True)).check(NOW)
+    assert [(r.status, r.flow_saved) for r in summary.results] == [("created", False), ("created", False)]
+    assert len(store.alerts) == 2 and len(messenger.sent) == 2
+
+
+def test_a_reach_without_forecast_keeps_its_previous_flow() -> None:
+    peaks: dict[int, float | Exception] = {620783441: 12.0}
+    flows = MemoryFlowStore()
+    service = FloodWatchService(FakeProvider(peaks), MemoryAlertStore(config()), RecordingMessenger(), flows=flows)
+    service.check(NOW)
+    peaks[620783441] = ProviderError("timeout")
+    (result,) = service.check(NOW + timedelta(hours=3)).results
+    assert (result.status, result.flow_saved) == ("failed", None)
+    assert flows.docs["malacatos-centro"]["updatedAt"] == NOW
+
+
+def test_dry_run_saves_no_flow() -> None:
+    flows = MemoryFlowStore()
+    service = FloodWatchService(
+        FakeProvider({620783441: 12.0}), MemoryAlertStore(config()), RecordingMessenger(), flows=flows
+    )
+    (result,) = service.check(NOW, dry_run=True).results
+    assert result.flow_saved is None and flows.docs == {}
+
+
+@pytest.mark.parametrize(("fail", "code"), [(False, 0), (True, 1)])
+def test_the_cron_turns_red_when_a_flow_is_not_saved(fail: bool, code: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    soon = SinglePeakProvider(datetime.now(UTC) + timedelta(hours=6), 12.0)
+    service = FloodWatchService(
+        soon, MemoryAlertStore(config()), RecordingMessenger(), flows=MemoryFlowStore(fail=fail)
+    )
+    monkeypatch.setattr("app.dependencies.get_flood_watch_service", lambda: service)
+    monkeypatch.setenv("FIREBASE_PROJECT_ID", "demo-guardianes")
+    monkeypatch.setattr("sys.argv", ["flood_check.py", "--project", "demo-guardianes"])
+    assert flood_check.main() == code
 
 
 def test_the_seed_config_is_valid_and_covers_the_flood_sectors() -> None:

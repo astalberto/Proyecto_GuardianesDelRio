@@ -524,7 +524,7 @@ Perfil y progreso ── Premios e insignias
 - **Selector de zona (Avisos de crecida):** píldoras `GdrChoicePill` con "Toda Loja", "Zona Sur", "Zona Centro" y "Zona Norte". La elegida lleva check y borde teal.
 - **§14, nomenclatura:** "Reto diario" pasa a llamarse "Misión del día" (es una misión, no un reto de la pestaña Retos).
 
-### E-08 · Métricas que se apilan con el texto grande — *propuesta (2026-12-09, rama `feature/app-revision-integral`)*
+### E-08 · Métricas que se apilan con el texto grande — *propuesta (2026-12-09, en `main` con #38)*
 
 Sale de la revisión de la app a 360 de ancho con el texto al 130 %. En la ficha del río y en la del sector, tres métricas en columnas iguales dejaban 65–77 de ancho para la etiqueta, y Flutter partía una palabra a la mitad ("registrada-s", "especie-s"). No agrega valores nuevos.
 
@@ -532,3 +532,17 @@ Sale de la revisión de la app a 360 de ancho con el texto al 130 %. En la ficha
 - **§8.4, fila superior de una tarjeta:** el chip a la izquierda y el dato a la derecha, en `space-between`. Si los dos no caben, el dato baja a su propia línea y el chip no se parte (la "Misión del día" de Inicio).
 
 Implementación: `guardianes_del_rio/lib/core/widgets/gdr_common.dart` (`GdrRow`), con la prueba `test/core/widgets/gdr_row_test.dart`.
+
+### E-09 · Caudal estimado: tarjeta y gráfico — *propuesta (2026-12-12, rama `feature/water-quality-caudal-estimado`, [ADR-0039](adr/0039-caudal-estimado-en-eco-datos.md))*
+
+Aplica el patrón Detalle de datos (§9) y el gráfico de línea (§7.3) al caudal que calcula un modelo. Usa colores, radios y tamaños ya declarados.
+
+- **Tarjeta de un tramo:** nombre y chip de estado, la fuente ("Fuente: modelo GEOGLOWS · estimado"), dos métricas internas (el caudal de ahora y el máximo, con su hora), el gráfico, qué significa en una o dos frases, los sectores cercanos y "Ver día por día", con los datos del gráfico en texto. El título de la sección lleva la etiqueta "Estimado".
+- **Chip de estado:** los mismos de las alertas. "Alerta" va en `warning` y "Vigilancia" en `info`, los dos con el ícono de advertencia. "Sin crecida prevista" va en `info`, sin ícono. No va en verde, porque que el modelo no vea una crecida no quiere decir que el río sea seguro.
+- **§7.3, escala:** empieza en cero y llega siempre al nivel que se muestra. Así, una subida pequeña en época seca no parece una crecida.
+- **§7.3, punto marcado:** se marca **el máximo**, no el último punto, porque en un pronóstico es lo que importa. Su valor se escribe solo si no tapa nada; también está en la métrica.
+- **§7.3 y §3.3, umbral:** una sola línea discontinua, la del nivel que alcanza el máximo o, si no alcanza ninguno, la de vigilancia. Lleva su nombre y su valor en texto. §3.3 pide naranja sin decir cuál: es `#B4470F`, el de `errorSoft`, que da 5.4:1 sobre blanco (`AppColors.threshold`).
+- **§4.3, números:** el caudal va con un decimal ("7.1 m³/s"). Los litros van sin el punto de miles ("7100 litros", "15 mil litros"), porque "7.100 litros" al lado de "7.1 m³/s" parece el mismo número.
+- **Lector de pantalla (§12):** el gráfico se anuncia en una frase, con el caudal de ahora, el máximo, su hora y el nivel. Cada día del detalle se lee junto con sus valores.
+
+Implementación: `guardianes_del_rio/lib/features/water_quality/presentation/widgets/river_flow_block.dart` y `flow_chart.dart`, con los textos en `presentation/flow_texts.dart`.

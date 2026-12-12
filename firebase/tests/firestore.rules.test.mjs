@@ -7,7 +7,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, setDoc, where } from 'firebase/firestore';
 
 const PROJECT_ID = 'demo-guardianes-rules';
 let env;
@@ -48,6 +48,7 @@ beforeEach(async () => {
       source: 'geoglows',
     });
     await setDoc(doc(ctx.firestore(), 'config/flood_watch'), { enabled: true, reaches: [] });
+    await setDoc(doc(ctx.firestore(), 'riverFlows/jipiro'), { riverId: 'jipiro', order: 3, flows: [0.3] });
     await setDoc(doc(ctx.firestore(), 'publicReports/abc123'), {
       category: 'trash',
       sectorId: 'A1',
@@ -266,5 +267,31 @@ describe('alerts', () => {
   test('los tramos y umbrales de config/flood_watch no se leen desde la app', async () => {
     const db = env.authenticatedContext('kid-1').firestore();
     await assertFails(getDoc(doc(db, 'config/flood_watch')));
+  });
+});
+
+describe('riverFlows', () => {
+  test('cualquiera con sesión, invitado incluido, lee el caudal de los tramos', async () => {
+    const guest = env.authenticatedContext('guest-1', { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+    const kid = env.authenticatedContext('kid-1').firestore();
+    for (const db of [guest, kid]) {
+      await assertSucceeds(getDoc(doc(db, 'riverFlows/jipiro')));
+      await assertSucceeds(getDocs(query(collection(db, 'riverFlows'), orderBy('order'))));
+    }
+  });
+
+  test('sin sesión no se lee', async () => {
+    const db = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(db, 'riverFlows/jipiro')));
+  });
+
+  test('nadie cambia el caudal desde la app, ni admin', async () => {
+    const kid = env.authenticatedContext('kid-1').firestore();
+    const admin = env.authenticatedContext('admin-1', { role: 'admin' }).firestore();
+    for (const db of [kid, admin]) {
+      await assertFails(setDoc(doc(db, 'riverFlows/jipiro'), { flows: [99] }));
+      await assertFails(setDoc(doc(db, 'riverFlows/falso'), { flows: [99] }));
+      await assertFails(deleteDoc(doc(db, 'riverFlows/jipiro')));
+    }
   });
 });

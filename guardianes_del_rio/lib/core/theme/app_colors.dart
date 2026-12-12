@@ -43,6 +43,11 @@ abstract final class AppColors {
   static const errorSoftBackground = Color(0xFFFFF4ED);
   static const errorSoft = Color(0xFFB4470F);
 
+  /// Umbral de un gráfico (§3.3, «Límite de alerta»): siempre en línea
+  /// discontinua y con su nombre escrito. El estándar pide naranja sin decir
+  /// cuál; es el mismo de [errorSoft] (enmienda E-09).
+  static const threshold = errorSoft;
+
   // Mapa esquemático (§7.3), medidos en el wireframe.
   static const mapLand = Color(0xFFEEF5FA);
   static const mapGrid = Color(0xFFE0E9F0);

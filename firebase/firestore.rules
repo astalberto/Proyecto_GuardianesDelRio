@@ -56,6 +56,14 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Caudal estimado de cada tramo (ADR-0039): lo guarda la vigilancia de crecidas con el
+    // mismo pronóstico de GEOGLOWS. Sin ningún dato personal, así que lo lee cualquiera con
+    // sesión, invitado incluido.
+    match /riverFlows/{reachId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
     // Todo lo demás: denegado por defecto
     match /{document=**} { allow read, write: if false; }
   }

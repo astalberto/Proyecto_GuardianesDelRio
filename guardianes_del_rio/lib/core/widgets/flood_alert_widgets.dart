@@ -63,8 +63,8 @@ class FloodAlertsBlock extends ConsumerWidget {
               ? const InfoBox(
                   title: 'Sin alertas en los últimos 7 días',
                   message:
-                      'Revisamos cada 3 horas las advertencias del INAMHI y el '
-                      'pronóstico del caudal de los ríos Malacatos, Zamora y '
+                      'Aquí aparecen las advertencias del INAMHI y las crecidas '
+                      'que marca el pronóstico de los ríos Malacatos, Zamora y '
                       'Jipiro.',
                 )
               : Column(
@@ -135,7 +135,7 @@ class ActiveFloodAlertBanner extends ConsumerWidget {
       child: GdrPressable(
         onTap: () => context.go(AppRoutes.waterQuality),
         semanticLabel:
-            '$level de crecida vigente: ${_capitalized(strongest.label)}$more. '
+            '$level de crecida vigente: ${capitalized(strongest.label)}$more. '
             'Ver qué hacer',
         borderRadius: AppRadius.brLg,
         decoration: const BoxDecoration(
@@ -157,7 +157,7 @@ class ActiveFloodAlertBanner extends ConsumerWidget {
                       Text('$level de crecida vigente', style: AppText.label),
                       const SizedBox(height: 2),
                       Text(
-                        '${_capitalized(strongest.label)}$more',
+                        '${capitalized(strongest.label)}$more',
                         style: AppText.body,
                       ),
                       const SizedBox(height: AppSpace.xxs),
@@ -217,7 +217,7 @@ class FloodAlertCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpace.sm),
-          Text(_capitalized(alert.label), style: AppText.titleCard),
+          Text(capitalized(alert.label), style: AppText.titleCard),
           const SizedBox(height: AppSpace.xxs),
           Text(_summary(alert), style: AppText.body),
           if (alert.sectorNames.isNotEmpty) ...[
@@ -241,7 +241,7 @@ class FloodAlertCard extends ConsumerWidget {
     final peakFlow = alert.peakFlow;
     final peakAt = alert.peakAt?.toLocal();
     if (!alert.isOfficial && peakFlow != null && peakAt != null) {
-      return 'Pico pronosticado: ${_flow(peakFlow)} m³/s el '
+      return 'Pico pronosticado: ${formatFlow(peakFlow)} m³/s el '
           '${_when(peakAt)}.';
     }
     final until = alert.expiresAt.toLocal();
@@ -263,19 +263,8 @@ class FloodAlertCard extends ConsumerWidget {
   }
 
   static String _when(DateTime date) =>
-      '${formatLongDate(date)} a las ${_time(date)}';
-
-  /// Coma decimal, como se escribe en Ecuador: `31,2`.
-  static String _flow(double value) =>
-      value.toStringAsFixed(1).replaceAll('.', ',');
-
-  static String _time(DateTime date) =>
-      '${date.hour.toString().padLeft(2, '0')}:'
-      '${date.minute.toString().padLeft(2, '0')}';
+      '${formatLongDate(date)} a las ${formatHour(date)}';
 }
-
-String _capitalized(String text) =>
-    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 
 /// El siguiente paso después de una alerta vigente: qué hacer, llamar al 911
 /// y ver el boletín del INAMHI (el de la advertencia, o su portada si es un

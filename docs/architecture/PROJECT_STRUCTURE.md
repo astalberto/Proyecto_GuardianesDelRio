@@ -71,7 +71,7 @@ lib/
     ├── home/                        # Inicio (Dashboard): avance, río destacado, reto diario y accesos
     ├── rivers/                      # (Cody) catálogo, fichas, sectores, fauna/flora
     ├── map/                         # (Cody) mapa Mapbox, marcadores, capas, geolocalización
-    ├── water_quality/               # (Cody) Eco-Datos: hoy editorial (ADR-0016); luego indicador de calidad e histórico
+    ├── water_quality/               # (Cody) Eco-Datos: caudal estimado (ADR-0039) y datos editoriales (ADR-0016); luego, calidad del agua (D5)
     │
     ├── learning/                    # (Josué) lecciones, motor de contenido, quizzes
     ├── games/                       # (Josué) minijuegos (trivia, sopa de letras, detective...)

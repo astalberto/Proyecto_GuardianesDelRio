@@ -21,6 +21,20 @@ String formatRemaining(Duration remaining) {
   return '${hours}h ${minutes}m';
 }
 
+/// Caudal en m³/s con punto decimal (estándar §4.3: `14.2 m³/s`). Un río muy
+/// bajo lleva dos decimales, para no decir que no tiene agua.
+String formatFlow(double value) =>
+    value.toStringAsFixed(value > 0 && value < 0.1 ? 2 : 1);
+
+/// Hora de 24 horas: `07:05`.
+String formatHour(DateTime date) =>
+    '${date.hour.toString().padLeft(2, '0')}:'
+    '${date.minute.toString().padLeft(2, '0')}';
+
+/// La primera letra en mayúscula: `río Jipiro` → `Río Jipiro`.
+String capitalized(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
 /// Fecha corta en español: `10 de marzo de 2025`.
 String formatLongDate(DateTime date) {
   const months = [
