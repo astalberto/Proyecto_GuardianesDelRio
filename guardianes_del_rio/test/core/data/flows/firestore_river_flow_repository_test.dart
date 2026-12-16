@@ -5,10 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/data/firebase/firebase_providers.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
-import 'package:guardianes_del_rio/features/water_quality/data/datasources/river_flow_firestore_datasource.dart';
-import 'package:guardianes_del_rio/features/water_quality/data/repositories/firestore_river_flow_repository.dart';
-import 'package:guardianes_del_rio/features/water_quality/data/repositories/geoglows_river_flow_repository.dart';
-import 'package:guardianes_del_rio/features/water_quality/water_quality_providers.dart';
+import 'package:guardianes_del_rio/core/data/flows/river_flow_firestore_datasource.dart';
+import 'package:guardianes_del_rio/core/data/flows/firestore_river_flow_repository.dart';
+import 'package:guardianes_del_rio/core/data/flows/geoglows_river_flow_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockFirestore extends Mock implements FirebaseFirestore {}

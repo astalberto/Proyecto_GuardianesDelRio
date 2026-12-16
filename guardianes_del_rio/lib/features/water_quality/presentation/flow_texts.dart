@@ -1,7 +1,7 @@
 import '../../../core/domain/entities/flood_alert.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/flood_alert_widgets.dart';
-import '../domain/entities/river_flow.dart';
+import '../../../core/domain/entities/river_flow.dart';
 
 // Lo que dice la app del caudal estimado (ADR-0039). El gráfico ayuda, pero
 // todo lo importante está escrito (estándar §7.3 y §12).

@@ -41,9 +41,10 @@ lib/
 │   ├── widgets/                     # Componentes del estándar (Gdr…, BrandHeader, ScreenHeader), formulario (gdr_form), BadgeTile,
 │   │                                #   map/ (RiverMap, SchematicRiverMap), Mascot, estados, ComingSoonScreen y DesignSystemScreen
 │   ├── domain/                      # Entidades y contratos TRANSVERSALES
-│   │   ├── entities/                #   AppUser, River, Sector, Zone, PlayerProgress (MissionStatus, BadgeStatus, LevelTier, RepeatAllowance)
+│   │   ├── entities/                #   AppUser, River, Sector, Zone, PlayerProgress (MissionStatus, BadgeStatus, LevelTier, RepeatAllowance),
+│   │   │                            #   FloodAlert, y ReachForecast y ReachFlow (el caudal estimado, ADR-0040)
 │   │   ├── events/                  #   ProgressEvent + ProgressEventType (ID determinista) y EventResult
-│   │   └── repositories/            #   RiverRepository, SessionRepository, ProgressEventRepository
+│   │   └── repositories/            #   RiverRepository, SessionRepository, ProgressEventRepository, FloodAlertRepository, RiverFlowRepository
 │   ├── data/
 │   │   ├── content/                 # ContentSource: assets/content/ (ADR-0015) o Firestore con ese respaldo (ADR-0021)
 │   │   ├── progress/                # ProgressRules · SimulatedProgressRepository (modo local, ADR-0015) · ApiProgressEventRepository
@@ -52,6 +53,8 @@ lib/
 │   │   ├── map/                     # MapboxRiverMap: lo único que importa Mapbox
 │   │   ├── firebase/                # Config de Firebase, providers de FirebaseAuth/Firestore, emuladores, FirebaseSessionRepository,
 │   │   │                            #   FirestoreContentSource y FirestoreProgressSource (lo único que conoce esos SDK)
+│   │   ├── alerts/                  # Alertas de crecida: de alerts/ (modo servidor) o del pronóstico (modo local, ADR-0040)
+│   │   ├── flows/                   # Caudal estimado: riverFlows/ (modo servidor) o GEOGLOWS (modo local), ADR-0039 y ADR-0040
 │   │   ├── api/                     # ApiClient (URL, ID token, errores → ApiException) y ProgressApi (POST /events, /progress/refresh)
 │   │   └── local/                   # EventQueue: eventos sin enviar, una cola por usuario en SharedPreferences (D6)
 │   ├── core_providers.dart          # Raíz de composición de core/ (ADR-0012)
@@ -71,7 +74,7 @@ lib/
     ├── home/                        # Inicio (Dashboard): avance, río destacado, reto diario y accesos
     ├── rivers/                      # (Cody) catálogo, fichas, sectores, fauna/flora
     ├── map/                         # (Cody) mapa Mapbox, marcadores, capas, geolocalización
-    ├── water_quality/               # (Cody) Eco-Datos: caudal estimado (ADR-0039) y datos editoriales (ADR-0016); luego, calidad del agua (D5)
+    ├── water_quality/               # (Cody) Eco-Datos: un río por tarjeta con su caudal estimado (ADR-0039 y ADR-0040) y datos editoriales (ADR-0016); luego, calidad del agua (D5)
     │
     ├── learning/                    # (Josué) lecciones, motor de contenido, quizzes
     ├── games/                       # (Josué) minijuegos (trivia, sopa de letras, detective...)

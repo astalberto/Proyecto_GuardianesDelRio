@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/domain/entities/flood_alert.dart';
+import '../../../../core/domain/entities/river_flow.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -9,46 +9,47 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_card.dart';
-import '../../../../core/widgets/gdr_chip.dart';
 import '../../../../core/widgets/gdr_common.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
-import '../../domain/entities/river_flow.dart';
+import '../../domain/entities/river_flow_overview.dart';
 import '../flow_texts.dart';
+import 'danger_scale.dart';
 import 'flow_chart.dart';
 
-/// Cuánta agua lleva el río elegido, tramo por tramo (ADR-0039). Es una
-/// estimación de un modelo: el título, la fuente de cada tarjeta y la nota
+/// El río elegido en el carrusel, tramo por tramo (ADR-0039 y ADR-0040). Es
+/// una estimación de un modelo: el título, la fuente de cada tarjeta y la nota
 /// final lo dicen, para que nadie la tome por un sensor.
 class RiverFlowBlock extends StatelessWidget {
   const RiverFlowBlock({
     super.key,
     required this.flows,
     required this.riverId,
+    required this.riverName,
     required this.onRetry,
   });
 
   /// Los tramos de todos los ríos.
   final AsyncValue<List<ReachFlow>> flows;
   final String riverId;
+
+  /// "Río Malacatos": el título de la sección.
+  final String riverName;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const SectionTitle('Cuánta agua lleva', count: 'Estimado'),
+      SectionTitle(riverName, count: 'Estimado'),
       AsyncValueView(
         value: flows,
         onRetry: onRetry,
-        data: (all) {
-          final reaches = [
-            for (final flow in all)
-              if (flow.reach.riverId == riverId) flow,
-          ];
-          return reaches.isEmpty
-              ? _NoFlow(onRetry: onRetry)
-              : _Reaches(reaches: reaches);
+        // Del tramo que más preocupa al que menos: el primero es el que
+        // resume la tarjeta del carrusel.
+        data: (all) => switch (RiverFlowOverview.of(riverId, all)) {
+          final overview? => _Reaches(reaches: overview.reaches),
+          null => _NoFlow(onRetry: onRetry),
         },
       ),
     ],
@@ -96,85 +97,68 @@ class _Reaches extends StatelessWidget {
   }
 }
 
-/// Tarjeta de índice (§9, Detalle de datos): título y estado en texto, fuente,
-/// dos métricas, el gráfico y qué significa.
+/// Un tramo, de lo más importante a lo de detalle (E-09): qué tan peligroso
+/// está, cuánta agua lleva ahora y su máximo, qué significa y dónde. El
+/// gráfico y los días van en "Ver los próximos 3 días".
 class _FlowCard extends StatelessWidget {
   const _FlowCard({required this.flow});
 
   final ReachFlow flow;
 
   @override
-  Widget build(BuildContext context) {
-    // Los mismos chips que las alertas. Sin crecida no va en verde: que el
-    // modelo no la vea no quiere decir que el río sea seguro.
-    final status = switch (flow.level) {
-      FloodLevel.warning => const GdrChip(
-        'Alerta',
-        variant: GdrChipVariant.warning,
-        icon: AppIcons.warning,
-      ),
-      FloodLevel.watch => const GdrChip('Vigilancia', icon: AppIcons.warning),
-      null => const GdrChip('Sin crecida prevista'),
-    };
-    return GdrCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpace.xs,
-            runSpacing: AppSpace.xs,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  capitalized(flow.reach.label),
-                  style: AppText.titleTile,
-                ),
-              ),
-              status,
-            ],
-          ),
-          const SizedBox(height: AppSpace.xxs),
-          Text('Fuente: modelo GEOGLOWS · estimado', style: AppText.helper),
-          const SizedBox(height: AppSpace.sm),
-          GdrRow(
-            children: [
-              GdrMetric(
-                value: formatFlow(flow.current.flow),
-                unit: 'm³/s',
-                label: 'ahora, según el modelo',
-              ),
-              GdrMetric(
-                value: formatFlow(flow.peak.flow),
-                unit: 'm³/s',
-                label: 'máximo, ${peakMomentText(flow)}',
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.md),
-          FlowChart(flow: flow),
-          const SizedBox(height: AppSpace.sm),
-          Text(
-            flowSummary(flow),
-            style: AppText.body.copyWith(color: AppColors.textBody),
-          ),
-          if (flow.sectorNames.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.xs),
-            Text(
-              'Sectores cercanos: ${flow.sectorNames.join(', ')}.',
-              style: AppText.helper,
+  Widget build(BuildContext context) => GdrCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(capitalized(flow.reach.label), style: AppText.titleTile),
+        ),
+        const SizedBox(height: AppSpace.xxs),
+        Text('Fuente: modelo GEOGLOWS · estimado', style: AppText.helper),
+        const SizedBox(height: AppSpace.md),
+        DangerScale(level: flow.level),
+        const SizedBox(height: AppSpace.md),
+        GdrRow(
+          children: [
+            GdrMetric(
+              value: formatFlow(flow.current.flow),
+              unit: 'm³/s',
+              label: 'ahora, según el modelo',
+            ),
+            GdrMetric(
+              value: formatFlow(flow.peak.flow),
+              unit: 'm³/s',
+              label: 'máximo, ${peakMomentText(flow)}',
             ),
           ],
-          MoreInfo(
-            title: 'Ver día por día',
-            child: _Days(flow: flow),
+        ),
+        const SizedBox(height: AppSpace.sm),
+        Text(
+          flowSummary(flow),
+          style: AppText.body.copyWith(color: AppColors.textBody),
+        ),
+        if (flow.sectorNames.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.xs),
+          Text(
+            'Sectores cercanos: ${flow.sectorNames.join(', ')}.',
+            style: AppText.helper,
           ),
         ],
-      ),
-    );
-  }
+        MoreInfo(
+          title: 'Ver los próximos 3 días',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FlowChart(flow: flow),
+              const SizedBox(height: AppSpace.sm),
+              _Days(flow: flow),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Los mismos datos del gráfico en texto, con el mínimo y el máximo de cada

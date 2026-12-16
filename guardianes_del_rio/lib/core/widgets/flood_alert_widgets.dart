@@ -29,6 +29,20 @@ const floodSafetySteps =
     'Aléjate de la orilla, no cruces el río ni las quebradas y busca un '
     'lugar alto.';
 
+/// El nombre del nivel, como en los chips y en el push: «Vigilancia» o
+/// «Alerta».
+String floodLevelName(FloodLevel level) => switch (level) {
+  FloodLevel.watch => 'Vigilancia',
+  FloodLevel.warning => 'Alerta',
+};
+
+/// Qué tan peligroso es el nivel, dicho en palabras para que nadie tenga que
+/// saber qué es la vigilancia (ADR-0040). El push del backend usa las mismas.
+String floodDanger(FloodLevel level) => switch (level) {
+  FloodLevel.watch => 'peligro moderado',
+  FloodLevel.warning => 'peligro alto',
+};
+
 /// Bloque "Alertas" de Eco-Datos: las de los últimos 7 días, la vigente con
 /// "Qué hacer", y de dónde salen. Es información de seguridad: la ve
 /// cualquiera, también un invitado.
@@ -125,9 +139,10 @@ class ActiveFloodAlertBanner extends ConsumerWidget {
       (alert) => alert.level == FloodLevel.warning,
       orElse: () => active.first,
     );
-    final level = strongest.level == FloodLevel.warning
-        ? 'Alerta'
-        : 'Vigilancia';
+    // "Alerta de crecida: peligro alto", y debajo el río.
+    final headline =
+        '${floodLevelName(strongest.level)} de crecida: '
+        '${floodDanger(strongest.level)}';
     final more = active.length > 1 ? ' y ${active.length - 1} más' : '';
     final banner = Semantics(
       liveRegion: true,
@@ -135,8 +150,7 @@ class ActiveFloodAlertBanner extends ConsumerWidget {
       child: GdrPressable(
         onTap: () => context.go(AppRoutes.waterQuality),
         semanticLabel:
-            '$level de crecida vigente: ${capitalized(strongest.label)}$more. '
-            'Ver qué hacer',
+            '$headline. ${capitalized(strongest.label)}$more. Ver qué hacer',
         borderRadius: AppRadius.brLg,
         decoration: const BoxDecoration(
           color: AppColors.warningBackground,
@@ -154,7 +168,7 @@ class ActiveFloodAlertBanner extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('$level de crecida vigente', style: AppText.label),
+                      Text(headline, style: AppText.label),
                       const SizedBox(height: 2),
                       Text(
                         '${capitalized(strongest.label)}$more',
@@ -188,10 +202,10 @@ class FloodAlertCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final active = alert.active;
-    final (levelLabel, variant) = switch (alert.level) {
-      FloodLevel.warning => ('Alerta', GdrChipVariant.warning),
-      FloodLevel.watch => ('Vigilancia', GdrChipVariant.info),
-    };
+    final levelLabel = floodLevelName(alert.level);
+    final variant = alert.level == FloodLevel.warning
+        ? GdrChipVariant.warning
+        : GdrChipVariant.info;
     return GdrCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,19 +250,22 @@ class FloodAlertCard extends ConsumerWidget {
     );
   }
 
-  /// Qué dice la alerta: el pico pronosticado, o el plazo de la advertencia.
+  /// Qué dice la alerta: primero qué tan peligrosa es, y después el pico
+  /// pronosticado o el plazo de la advertencia.
   static String _summary(FloodAlert alert) {
+    final danger = capitalized(floodDanger(alert.level));
     final peakFlow = alert.peakFlow;
     final peakAt = alert.peakAt?.toLocal();
     if (!alert.isOfficial && peakFlow != null && peakAt != null) {
-      return 'Pico pronosticado: ${formatFlow(peakFlow)} m³/s el '
+      return '$danger: el pronóstico llega a ${formatFlow(peakFlow)} m³/s el '
           '${_when(peakAt)}.';
     }
     final until = alert.expiresAt.toLocal();
     final since = alert.startsAt?.toLocal();
     return since == null
-        ? 'Advertencia vigente hasta el ${_when(until)}.'
-        : 'Advertencia desde el ${_when(since)} hasta el ${_when(until)}.';
+        ? '$danger. Advertencia vigente hasta el ${_when(until)}.'
+        : '$danger. Advertencia desde el ${_when(since)} hasta el '
+              '${_when(until)}.';
   }
 
   /// Una advertencia oficial suele cubrir toda la ciudad: si son más de 3

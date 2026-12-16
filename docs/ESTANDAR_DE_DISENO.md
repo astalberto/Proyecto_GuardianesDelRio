@@ -545,4 +545,33 @@ Aplica el patrón Detalle de datos (§9) y el gráfico de línea (§7.3) al caud
 - **§4.3, números:** el caudal va con un decimal ("7.1 m³/s"). Los litros van sin el punto de miles ("7100 litros", "15 mil litros"), porque "7.100 litros" al lado de "7.1 m³/s" parece el mismo número.
 - **Lector de pantalla (§12):** el gráfico se anuncia en una frase, con el caudal de ahora, el máximo, su hora y el nivel. Cada día del detalle se lee junto con sus valores.
 
-Implementación: `guardianes_del_rio/lib/features/water_quality/presentation/widgets/river_flow_block.dart` y `flow_chart.dart`, con los textos en `presentation/flow_texts.dart`.
+Implementación: `guardianes_del_rio/lib/features/water_quality/presentation/widgets/river_flow_block.dart` y `flow_chart.dart`, con los textos en `presentation/flow_texts.dart`. La tarjeta del tramo y su chip de estado los cambia E-10.
+
+### E-10 · Un río por tarjeta y el peligro en palabras — *propuesta (2026-12-15, rama `feature/water-quality-caudal-estimado`, [ADR-0040](adr/0040-un-rio-por-tarjeta-y-alertas-de-crecida-sin-backend.md))*
+
+Toma la idea del carrusel de variables de HydroMet y la aplica a un río por tarjeta. Usa colores, radios y tamaños ya declarados; la capa sobre la foto es un color de la paleta con transparencia, no un degradado (§3.4).
+
+- **Carrusel de ríos (Eco-Datos):**
+  - **Tarjetas:** una por río, verticales y de `radius.xl`. La del centro ocupa el 80 % del ancho y las de los lados asoman, al 90 % de tamaño y al 60 % de opacidad. Al cambiar de tarjeta se animan con `motion.standard`, o sin animación con "reducir movimiento".
+  - **Cómo se elige un río:** deslizando, o tocando la tarjeta que asoma. Reemplaza los filtros "Elige un río".
+  - **Fondo:** la primera foto del río (E-06), con una capa de `color.brand.navy-deep` al 72 %. Sin foto, `color.brand.navy` sólido.
+  - **Contenido, centrado:**
+    - el ícono de olas de 32 en blanco;
+    - el nombre del río en `type.title.card` blanco;
+    - el caudal en `type.hero` lima, con "m³/s" en `type.unit` blanco (§4.3);
+    - "caudal estimado ahora" en `type.body` blanco;
+    - el chip de peligro.
+
+    Sobre la foto solo va texto blanco o lima: en el peor caso, un cielo blanco, dan 5.8:1 y 4.5:1.
+  - **Chip de peligro:** "Peligro alto" en `warning` y "Peligro moderado" en `info`, los dos con el ícono de advertencia. "Sin crecida prevista" va en `info` sin ícono, y nunca en verde (E-09).
+  - **Altura:** la de la tarjeta más alta, medida con el ancho real. Crece con el texto del sistema, sin cortar nada al 200 %, y nunca baja de 240.
+  - **Debajo de la tarjeta:** el crédito de la foto, o "Sin foto de este río todavía.", en `type.helper`, nunca encima de la imagen (E-06). Al lado, el chip "1 de 3", que el lector de pantalla anuncia como "Río 1 de 3".
+  - **Lector de pantalla:** cada tarjeta es un botón con el río, el caudal y el peligro en una frase. Llega también a las de los lados.
+  - **El tramo que se muestra:** el que más preocupa del río. El detalle de abajo empieza por ese mismo tramo.
+- **Escala de peligro (tarjeta de un tramo):** reemplaza el chip de estado de E-09.
+  - **Forma:** tres segmentos de 8 de alto, en píldora y separados por 4, que se llenan hasta el paso del nivel. "Sin crecida prevista" llena 1 en `teal`, "Peligro moderado · vigilancia" llena 2 en `warning` y "Peligro alto · alerta" llena 3 en el naranja del umbral (`#B4470F`, E-09).
+  - **Texto:** debajo, en `type.label` del mismo color. El lector de pantalla dice "Nivel de peligro: …, 2 de 3".
+- **Tarjeta de un tramo (cambia E-09):** el orden es el nombre del tramo, la fuente, la escala, las dos métricas, qué significa y los sectores cercanos. El gráfico y el detalle por día se pliegan en "Ver los próximos 3 días" (`MoreInfo`). El título de la sección es el nombre del río, con la etiqueta "Estimado".
+- **Alertas (cambia E-07):** el aviso de Inicio y del mapa dice "Alerta de crecida: peligro alto" o "Vigilancia de crecida: peligro moderado". El resumen de cada alerta empieza por su peligro: "Peligro alto: el pronóstico llega a …".
+
+Implementación: `guardianes_del_rio/lib/features/water_quality/presentation/widgets/river_carousel.dart`, `danger_scale.dart` y `river_flow_block.dart`, y las palabras del peligro en `lib/core/widgets/flood_alert_widgets.dart` (`floodDanger`).

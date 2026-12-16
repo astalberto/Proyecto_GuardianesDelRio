@@ -7,7 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/map/river_map.dart';
-import '../../domain/entities/river_flow.dart';
+import '../../../../core/domain/entities/river_flow.dart';
 import '../flow_texts.dart';
 
 /// El caudal de un tramo, de ahora a 3 días (estándar §7.3 y enmienda E-09):

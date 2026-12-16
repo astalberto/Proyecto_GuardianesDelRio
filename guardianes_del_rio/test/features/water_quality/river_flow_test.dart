@@ -2,8 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/domain/entities/flood_alert.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/river_repository.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
-import 'package:guardianes_del_rio/features/water_quality/domain/entities/river_flow.dart';
-import 'package:guardianes_del_rio/features/water_quality/domain/repositories/river_flow_repository.dart';
+import 'package:guardianes_del_rio/core/domain/entities/river_flow.dart';
+import 'package:guardianes_del_rio/core/domain/repositories/river_flow_repository.dart';
+import 'package:guardianes_del_rio/features/water_quality/domain/entities/river_flow_overview.dart';
 import 'package:guardianes_del_rio/features/water_quality/domain/usecases/watch_river_flows_usecase.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -104,6 +105,78 @@ void main() {
         WatchRiverFlowsUseCase(flows, FakeRiverRepository())(),
         emitsError(isA<NetworkFailure>()),
       );
+    });
+  });
+
+  // La tarjeta del carrusel muestra un tramo por río (ADR-0040).
+  group('RiverFlowOverview', () {
+    ReachFlow reach(
+      String id,
+      List<double> flows, {
+      String river = 'malacatos',
+    }) => testReachFlow(
+      testForecast(
+        id: id,
+        riverId: river,
+        from: DateTime(2026, 12, 12, 10),
+        flows: flows,
+      ),
+      now: _now,
+    );
+
+    test('muestra el tramo que más preocupa, nunca el más tranquilo', () {
+      final calm = reach('malacatos-sur', const [1, 2, 3]);
+      final closer = reach('malacatos-centro', const [1, 2, 18]);
+      final watch = reach('malacatos-norte', const [1, 22, 3]);
+
+      expect(RiverFlowOverview.of('malacatos', [calm, closer])?.lead, closer);
+      expect(
+        RiverFlowOverview.of('malacatos', [watch, closer, calm])?.lead,
+        watch,
+      );
+      expect(
+        RiverFlowOverview.of('malacatos', [calm, watch])?.level,
+        FloodLevel.watch,
+      );
+      // El detalle empieza por el mismo tramo; los tranquilos siguen en orden.
+      final calmToo = reach('malacatos-oeste', const [1, 2, 3]);
+      expect(
+        RiverFlowOverview.of('malacatos', [
+          calm,
+          calmToo,
+          closer,
+          watch,
+        ])?.reaches,
+        [watch, closer, calm, calmToo],
+      );
+    });
+
+    test('un río sin tramos con pronóstico no tiene resumen', () {
+      expect(
+        RiverFlowOverview.of('jipiro', [
+          reach('malacatos-sur', const [1, 2]),
+        ]),
+        isNull,
+      );
+    });
+
+    test('un caudal enorme no tapa el nivel de otro tramo', () {
+      // 25 m³/s en un tramo de umbrales altos sigue sin crecida; 22 m³/s en
+      // el centro ya es vigilancia.
+      final big = testReachFlow(
+        testForecast(
+          id: 'zamora-norte',
+          riverId: 'zamora',
+          from: DateTime(2026, 12, 12, 10),
+          flows: const [25, 25],
+          watchFlow: 1000,
+          warningFlow: 2000,
+        ),
+        now: _now,
+      );
+      final watch = reach('zamora-centro', const [1, 22], river: 'zamora');
+
+      expect(RiverFlowOverview.of('zamora', [big, watch])?.lead, watch);
     });
   });
 

@@ -14,23 +14,23 @@ import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
 import '../../../../core/widgets/gdr_common.dart';
 import '../../../../core/widgets/gdr_progress_bar.dart';
-import '../../../../core/widgets/gdr_segmented_filters.dart';
 import '../../../../core/widgets/safety_disclaimer.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/river_eco_data.dart';
-import '../../domain/entities/river_flow.dart';
+import '../../../../core/domain/entities/river_flow.dart';
 import '../viewmodels/eco_data_viewmodel.dart';
 import '../viewmodels/river_flows_viewmodel.dart';
+import '../widgets/river_carousel.dart';
 import '../widgets/river_flow_block.dart';
 import '../widgets/sensors_block.dart';
 
 /// Sensores y calidad del agua (RF-05, patrón Detalle de datos, estándar §9):
-/// el estado de los ríos, de lo urgente a lo editorial (ADR-0037 y ADR-0039).
-/// Primero las alertas de crecida con "Qué hacer". Después, del río elegido:
-/// el caudal estimado por un modelo, qué sensores hay y lo que documenta el
-/// periódico, cada dato con su fuente.
+/// el estado de los ríos, de lo urgente a lo editorial (ADR-0037, ADR-0039 y
+/// ADR-0040). Primero las alertas de crecida con "Qué hacer". Después, un
+/// carrusel con el caudal de cada río; el que se elige ahí muestra sus tramos,
+/// qué sensores hay y lo que documenta el periódico, cada dato con su fuente.
 class EcoDataScreen extends ConsumerStatefulWidget {
   const EcoDataScreen({super.key, this.initialRiverId});
 
@@ -69,7 +69,7 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
           overline: 'Eco-Datos',
           title: 'Sensores y calidad del agua',
           description:
-              'Las alertas de crecida, el caudal estimado de cada río y lo que '
+              'Las alertas de crecida, cuánta agua lleva cada río y lo que '
               'documenta el periódico del taller.',
         ),
         FloodAlertsBlock(
@@ -145,20 +145,23 @@ class _EcoBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionTitle('Elige un río'),
-        GdrSegmentedFilters<String>(
-          options: [
-            for (final item in rivers)
-              GdrFilterOption(item.river.id, item.river.shortName),
-          ],
-          selected: data.river.id,
-          onSelected: onSelect,
-          padding: EdgeInsets.zero,
+        const SectionTitle('Cuánta agua lleva cada río', count: 'Estimado'),
+        Text(
+          'Desliza o toca una tarjeta para ver cada río.',
+          style: AppText.helper,
+        ),
+        const SizedBox(height: AppSpace.xs),
+        RiverCarousel(
+          rivers: [for (final item in rivers) item.river],
+          selectedId: data.river.id,
+          flows: flows,
+          onSelect: onSelect,
         ),
         const SizedBox(height: AppSpace.block),
         RiverFlowBlock(
           flows: flows,
           riverId: data.river.id,
+          riverName: data.river.name,
           onRetry: onRetryFlows,
         ),
         const SizedBox(height: AppSpace.block),

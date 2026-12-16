@@ -19,6 +19,8 @@ Los avisos push. Las alertas de crecida en sí (entidad, repositorio, `WatchRece
 
 **Seguridad:** la pantalla empieza por qué hacer si el río crece. Cada tarjeta dice su origen: «Oficial · INAMHI» (advertencia del INAMHI) o «Pronóstico» (caudal de un modelo, GEOGLOWS, no sensores ni una alerta oficial). Remite a la Secretaría de Gestión de Riesgos y al ECU 911.
 
-**Sin Firebase** (web de desarrollo, pruebas): no hay push ni avisos con la app abierta.
+**Qué dice el push de crecida (ADR-0040):** el título lleva el río y el nivel ("Río Malacatos (centro): alerta de crecida", con "en tu zona (Centro)" en el aviso por zona). El texto empieza por qué tan peligroso es ("Peligro alto" o "Peligro moderado"), con el caudal del pico, su día y su hora en Ecuador y el umbral que pasa. Lo arma `message_for` en `backend/app/services/flood_watch.py`; la app usa las mismas palabras.
+
+**Sin Firebase** (web de desarrollo, pruebas): no hay push ni avisos con la app abierta. En el modo local, sin backend, no hay push: la crecida pronosticada se ve como aviso en Inicio, en el mapa y en Eco-Datos, solo con la app abierta (ADR-0040).
 
 Estado y pruebas: [docs/TRAZABILIDAD.md](../../../../docs/TRAZABILIDAD.md) §3.

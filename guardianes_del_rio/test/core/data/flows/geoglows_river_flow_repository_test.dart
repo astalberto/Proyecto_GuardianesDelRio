@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/data/content/content_source.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
-import 'package:guardianes_del_rio/features/water_quality/data/datasources/geoglows_datasource.dart';
-import 'package:guardianes_del_rio/features/water_quality/data/repositories/geoglows_river_flow_repository.dart';
+import 'package:guardianes_del_rio/core/data/flows/geoglows_datasource.dart';
+import 'package:guardianes_del_rio/core/data/flows/geoglows_river_flow_repository.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -156,6 +156,46 @@ void main() {
         ).watchForecasts(),
         emitsError(isA<NetworkFailure>()),
       );
+    });
+
+    // Eco-Datos y las alertas del modo local leen el mismo pronóstico
+    // (ADR-0040): se pide una vez y se reusa media hora.
+    test('reusa el pronóstico 30 minutos, pero no un error', () async {
+      var clock = now;
+      var requests = 0;
+      var online = false;
+      final repository = GeoglowsRiverFlowRepository(
+        GeoglowsDataSource(
+          client: MockClient((_) async {
+            requests++;
+            if (!online) throw http.ClientException('sin red');
+            return http.Response(_sample, 200);
+          }),
+          timeout: const Duration(milliseconds: 50),
+        ),
+        _PackagedContent(),
+        now: () => clock,
+      );
+
+      await expectLater(
+        repository.watchForecasts(),
+        emitsError(isA<NetworkFailure>()),
+      );
+      final failed = requests;
+
+      online = true;
+      final first = await repository.watchForecasts().first;
+      expect(requests, greaterThan(failed), reason: 'el error no se guarda');
+      final asked = requests;
+
+      clock = now.add(const Duration(minutes: 29));
+      expect(await repository.watchForecasts().first, same(first));
+      expect(requests, asked);
+
+      clock = now.add(GeoglowsRiverFlowRepository.reuseFor);
+      final fresh = await repository.watchForecasts().first;
+      expect(fresh, isNot(same(first)));
+      expect(requests, greaterThan(asked));
     });
 
     test('si todos responden mal, el problema es del servicio', () async {

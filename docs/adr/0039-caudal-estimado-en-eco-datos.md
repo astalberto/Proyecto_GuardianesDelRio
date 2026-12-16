@@ -1,6 +1,6 @@
 # ADR-0039: Caudal estimado de los ríos en Eco-Datos
 
-- **Estado:** Propuesta (2026-12-12), rama `feature/water-quality-caudal-estimado`. Se aprueba en el PR, con la revisión de Cody (`water_quality` y el exportador), de Alberto (`flood_watch`) y de los tres (contratos, reglas y `core/`). Agrega la colección `riverFlows/` con su regla y cambia el bloque "Sensores" de ADR-0037. No decide D5: la calidad del agua sigue sin proveedor.
+- **Estado:** Propuesta (2026-12-12), rama `feature/water-quality-caudal-estimado`. Se aprueba en el PR, con la revisión de Cody (`water_quality` y el exportador), de Alberto (`flood_watch`) y de los tres (contratos, reglas y `core/`). Agrega la colección `riverFlows/` con su regla y cambia el bloque "Sensores" de ADR-0037. No decide D5: la calidad del agua sigue sin proveedor. Cómo se muestra el caudal (decisiones 1 y 6: un río por tarjeta, la escala de peligro y el gráfico plegado) lo cambia [ADR-0040](0040-un-rio-por-tarjeta-y-alertas-de-crecida-sin-backend.md), que además lleva el contrato del caudal a `core/`.
 - **Contexto:**
   - **Qué había:** el bloque "Sensores" de Eco-Datos era una tarjeta fija con un "Pronto". Detrás no había datos, ni contrato, ni proveedor.
   - **Qué se sabe de los ríos:** la vigilancia de crecidas (ADR-0031) pide a GEOGLOWS cada 3 horas el caudal de 5 tramos, decide si hay alerta y descarta el resto. Una persona solo se enteraba de algo si había crecida; el resto del año la pantalla no decía nada del agua.

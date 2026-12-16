@@ -1,8 +1,8 @@
-import '../../../../core/data/content/content_source.dart';
-import '../../../../core/error/failure.dart';
+import '../content/content_source.dart';
+import '../../error/failure.dart';
 import '../../domain/entities/river_flow.dart';
 import '../../domain/repositories/river_flow_repository.dart';
-import '../datasources/geoglows_datasource.dart';
+import 'geoglows_datasource.dart';
 
 /// El caudal sin backend (modo local, ADR-0039): pide a GEOGLOWS cada tramo de
 /// `assets/content/flow_reaches.json`, los mismos que vigila el backend y con
@@ -14,12 +14,37 @@ final class GeoglowsRiverFlowRepository implements RiverFlowRepository {
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
+  /// Eco-Datos y las alertas del modo local (ADR-0040) leen el mismo
+  /// pronóstico: se reusa este rato para no pedirle dos veces lo mismo a
+  /// GEOGLOWS, que lo actualiza una vez al día.
+  static const reuseFor = Duration(minutes: 30);
+
   final GeoglowsDataSource _source;
   final ContentSource _content;
   final DateTime Function() _now;
+  ({DateTime at, Future<List<ReachForecast>> load})? _last;
 
   @override
-  Stream<List<ReachForecast>> watchForecasts() => Stream.fromFuture(_load());
+  Stream<List<ReachForecast>> watchForecasts() =>
+      Stream.fromFuture(_forecasts());
+
+  Future<List<ReachForecast>> _forecasts() {
+    final now = _now();
+    if (_last case (:final at, :final load)
+        when now.difference(at) < reuseFor) {
+      return load;
+    }
+    final load = _load();
+    _last = (at: now, load: load);
+    // Un error no se guarda: "Intentar otra vez" vuelve a pedirlo.
+    load.then<void>(
+      (_) {},
+      onError: (Object _) {
+        if (identical(_last?.load, load)) _last = null;
+      },
+    );
+    return load;
+  }
 
   Future<List<ReachForecast>> _load() async {
     final reaches = (await _content.load('flow_reaches'))! as List<Object?>;

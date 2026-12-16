@@ -259,17 +259,48 @@ def test_each_touched_zone_gets_its_own_notice_on_the_high_importance_channel() 
     svc.check(NOW)
     assert [p["topic"] for p in messenger.all] == [FLOOD_TOPIC, "flood-alerts-sur", "flood-alerts-centro"]
     south = messenger.all[1]
-    assert south["title"] == "Posible crecida del río Malacatos (centro) en tu zona (Sur)"
+    assert south["title"] == "Río Malacatos (centro): alerta de crecida en tu zona (Sur)"
     assert south["data"]["zone"] == "sur" and "zone" not in messenger.all[0]["data"]
     assert all(p["channel"] == FLOOD_CHANNEL for p in messenger.all)
     assert all(p["body"].endswith(TAP_HINT) and "no una alerta oficial" in p["body"] for p in messenger.all)
 
 
-def test_a_watch_notice_says_the_river_could_rise_in_the_zone() -> None:
+def test_a_watch_notice_names_the_level_in_the_zone() -> None:
     svc, _, messenger = service({620783441: 22.0}, config(reach(sectorIds=["C2"])))
     svc.check(NOW)
     assert [p["topic"] for p in messenger.all] == [FLOOD_TOPIC, "flood-alerts-norte"]
-    assert messenger.all[1]["title"] == "El río Malacatos (centro) podría crecer en tu zona (Norte)"
+    assert messenger.all[1]["title"] == "Río Malacatos (centro): vigilancia de crecida en tu zona (Norte)"
+
+
+@pytest.mark.parametrize(
+    ("flow", "title", "lead"),
+    [
+        (
+            40.0,
+            "Río Malacatos (centro): alerta de crecida",
+            (
+                "Peligro alto. El pronóstico llega a 40.0 m³/s el 3/12 a las 21:00, más que el nivel de "
+                "alerta (30.0 m³/s). Aléjate de la orilla"
+            ),
+        ),
+        (
+            22.0,
+            "Río Malacatos (centro): vigilancia de crecida",
+            (
+                "Peligro moderado. El pronóstico llega a 22.0 m³/s el 3/12 a las 21:00, más que el nivel "
+                "de vigilancia (20.0 m³/s). Mantente lejos de la orilla"
+            ),
+        ),
+    ],
+)
+def test_the_notice_says_which_river_how_dangerous_and_when(flow: float, title: str, lead: str) -> None:
+    """ADR-0040: el río y el nivel en el título; el peligro, el pico y su hora de Loja al empezar."""
+    svc, _, messenger = service({620783441: flow})
+    svc.check(NOW)
+    push = messenger.sent[0]
+    assert push["title"] == title
+    assert push["body"].startswith(lead)
+    assert push["body"].endswith(TAP_HINT) and "no una alerta oficial" in push["body"]
 
 
 def test_zones_come_from_the_sector_prefix_in_south_center_north_order() -> None:

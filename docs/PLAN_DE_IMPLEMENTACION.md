@@ -299,7 +299,10 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 **Criterio de salida:** el resultado del quiz queda registrado y suma puntos (F2.4) · cada métrica muestra unidad, interpretación y fuente.
 **Avance (2026-11-18):** F2.4 hecha: trivia con retroalimentación, resultado "¡Tu conocimiento suma!" y `quiz_completed` con las respuestas crudas; **sin vidas** (desviación 22 de [TRAZABILIDAD.md](TRAZABILIDAD.md)). RF-05 parcial: Eco-Datos editorial con la fuente y la regla del estado visibles, sin backend ni proveedor (D5, ADR-0016). Álbum de insignias hecho.
 
-**Avance (2026-12-12, rama `feature/water-quality-caudal-estimado`), RF-05 (ADR-0039):** Eco-Datos muestra el caudal estimado de cada río: el de ahora, el máximo de los próximos 3 días y un gráfico con el nivel de vigilancia o de alerta, siempre como "Estimado" y con su fuente. Sale del pronóstico de GEOGLOWS que ya usaban las alertas. En el modo servidor lo guarda la misma pasada de la vigilancia, y en el modo local lo pide la app. En lugar del "Pronto" de los sensores, la pantalla dice quién mide los ríos. Se probó en el emulador de Android, en los dos modos (TRAZABILIDAD §8.18).
+**Avance (2026-12-15, rama `feature/water-quality-caudal-estimado`), RF-05 y RF-10 (ADR-0039 y ADR-0040):** Eco-Datos muestra el caudal estimado de cada río, siempre como "Estimado" y con su fuente. Sale del pronóstico de GEOGLOWS que ya usaban las alertas. En el modo servidor lo guarda la misma pasada de la vigilancia, y en el modo local lo pide la app. En lugar del "Pronto" de los sensores, la pantalla dice quién mide los ríos.
+  - **Un río por tarjeta:** cada uno con su foto, su caudal de ahora y qué tan peligroso está. Debajo, sus tramos, con una escala de peligro, y el gráfico en "Ver los próximos 3 días".
+  - **Las alertas:** en el modo local, la app las calcula con la regla del backend y las muestra en Inicio, el mapa y Eco-Datos, con el río y su peligro. El push dice el río, el peligro, el pico y su hora.
+  - **Dónde se probó:** en el emulador de Android, en los dos modos (TRAZABILIDAD §8.18 y §8.19).
 - **Falta:**
   - la revisión de Cody, de Alberto y de los tres
   - crear el secret del cron y desplegar la regla en `dev`, para verlo en el modo servidor

@@ -156,7 +156,7 @@ Dependencias reales que el diagrama refleja (y las que **no** existen):
 - Los ViewModels **no** tocan Firebase ni HTTP: solo la capa Data lo hace (reglas 1 y 14).
 - La app **nunca** escribe puntos/eventos/ranking en Firestore: solo la API vía Admin SDK (regla 8).
 - La API **no** sirve el contenido de lectura (eso sería duplicar a Firestore, regla 11): el cliente lee contenido directo del SDK.
-- La API externa de calidad del agua solo la conoce el backend; la app consume el dato ya normalizado/cacheado. Hay una excepción (ADR-0039): en el modo local, sin backend, la app le pide el caudal a GEOGLOWS.
+- La API externa de calidad del agua solo la conoce el backend; la app consume el dato ya normalizado/cacheado. Hay una excepción (ADR-0039): en el modo local, sin backend, la app le pide el caudal a GEOGLOWS. Con ese mismo pronóstico calcula las alertas de crecida del modo local, con la regla del backend (ADR-0040); en el modo servidor, las alertas las crea solo el backend.
 
 ### 2.2 Flujos clave
 

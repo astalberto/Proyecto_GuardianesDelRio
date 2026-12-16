@@ -1,6 +1,6 @@
 import 'package:guardianes_del_rio/core/error/failure.dart';
-import 'package:guardianes_del_rio/features/water_quality/domain/entities/river_flow.dart';
-import 'package:guardianes_del_rio/features/water_quality/domain/repositories/river_flow_repository.dart';
+import 'package:guardianes_del_rio/core/domain/entities/river_flow.dart';
+import 'package:guardianes_del_rio/core/domain/repositories/river_flow_repository.dart';
 
 /// Pronóstico de prueba: un punto cada 3 horas desde [from], con los umbrales
 /// reales del tramo del centro del Malacatos.

@@ -8,7 +8,7 @@ import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/external_link_repository.dart';
 import 'package:guardianes_del_rio/core/widgets/flood_alert_widgets.dart';
 import 'package:guardianes_del_rio/core/widgets/gdr_common.dart';
-import 'package:guardianes_del_rio/features/water_quality/domain/entities/river_flow.dart';
+import 'package:guardianes_del_rio/core/domain/entities/river_flow.dart';
 import 'package:guardianes_del_rio/features/water_quality/presentation/widgets/flow_chart.dart';
 import 'package:guardianes_del_rio/features/water_quality/presentation/widgets/river_flow_block.dart';
 import 'package:guardianes_del_rio/features/water_quality/presentation/widgets/sensors_block.dart';
@@ -50,11 +50,16 @@ Future<void> _pumpBlock(
       RiverFlowBlock(
         flows: AsyncData(flows),
         riverId: riverId,
+        riverName: 'Río Malacatos',
         onRetry: onRetry ?? () {},
       ),
     ],
   ),
 );
+
+/// Abre "Ver los próximos 3 días", donde van el gráfico y los días.
+Future<void> _openDays(WidgetTester tester) =>
+    scrollAndTap(tester, find.text('Ver los próximos 3 días'));
 
 /// Lo que dibujó el gráfico: dónde quedó el máximo y dónde cada texto (primero
 /// el nombre del nivel y después, si cabe, el valor).
@@ -106,10 +111,16 @@ void main() {
     ) async {
       await _pumpBlock(tester, [_flow(_quiet)]);
 
+      expect(find.text('Río Malacatos'), findsOneWidget);
       expect(find.text('Estimado'), findsOneWidget);
       expect(find.text('Río Malacatos (centro)'), findsOneWidget);
-      expect(find.text('Sin crecida prevista'), findsOneWidget);
       expect(find.text('Fuente: modelo GEOGLOWS · estimado'), findsOneWidget);
+      // Qué tan peligroso está, en texto y no solo en color (§12).
+      expect(find.text('Sin crecida prevista'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Nivel de peligro: Sin crecida prevista, 1 de 3'),
+        findsOneWidget,
+      );
       expect(
         find.bySemanticsLabel('0.9 m³/s, ahora, según el modelo'),
         findsOneWidget,
@@ -118,12 +129,15 @@ void main() {
         find.bySemanticsLabel('1.2 m³/s, máximo, hoy a las 19:00'),
         findsOneWidget,
       );
+      expect(find.textContaining('no muestra una crecida'), findsOneWidget);
+      expect(find.text('Sectores cercanos: La Tebaida.'), findsOneWidget);
+      // El gráfico es detalle: va cerrado.
+      expect(find.byType(FlowChart), findsNothing);
+      await _openDays(tester);
       expect(
         find.bySemanticsLabel(RegExp('^Gráfico del caudal estimado hasta')),
         findsOneWidget,
       );
-      expect(find.textContaining('no muestra una crecida'), findsOneWidget);
-      expect(find.text('Sectores cercanos: La Tebaida.'), findsOneWidget);
       await scrollTo(tester, find.textContaining('CC BY 4.0'));
       expect(
         find.textContaining('No es un sensor ni un dato oficial'),
@@ -135,7 +149,7 @@ void main() {
     testWidgets('los mismos datos están en texto, día por día', (tester) async {
       await _pumpBlock(tester, [_flow(_quiet)]);
 
-      await scrollAndTap(tester, find.text('Ver día por día'));
+      await _openDays(tester);
       await scrollTo(tester, find.text('0.8 a 0.9 m³/s'));
 
       expect(find.text('Hoy'), findsOneWidget);
@@ -149,7 +163,13 @@ void main() {
       await _pumpBlock(tester, [
         _flow(const [2.1, 9.8, 24.6, 8.6, 3.1]),
       ]);
-      expect(find.text('Vigilancia'), findsOneWidget);
+      expect(find.text('Peligro moderado · vigilancia'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          'Nivel de peligro: Peligro moderado · vigilancia, 2 de 3',
+        ),
+        findsOneWidget,
+      );
       expect(
         find.textContaining('Mantente lejos de la orilla'),
         findsOneWidget,
@@ -158,7 +178,7 @@ void main() {
       await _pumpBlock(tester, [
         _flow(const [2.1, 9.8, 44.6, 8.6, 3.1]),
       ]);
-      expect(find.text('Alerta'), findsOneWidget);
+      expect(find.text('Peligro alto · alerta'), findsOneWidget);
       expect(find.textContaining(floodSafetySteps), findsOneWidget);
     });
 
@@ -201,6 +221,7 @@ void main() {
       tester,
     ) async {
       await _pumpBlock(tester, [_flow(_quiet)]);
+      await _openDays(tester);
 
       // 1.2 de 21.8 m³/s: la escala llega hasta la vigilancia.
       final (:peak, :texts, :size) = _painted(tester);
@@ -218,6 +239,7 @@ void main() {
           5.2, 4.1,
         ]),
       ]);
+      await _openDays(tester);
 
       final (:peak, :texts, :size) = _painted(tester);
       // La primera pasa en el punto 5 de 24 y la segunda, en el 18.
@@ -234,6 +256,7 @@ void main() {
           22.2, 18.1, 14.0, 10.2, 8.9, 7.6, 6.5, 5.6, 4.7, 4.5, 4.3, 4.2, 4.1,
         ]),
       ]);
+      await _openDays(tester);
 
       expect(_painted(tester).texts, hasLength(1));
       // Sigue en la tarjeta.

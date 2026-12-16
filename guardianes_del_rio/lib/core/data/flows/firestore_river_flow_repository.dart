@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import '../../../../core/error/failure.dart';
+import '../../error/failure.dart';
 import '../../domain/entities/river_flow.dart';
 import '../../domain/repositories/river_flow_repository.dart';
-import '../datasources/river_flow_firestore_datasource.dart';
+import 'river_flow_firestore_datasource.dart';
 
 /// El caudal que guarda el backend en `riverFlows/` (modo servidor, ADR-0039).
 final class FirestoreRiverFlowRepository implements RiverFlowRepository {

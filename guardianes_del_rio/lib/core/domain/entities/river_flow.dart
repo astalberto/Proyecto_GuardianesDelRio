@@ -1,4 +1,4 @@
-import '../../../../core/domain/entities/flood_alert.dart';
+import 'flood_alert.dart';
 
 /// Caudal estimado en un momento, en m³/s.
 final class FlowPoint {
@@ -63,6 +63,32 @@ final class ReachFlow {
     required this.points,
     required this.now,
   }) : assert(points.length > 1);
+
+  /// Hasta dónde mira, igual que las alertas del backend (ADR-0031).
+  static const horizon = Duration(hours: 72);
+
+  /// El caudal de [forecast] desde el último punto que ya pasó hasta
+  /// [horizon]. `null` si quedan menos de dos puntos: un pronóstico que ya se
+  /// acabó sería un dato del pasado con cara de actual.
+  static ReachFlow? ahead(
+    ReachForecast forecast,
+    DateTime now, {
+    List<String> sectorNames = const [],
+  }) {
+    final points = forecast.points;
+    final last = points.lastIndexWhere((point) => !point.at.isAfter(now));
+    final end = now.add(horizon);
+    final ahead = [
+      ...points.skip(last < 0 ? 0 : last).takeWhile((p) => !p.at.isAfter(end)),
+    ];
+    if (ahead.length < 2) return null;
+    return ReachFlow(
+      reach: forecast,
+      sectorNames: sectorNames,
+      points: ahead,
+      now: now,
+    );
+  }
 
   /// Pasado este tiempo sin consultarse, el pronóstico ya no es de fiar: la
   /// vigilancia corre cada 3 horas, así que son 4 pasadas perdidas.

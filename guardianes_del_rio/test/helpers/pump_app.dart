@@ -27,8 +27,7 @@ import 'package:guardianes_del_rio/features/map/map_providers.dart';
 import 'package:guardianes_del_rio/features/reports/data/repositories/report_photo_repository_impl.dart';
 import 'package:guardianes_del_rio/features/reports/domain/repositories/report_photo_repository.dart';
 import 'package:guardianes_del_rio/features/reports/reports_providers.dart';
-import 'package:guardianes_del_rio/features/water_quality/domain/repositories/river_flow_repository.dart';
-import 'package:guardianes_del_rio/features/water_quality/water_quality_providers.dart';
+import 'package:guardianes_del_rio/core/domain/repositories/river_flow_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_game_repository.dart';

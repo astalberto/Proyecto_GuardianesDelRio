@@ -99,11 +99,12 @@ abstract interface class NotificationRepository {
 // u official (INAMHI). (ADR-0037) FloodAlert, FloodAlertRepository y su use case de lectura
 // viven en `core/` (los usan Eco-Datos, Inicio y el mapa); la suscripción, en notifications.
 abstract interface class FloodAlertRepository {               // core/domain/repositories/
-  Stream<List<FloodAlert>> watchSince(DateTime since);       // alerts/ en Firestore
-}
-// Propuesta (ADR-0039). Caudal estimado por tramo, para Eco-Datos: lo calcula un modelo, no lo
-// mide un sensor. Modo servidor: `riverFlows/` en Firestore. Modo local: GEOGLOWS, sin backend.
-abstract interface class RiverFlowRepository {               // features/water_quality
+  Stream<List<FloodAlert>> watchSince(DateTime since);       // alerts/ en Firestore (modo servidor);
+}                                                            // del pronóstico en el modo local (ADR-0040)
+// Propuesta (ADR-0039). Caudal estimado por tramo, para Eco-Datos y las alertas del modo local:
+// lo calcula un modelo, no lo mide un sensor. Modo servidor: `riverFlows/` en Firestore. Modo
+// local: GEOGLOWS, sin backend. En `core/` desde ADR-0040, porque lo usan las alertas.
+abstract interface class RiverFlowRepository {               // core/domain/repositories/
   Stream<List<ReachForecast>> watchForecasts();              // de aguas arriba a aguas abajo
 }
 // (ADR-0037) Temas: `flood-alerts` (toda Loja) o `flood-alerts-{zona}` (sur, centro, norte).
@@ -141,7 +142,8 @@ abstract interface class IncomingPushRepository {
 | `SessionRepository` *(propuesta, ADR-0020; ampliada por ADR-0026)* | `LocalSessionRepository` en el modo local (sin cuentas); `FirebaseSessionRepository` con Firebase Auth: invitado anónimo (solo lectura), `signInWithEmail`, `registerWithEmail` (envía la verificación), `signInWithGoogle` (`GoogleSignInSource` en el teléfono, `signInWithPopup` en la web de desarrollo), `sendPasswordReset({email?})` (sin correo, al de la cuenta), `sendEmailVerification`, `refreshUser` (relee la cuenta y renueva el token), `watchUser` y `supportsGoogleSignIn`. Registrarse o entrar con Google desde un invitado vincula la credencial (`linkWithCredential`); si esa cuenta ya existía, se entra en ella. Un correo ya registrado es `AccountExistsFailure` y cerrar la ventana de Google, `CancelledFailure`. `AppUser` suma `isEmailVerified`, `hasPassword` y `photoUrl?` (solo Google); el alias sale de `users/{uid}`, nunca de `displayName` ni del correo. Eliminar la cuenta es de `AccountRepository`. Reemplaza al `AuthRepository` de §2 | `core/data/session/` · `core/data/firebase/` |
 | `AccountRepository` *(propuesta, ADR-0026)* | Perfil de la propia cuenta: `watchAccount` (lee `users/{uid}`; si no existe, pide `POST /me` una vez por ejecución), `updateAlias` (`PATCH /me`; un alias no permitido es `ValidationFailure`) y `deleteAccount` (`DELETE /me`). `NoAccountRepository` en el modo local. Vive en `core/` porque lo usan la Bienvenida, Inicio y Perfil (regla 4). Use cases en `core/domain/usecases/account_usecases.dart`: `CheckAccountAccessUseCase` (allowed · guest · unverified; en el modo local, siempre allowed), `WatchAccountUseCase`, `UpdateAliasUseCase` y `DeleteAccountUseCase` (borra y cierra la sesión) | `core/domain/repositories/` · `core/data/account/` |
 | `ReportRepository` | `LocalReportRepository` en el modo local: guarda en el teléfono, en "Recibido". *Propuesta:* `ApiReportRepository` en el modo servidor: guarda el reporte en el teléfono como pendiente ("Por enviar") con un ID generado por la app y lo envía con `POST /reports/new`; sin conexión se reintenta con espera creciente y al abrir "Mis reportes". `watchMyReports` escucha `reports where uid == yo` en Firestore y le suma los pendientes (ADR-0025) | `features/reports/data/repositories/` |
-| `RiverFlowRepository` *(propuesta, ADR-0039)* | `FirestoreRiverFlowRepository` en el modo servidor: escucha `riverFlows/` y, sin conexión, da el último guardado. `GeoglowsRiverFlowRepository` en el modo local: pide a GEOGLOWS cada tramo de `assets/content/flow_reaches.json`. Un tramo sin datos no viene en la lista; si no se pudo leer ninguno, lanza un `Failure` | `features/water_quality/data/repositories/` |
+| `RiverFlowRepository` *(propuesta, ADR-0039 y ADR-0040)* | `FirestoreRiverFlowRepository` en el modo servidor: escucha `riverFlows/` y, sin conexión, da el último guardado. `GeoglowsRiverFlowRepository` en el modo local: pide a GEOGLOWS cada tramo de `assets/content/flow_reaches.json` y reusa la respuesta 30 minutos, para que Eco-Datos y las alertas no pidan dos veces (un error no se guarda). Un tramo sin datos no viene en la lista; si no se pudo leer ninguno, lanza un `Failure` | `core/data/flows/` |
+| `FloodAlertRepository` *(propuesta, ADR-0031, ADR-0037 y ADR-0040)* | `FirestoreFloodAlertRepository` en el modo servidor: escucha `alerts/` desde una fecha. `ForecastFloodAlertRepository` en el modo local: saca las alertas del `RiverFlowRepository` con la regla del backend (el máximo de las próximas 72 horas contra los umbrales del tramo, vigente hasta 12 horas después del pico y con el mismo ID). Sin pronóstico, lanza su `Failure`; no trae las advertencias del INAMHI | `core/data/alerts/` |
 | `AdminRepository` *(propuesta, ADR-0029)* | `AdminRepositoryImpl` con `AdminApiDataSource`: las rutas `/admin` (reportes, cuentas, quizzes y juegos). Solo en el modo servidor; en el modo local, uno que lanza `ServerFailure` | `features/admin/` |
 | ~~`RankingRepository`~~ | Borrado con el ranking de muestra (ADR-0037, D12). Si vuelve, lo calcula el backend y se publica seudonimizado | — |
 
@@ -298,7 +300,7 @@ Es una de las dos fuentes de las alertas; la otra es el INAMHI (§5.2). HydroMet
 - Respuesta: `datetime[]` (ISO-8601 con zona, cada 3 horas, 15 días), `flow_median[]`, `flow_uncertainty_lower[]`, `flow_uncertainty_upper[]` y `metadata.units.short == "cms"` (m³/s). Puede traer `""` como relleno.
 - Es **caudal modelado**, no una medición. Licencia CC BY 4.0: la app muestra la atribución.
 - `GeoglowsClient` (`backend/app/services/hydrology.py`) la valida como entrada no confiable (SECURITY §8) y, ante cualquier problema, lanza `ProviderError`, que nunca produce una alerta.
-- *(ADR-0039)* En el modo local, sin backend, la app hace la misma petición con `GeoglowsDataSource` (`features/water_quality/data/datasources/`) y la valida igual. En el modo servidor solo la hace el backend.
+- *(ADR-0039)* En el modo local, sin backend, la app hace la misma petición con `GeoglowsDataSource` (`core/data/flows/`, ADR-0040) y la valida igual. En el modo servidor solo la hace el backend.
 
 ### 5.2 Advertencias oficiales del INAMHI en CAP (ADR-0032)
 

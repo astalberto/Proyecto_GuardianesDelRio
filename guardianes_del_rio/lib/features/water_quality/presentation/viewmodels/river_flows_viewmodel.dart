@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/entities/river_flow.dart';
+import '../../../../core/domain/entities/river_flow.dart';
 import '../../water_quality_providers.dart';
 
 /// ViewModel del caudal estimado: los tramos de todos los ríos, para cambiar

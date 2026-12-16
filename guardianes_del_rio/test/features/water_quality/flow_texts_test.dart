@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:guardianes_del_rio/features/water_quality/domain/entities/river_flow.dart';
+import 'package:guardianes_del_rio/core/domain/entities/river_flow.dart';
 import 'package:guardianes_del_rio/features/water_quality/presentation/flow_texts.dart';
 
 import '../../helpers/fake_river_flow_repository.dart';

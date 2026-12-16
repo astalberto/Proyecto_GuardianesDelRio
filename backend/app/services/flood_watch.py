@@ -295,33 +295,39 @@ def topic_messages(
     return messages
 
 
-def message_for(reach: Reach, level: str) -> tuple[str, str]:
-    """Primero la seguridad; siempre dice que es un pronóstico y no una alerta oficial."""
-    if level == "warning":
-        return (
-            f"Alerta de crecida en el {reach.label}",
-            (
-                "Se pronostica una crecida fuerte. Aléjate de la orilla y no cruces el río ni las "
-                "quebradas. Es un pronóstico, no una alerta oficial: ante una emergencia llama al 911. "
-                f"{TAP_HINT}"
-            ),
-        )
-    return (
-        f"El {reach.label} podría crecer",
-        (
-            "El pronóstico muestra más caudal de lo habitual. Mantente lejos de la orilla. "
-            f"Es un pronóstico, no una alerta oficial. {TAP_HINT}"
-        ),
+#: Nombre y peligro de cada nivel, los mismos que muestra la app (ADR-0040).
+LEVEL_NAMES = {"watch": "vigilancia", "warning": "alerta"}
+DANGER = {"watch": "Peligro moderado", "warning": "Peligro alto"}
+
+
+def message_for(reach: Reach, level: str, peak: FlowPoint) -> tuple[str, str]:
+    """El título dice el río y el nivel; el texto empieza por qué tan peligroso es, con el pico y su
+    hora (ADR-0040). Siempre dice que es un pronóstico y no una alerta oficial.
+
+    "Río Malacatos (centro): alerta de crecida" / "Peligro alto. El pronóstico llega a 35.2 m³/s
+    el 16/12 a las 16:00, más que el nivel de alerta (30.6 m³/s). Aléjate de la orilla…"
+    """
+    river = reach.label[:1].upper() + reach.label[1:]
+    threshold = reach.warning if level == "warning" else reach.watch
+    at = peak.at.astimezone(ECUADOR)
+    what = (
+        f"{DANGER[level]}. El pronóstico llega a {peak.median:.1f} m³/s el {at.day}/{at.month} a las "
+        f"{at:%H:%M}, más que el nivel de {LEVEL_NAMES[level]} ({threshold:.1f} m³/s)."
     )
-
-
-def zone_message_for(reach: Reach, level: str, zone: str) -> tuple[str, str]:
-    """Lo mismo, dicho para la zona: "Posible crecida del río Zamora en tu zona (Norte)"."""
-    where = ZONE_LABELS[zone]
-    _, body = message_for(reach, level)
     if level == "warning":
-        return f"Posible crecida del {reach.label} en tu zona ({where})", body
-    return f"El {reach.label} podría crecer en tu zona ({where})", body
+        body = (
+            f"{what} Aléjate de la orilla y no cruces el río ni las quebradas. Es un pronóstico, no una "
+            f"alerta oficial: ante una emergencia llama al 911. {TAP_HINT}"
+        )
+    else:
+        body = f"{what} Mantente lejos de la orilla. Es un pronóstico, no una alerta oficial. {TAP_HINT}"
+    return f"{river}: {LEVEL_NAMES[level]} de crecida", body
+
+
+def zone_message_for(reach: Reach, level: str, peak: FlowPoint, zone: str) -> tuple[str, str]:
+    """Lo mismo, dicho para la zona: "Río Zamora (norte): alerta de crecida en tu zona (Norte)"."""
+    title, body = message_for(reach, level, peak)
+    return f"{title} en tu zona ({ZONE_LABELS[zone]})", body
 
 
 def official_level(severity: str) -> str | None:
@@ -459,8 +465,8 @@ class FloodWatchService:
         )
         data = {"type": "flood_alert", "alertId": alert_id, "riverId": reach.river_id, "level": level}
         messages = topic_messages(
-            message_for(reach, level),
-            {zone: zone_message_for(reach, level, zone) for zone in zones_of(reach.sector_ids)},
+            message_for(reach, level, top),
+            {zone: zone_message_for(reach, level, top, zone) for zone in zones_of(reach.sector_ids)},
             data,
         )
         return self._push_once(result, created, messages, now)
