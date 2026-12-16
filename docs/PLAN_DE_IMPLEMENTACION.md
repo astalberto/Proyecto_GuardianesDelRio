@@ -299,7 +299,7 @@ El MVP local adelantó trabajo de varios sprints, pero dejó pendiente la base d
 **Criterio de salida:** el resultado del quiz queda registrado y suma puntos (F2.4) · cada métrica muestra unidad, interpretación y fuente.
 **Avance (2026-11-18):** F2.4 hecha: trivia con retroalimentación, resultado "¡Tu conocimiento suma!" y `quiz_completed` con las respuestas crudas; **sin vidas** (desviación 22 de [TRAZABILIDAD.md](TRAZABILIDAD.md)). RF-05 parcial: Eco-Datos editorial con la fuente y la regla del estado visibles, sin backend ni proveedor (D5, ADR-0016). Álbum de insignias hecho.
 
-**Avance (2026-12-15, rama `feature/water-quality-caudal-estimado`), RF-05 y RF-10 (ADR-0039 y ADR-0040):** Eco-Datos muestra el caudal estimado de cada río, siempre como "Estimado" y con su fuente. Sale del pronóstico de GEOGLOWS que ya usaban las alertas. En el modo servidor lo guarda la misma pasada de la vigilancia, y en el modo local lo pide la app. En lugar del "Pronto" de los sensores, la pantalla dice quién mide los ríos.
+**Avance (2026-12-15, #39, en `main`), RF-05 y RF-10 (ADR-0039 y ADR-0040):** Eco-Datos muestra el caudal estimado de cada río, siempre como "Estimado" y con su fuente. Sale del pronóstico de GEOGLOWS que ya usaban las alertas. En el modo servidor lo guarda la misma pasada de la vigilancia, y en el modo local lo pide la app. En lugar del "Pronto" de los sensores, la pantalla dice quién mide los ríos.
   - **Un río por tarjeta:** cada uno con su foto, su caudal de ahora y qué tan peligroso está. Debajo, sus tramos, con una escala de peligro, y el gráfico en "Ver los próximos 3 días".
   - **Las alertas:** en el modo local, la app las calcula con la regla del backend y las muestra en Inicio, el mapa y Eco-Datos, con el río y su peligro. El push dice el río, el peligro, el pico y su hora.
   - **Dónde se probó:** en el emulador de Android, en los dos modos (TRAZABILIDAD §8.18 y §8.19).
@@ -378,7 +378,7 @@ Faltan la revisión docente y la misma pasada en los módulos de Cody y en `core
 
 **Avance (2026-12-09, #38, en `main`), F5.2 adelantado:** una revisión de toda la app con `main` hasta #37. Corrige cuatro errores: un 422 de `POST /events` ya no invita a reintentar en la lección, la trivia y los retos; la lección ya no dice "Ya habías terminado" cuando quedó pendiente o sin cuenta; un alias propuesto ya no puede formar una palabra bloqueada; y la ficha del sector cuenta bien sus secciones. Además, tres repositorios dejan de usar `SharedPreferences` fuera de `datasources/` y `LoginViewModel` deja de leer un repositorio. Con capturas a 360 de ancho y el texto al 130 % se corrigieron las métricas que partían palabras (E-08) y el chip de la misión del día. Faltan las revisiones de Alberto, Cody y los tres.
 
-**Avance (2026-12-15, rama `feature/ui-rios-hoy-y-listas`), F5.2 (ADR-0041 y E-11):** una mejora de la UI pensando en el público (§2).
+**Avance (2026-12-15, #40 y #41, en `main`), F5.2 (ADR-0041 y E-11):** una mejora de la UI pensando en el público (§2).
 - **Para el público general,** Inicio dice cómo están los tres ríos, con su caudal y su peligro, y Eco-Datos empieza por los ríos, salvo que haya una alerta vigente.
 - **Para los jóvenes,** las lecciones, los retos y las misiones especiales van en listas de filas, con la dificultad, el avance y las Gotas XP de cada uno, y Lecciones muestra "Tu avance". Las listas miden entre un tercio y casi la mitad menos.
 - **Textos:** la cabecera dice "Gotas XP" donde cabe, y salen los últimos "con una persona adulta" (E-02).

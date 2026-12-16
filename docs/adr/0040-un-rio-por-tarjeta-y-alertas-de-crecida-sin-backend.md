@@ -1,6 +1,6 @@
 # ADR-0040: Un río por tarjeta y alertas de crecida sin backend
 
-- **Estado:** Propuesta (2026-12-15), rama `feature/water-quality-caudal-estimado` (el mismo PR que ADR-0039).
+- **Estado:** Propuesta (2026-12-15). Implementada en `main` con #39, el mismo PR que ADR-0039, sin aprobación todavía.
   - **Quién la revisa:** Cody (`water_quality`), Alberto (el texto del push en `flood_watch`) y los tres, porque mueve a `core/` el contrato del caudal y cambia de dónde salen las alertas.
   - **Qué cambia de otras decisiones:** cómo se muestra el caudal (decisiones 1 y 6 de ADR-0039), el texto del push de ADR-0031 y el aviso de Inicio de ADR-0037.
   - **Qué no decide:** D5.

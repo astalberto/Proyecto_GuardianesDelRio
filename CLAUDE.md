@@ -76,23 +76,24 @@ firebase deploy --only firestore:rules        # solo desde main
 
 Resumen corto. El estado completo (qué hay en `main`, las pruebas y la infraestructura) vive en `docs/TRAZABILIDAD.md`, «Estado»; lo pendiente, en `docs/TODOS.md`; las ADR y su estado, en `docs/adr/README.md`. Aquí no se repiten conteos de pruebas ni bitácoras por rama.
 
-- **`main`** integra todo hasta #38 (2026-12-09). Incluye:
+- **`main`** integra todo hasta #41 (2026-12-15). Incluye:
   - cuentas con correo y Google, Retos, el panel de administración con moderación, Gotas XP, alertas de crecida y fotos de los ríos;
   - el cierre del MVP: foto, historial y push del reporte, capa de aprobados en el mapa y 14 lecciones;
   - los 10 niveles del río, con el tope diario de lo repetible (ADR-0036);
   - la reorganización de la información (ADR-0037): Reportar en el centro de la barra, Misiones en Retos, alertas en `core/` y avisos por zona;
   - la validación de los eventos de lecciones en `POST /events`;
   - tres retos ambientales con fuentes oficiales de un registro que valida el exportador (ADR-0038, `SCHEMA_VERSION` 4);
-  - la revisión de toda la app (#38): un 422 de `POST /events` ya no invita a reintentar, `SharedPreferences` sale de los repositorios y las métricas se apilan con el texto grande (E-08).
+  - la revisión de toda la app (#38): un 422 de `POST /events` ya no invita a reintentar, `SharedPreferences` sale de los repositorios y las métricas se apilan con el texto grande (E-08);
+  - el caudal estimado de los ríos (#39) y la UI pensada para el público (#40 y #41), que se detallan abajo. Entraron sin la revisión de sus dueños, que sigue pendiente.
 - **Dos modos** (ADR-0020). El **local** (`flutter run`) funciona sin cuenta ni backend: contenido empaquetado en `assets/content/` (generado desde `firebase/seeds/` con `backend/scripts/export_app_content.py`), progreso simulado con las reglas provisionales de `gamification.json` y reportes en el teléfono. El **servidor** se activa con `--dart-define=API_BASE_URL` y Firebase: sesión con Firebase Auth, contenido de Firestore con lo empaquetado de respaldo (ADR-0021), Gotas XP por `POST /events` con cola sin conexión (ADR-0022) y reportes por `POST /reports/new` (ADR-0025). Un invitado solo lee.
 - **Sin pantalla:** el escáner y el QR (D1), el recorrido de misión y el ranking (D12). ADR-0037 borró sus pantallas "Próximamente" y el ranking de muestra.
-- **Rama sin integrar:** `feature/water-quality-caudal-estimado`, PR #39 (ADR-0039, ADR-0040, E-09 y E-10, propuestas).
+- **Caudal estimado (#39; ADR-0039, ADR-0040, E-09 y E-10, propuestas):**
   - Eco-Datos muestra el caudal que calcula el modelo de GEOGLOWS, siempre como "Estimado", en lugar del "Pronto" de los sensores: un río por tarjeta, con su foto, su caudal y qué tan peligroso está, y debajo sus tramos.
   - En el modo servidor lo guarda en `riverFlows/` la misma pasada que decide las alertas. En el modo local lo pide la app, y es la única excepción a que la API externa solo la conozca el backend.
   - En el modo local, la app calcula las alertas con ese pronóstico y la regla del backend, y las muestra con la app abierta. El caudal pasa a `core/` porque lo usan las alertas.
   - El push dice el río, el peligro ("peligro moderado" o "peligro alto"), el pico y su hora.
   - Las lecturas de sensores y la calidad del agua siguen sin proveedor (D5). Además, `GdrScreen` separa para el lector de pantalla cada texto y cada botón.
-- **Otra rama sin integrar, encima de la anterior y sin PR:** `feature/ui-rios-hoy-y-listas` (ADR-0041 y E-11, propuestas). Es la UI pensada para el público:
+- **UI pensada para el público (#40 y #41; ADR-0041 y E-11, propuestas):**
   - Inicio dice cómo están los tres ríos, y Eco-Datos empieza por ellos salvo que haya una alerta vigente;
   - las lecciones, los retos y las misiones especiales van en filas compactas con su dificultad, su avance y sus Gotas XP, y Lecciones muestra "Tu avance";
   - la cabecera dice "Gotas XP" donde cabe, y ya no queda "con una persona adulta".

@@ -533,7 +533,7 @@ Sale de la revisión de la app a 360 de ancho con el texto al 130 %. En la ficha
 
 Implementación: `guardianes_del_rio/lib/core/widgets/gdr_common.dart` (`GdrRow`), con la prueba `test/core/widgets/gdr_row_test.dart`.
 
-### E-09 · Caudal estimado: tarjeta y gráfico — *propuesta (2026-12-12, rama `feature/water-quality-caudal-estimado`, [ADR-0039](adr/0039-caudal-estimado-en-eco-datos.md))*
+### E-09 · Caudal estimado: tarjeta y gráfico — *propuesta (2026-12-12, en `main` con #39, [ADR-0039](adr/0039-caudal-estimado-en-eco-datos.md))*
 
 Aplica el patrón Detalle de datos (§9) y el gráfico de línea (§7.3) al caudal que calcula un modelo. Usa colores, radios y tamaños ya declarados.
 
@@ -547,7 +547,7 @@ Aplica el patrón Detalle de datos (§9) y el gráfico de línea (§7.3) al caud
 
 Implementación: `guardianes_del_rio/lib/features/water_quality/presentation/widgets/river_flow_block.dart` y `flow_chart.dart`, con los textos en `presentation/flow_texts.dart`. La tarjeta del tramo y su chip de estado los cambia E-10.
 
-### E-10 · Un río por tarjeta y el peligro en palabras — *propuesta (2026-12-15, rama `feature/water-quality-caudal-estimado`, [ADR-0040](adr/0040-un-rio-por-tarjeta-y-alertas-de-crecida-sin-backend.md))*
+### E-10 · Un río por tarjeta y el peligro en palabras — *propuesta (2026-12-15, en `main` con #39, [ADR-0040](adr/0040-un-rio-por-tarjeta-y-alertas-de-crecida-sin-backend.md))*
 
 Toma la idea del carrusel de variables de HydroMet y la aplica a un río por tarjeta. Usa colores, radios y tamaños ya declarados; la capa sobre la foto es un color de la paleta con transparencia, no un degradado (§3.4).
 
@@ -576,7 +576,7 @@ Toma la idea del carrusel de variables de HydroMet y la aplica a un río por tar
 
 Implementación: `guardianes_del_rio/lib/features/water_quality/presentation/widgets/river_carousel.dart`, `danger_scale.dart` y `river_flow_block.dart`, y las palabras del peligro en `lib/core/widgets/flood_alert_widgets.dart` (`floodDanger`).
 
-### E-11 · Listas compactas con detalle, los ríos hoy y el avance — *propuesta (2026-12-15, rama `feature/ui-rios-hoy-y-listas`, [ADR-0041](adr/0041-los-rios-hoy-en-inicio-y-listas-compactas.md))*
+### E-11 · Listas compactas con detalle, los ríos hoy y el avance — *propuesta (2026-12-15, en `main` con #40 y #41, [ADR-0041](adr/0041-los-rios-hoy-en-inicio-y-listas-compactas.md))*
 
 Sale de revisar la app a 360 de ancho pensando en su público (plan §2): los jóvenes buscan un desafío y ver su avance, y el público general, cómo está su río. Usa colores, radios y tamaños ya declarados. **Reemplaza la retícula de Retos de E-04.**
 
