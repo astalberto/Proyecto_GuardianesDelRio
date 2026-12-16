@@ -468,8 +468,11 @@ void main() {
       );
       expect(find.text('Cubre: La Tebaida.'), findsOneWidget);
 
-      await scrollTo(tester, find.textContaining('CC BY 4.0'));
       expect(find.text('Si el río crece'), findsOneWidget);
+      // De dónde sale cada alerta va plegado (ADR-0041), pero se puede leer.
+      expect(find.textContaining('CC BY 4.0'), findsNothing);
+      await scrollAndTap(tester, find.text('¿De dónde salen las alertas?'));
+      expect(find.textContaining('CC BY 4.0'), findsOneWidget);
     });
 
     testWidgets('sin alertas lo dice y enlaza los avisos', (tester) async {

@@ -6,7 +6,7 @@
 |---|---|
 | `domain/` | `WatchMissionsUseCase`: emite en vivo `PlayerProgress.missions` (`MissionStatus` de `core/`) ordenadas: diario, semanal, especial y jornadas; dentro de cada tipo, la que vence antes |
 | `data/` | Ninguna: el avance lo calcula el backend (hoy `SimulatedProgressRepository`) y llega con el progreso del jugador (ADR-0016) |
-| `presentation/` | `MissionsScreen` + `MissionsViewModel` (`StreamNotifier`) + `MissionCard` (avance, "Termina en", "¡Misión cumplida!") · `missionDestination` lleva a la lección o a Retos |
+| `presentation/` | `MissionsScreen` + `MissionsViewModel` (`StreamNotifier`): "Para hoy y esta semana" con `MissionCard` (avance, "Termina en", "¡Misión cumplida!") y las especiales en filas con `missionNavItem`, las pendientes primero (ADR-0041) · `missionDestination` lleva a la lección o a Retos |
 | Composición | `missions_providers.dart` (ADR-0012) |
 
 **Rutas:** `/jugar/misiones`, una sección de Retos; Inicio muestra la "Misión del día" con "Ver misiones" (ADR-0037). El recorrido de misión se borró hasta que exista F3.4.

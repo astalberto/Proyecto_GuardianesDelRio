@@ -10,6 +10,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
+import '../../../../core/widgets/gdr_nav_list.dart';
 import '../../../../core/widgets/gdr_progress_bar.dart';
 
 /// Tarjeta de una misión con su avance. Si la misión lleva a un contenido de
@@ -88,6 +89,48 @@ class MissionCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Una misión especial como fila de su lista (enmienda E-11): el título, qué
+/// hay que hacer y, debajo, el avance y la recompensa. Cumplida, el círculo
+/// se pone lima con el check (§11) y la fila ya no lleva a ningún lado.
+GdrNavItem missionNavItem(MissionStatus mission, {VoidCallback? onTap}) {
+  final completed = mission.completed;
+  final status = completed
+      ? '¡Misión cumplida!'
+      : missionProgressLabel(mission);
+  final reward = formatReward(mission.rewardPoints);
+  return GdrNavItem(
+    label: mission.title,
+    icon: completed ? AppIcons.checkCircle : AppIcons.target,
+    iconBackground: completed ? AppColors.lime : AppColors.tint,
+    iconColor: completed ? AppColors.navyDeep : AppColors.navy,
+    onTap: completed ? null : onTap,
+    detail: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(mission.description),
+        const SizedBox(height: AppSpace.xxs),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: status,
+                style: AppText.label.copyWith(
+                  color: completed ? AppColors.success : AppColors.teal,
+                ),
+              ),
+              const TextSpan(text: '  ·  '),
+              TextSpan(
+                text: reward,
+                style: AppText.label.copyWith(color: AppColors.navy),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 String missionCadenceLabel(MissionCadence cadence) => switch (cadence) {

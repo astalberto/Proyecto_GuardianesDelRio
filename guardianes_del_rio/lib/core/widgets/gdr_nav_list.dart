@@ -9,11 +9,35 @@ import 'gdr_pressable.dart';
 
 /// Un destino de [GdrNavList].
 final class GdrNavItem {
-  const GdrNavItem({required this.label, required this.icon, this.onTap});
+  const GdrNavItem({
+    required this.label,
+    required this.icon,
+    this.onTap,
+    this.detail,
+    this.iconBackground = AppColors.tint,
+    this.iconColor = AppColors.navy,
+    this.semanticLabel,
+  });
 
   final String label;
   final IconData icon;
+
+  /// `null`: la fila no lleva a ningún lado (algo ya cumplido) y no muestra
+  /// el chevron.
   final VoidCallback? onTap;
+
+  /// Una línea debajo del nombre con lo que hay que saber antes de entrar: el
+  /// estado, el avance o la dificultad (enmienda E-11).
+  final Widget? detail;
+
+  /// El círculo del ícono: `tint` por defecto, lima si ya se logró y el
+  /// fondo del estado si avisa de algo (§11).
+  final Color iconBackground;
+  final Color iconColor;
+
+  /// La fila en una frase para el lector de pantalla, si el texto visible no
+  /// se lee bien en voz alta (por ejemplo, "m³/s").
+  final String? semanticLabel;
 }
 
 /// Lista de destinos en una sola tarjeta compacta (§8.4): una fila por
@@ -23,7 +47,9 @@ final class GdrNavItem {
 /// Es para varios accesos a otras pantallas seguidos: en vez de una pila de
 /// botones secundarios iguales, que pesan lo mismo que una acción, se leen
 /// como una lista. Las acciones (guardar, cerrar sesión) siguen siendo
-/// botones.
+/// botones. Con un detalle por fila (E-11) también sirve para listas largas
+/// de lo mismo, como las lecciones o los retos: cada uno ocupa una fila en
+/// vez de una tarjeta.
 class GdrNavList extends StatelessWidget {
   const GdrNavList({super.key, required this.items});
 
@@ -73,32 +99,44 @@ class _NavRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GdrPressable(
-      onTap: item.onTap,
-      // La fila no se encoge dentro de la tarjeta: el resaltado basta.
-      pressedScale: 1,
-      borderRadius: BorderRadius.zero,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 60),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpace.lg,
-            vertical: AppSpace.sm,
-          ),
-          child: Row(
-            children: [
-              GdrIconBadge(
-                icon: item.icon,
-                size: GdrNavList._iconSize,
-                iconSize: 18,
+    final detail = item.detail;
+    final semanticLabel = item.semanticLabel;
+    Widget row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 60),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.lg,
+          vertical: AppSpace.sm,
+        ),
+        child: Row(
+          children: [
+            GdrIconBadge(
+              icon: item.icon,
+              size: GdrNavList._iconSize,
+              iconSize: 18,
+              background: item.iconBackground,
+              foreground: item.iconColor,
+            ),
+            const SizedBox(width: AppSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.label,
+                    style: AppText.button.copyWith(color: AppColors.navy),
+                  ),
+                  if (detail != null) ...[
+                    const SizedBox(height: AppSpace.xxs),
+                    DefaultTextStyle.merge(
+                      style: AppText.helper,
+                      child: detail,
+                    ),
+                  ],
+                ],
               ),
-              const SizedBox(width: AppSpace.md),
-              Expanded(
-                child: Text(
-                  item.label,
-                  style: AppText.button.copyWith(color: AppColors.navy),
-                ),
-              ),
+            ),
+            if (item.onTap != null) ...[
               const SizedBox(width: AppSpace.xs),
               const ExcludeSemantics(
                 child: Icon(
@@ -108,9 +146,27 @@ class _NavRow extends StatelessWidget {
                 ),
               ),
             ],
-          ),
+          ],
         ),
       ),
+    );
+    if (semanticLabel != null) row = ExcludeSemantics(child: row);
+    final onTap = item.onTap;
+    // Sin destino no es un botón: el lector de pantalla lo lee como texto.
+    if (onTap == null) {
+      return Semantics(
+        container: true,
+        label: semanticLabel,
+        child: MergeSemantics(child: row),
+      );
+    }
+    return GdrPressable(
+      onTap: onTap,
+      // La fila no se encoge dentro de la tarjeta: el resaltado basta.
+      pressedScale: 1,
+      borderRadius: BorderRadius.zero,
+      semanticLabel: semanticLabel,
+      child: row,
     );
   }
 }

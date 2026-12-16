@@ -19,7 +19,8 @@ import '../widgets/game_card.dart';
 
 /// Retos: raíz de la pestaña Retos (patrón Listado / Hub, §9; ADR-0028):
 /// las misiones arriba (ADR-0037), métricas, el reto destacado, los retos del
-/// río y los juegos del periódico por zona, con su retícula y nota al pie.
+/// río y los juegos del periódico por zona, una lista por sección (ADR-0041),
+/// y la nota al pie.
 class GamesHubScreen extends ConsumerWidget {
   const GamesHubScreen({super.key});
 
@@ -169,6 +170,7 @@ class _ProgressMetrics extends ConsumerWidget {
   }
 }
 
+/// Los retos de una sección en una sola tarjeta, uno por fila (E-11).
 class _Section extends StatelessWidget {
   const _Section({
     required this.title,
@@ -180,14 +182,6 @@ class _Section extends StatelessWidget {
   final List<GameActivity> activities;
   final _Rewards rewards;
 
-  /// Ancho mínimo de una columna de la retícula: el estándar la mide en
-  /// 169–170 sobre 390 (§5.2). Más angosta, el título se parte en varias
-  /// líneas y los chips se apilan.
-  static const _minColumnWidth = 168.0;
-
-  /// Con el texto del sistema agrandado más que esto, dos columnas no caben.
-  static const _maxGridTextScale = 1.15;
-
   @override
   Widget build(BuildContext context) {
     final count = activities.length;
@@ -195,56 +189,17 @@ class _Section extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionTitle(title, count: count == 1 ? '1 reto' : '$count retos'),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final textScale = MediaQuery.textScalerOf(context).scale(10) / 10;
-            final columnWidth = (constraints.maxWidth - AppSpace.sm) / 2;
-            final grid =
-                columnWidth >= _minColumnWidth &&
-                textScale <= _maxGridTextScale;
-            final cards = [
-              for (final activity in activities)
-                PlayableGameCard(
-                  activity: activity,
-                  rewardPoints: rewards.of(activity),
-                  horizontal: !grid,
-                  onTap: () => context.go(gameActivityLocation(activity)),
-                ),
-            ];
-            return grid ? _grid(cards) : _list(cards);
-          },
+        GdrNavList(
+          items: [
+            for (final activity in activities)
+              gameNavItem(
+                activity: activity,
+                rewardPoints: rewards.of(activity),
+                onTap: () => context.go(gameActivityLocation(activity)),
+              ),
+          ],
         ),
       ],
     );
   }
-
-  /// Retícula de tarjetas compactas (estándar §9), donde caben dos columnas.
-  Widget _grid(List<Widget> cards) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (var index = 0; index < cards.length; index += 2) ...[
-        if (index > 0) const SizedBox(height: AppSpace.sm),
-        GdrRow(
-          children: [
-            cards[index],
-            if (index + 1 < cards.length)
-              cards[index + 1]
-            else
-              const SizedBox.shrink(),
-          ],
-        ),
-      ],
-    ],
-  );
-
-  /// Una columna, en teléfonos angostos o con el texto agrandado.
-  Widget _list(List<Widget> cards) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final (index, card) in cards.indexed) ...[
-        if (index > 0) const SizedBox(height: AppSpace.sm),
-        card,
-      ],
-    ],
-  );
 }
