@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/domain/entities/zone.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
 import 'package:guardianes_del_rio/core/widgets/gdr_button.dart';
+import 'package:guardianes_del_rio/core/widgets/gdr_pressable.dart';
 import 'package:guardianes_del_rio/features/games/domain/entities/game.dart';
 import 'package:guardianes_del_rio/features/games/presentation/widgets/game_card.dart';
 
@@ -71,43 +72,47 @@ void main() {
     expect(find.text('Próximamente'), findsNothing);
   });
 
-  testWidgets('cada tarjeta dice su dificultad y su recompensa', (
+  testWidgets('cada reto dice su tipo, su dificultad y su recompensa', (
     tester,
   ) async {
     await pumpGuardianesApp(tester, location: AppRoutes.play);
 
-    final wordSearch = find.ancestor(
-      of: find.text('Palabras de la Zona Sur.'),
-      matching: find.byType(PlayableGameCard),
+    // Una fila por reto (enmienda E-11): el título y, debajo, el resto.
+    Finder detail(String title, String text) => find.descendant(
+      of: find.ancestor(
+        of: find.text(title),
+        matching: find.byType(GdrPressable),
+      ),
+      matching: find.text(text, findRichText: true),
     );
-    await scrollTo(tester, wordSearch);
+
+    await scrollTo(tester, find.text('¿Cuánto crees?'));
     expect(
-      find.descendant(of: wordSearch, matching: find.text('Media')),
+      detail('¿Cuánto crees?', 'Estimación  ·  Media  ·  +30 Gotas XP'),
       findsOneWidget,
     );
+    await scrollTo(tester, find.text('Trivia del río Malacatos'));
     expect(
-      find.descendant(of: wordSearch, matching: find.text('+30 Gotas XP')),
+      detail('Sopa de letras', 'Media  ·  +30 Gotas XP'),
       findsOneWidget,
-    );
-    final trivia = find.ancestor(
-      of: find.text('Trivia del río Malacatos'),
-      matching: find.byType(PlayableGameCard),
+      reason: '"Sopa de letras" no repite su tipo',
     );
     expect(
-      find.descendant(of: trivia, matching: find.text('+20 Gotas XP')),
+      detail('Trivia del río Malacatos', 'Media  ·  +20 Gotas XP'),
       findsOneWidget,
       reason: 'La trivia vale lo de quiz_completed',
     );
   });
 
-  group('retícula de retos', () {
+  testWidgets('los retos van uno debajo del otro, también en un teléfono '
+      'ancho', (tester) async {
     GameActivity crossword(String id) => GameActivity(
       id: 'A5-$id',
       type: GameActivityType.crossword,
       title: id,
       config: sampleCrossword(),
     );
-    Future<void> pumpThree(WidgetTester tester) => pumpGuardianesApp(
+    await pumpGuardianesApp(
       tester,
       location: AppRoutes.play,
       games: FakeGameRepository([
@@ -119,36 +124,16 @@ void main() {
         ),
       ]),
     );
-    double top(WidgetTester tester, String title) =>
-        tester.getTopLeft(find.text(title)).dy;
+    // Un teléfono de 412 de ancho con el texto al 100 %.
+    tester.view.physicalSize = const Size(412 * 3, 860 * 3);
+    tester.platformDispatcher.textScaleFactorTestValue = 1;
+    await tester.pumpAndSettle();
 
-    testWidgets('a 360 con el texto al 130 %, van en una sola columna', (
-      tester,
-    ) async {
-      await pumpThree(tester);
-
-      await scrollTo(tester, find.text('dos'));
-      expect(top(tester, 'dos'), greaterThan(top(tester, 'uno')));
-      expect(
-        tester.getTopLeft(find.text('dos')).dx,
-        tester.getTopLeft(find.text('uno')).dx,
-      );
-    });
-
-    testWidgets('donde caben dos columnas de 168, van de dos en dos', (
-      tester,
-    ) async {
-      await pumpThree(tester);
-      // Un teléfono de 412 de ancho con el texto al 100 %.
-      tester.view.physicalSize = const Size(412 * 3, 860 * 3);
-      tester.platformDispatcher.textScaleFactorTestValue = 1;
-      await tester.pumpAndSettle();
-
-      await scrollTo(tester, find.text('uno'));
-      expect(top(tester, 'dos'), top(tester, 'uno'));
-      await scrollTo(tester, find.text('tres'));
-      expect(top(tester, 'tres'), greaterThan(top(tester, 'uno')));
-    });
+    await scrollTo(tester, find.text('tres'));
+    Offset at(String title) => tester.getTopLeft(find.text(title));
+    expect(at('dos').dy, greaterThan(at('uno').dy));
+    expect(at('tres').dy, greaterThan(at('dos').dy));
+    expect(at('dos').dx, at('uno').dx);
   });
 
   testWidgets('la trivia abre su ruta y el reto la suya', (tester) async {

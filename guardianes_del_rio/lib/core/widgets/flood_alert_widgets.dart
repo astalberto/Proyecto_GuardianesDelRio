@@ -105,14 +105,19 @@ class FloodAlertsBlock extends ConsumerWidget {
             onPressed: manage,
           ),
         ],
-        const SizedBox(height: AppSpace.sm),
-        const GdrFootnote(
-          'Las alertas «Oficial» son advertencias del Instituto Nacional de '
-          'Meteorología e Hidrología (INAMHI). Las «Pronóstico» salen del '
-          'caudal que calcula un modelo con el pronóstico del clima, no de '
-          'sensores, y no son alertas oficiales: contiene información del '
-          'GEOGLOWS ECMWF Streamflow Service (CC BY 4.0). Sigue siempre las '
-          'indicaciones de la Secretaría de Gestión de Riesgos y del ECU 911.',
+        // De dónde sale cada alerta, plegado (ADR-0041): quien solo quiere
+        // saber si hay peligro no tiene que leer las fuentes primero.
+        const MoreInfo(
+          title: '¿De dónde salen las alertas?',
+          child: GdrFootnote(
+            'Las alertas «Oficial» son advertencias del Instituto Nacional de '
+            'Meteorología e Hidrología (INAMHI). Las «Pronóstico» salen del '
+            'caudal que calcula un modelo con el pronóstico del clima, no de '
+            'sensores, y no son alertas oficiales: contiene información del '
+            'GEOGLOWS ECMWF Streamflow Service (CC BY 4.0). Sigue siempre las '
+            'indicaciones de la Secretaría de Gestión de Riesgos y del ECU '
+            '911.',
+          ),
         ),
       ],
     );

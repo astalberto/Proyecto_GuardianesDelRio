@@ -149,8 +149,8 @@ class _RiverBody extends StatelessWidget {
           tone: InfoBoxTone.safety,
           title: 'Cuídate y cuídalo',
           message:
-              '${river.careTip} Mira el río siempre desde un lugar seguro y '
-              'con una persona adulta.',
+              '${river.careTip} Mira el río siempre desde un lugar seguro, '
+              'sin acercarte a la orilla.',
         ),
         gap,
         SectionTitle(

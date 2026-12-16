@@ -24,16 +24,20 @@ import '../../../../core/widgets/state_views.dart';
 import '../../domain/get_home_content_usecase.dart';
 import '../../home_providers.dart';
 
-/// Inicio (patrón Dashboard, estándar §9), en el orden de ADR-0037: la
-/// alerta vigente (si hay), el saludo con las Gotas XP, la misión del día,
-/// el estado de los reportes, el río destacado y los accesos. Lo que ya está
-/// en la barra (el mapa, Retos, Reportar) no se repite.
+/// Inicio (patrón Dashboard, estándar §9), en el orden de ADR-0037 y
+/// ADR-0041: la alerta vigente (si hay), el saludo con las Gotas XP, cómo
+/// están los ríos hoy (el "dato en vivo" del patrón), la misión del día, el
+/// estado de los reportes, el río destacado y los accesos. Lo que ya está en
+/// la barra (el mapa, Retos, Reportar) no se repite.
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key, this.reportsSummary});
+  const HomeScreen({super.key, this.reportsSummary, this.riversToday});
 
   /// "Mis reportes": es de la feature reports y lo pone el router, así esta
   /// feature no importa a otra (regla 4).
   final Widget? reportsSummary;
+
+  /// "Los ríos hoy": es de water_quality y también lo pone el router.
+  final Widget? riversToday;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,6 +75,7 @@ class HomeScreen extends ConsumerWidget {
           subtitle: 'Sigue explorando los ríos de Loja',
           onTap: () => context.go(AppRoutes.levels),
         ),
+        ?riversToday,
         if (daily != null) _DailyMissionCard(daily),
         ?reportsSummary,
         _FeaturedRiverCard(loadedContent),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/core_providers.dart';
+import '../../../../core/domain/entities/river_flow.dart';
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
@@ -19,7 +21,6 @@ import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/river_eco_data.dart';
-import '../../../../core/domain/entities/river_flow.dart';
 import '../viewmodels/eco_data_viewmodel.dart';
 import '../viewmodels/river_flows_viewmodel.dart';
 import '../widgets/river_carousel.dart';
@@ -27,10 +28,12 @@ import '../widgets/river_flow_block.dart';
 import '../widgets/sensors_block.dart';
 
 /// Sensores y calidad del agua (RF-05, patrón Detalle de datos, estándar §9):
-/// el estado de los ríos, de lo urgente a lo editorial (ADR-0037, ADR-0039 y
-/// ADR-0040). Primero las alertas de crecida con "Qué hacer". Después, un
-/// carrusel con el caudal de cada río; el que se elige ahí muestra sus tramos,
-/// qué sensores hay y lo que documenta el periódico, cada dato con su fuente.
+/// el estado de los ríos, de lo urgente a lo editorial (ADR-0037, ADR-0039,
+/// ADR-0040 y ADR-0041). Con una alerta vigente, o si no se sabe si la hay,
+/// primero van las alertas con "Qué hacer". En un día tranquilo, primero un
+/// carrusel con el caudal de cada río y el detalle del elegido, y después las
+/// alertas. Al final, qué sensores hay y lo que documenta el periódico, cada
+/// dato con su fuente.
 class EcoDataScreen extends ConsumerStatefulWidget {
   const EcoDataScreen({super.key, this.initialRiverId});
 
@@ -55,12 +58,31 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
     }
   }
 
+  RiverEcoData _selected(List<RiverEcoData> rivers) => rivers.firstWhere(
+    (item) => item.river.id == _selectedRiverId,
+    orElse: () => rivers.first,
+  );
+
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(ecoDataViewModelProvider);
     // Se escucha aquí y no en su bloque: al volver arriba, la lista suelta el
     // bloque, y al bajar otra vez se volvería a pedir el caudal.
     final flows = ref.watch(riverFlowsViewModelProvider);
+    // Lo urgente primero (ADR-0041): con una alerta vigente, o si no se pudo
+    // saber si la hay, las alertas van antes que los ríos. Mientras cargan no
+    // se adelantan: casi siempre no hay ninguna y la pantalla saltaría.
+    final alerts = ref.watch(recentFloodAlertsProvider);
+    final alertsFirst =
+        alerts.hasError ||
+        (alerts.value?.any((alert) => alert.active) ?? false);
+    final alertsSection = [
+      FloodAlertsBlock(
+        onManageNotices: () => context.go(AppRoutes.floodNotices),
+      ),
+      const SafetyDisclaimer(),
+    ];
+    final rivers = data.value;
     return GdrScreen(
       children: [
         const ScreenHeader(
@@ -69,13 +91,10 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
           overline: 'Eco-Datos',
           title: 'Sensores y calidad del agua',
           description:
-              'Las alertas de crecida, cuánta agua lleva cada río y lo que '
+              'Cómo están los ríos hoy, las alertas de crecida y lo que '
               'documenta el periódico del taller.',
         ),
-        FloodAlertsBlock(
-          onManageNotices: () => context.go(AppRoutes.floodNotices),
-        ),
-        const SafetyDisclaimer(),
+        if (alertsFirst) ...alertsSection,
         AsyncValueView(
           value: data,
           onRetry: () => ref.invalidate(ecoDataViewModelProvider),
@@ -88,12 +107,9 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
                   actionLabel: 'Volver a Inicio',
                   actionLocation: AppRoutes.home,
                 )
-              : _EcoBody(
+              : _RiversNow(
                   rivers: rivers,
-                  selected: rivers.firstWhere(
-                    (item) => item.river.id == _selectedRiverId,
-                    orElse: () => rivers.first,
-                  ),
+                  selected: _selected(rivers),
                   flows: flows,
                   onRetryFlows: () =>
                       ref.invalidate(riverFlowsViewModelProvider),
@@ -109,6 +125,9 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
                   },
                 ),
         ),
+        if (!alertsFirst) ...alertsSection,
+        if (rivers != null && rivers.isNotEmpty)
+          _RiverRecord(_selected(rivers)),
         const InfoBox(
           tone: InfoBoxTone.safety,
           title: 'Desde un lugar seguro',
@@ -121,8 +140,10 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
   }
 }
 
-class _EcoBody extends StatelessWidget {
-  const _EcoBody({
+/// Cómo está cada río ahora: el carrusel con el caudal de cada uno y los
+/// tramos del elegido (ADR-0040).
+class _RiversNow extends StatelessWidget {
+  const _RiversNow({
     required this.rivers,
     required this.selected,
     required this.flows,
@@ -138,14 +159,12 @@ class _EcoBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final data = selected;
-    final total = data.sectorCount;
-    final treatment = data.waterTreatment;
-    final rainfall = data.rainfallEvent;
+    final river = selected.river;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionTitle('Cuánta agua lleva cada río', count: 'Estimado'),
+        // El mismo nombre que la tarjeta de Inicio que trae hasta aquí.
+        const SectionTitle('Los ríos hoy', count: 'Estimado'),
         Text(
           'Desliza o toca una tarjeta para ver cada río.',
           style: AppText.helper,
@@ -153,18 +172,38 @@ class _EcoBody extends StatelessWidget {
         const SizedBox(height: AppSpace.xs),
         RiverCarousel(
           rivers: [for (final item in rivers) item.river],
-          selectedId: data.river.id,
+          selectedId: river.id,
           flows: flows,
           onSelect: onSelect,
         ),
         const SizedBox(height: AppSpace.block),
         RiverFlowBlock(
           flows: flows,
-          riverId: data.river.id,
-          riverName: data.river.name,
+          riverId: river.id,
+          riverName: river.name,
           onRetry: onRetryFlows,
         ),
-        const SizedBox(height: AppSpace.block),
+      ],
+    );
+  }
+}
+
+/// Lo que se sabe del río elegido fuera del pronóstico: qué sensores hay y
+/// lo que documenta el periódico.
+class _RiverRecord extends StatelessWidget {
+  const _RiverRecord(this.data);
+
+  final RiverEcoData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = this.data;
+    final total = data.sectorCount;
+    final treatment = data.waterTreatment;
+    final rainfall = data.rainfallEvent;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         const SensorsBlock(),
         const SizedBox(height: AppSpace.block),
         const SectionTitle('Lo que documenta el periódico'),

@@ -575,3 +575,46 @@ Toma la idea del carrusel de variables de HydroMet y la aplica a un río por tar
 - **Alertas (cambia E-07):** el aviso de Inicio y del mapa dice "Alerta de crecida: peligro alto" o "Vigilancia de crecida: peligro moderado". El resumen de cada alerta empieza por su peligro: "Peligro alto: el pronóstico llega a …".
 
 Implementación: `guardianes_del_rio/lib/features/water_quality/presentation/widgets/river_carousel.dart`, `danger_scale.dart` y `river_flow_block.dart`, y las palabras del peligro en `lib/core/widgets/flood_alert_widgets.dart` (`floodDanger`).
+
+### E-11 · Listas compactas con detalle, los ríos hoy y el avance — *propuesta (2026-12-15, rama `feature/ui-rios-hoy-y-listas`, [ADR-0041](adr/0041-los-rios-hoy-en-inicio-y-listas-compactas.md))*
+
+Sale de revisar la app a 360 de ancho pensando en su público (plan §2): los jóvenes buscan un desafío y ver su avance, y el público general, cómo está su río. Usa colores, radios y tamaños ya declarados. **Reemplaza la retícula de Retos de E-04.**
+
+- **§8.4, fila con detalle (`GdrNavList`, amplía E-04):**
+  - **Detalle:** debajo del nombre, una línea en `type.label` con lo que hay que saber antes de entrar. Sus partes se separan con " · " en `color.text.muted`.
+  - **Ícono:** por defecto, navy sobre `color.surface.tint`. Si la fila avisa de algo, va el fondo del estado (§3.3) con el ícono en su color. Si ya se logró, va lima con el ícono en `navy-deep`.
+  - **Sin destino:** una fila que ya no lleva a ningún lado (una misión cumplida) no lleva chevron y no es un botón.
+  - **Lector de pantalla:** cada fila se lee en una frase. Si el texto visible no se lee bien en voz alta ("m³/s"), lleva su propia frase.
+- **Los ríos hoy (Inicio):** después de la tarjeta del jugador, el título "Los ríos hoy" con la etiqueta "Estimado" y una lista con una fila por río.
+  - **Detalle:** el caudal en navy ("1.0 m³/s") y el peligro en palabras: "Sin crecida prevista" en `teal`, "Peligro moderado" en `warning` y "Peligro alto" en el naranja del umbral (E-09). Sin caudal, "Sin caudal por ahora" en `color.text.muted`.
+  - **Ícono:** olas sobre `tint`. Con una crecida pronosticada, el de advertencia, en el color de su peligro: sobre el fondo de Advertencia de §3.3, `#FFFBEB`, si es moderado, o sobre `#FFF4ED` (`errorSoftBackground`) si es alto.
+  - **Debajo de la lista**, en `type.helper`: "Lo calcula un modelo con el pronóstico del clima; no es una medición. Toca un río para ver los próximos 3 días."
+  - **Mientras carga:** "Calculando el caudal de los ríos…". **Si falla:** "No pudimos calcular el caudal ahora", "Revisa el wifi o los datos y vuelve a intentarlo." y el enlace "Intentar otra vez". Lo demás de Inicio no cambia.
+  - **Al tocar** una fila, se abre Eco-Datos con ese río elegido.
+- **Filas de Lecciones, Retos y Misiones (en lugar de una tarjeta por cada uno):**
+  - **Lección:** ícono de libro. Detalle: la dificultad ("Fácil" en `success`, "Media" en `warning`) y la zona.
+  - **Reto:** el ícono de su tipo. Detalle: el tipo (si el nombre no lo dice ya), la dificultad con los mismos colores y la recompensa en navy ("+30 Gotas XP").
+  - **Misión especial:** ícono de diana. Detalle: qué pide y, debajo, el avance en `teal` ("0 / 1 lección") y la recompensa en navy. Cumplida: check en lima, "¡Misión cumplida!" en `success` y sin destino.
+  - **Lo que sigue en tarjeta grande:** el reto destacado de Retos y la misión del día y la semanal de Misiones. Las secciones de Lecciones y Retos van en lista también en un teléfono ancho.
+- **Tu avance (Lecciones):** al empezar la lista, una tarjeta compacta (§8.4).
+  - **Arriba:** "Tu avance" en `type.label` y, a la derecha, "3 de 14" en teal.
+  - **Al medio:** la barra de avance (§8.8).
+  - **Abajo,** en `type.helper`: "Empieza por la que quieras: cada una suma Gotas XP.", "Te faltan 11 lecciones." o "Terminaste todas las lecciones. Puedes repasarlas cuando quieras.".
+  - **Sin progreso** (un invitado en el modo servidor), no se muestra.
+- **Misiones:** dos secciones.
+  - **"Para hoy y esta semana":** su chip dice cuántas quedan ("1 por cumplir" o "Todas cumplidas").
+  - **"Especiales":** su chip dice cuántas se cumplieron ("2 de 12 cumplidas"). Las pendientes van primero.
+- **Orden de Eco-Datos (cambia E-07):**
+  - **Sin alertas:** los ríos hoy (el carrusel y el detalle del río elegido de E-10), las alertas con su recordatorio de seguridad, los sensores y el periódico.
+  - **Con una alerta vigente, o si las alertas no cargan:** las alertas primero.
+  - **De dónde salen las alertas** (INAMHI, GEOGLOWS y la licencia) se pliega en "¿De dónde salen las alertas?" (`MoreInfo`).
+- **§8.1, chip de puntos de la cabecera:** dice "5 Gotas XP" si cabe junto al nombre de la app sin cortarlo, y si no "5 XP". El nombre nunca se corta para que entre el chip. El lector de pantalla dice siempre "5 Gotas XP, ir a tu perfil".
+
+Implementación:
+- `guardianes_del_rio/lib/core/widgets/gdr_nav_list.dart` y `brand_header.dart`;
+- `lib/features/water_quality/presentation/widgets/rivers_today_card.dart`;
+- `lib/features/learning/presentation/widgets/lesson_row.dart`;
+- `lib/features/games/presentation/widgets/game_card.dart` (`gameNavItem`);
+- `lib/features/missions/presentation/widgets/mission_card.dart` (`missionNavItem`).
+
+Las pruebas están en `test/core/widgets/brand_header_test.dart` y `test/features/water_quality/rivers_today_test.dart`.

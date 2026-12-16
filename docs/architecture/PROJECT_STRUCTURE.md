@@ -71,10 +71,10 @@ lib/
     │   │   └── viewmodels/          #   WelcomeViewModel, LoginViewModel (Notifier)
     │   └── auth_providers.dart      #   Composición: providers de use cases (ADR-0012)
     │
-    ├── home/                        # Inicio (Dashboard): avance, río destacado, reto diario y accesos
+    ├── home/                        # Inicio (Dashboard): avance, los ríos hoy y Mis reportes (ranuras del router), misión del día, río destacado y accesos
     ├── rivers/                      # (Cody) catálogo, fichas, sectores, fauna/flora
     ├── map/                         # (Cody) mapa Mapbox, marcadores, capas, geolocalización
-    ├── water_quality/               # (Cody) Eco-Datos: un río por tarjeta con su caudal estimado (ADR-0039 y ADR-0040) y datos editoriales (ADR-0016); luego, calidad del agua (D5)
+    ├── water_quality/               # (Cody) Eco-Datos: un río por tarjeta con su caudal estimado (ADR-0039 y ADR-0040), "Los ríos hoy" de Inicio (ADR-0041) y datos editoriales (ADR-0016); luego, calidad del agua (D5)
     │
     ├── learning/                    # (Josué) lecciones, motor de contenido, quizzes
     ├── games/                       # (Josué) minijuegos (trivia, sopa de letras, detective...)

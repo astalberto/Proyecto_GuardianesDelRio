@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-12-15, rama `feature/water-quality-caudal-estimado`: un río por tarjeta y alertas de crecida sin backend (ADR-0040), sobre el caudal estimado en Eco-Datos (ADR-0039). Se suman sus revisiones y "Avisar con la app cerrada si el servidor no llega a marzo". El 2026-12-12 se sumaron "Pedir a la UNL acceso a los sensores de HydroMet (D5)", "Los umbrales de crecida podrían avisar de más" y "Accesibilidad: dos contrastes bajos y un dato que se lee dos veces". La revisión de la app ya está en `main` (#38). Además se corrige un dato: el repositorio es público, así que `main` ya se puede proteger y la transcripción del periódico urge más. Las actualizaciones anteriores están en el historial de git.
+> **Última actualización:** 2026-12-15, rama `feature/ui-rios-hoy-y-listas`: los ríos hoy en Inicio y listas compactas (ADR-0041 y E-11). Se suman sus revisiones y "Que cada lección y cada reto digan si ya se terminaron", y se cierra "Quitar 'con una persona adulta'" de Cody. Antes, en la rama `feature/water-quality-caudal-estimado`: un río por tarjeta y alertas de crecida sin backend (ADR-0040), sobre el caudal estimado en Eco-Datos (ADR-0039). Se suman sus revisiones y "Avisar con la app cerrada si el servidor no llega a marzo". El 2026-12-12 se sumaron "Pedir a la UNL acceso a los sensores de HydroMet (D5)", "Los umbrales de crecida podrían avisar de más" y "Accesibilidad: dos contrastes bajos y un dato que se lee dos veces". La revisión de la app ya está en `main` (#38). Además se corrige un dato: el repositorio es público, así que `main` ya se puede proteger y la transcripción del periódico urge más. Las actualizaciones anteriores están en el historial de git.
 
 ---
 
@@ -29,6 +29,7 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 - Revisar lo que #38 cambió en sus módulos: `alias.propose()` (backend), `PushPreferencesSource` en `notifications` y `LoginViewModel` en `auth`.
 - Revisar el caudal estimado en el backend (ADR-0039, rama `feature/water-quality-caudal-estimado`): `flood_watch.py`, `firestore_flows.py` y la regla de `riverFlows/`. Con ADR-0040, el texto nuevo del push (`message_for` y `zone_message_for`): el río, el peligro, el pico y su hora.
 - Revisar la enmienda E-10 del estándar (el carrusel de ríos y la escala de peligro), como responsable del sistema de diseño.
+- Revisar la enmienda E-11 (ADR-0041, rama `feature/ui-rios-hoy-y-listas`), como responsable del sistema de diseño: la fila con detalle de `GdrNavList`, que reemplaza la retícula de Retos de E-04, y el chip de la cabecera, que dice "Gotas XP" o "XP" según quepa.
 
 ### Cody
 
@@ -36,15 +37,18 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 - El CI y `CODEOWNERS`. Ver "Esquema ejecutable del contenido y primera puerta de CI".
 - Revisar las Gotas XP informativas en `rivers` y `water_quality` (#25).
 - Revisar la foto del reporte y la capa de reportes aprobados del mapa (#32).
-- Quitar "con una persona adulta" de sus textos (E-02). Eco-Datos ya se corrigió en #32.
+- Revisar los consejos de cuidado que cambió ADR-0041 (rama `feature/ui-rios-hoy-y-listas`): ya no queda "con una persona adulta" (E-02) en la app ni en el seed. Son tres de `sector_overlay.json` y los textos de las fichas del río y del sector.
 - `rivers` y `species` como colecciones.
 - Revisar las fotos de los ríos (ADR-0033, #31) y fotografiar el Zamora en Loja. Ver "Fotos del Zamora en Loja".
 - Revisar lo que #38 cambió en sus módulos: `ReportLocalSource` en `reports` y "Del periódico" de la ficha del sector en `rivers`.
 - Revisar el caudal estimado en `water_quality` y `flow_reaches.json` en el exportador (ADR-0039, rama `feature/water-quality-caudal-estimado`). Con ADR-0040: el carrusel de ríos, la escala de peligro y que el caudal pasó a `core/data/flows/`.
+- Revisar "Los ríos hoy" (`RiversTodayCard`, su use case y su ViewModel) y el orden nuevo de Eco-Datos (ADR-0041, rama `feature/ui-rios-hoy-y-listas`).
 
 ### Josué
 
 - **Caudal estimado en Eco-Datos** (ADR-0039 y ADR-0040, rama `feature/water-quality-caudal-estimado`, PR #39 sin integrar): espera la revisión de Cody, de Alberto y de los tres. El estado está en [TRAZABILIDAD.md](TRAZABILIDAD.md), «Estado».
+- **Los ríos hoy y listas compactas** (ADR-0041 y E-11, rama `feature/ui-rios-hoy-y-listas`, sobre el PR #39): falta abrir su PR, que lo revisen Cody, Alberto y los tres, y probarlo en un teléfono.
+- **Otra ronda de UI, si se quiere:** el saludo al invitado ("¡Hola, Anónimo!") y mostrarle qué gana con una cuenta, y en Perfil, lo siguiente que puede lograr. Quedó fuera de ADR-0041.
 - **Avisar con la app cerrada si el servidor no llega a marzo** (ADR-0040): en el modo local, la crecida pronosticada solo se ve con la app abierta. Si el modo servidor, con su push, no está en `dev` antes de la temporada de lluvias, se reconsidera una notificación del teléfono (`workmanager` o `flutter_local_notifications`), con su ADR.
 - **Pedir a la UNL acceso a los sensores de HydroMet** (D5, con Cody): el borrador está listo; falta que lo revisen los tres y enviarlo.
 - **Retos ambientales** (ADR-0038, en `main` desde #37): recargar `dev` y probarlos en un teléfono. Ver "Retos ambientales: revisar y cerrar".
@@ -56,10 +60,11 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 
 - **Proteger `main`.** El repositorio ya es público (comprobado el 2026-12-12), así que GitHub permite reglas de rama en el plan gratuito: falta activarlas. Las claves viejas siguen en el historial, pero se rotaron el 2026-11-23 (ADR-0013).
 - **Aprobar lo pendiente.** Esta es la única lista; el estado de cada ADR está en [adr/README.md](adr/README.md).
-  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0040. La 0037 (reorganización de la información de la app) se integró sin aprobación (#34) y toca módulos de los tres. La 0038 (retos ambientales y fuentes oficiales) toca el exportador de Cody y `core/theme/app_icons.dart`. La 0039 (caudal estimado) toca `water_quality` y el exportador de Cody, `flood_watch` de Alberto y `core/`. La 0040 (un río por tarjeta y alertas sin backend) toca `water_quality`, el texto del push de `flood_watch` y `core/`, adonde pasa el caudal;
+  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0041. La 0037 (reorganización de la información de la app) se integró sin aprobación (#34) y toca módulos de los tres. La 0038 (retos ambientales y fuentes oficiales) toca el exportador de Cody y `core/theme/app_icons.dart`. La 0039 (caudal estimado) toca `water_quality` y el exportador de Cody, `flood_watch` de Alberto y `core/`. La 0040 (un río por tarjeta y alertas sin backend) toca `water_quality`, el texto del push de `flood_watch` y `core/`, adonde pasa el caudal. La 0041 (los ríos hoy y listas compactas) toca `water_quality`, `home`, los módulos de Josué y `core/`, y cambia el orden de Eco-Datos de la 0037;
   - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1) y las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}`, `reports`, `publicReports` y `riverFlows`, `flowSaved` en `POST /notify/flood-check` (ADR-0039), `RiverFlowRepository` en `core/` y `ForecastFloodAlertRepository` (ADR-0040), los 422 nuevos de `POST /events` para las lecciones (`unknown_lesson`, `unknown_question` e `invalid_payload`, #36) y las formas de los retos ambientales y de `source` con `externalId` (DATA_MODEL, ADR-0038);
-  - las enmiendas E-01 y E-03 a E-10 del estándar (E-07: Reportar en el centro de la barra, ADR-0037; E-08: métricas que se apilan con el texto grande, #38; E-09: la tarjeta y el gráfico del caudal, ADR-0039; E-10: un río por tarjeta y la escala de peligro, ADR-0040), y los cambios de `core/`: `GdrRow` y `SignInAsGuestUseCase.hasSession` (#38), y `GdrScreen`, `AppColors.threshold`, `formatters.dart`, las alertas (con `floodDanger` y las del modo local) y `core/data/flows/` (rama `feature/water-quality-caudal-estimado`). Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
+  - las enmiendas E-01 y E-03 a E-11 del estándar (E-07: Reportar en el centro de la barra, ADR-0037; E-08: métricas que se apilan con el texto grande, #38; E-09: la tarjeta y el gráfico del caudal, ADR-0039; E-10: un río por tarjeta y la escala de peligro, ADR-0040; E-11: listas compactas con detalle, los ríos hoy y el avance, ADR-0041), y los cambios de `core/`: `GdrRow` y `SignInAsGuestUseCase.hasSession` (#38), y `GdrScreen`, `AppColors.threshold`, `formatters.dart`, las alertas (con `floodDanger` y las del modo local) y `core/data/flows/` (rama `feature/water-quality-caudal-estimado`), y `GdrNavList` y `BrandHeader` (rama `feature/ui-rios-hoy-y-listas`). Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
 - La revisión docente de las lecciones, las trivias y los retos.
+- **Que cada lección y cada reto digan si ya se terminaron** (ADR-0041, desviación 92): es lo que más ayudaría a los jóvenes a seguir su avance, y permitiría contarlo por zona ("2 de 4"). El progreso solo trae conteos, así que el backend y el modo local tendrían que devolver qué se terminó (`refs` ya lo guarda en el servidor). Cambia el contrato del progreso: lo aprueban los tres.
 - **Decidir si se redacta el nombre de la persona menor en la transcripción del periódico.** Urge, porque el repositorio ya es público.
 - La cirugía de los documentos de contenido y ADR-0014.
 - **Ordenar la documentación** (pasos 10 a 15 de [ANALISIS_INFORMACION_DISPERSA.md](ANALISIS_INFORMACION_DISPERSA.md); los pasos 1 a 9 ya se aplicaron):
