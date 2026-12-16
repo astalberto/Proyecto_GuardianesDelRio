@@ -27,9 +27,11 @@ import 'package:guardianes_del_rio/features/map/map_providers.dart';
 import 'package:guardianes_del_rio/features/reports/data/repositories/report_photo_repository_impl.dart';
 import 'package:guardianes_del_rio/features/reports/domain/repositories/report_photo_repository.dart';
 import 'package:guardianes_del_rio/features/reports/reports_providers.dart';
+import 'package:guardianes_del_rio/core/domain/repositories/river_flow_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_game_repository.dart';
+import 'fake_river_flow_repository.dart';
 import 'fixtures.dart';
 import 'packaged_lessons.dart';
 
@@ -47,7 +49,8 @@ import 'packaged_lessons.dart';
 /// [location], el invitado local ya entró: el router no deja ver pantallas
 /// sin sesión (ADR-0020). [session] reemplaza la sesión local, [progress] el
 /// progreso simulado, [accounts] el perfil de la cuenta (ADR-0026), [admin]
-/// la administración (ADR-0029) y [rivers] el catálogo de ríos y sectores.
+/// la administración (ADR-0029), [rivers] el catálogo de ríos y sectores y
+/// [flows] el caudal estimado (ADR-0039), que nunca sale a la red.
 Future<ProviderContainer> pumpGuardianesApp(
   WidgetTester tester, {
   String? location,
@@ -58,6 +61,7 @@ Future<ProviderContainer> pumpGuardianesApp(
   LessonRepository? lessons,
   GameRepository? games,
   RiverRepository? rivers,
+  RiverFlowRepository? flows,
   ProgressRules? rules,
   RiverMapBuilder? mapBuilder,
   PublicReportRepository? publicReports,
@@ -82,6 +86,9 @@ Future<ProviderContainer> pumpGuardianesApp(
       if (admin != null) adminRepositoryProvider.overrideWithValue(admin),
       riverRepositoryProvider.overrideWithValue(
         rivers ?? FakeRiverRepository(),
+      ),
+      riverFlowRepositoryProvider.overrideWithValue(
+        flows ?? FakeRiverFlowRepository(),
       ),
       riverMapBuilderProvider.overrideWithValue(
         mapBuilder ?? (props) => SchematicRiverMap(props: props),

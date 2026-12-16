@@ -35,7 +35,9 @@ class GdrScreen extends StatelessWidget {
             children: [
               for (final (index, child) in children.indexed) ...[
                 if (index > 0) SizedBox(height: gap),
-                child,
+                // Sin esto, el lector de pantalla junta todos los textos de
+                // un bloque y su botón en un solo elemento.
+                Semantics(explicitChildNodes: true, child: child),
               ],
             ],
           ),

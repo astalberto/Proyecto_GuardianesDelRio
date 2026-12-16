@@ -48,6 +48,7 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
     ('text.muted', AppColors.textMuted),
     ('success', AppColors.success),
     ('warning', AppColors.warning),
+    ('threshold', AppColors.threshold),
     ('water.malacatos', AppColors.riverMalacatos),
   ];
 

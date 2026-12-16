@@ -9,6 +9,7 @@ import 'data/account/account_repository_impl.dart';
 import 'data/account/no_account_repository.dart';
 import 'data/alerts/flood_alert_firestore_datasource.dart';
 import 'data/alerts/firestore_flood_alert_repository.dart';
+import 'data/alerts/forecast_flood_alert_repository.dart';
 import 'data/api/account_api.dart';
 import 'data/api/api_client.dart';
 import 'data/api/progress_api.dart';
@@ -21,6 +22,10 @@ import 'data/firebase/firestore_account_source.dart';
 import 'data/firebase/firestore_content_source.dart';
 import 'data/firebase/firestore_progress_source.dart';
 import 'data/firebase/google_sign_in_source.dart';
+import 'data/flows/firestore_river_flow_repository.dart';
+import 'data/flows/geoglows_datasource.dart';
+import 'data/flows/geoglows_river_flow_repository.dart';
+import 'data/flows/river_flow_firestore_datasource.dart';
 import 'data/links/url_launcher_link_repository.dart';
 import 'data/local/event_queue.dart';
 import 'data/map/mapbox_river_map.dart';
@@ -36,6 +41,7 @@ import 'domain/repositories/account_repository.dart';
 import 'domain/repositories/external_link_repository.dart';
 import 'domain/repositories/flood_alert_repository.dart';
 import 'domain/repositories/progress_event_repository.dart';
+import 'domain/repositories/river_flow_repository.dart';
 import 'domain/repositories/river_repository.dart';
 import 'domain/repositories/session_repository.dart';
 import 'domain/usecases/account_usecases.dart';
@@ -315,16 +321,35 @@ final openExternalLinkUseCaseProvider = Provider<OpenExternalLinkUseCase>(
   (ref) => OpenExternalLinkUseCase(ref.watch(externalLinkRepositoryProvider)),
 );
 
-/// Alertas de crecida (ADR-0031 y ADR-0032), de `alerts/` en Firestore. Sin
-/// Firebase (web de desarrollo, pruebas) no hay alertas. Viven en `core/`
+/// El caudal estimado de los tramos vigilados (ADR-0039). En el modo servidor
+/// lo guarda el backend en Firestore; en el modo local, sin backend, la app se
+/// lo pide a GEOGLOWS. Vive en `core/` porque lo usan Eco-Datos y, en el modo
+/// local, las alertas (ADR-0040). En tests se sobreescribe.
+final riverFlowRepositoryProvider = Provider<RiverFlowRepository>((ref) {
+  if (ref.watch(serverProgressProvider)) {
+    return FirestoreRiverFlowRepository(
+      RiverFlowFirestoreDataSource(ref.watch(firestoreProvider)),
+    );
+  }
+  final geoglows = GeoglowsDataSource();
+  ref.onDispose(geoglows.close);
+  return GeoglowsRiverFlowRepository(
+    geoglows,
+    ref.watch(contentAssetsProvider),
+  );
+});
+
+/// Alertas de crecida (ADR-0031 y ADR-0032). En el modo servidor, las de
+/// `alerts/` que crea el backend. En el modo local no hay backend que las cree:
+/// salen del mismo pronóstico que pide la app (ADR-0040). Viven en `core/`
 /// porque las muestran Eco-Datos, Inicio y el mapa (regla 4).
 final floodAlertRepositoryProvider = Provider<FloodAlertRepository>((ref) {
-  if (!ref.watch(firebaseAvailableProvider)) {
-    return const EmptyFloodAlertRepository();
+  if (ref.watch(serverProgressProvider)) {
+    return FirestoreFloodAlertRepository(
+      FloodAlertFirestoreDataSource(ref.watch(firestoreProvider)),
+    );
   }
-  return FirestoreFloodAlertRepository(
-    FloodAlertFirestoreDataSource(ref.watch(firestoreProvider)),
-  );
+  return ForecastFloodAlertRepository(ref.watch(riverFlowRepositoryProvider));
 });
 
 final watchRecentFloodAlertsUseCaseProvider =

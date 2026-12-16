@@ -29,6 +29,20 @@ const floodSafetySteps =
     'Aléjate de la orilla, no cruces el río ni las quebradas y busca un '
     'lugar alto.';
 
+/// El nombre del nivel, como en los chips y en el push: «Vigilancia» o
+/// «Alerta».
+String floodLevelName(FloodLevel level) => switch (level) {
+  FloodLevel.watch => 'Vigilancia',
+  FloodLevel.warning => 'Alerta',
+};
+
+/// Qué tan peligroso es el nivel, dicho en palabras para que nadie tenga que
+/// saber qué es la vigilancia (ADR-0040). El push del backend usa las mismas.
+String floodDanger(FloodLevel level) => switch (level) {
+  FloodLevel.watch => 'peligro moderado',
+  FloodLevel.warning => 'peligro alto',
+};
+
 /// Bloque "Alertas" de Eco-Datos: las de los últimos 7 días, la vigente con
 /// "Qué hacer", y de dónde salen. Es información de seguridad: la ve
 /// cualquiera, también un invitado.
@@ -63,8 +77,8 @@ class FloodAlertsBlock extends ConsumerWidget {
               ? const InfoBox(
                   title: 'Sin alertas en los últimos 7 días',
                   message:
-                      'Revisamos cada 3 horas las advertencias del INAMHI y el '
-                      'pronóstico del caudal de los ríos Malacatos, Zamora y '
+                      'Aquí aparecen las advertencias del INAMHI y las crecidas '
+                      'que marca el pronóstico de los ríos Malacatos, Zamora y '
                       'Jipiro.',
                 )
               : Column(
@@ -125,9 +139,10 @@ class ActiveFloodAlertBanner extends ConsumerWidget {
       (alert) => alert.level == FloodLevel.warning,
       orElse: () => active.first,
     );
-    final level = strongest.level == FloodLevel.warning
-        ? 'Alerta'
-        : 'Vigilancia';
+    // "Alerta de crecida: peligro alto", y debajo el río.
+    final headline =
+        '${floodLevelName(strongest.level)} de crecida: '
+        '${floodDanger(strongest.level)}';
     final more = active.length > 1 ? ' y ${active.length - 1} más' : '';
     final banner = Semantics(
       liveRegion: true,
@@ -135,8 +150,7 @@ class ActiveFloodAlertBanner extends ConsumerWidget {
       child: GdrPressable(
         onTap: () => context.go(AppRoutes.waterQuality),
         semanticLabel:
-            '$level de crecida vigente: ${_capitalized(strongest.label)}$more. '
-            'Ver qué hacer',
+            '$headline. ${capitalized(strongest.label)}$more. Ver qué hacer',
         borderRadius: AppRadius.brLg,
         decoration: const BoxDecoration(
           color: AppColors.warningBackground,
@@ -154,10 +168,10 @@ class ActiveFloodAlertBanner extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('$level de crecida vigente', style: AppText.label),
+                      Text(headline, style: AppText.label),
                       const SizedBox(height: 2),
                       Text(
-                        '${_capitalized(strongest.label)}$more',
+                        '${capitalized(strongest.label)}$more',
                         style: AppText.body,
                       ),
                       const SizedBox(height: AppSpace.xxs),
@@ -188,10 +202,10 @@ class FloodAlertCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final active = alert.active;
-    final (levelLabel, variant) = switch (alert.level) {
-      FloodLevel.warning => ('Alerta', GdrChipVariant.warning),
-      FloodLevel.watch => ('Vigilancia', GdrChipVariant.info),
-    };
+    final levelLabel = floodLevelName(alert.level);
+    final variant = alert.level == FloodLevel.warning
+        ? GdrChipVariant.warning
+        : GdrChipVariant.info;
     return GdrCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,7 +231,7 @@ class FloodAlertCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpace.sm),
-          Text(_capitalized(alert.label), style: AppText.titleCard),
+          Text(capitalized(alert.label), style: AppText.titleCard),
           const SizedBox(height: AppSpace.xxs),
           Text(_summary(alert), style: AppText.body),
           if (alert.sectorNames.isNotEmpty) ...[
@@ -236,19 +250,22 @@ class FloodAlertCard extends ConsumerWidget {
     );
   }
 
-  /// Qué dice la alerta: el pico pronosticado, o el plazo de la advertencia.
+  /// Qué dice la alerta: primero qué tan peligrosa es, y después el pico
+  /// pronosticado o el plazo de la advertencia.
   static String _summary(FloodAlert alert) {
+    final danger = capitalized(floodDanger(alert.level));
     final peakFlow = alert.peakFlow;
     final peakAt = alert.peakAt?.toLocal();
     if (!alert.isOfficial && peakFlow != null && peakAt != null) {
-      return 'Pico pronosticado: ${_flow(peakFlow)} m³/s el '
+      return '$danger: el pronóstico llega a ${formatFlow(peakFlow)} m³/s el '
           '${_when(peakAt)}.';
     }
     final until = alert.expiresAt.toLocal();
     final since = alert.startsAt?.toLocal();
     return since == null
-        ? 'Advertencia vigente hasta el ${_when(until)}.'
-        : 'Advertencia desde el ${_when(since)} hasta el ${_when(until)}.';
+        ? '$danger. Advertencia vigente hasta el ${_when(until)}.'
+        : '$danger. Advertencia desde el ${_when(since)} hasta el '
+              '${_when(until)}.';
   }
 
   /// Una advertencia oficial suele cubrir toda la ciudad: si son más de 3
@@ -263,19 +280,8 @@ class FloodAlertCard extends ConsumerWidget {
   }
 
   static String _when(DateTime date) =>
-      '${formatLongDate(date)} a las ${_time(date)}';
-
-  /// Coma decimal, como se escribe en Ecuador: `31,2`.
-  static String _flow(double value) =>
-      value.toStringAsFixed(1).replaceAll('.', ',');
-
-  static String _time(DateTime date) =>
-      '${date.hour.toString().padLeft(2, '0')}:'
-      '${date.minute.toString().padLeft(2, '0')}';
+      '${formatLongDate(date)} a las ${formatHour(date)}';
 }
-
-String _capitalized(String text) =>
-    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 
 /// El siguiente paso después de una alerta vigente: qué hacer, llamar al 911
 /// y ver el boletín del INAMHI (el de la advertencia, o su portada si es un

@@ -11,6 +11,7 @@ from test_flood_watch import (
     NOW,
     FakeProvider,
     MemoryAlertStore,
+    MemoryFlowStore,
     RecordingMessenger,
     config,
 )
@@ -26,7 +27,9 @@ KEY = "clave-de-prueba"
 @pytest.fixture
 def post() -> Iterator[Callable[..., Any]]:
     store = MemoryAlertStore(config())
-    service = FloodWatchService(FakeProvider({620783441: 40.0}), store, RecordingMessenger())
+    service = FloodWatchService(
+        FakeProvider({620783441: 40.0}), store, RecordingMessenger(), flows=MemoryFlowStore()
+    )
     api.dependency_overrides[get_flood_watch_service] = lambda: service
     api.dependency_overrides[get_now] = lambda: NOW
 
@@ -67,6 +70,7 @@ def test_returns_what_happened_with_each_reach(post: Callable[..., Any]) -> None
     assert reach["level"] == "warning"
     assert reach["alertId"] == "20261203_malacatos-centro_warning"
     assert reach["peakFlow"] == 40.0
+    assert reach["flowSaved"] is True
 
 
 def test_calling_twice_is_idempotent(post: Callable[..., Any]) -> None:

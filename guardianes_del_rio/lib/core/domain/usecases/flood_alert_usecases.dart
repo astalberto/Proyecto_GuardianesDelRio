@@ -87,7 +87,8 @@ final class WatchRecentFloodAlertsUseCase {
   Future<Map<String, String>> _sectorNames() async {
     try {
       return {
-        for (final sector in await _rivers.getSectors()) sector.id: sector.name,
+        for (final sector in await _rivers.getSectors())
+          sector.id: sector.shortName,
       };
     } on Object {
       return const {};

@@ -19,6 +19,7 @@ dart run build_runner build --delete-conflicting-outputs   # repetir cada vez qu
 
 - Va en `guardianes_del_rio/.env`, no en el de la raíz.
 - `google-services.json` hace falta aunque Dart lea las claves de `.env`: el plugin de Gradle lo sigue exigiendo.
+- **Si la app no entra y el log dice `API key expired`:** tus claves son anteriores a la rotación del 2026-11-23. Descarga otra vez `google-services.json` (paso 2), revisa `.env` y repite el paso 3. Los dos archivos tienen que llevar la misma clave de Android; si no coinciden, Firebase no arranca (`duplicate-app`).
 - `MAPBOX_TOKEN` es el token público tal cual, `pk.<carga>.<firma>`. Mal copiado, Mapbox responde 403 y la app cae al mapa esquemático.
 - `google_sign_in` lee `GOOGLE_SERVER_CLIENT_ID` (opcional) de `.env`: después de agregarlo, otra vez `build_runner`.
 - Después de tocar `firebase/seeds/`, regenera el contenido empaquetado con `python backend/scripts/export_app_content.py` (desde la raíz).

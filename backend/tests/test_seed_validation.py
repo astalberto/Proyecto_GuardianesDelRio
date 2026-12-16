@@ -1320,6 +1320,29 @@ def test_dry_run_lists_the_config_document() -> None:
     assert "config/gamification" in result.stdout
 
 
+def test_the_packaged_reaches_are_the_watched_ones() -> None:
+    # ADR-0039: el modo local pide el caudal de los mismos tramos, con los mismos umbrales.
+    watched = json.loads((seed.DEFAULT_SEED_DIR / "app" / "flood_watch.json").read_text(encoding="utf-8"))["reaches"]
+    packaged = export.build_all()["flow_reaches.json"]
+
+    assert [reach["id"] for reach in packaged] == [reach["id"] for reach in watched]
+    for mine, theirs in zip(packaged, watched, strict=True):
+        assert mine == {field: theirs[field] for field in ("id", "riverId", "label", "geoglowsRiverId", "sectorIds", "thresholds")}
+
+
+@pytest.mark.parametrize(
+    ("reach", "fragment"),
+    [
+        ({"id": "t", "riverId": "napo", "sectorIds": []}, "un río que no existe: napo"),
+        ({"id": "t", "riverId": "jipiro", "sectorIds": ["Z9"]}, "el sector Z9, que no existe"),
+    ],
+)
+def test_a_reach_of_an_unknown_place_is_rejected(reach: dict[str, Any], fragment: str) -> None:
+    errors = export.validate_flow_reaches([reach], [{"id": "jipiro"}], [{"id": "C1"}])
+
+    assert_single_error(errors, fragment)
+
+
 def test_marked_content_becomes_the_content_rewards() -> None:
     # ADR-0027: lo marcado con priority/ecoPriority «high» es lo que da Gotas XP al consultarlo.
     rivers = [{"id": "malacatos", "priority": "high", "ecoPriority": "high"}, {"id": "jipiro"}]

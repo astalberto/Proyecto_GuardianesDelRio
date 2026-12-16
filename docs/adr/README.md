@@ -41,13 +41,15 @@ Una decisión por archivo. Esta tabla es el **único lugar** con la lista y el e
 | [0028](0028-retos-de-concientizacion-para-jovenes-y-adultos.md) | Retos de concientización para jóvenes y adultos (D11) | Propuesta (de Josué) | 2026-11-25 | ✅ (#19) | Las fuentes de un reto, ampliadas a fuentes oficiales por 0038 |
 | [0029](0029-perfil-de-administracion-y-dos-roles.md) | Perfil de administración y dos roles | Propuesta | 2026-11-28 | ✅ (#21) | — |
 | [0030](0030-moderacion-de-reportes-y-retiro-de-reports-all.md) | Moderación de reportes y retiro de `GET /reports/all` | Propuesta | 2026-12-03 | ✅ (#24) | — |
-| [0031](0031-alertas-de-crecida-con-el-pronostico-de-geoglows.md) | Alertas de crecida con el pronóstico de GEOGLOWS | Propuesta | 2026-12-03 | ✅ (#29) | — |
+| [0031](0031-alertas-de-crecida-con-el-pronostico-de-geoglows.md) | Alertas de crecida con el pronóstico de GEOGLOWS | Propuesta | 2026-12-03 | ✅ (#29) | Eco-Datos muestra el caudal de cada pasada desde 0039 |
 | [0032](0032-advertencias-oficiales-del-inamhi-en-cap.md) | Advertencias oficiales del INAMHI (CAP) | Propuesta | 2026-12-03 | ✅ (#29) | — |
 | [0033](0033-fotos-de-los-rios-con-licencia-libre-empaquetadas.md) | Fotos de los ríos con licencia libre, empaquetadas | Propuesta | 2026-12-04 | ✅ (#31) | — |
 | [0034](0034-historial-del-reporte-y-aviso-por-tema-opaco.md) | Historial del reporte y aviso por un tema opaco | Propuesta | 2026-12-04 | ✅ (#32) | — |
 | [0035](0035-capa-publica-de-reportes-aprobados.md) | Capa pública de reportes aprobados (`publicReports`) | Propuesta | 2026-12-04 | ✅ (#32) | — |
 | [0036](0036-niveles-del-rio-y-tope-diario-de-lo-repetible.md) | Niveles del río y tope diario de lo repetible | Propuesta | 2026-12-05 | ✅ (#33) | — |
-| [0037](0037-reorganizacion-de-la-informacion-de-la-app.md) | Reorganización de la información: Reportar en el centro, alertas en `core/`, avisos por zona y ranking borrado | Propuesta | 2026-12-04 | ✅ (#34) | El ranking de muestra (D12) y Escanear en la barra mientras no exista D1 |
-| [0038](0038-retos-ambientales-y-fuentes-oficiales.md) | Retos ambientales (puente, desagüe y ribera) y fuentes oficiales | Propuesta (de Josué) | 2026-12-05 | — (rama `feature/games-retos-ambientales`) | Enmienda la decisión 5 de 0028 |
+| [0037](0037-reorganizacion-de-la-informacion-de-la-app.md) | Reorganización de la información: Reportar en el centro, alertas en `core/`, avisos por zona y ranking borrado | Propuesta | 2026-12-04 | ✅ (#34) | El ranking de muestra (D12) y Escanear en la barra mientras no exista D1. Su bloque "Sensores" lo cambia 0039 |
+| [0038](0038-retos-ambientales-y-fuentes-oficiales.md) | Retos ambientales (puente, desagüe y ribera) y fuentes oficiales | Propuesta (de Josué) | 2026-12-05 | ✅ (#37) | Enmienda la decisión 5 de 0028 |
+| [0039](0039-caudal-estimado-en-eco-datos.md) | Caudal estimado de los ríos en Eco-Datos (`riverFlows`) | Propuesta | 2026-12-12 | — (rama `feature/water-quality-caudal-estimado`) | Cambia el bloque "Sensores" de 0037. Cómo se muestra el caudal lo cambia 0040 |
+| [0040](0040-un-rio-por-tarjeta-y-alertas-de-crecida-sin-backend.md) | Un río por tarjeta y alertas de crecida sin backend | Propuesta | 2026-12-15 | — (rama `feature/water-quality-caudal-estimado`) | Cambia la presentación de 0039, el texto del push de 0031 y el aviso de Inicio de 0037 |
 
-**Resumen al 2026-12-05:** 36 ADR: 10 aceptadas por el grupo (0001–0008, 0026 y 0027), 1 aceptada por su dueño (0019) y 25 propuestas. 0010 no se usa y 0014 está reservada.
+**Resumen al 2026-12-15:** 38 ADR: 10 aceptadas por el grupo (0001–0008, 0026 y 0027), 1 aceptada por su dueño (0019) y 27 propuestas. 0010 no se usa y 0014 está reservada.

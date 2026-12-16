@@ -1,16 +1,17 @@
 """Una pasada de vigilancia de crecidas (ADR-0031) y de advertencias del INAMHI (ADR-0032) fuera de la API.
 
-Hace lo mismo que `POST /notify/flood-check`. Lo usa el cron de GitHub Actions mientras
-la API no esté en Render, y sirve para probar a mano.
+Hace lo mismo que `POST /notify/flood-check`, también guardar el caudal de cada tramo en
+`riverFlows/` para la app (ADR-0039). Lo usa el cron de GitHub Actions mientras la API no
+esté en Render, y sirve para probar a mano.
 
 Uso (desde backend/):
     # Ver qué pasaría hoy, sin Firestore ni credenciales: lee firebase/seeds/app/flood_watch.json
     python scripts/flood_check.py --dry-run
 
-    # Contra el emulador (crea las alertas; el push solo queda en el log)
+    # Contra el emulador (crea las alertas y guarda el caudal; el push solo queda en el log)
     python scripts/flood_check.py --project guardianes-del-rio-dev --emulator
 
-    # Contra un proyecto real, con GOOGLE_APPLICATION_CREDENTIALS (crea y envía por FCM)
+    # Contra un proyecto real, con GOOGLE_APPLICATION_CREDENTIALS (crea, guarda y envía por FCM)
     python scripts/flood_check.py --project guardianes-del-rio-dev
 """
 
@@ -109,13 +110,17 @@ def main() -> int:
         print(f"{result.reach_id:18} {result.status:13} nivel={result.level or '-':8} {what} {result.detail or ''}")
     failed = summary.count("failed")
     unsent = sum(1 for result in summary.results if (result.detail or "").startswith(PUSH_FAILED))
+    saved = sum(1 for result in summary.results if result.flow_saved is True)
+    unsaved = sum(1 for result in summary.results if result.flow_saved is False)
     print(
         f"Revisados: {len(summary.results)} | creadas: {summary.count('created')} | "
-        f"reenviadas: {summary.count('resent')} | fallidos: {failed} | push sin enviar: {unsent}"
+        f"reenviadas: {summary.count('resent')} | fallidos: {failed} | push sin enviar: {unsent} | "
+        f"caudales guardados: {saved} | sin guardar: {unsaved}"
     )
-    # Un tramo sin pronóstico o un aviso sin enviar deja el job en rojo: es un aviso de
-    # seguridad y alguien tiene que enterarse. La pasada siguiente reintenta el push.
-    return 1 if failed or unsent else 0
+    # Un tramo sin pronóstico, un aviso sin enviar o un caudal sin guardar deja el job en
+    # rojo: es información de seguridad y alguien tiene que enterarse. La pasada siguiente
+    # lo reintenta.
+    return 1 if failed or unsent or unsaved else 0
 
 
 if __name__ == "__main__":

@@ -63,11 +63,3 @@ Uri? _httpsUri(String? url) {
       ? uri
       : null;
 }
-
-/// Sin Firebase (web de desarrollo, pruebas): no hay alertas que leer.
-final class EmptyFloodAlertRepository implements FloodAlertRepository {
-  const EmptyFloodAlertRepository();
-
-  @override
-  Stream<List<FloodAlert>> watchSince(DateTime since) => Stream.value(const []);
-}

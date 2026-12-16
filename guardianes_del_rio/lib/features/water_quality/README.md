@@ -1,20 +1,29 @@
-# water_quality — Eco-Datos y calidad del agua
+# water_quality — Eco-Datos: caudal estimado y calidad del agua
 
-**Dueño:** Cody · **Requerimientos:** RF-05 · **Decisiones:** ADR-0016 y ADR-0037 (el estado del río vive aquí).
+**Dueño:** Cody · **Requerimientos:** RF-05 · **Decisiones:** ADR-0016 (datos del periódico), ADR-0037 (el estado del río vive aquí), ADR-0039 (caudal estimado, propuesta) y ADR-0040 (un río por tarjeta, propuesta).
 
 | Capa | Piezas |
 |---|---|
-| `domain/` | `RiverEcoData`, `SectorFact`, `EcoStatus` (estable, atención, necesita cuidado) · `GetEcoDataUseCase`: indicadores derivados de los sectores del periódico (inundaciones, alcantarillado, deslaves, especies, agua tratada y lluvia récord) |
-| `data/` | Ninguna propia: lee ríos y sectores con `RiverRepository` de `core/` |
-| `presentation/` | `EcoDataScreen` + `EcoDataViewModel`, en tres bloques: las alertas de los últimos 7 días con "Qué hacer" (`FloodAlertsBlock` de `core/`), los sensores en "Pronto" (D5) y lo que documenta el periódico, con cada dato enlazado a su sector · filtro por río, fuente y regla del estado visibles |
-| Composición | `water_quality_providers.dart` (ADR-0012) |
+| `domain/` | **Caudal:** `WatchRiverFlowsUseCase` (pone a cada tramo el nombre de sus sectores) y `RiverFlowOverview` (el tramo que más preocupa de cada río y el orden del detalle). `ReachForecast`, `ReachFlow` y el contrato `RiverFlowRepository` viven en `core/` desde ADR-0040, porque los usan las alertas · **Periódico:** `RiverEcoData`, `SectorFact`, `EcoStatus` (estable, atención, necesita cuidado) y `GetEcoDataUseCase`: indicadores derivados de los sectores (inundaciones, alcantarillado, deslaves, especies, agua tratada y lluvia récord) |
+| `data/` | No tiene: el caudal sale de `core/data/flows/` (`riverFlows/` en el modo servidor, GEOGLOWS en el local) y los ríos y los sectores, del `RiverRepository` de `core/` |
+| `presentation/` | `EcoDataScreen`, con `EcoDataViewModel` y `RiverFlowsViewModel`. Arriba, las alertas de los últimos 7 días con "Qué hacer" (`FloodAlertsBlock` de `core/`). Después, un río por tarjeta (`RiverCarousel`: foto, caudal de ahora y peligro; se desliza o se toca para elegir el río). Del río elegido: sus tramos, del que más preocupa al que menos (`RiverFlowBlock`, con la escala `DangerScale` y el gráfico `FlowChart` en "Ver los próximos 3 días"; los textos, en `flow_texts.dart`), quién lo mide con sensores (`SensorsBlock`) y lo que documenta el periódico, con cada dato enlazado a su sector |
+| Composición | `water_quality_providers.dart` (ADR-0012): los casos de uso, con el `riverFlowRepositoryProvider` de `core/`, que elige de dónde sale el caudal según el modo |
 
 **Rutas:** `/inicio/calidad-agua` · `/inicio/calidad-agua?rio=` (desde "Estado de este río" en la ficha del río).
 
-**Regla del estado:** si la mitad o más de los sectores del río documentan contaminación, "Necesita cuidado"; si alguno la documenta, "Atención"; si no, "Estable". Son datos editoriales, no mediciones (ADR-0016), y la pantalla lo dice.
+**Reglas del caudal (ADR-0039):**
+- Lo calcula un modelo, no un sensor: siempre lleva "Estimado", su fuente y cuándo se consultó. Nunca dice "en vivo".
+- Con más de 12 horas sin consultarse avisa que está atrasado. Un pronóstico que ya se acabó no se muestra.
+- Usa los mismos tramos, horizonte, mediana y umbrales que las alertas. Si cambias uno, cambia `firebase/seeds/app/flood_watch.json` y corre `export_app_content.py`.
+- El peligro se dice en palabras (ADR-0040): vigilancia es "peligro moderado" y alerta, "peligro alto" (`floodDanger`, en `core/widgets/flood_alert_widgets.dart`). El push del backend usa las mismas.
+- La tarjeta de cada río muestra el tramo que más preocupa (el de mayor nivel y, a igual nivel, el más cerca de su umbral de vigilancia), y el detalle empieza por ese mismo tramo.
+
+**Regla del estado del periódico:** si la mitad o más de los sectores del río documentan contaminación, "Necesita cuidado"; si alguno la documenta, "Atención"; si no, "Estable". Son datos editoriales, no mediciones (ADR-0016), y la pantalla lo dice.
 
 **Gotas XP (ADR-0027):** el río que está a la vista emite `content_viewed` con `refId` `eco-{riverId}` y `contentType` `eco_report`, por `EcoDataViewModel.viewed`, solo si ese río trae `ecoPriority: high`.
 
-**Siguiente:** `GET /water-quality/{riverId}` en el backend con el proveedor de D5, y mostrar unidad, interpretación y fuente de cada medición.
+**Siguiente (D5):**
+- las lecturas de los sensores de HydroMet, si la UNL da acceso: un DataSource nuevo y la misma pantalla (TODOS);
+- la calidad del agua (pH, turbidez): `GET /water-quality/{riverId}` en el backend con el proveedor que se elija, mostrando la unidad, la interpretación y la fuente de cada medición.
 
 Estado y pruebas: [docs/TRAZABILIDAD.md](../../../../docs/TRAZABILIDAD.md) §3.

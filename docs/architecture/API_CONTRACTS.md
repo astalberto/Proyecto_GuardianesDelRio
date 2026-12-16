@@ -99,7 +99,13 @@ abstract interface class NotificationRepository {
 // u official (INAMHI). (ADR-0037) FloodAlert, FloodAlertRepository y su use case de lectura
 // viven en `core/` (los usan Eco-Datos, Inicio y el mapa); la suscripción, en notifications.
 abstract interface class FloodAlertRepository {               // core/domain/repositories/
-  Stream<List<FloodAlert>> watchSince(DateTime since);       // alerts/ en Firestore
+  Stream<List<FloodAlert>> watchSince(DateTime since);       // alerts/ en Firestore (modo servidor);
+}                                                            // del pronóstico en el modo local (ADR-0040)
+// Propuesta (ADR-0039). Caudal estimado por tramo, para Eco-Datos y las alertas del modo local:
+// lo calcula un modelo, no lo mide un sensor. Modo servidor: `riverFlows/` en Firestore. Modo
+// local: GEOGLOWS, sin backend. En `core/` desde ADR-0040, porque lo usan las alertas.
+abstract interface class RiverFlowRepository {               // core/domain/repositories/
+  Stream<List<ReachForecast>> watchForecasts();              // de aguas arriba a aguas abajo
 }
 // (ADR-0037) Temas: `flood-alerts` (toda Loja) o `flood-alerts-{zona}` (sur, centro, norte).
 // El teléfono se suscribe a uno solo y recuerda en sus preferencias si activó los avisos y
@@ -136,6 +142,8 @@ abstract interface class IncomingPushRepository {
 | `SessionRepository` *(propuesta, ADR-0020; ampliada por ADR-0026)* | `LocalSessionRepository` en el modo local (sin cuentas); `FirebaseSessionRepository` con Firebase Auth: invitado anónimo (solo lectura), `signInWithEmail`, `registerWithEmail` (envía la verificación), `signInWithGoogle` (`GoogleSignInSource` en el teléfono, `signInWithPopup` en la web de desarrollo), `sendPasswordReset({email?})` (sin correo, al de la cuenta), `sendEmailVerification`, `refreshUser` (relee la cuenta y renueva el token), `watchUser` y `supportsGoogleSignIn`. Registrarse o entrar con Google desde un invitado vincula la credencial (`linkWithCredential`); si esa cuenta ya existía, se entra en ella. Un correo ya registrado es `AccountExistsFailure` y cerrar la ventana de Google, `CancelledFailure`. `AppUser` suma `isEmailVerified`, `hasPassword` y `photoUrl?` (solo Google); el alias sale de `users/{uid}`, nunca de `displayName` ni del correo. Eliminar la cuenta es de `AccountRepository`. Reemplaza al `AuthRepository` de §2 | `core/data/session/` · `core/data/firebase/` |
 | `AccountRepository` *(propuesta, ADR-0026)* | Perfil de la propia cuenta: `watchAccount` (lee `users/{uid}`; si no existe, pide `POST /me` una vez por ejecución), `updateAlias` (`PATCH /me`; un alias no permitido es `ValidationFailure`) y `deleteAccount` (`DELETE /me`). `NoAccountRepository` en el modo local. Vive en `core/` porque lo usan la Bienvenida, Inicio y Perfil (regla 4). Use cases en `core/domain/usecases/account_usecases.dart`: `CheckAccountAccessUseCase` (allowed · guest · unverified; en el modo local, siempre allowed), `WatchAccountUseCase`, `UpdateAliasUseCase` y `DeleteAccountUseCase` (borra y cierra la sesión) | `core/domain/repositories/` · `core/data/account/` |
 | `ReportRepository` | `LocalReportRepository` en el modo local: guarda en el teléfono, en "Recibido". *Propuesta:* `ApiReportRepository` en el modo servidor: guarda el reporte en el teléfono como pendiente ("Por enviar") con un ID generado por la app y lo envía con `POST /reports/new`; sin conexión se reintenta con espera creciente y al abrir "Mis reportes". `watchMyReports` escucha `reports where uid == yo` en Firestore y le suma los pendientes (ADR-0025) | `features/reports/data/repositories/` |
+| `RiverFlowRepository` *(propuesta, ADR-0039 y ADR-0040)* | `FirestoreRiverFlowRepository` en el modo servidor: escucha `riverFlows/` y, sin conexión, da el último guardado. `GeoglowsRiverFlowRepository` en el modo local: pide a GEOGLOWS cada tramo de `assets/content/flow_reaches.json` y reusa la respuesta 30 minutos, para que Eco-Datos y las alertas no pidan dos veces (un error no se guarda). Un tramo sin datos no viene en la lista; si no se pudo leer ninguno, lanza un `Failure` | `core/data/flows/` |
+| `FloodAlertRepository` *(propuesta, ADR-0031, ADR-0037 y ADR-0040)* | `FirestoreFloodAlertRepository` en el modo servidor: escucha `alerts/` desde una fecha. `ForecastFloodAlertRepository` en el modo local: saca las alertas del `RiverFlowRepository` con la regla del backend (el máximo de las próximas 72 horas contra los umbrales del tramo, vigente hasta 12 horas después del pico y con el mismo ID). Sin pronóstico, lanza su `Failure`; no trae las advertencias del INAMHI | `core/data/alerts/` |
 | `AdminRepository` *(propuesta, ADR-0029)* | `AdminRepositoryImpl` con `AdminApiDataSource`: las rutas `/admin` (reportes, cuentas, quizzes y juegos). Solo en el modo servidor; en el modo local, uno que lanza `ServerFailure` | `features/admin/` |
 | ~~`RankingRepository`~~ | Borrado con el ranking de muestra (ADR-0037, D12). Si vuelve, lo calcula el backend y se publica seudonimizado | — |
 
@@ -153,6 +161,7 @@ abstract interface class IncomingPushRepository {
 | `GameActivity` | `id` (es el `refId` de `game_completed`), `type` (12 tipos), `title`, `description?`, `subtitle?`, `instructions?`, `sensitive`, `difficulty?`, `config?`: `TriviaConfig(lessonId)` · `WordSearchConfig(words, grid)` · `CrosswordConfig(clues)` · `ClassifyConfig(categories, cards, followUp?)` · `EstimateConfig(questions)` · `RiverCleanerConfig(goal, items, timeLimit?, penalty)` (ADR-0024 y ADR-0028). `Game.zone` es opcional si `featured` | `features/games/domain/entities/game.dart` |
 | `MissionStatus` | Lo publica el backend: `id` (de la vigencia), `cadence` (daily · weekly · special), `title`, `eventType`, `refId?`, `rewardPoints`, `current`, `target`, `completed`, `startsAt`, `endsAt` | `core/domain/entities/player_progress.dart` |
 | `NewReport` / `Report` | `category` (trash · sewage · debris · smell · flood · landslide), `sectorId`, `sectorName`, `description?` (≤ 500); `Report` suma `id`, `createdAt`, `status` (received · in_review · approved · resolved · rejected) y `pending` ("Por enviar", ADR-0025). Sin GPS ni foto todavía | `features/reports/domain/entities/report.dart` |
+| `ReachForecast` *(propuesta, ADR-0039)* | `id` (el tramo), `riverId`, `label`, `sectorIds`, `points[{at, flow}]` (cada 3 horas, en m³/s), `watchFlow`, `warningFlow` y `updatedAt`. `WatchRiverFlowsUseCase` la convierte en `ReachFlow`: de ahora a 72 horas, con los nombres de los sectores, el máximo, el nivel que alcanza y la tendencia | `features/water_quality/domain/entities/river_flow.dart` |
 | ~~`Ranking` / `RankingEntry`~~ | Borrados con el ranking de muestra (ADR-0037) | — |
 
 ## 3. Eventos de progreso (el contrato más importante)
@@ -251,7 +260,7 @@ Base: `{API_BASE_URL}` (por flavor). Auth: header `Authorization: Bearer <Fireba
 | `GET /water-quality/{riverId}` | usuario | Estado actual (proxy+caché de la API externa) |
 | ~~`POST /notify/register`~~ | — | **Retirada** (ADR-0034): no se guardan tokens. Cada cuenta se suscribe a su tema opaco (`pushTopic` de `POST /me`) |
 | `POST /notify/daily-reminders` | **secret del cron** (header `X-Cron-Key`) | Dispara recordatorios (GitHub Actions schedule) |
-| `POST /notify/flood-check` *(propuesta, ADR-0031)* | **secret del cron** (header `X-Cron-Key`): 503 `cron_not_configured` sin `CRON_KEY`, 401 `invalid_cron_key` | Una pasada de vigilancia de crecidas con el pronóstico de GEOGLOWS: por cada tramo de `config/flood_watch`, crea una sola vez `alerts/{yyyymmdd}_{tramo}_{nivel}` (día del pico, hora de Ecuador) y avisa al tema de FCM `flood-alerts`; *(ADR-0037)* además manda un aviso a `flood-alerts-{zona}` por cada zona que tocan los `sectorIds` (la letra del sector: A `sur`, B `centro`, C `norte`), con el título de la zona ("Lluvias fuertes en tu zona (Norte)", "Posible crecida del {tramo} en tu zona (Norte)") y `zone` en `data`; todos cierran con "Toca para ver qué hacer.", llevan `data: {type: flood_alert, alertId, level, riverId o source}` y van al canal de Android `flood_alerts` (importancia alta) con prioridad alta y el `alertId` como `tag`. Si uno falla, la pasada siguiente reenvía todos, y el `tag` hace que el reenvío reemplace al aviso de la bandeja; un aviso que falló se reintenta en la pasada siguiente (`resent`). *(ADR-0032)* Si `config/flood_watch.official` está encendido, también lee el feed CAP del INAMHI y crea `alerts/{yyyymmdd}_inamhi_{nivel}` (día de inicio) para las advertencias vigentes que cubren algún sector de Loja; esas filas van con `reachId: "inamhi"`, `peakAt` = inicio y `detail` = severidad, y solo avisan desde Severe. Idempotente. Sin cuerpo. Responde `{enabled, dryRun, checked, created, resent, skipped, failed, reaches: [{reachId, status, level?, peakFlow?, peakAt?, alertId?, detail?}]}`; 500 `flood_config_invalid` si la configuración está mal. Mientras la API no esté en Render, el cron corre lo mismo con `backend/scripts/flood_check.py` |
+| `POST /notify/flood-check` *(propuesta, ADR-0031)* | **secret del cron** (header `X-Cron-Key`): 503 `cron_not_configured` sin `CRON_KEY`, 401 `invalid_cron_key` | Una pasada de vigilancia de crecidas con el pronóstico de GEOGLOWS: por cada tramo de `config/flood_watch`, crea una sola vez `alerts/{yyyymmdd}_{tramo}_{nivel}` (día del pico, hora de Ecuador) y avisa al tema de FCM `flood-alerts`; *(ADR-0037)* además manda un aviso a `flood-alerts-{zona}` por cada zona que tocan los `sectorIds` (la letra del sector: A `sur`, B `centro`, C `norte`), con el título de la zona ("Lluvias fuertes en tu zona (Norte)", "Posible crecida del {tramo} en tu zona (Norte)") y `zone` en `data`; todos cierran con "Toca para ver qué hacer.", llevan `data: {type: flood_alert, alertId, level, riverId o source}` y van al canal de Android `flood_alerts` (importancia alta) con prioridad alta y el `alertId` como `tag`. Si uno falla, la pasada siguiente reenvía todos, y el `tag` hace que el reenvío reemplace al aviso de la bandeja; un aviso que falló se reintenta en la pasada siguiente (`resent`). *(ADR-0032)* Si `config/flood_watch.official` está encendido, también lee el feed CAP del INAMHI y crea `alerts/{yyyymmdd}_inamhi_{nivel}` (día de inicio) para las advertencias vigentes que cubren algún sector de Loja; esas filas van con `reachId: "inamhi"`, `peakAt` = inicio y `detail` = severidad, y solo avisan desde Severe. *(ADR-0039)* Después de la alerta, guarda el caudal de cada tramo en `riverFlows/{tramo}`; `flowSaved` dice si se pudo, y es `null` si no tocaba (en `dryRun`, sin pronóstico o en la fila del INAMHI). Idempotente. Sin cuerpo. Responde `{enabled, dryRun, checked, created, resent, skipped, failed, reaches: [{reachId, status, level?, peakFlow?, peakAt?, alertId?, detail?, flowSaved?}]}`; 500 `flood_config_invalid` si la configuración está mal. Mientras la API no esté en Render, el cron corre lo mismo con `backend/scripts/flood_check.py` |
 | `POST /admin/water-quality/refresh` | admin o cron | Refresca caché desde la API externa |
 | ~~`GET /reports/all`~~ | — | **Retirada** (ADR-0030): mostraba reportes sin moderar a cualquier sesión (regla 7) y nadie la usaba. El admin usa `GET /admin/reports`; la capa del mapa tendrá su propio diseño |
 | `GET /admin/reports` *(propuesta, ADR-0029)* | admin | `{reports: [Report]}` con todos los campos, también el `uid`. Filtros `sectorId`, `status` y `limit` (1–500) |
@@ -283,7 +292,7 @@ Lo único que el sistema asume (adaptador `water_quality.py` lo normaliza; si el
 
 Mientras no exista proveedor confirmado: `FakeWaterQualityProvider` en el backend sirve datos del seed con `source: "editorial"`. **El módulo de Cody no cambia en ningún caso** — consume `WaterQualityRepository`.
 
-### 5.1 Pronóstico de caudal de GEOGLOWS (alertas de crecida, ADR-0031)
+### 5.1 Pronóstico de caudal de GEOGLOWS (alertas de crecida, ADR-0031, y caudal en Eco-Datos, ADR-0039)
 
 Es una de las dos fuentes de las alertas; la otra es el INAMHI (§5.2). HydroMet (UNL, sin API pública) y los portales CKAN (solo datos estáticos) se descartaron.
 
@@ -291,6 +300,7 @@ Es una de las dos fuentes de las alertas; la otra es el INAMHI (§5.2). HydroMet
 - Respuesta: `datetime[]` (ISO-8601 con zona, cada 3 horas, 15 días), `flow_median[]`, `flow_uncertainty_lower[]`, `flow_uncertainty_upper[]` y `metadata.units.short == "cms"` (m³/s). Puede traer `""` como relleno.
 - Es **caudal modelado**, no una medición. Licencia CC BY 4.0: la app muestra la atribución.
 - `GeoglowsClient` (`backend/app/services/hydrology.py`) la valida como entrada no confiable (SECURITY §8) y, ante cualquier problema, lanza `ProviderError`, que nunca produce una alerta.
+- *(ADR-0039)* En el modo local, sin backend, la app hace la misma petición con `GeoglowsDataSource` (`core/data/flows/`, ADR-0040) y la valida igual. En el modo servidor solo la hace el backend.
 
 ### 5.2 Advertencias oficiales del INAMHI en CAP (ADR-0032)
 
@@ -314,6 +324,7 @@ Es una de las dos fuentes de las alertas; la otra es el INAMHI (§5.2). HydroMet
 | `publicReports/{publicId}` *(propuesta, ADR-0035)* | ✅ con sesión, invitado incluido (`category`, `sectorId`, `status`, `updatedAt`; sin `uid`) | ❌ | la escribe y la borra al moderar |
 | `notifications/{uid}/**` | solo el propio | solo `read: true` | crea |
 | `alerts/{alertId}` *(propuesta, ADR-0031 y ADR-0032)* | ✅ con sesión, invitado incluido (sin datos personales) | ❌ | create-only (vigilancia de crecidas y advertencias del INAMHI) |
+| `riverFlows/{tramo}` *(propuesta, ADR-0039)* | ✅ con sesión, invitado incluido (sin datos personales) | ❌ | la reemplaza en cada pasada de la vigilancia de crecidas |
 | `config/flood_watch` *(propuesta, ADR-0031)* | ❌ | ❌ | escribe el seed; lo lee el backend |
 
 ## 7. Responsabilidad sobre los datos (por integrante)
@@ -322,5 +333,5 @@ Es una de las dos fuentes de las alertas; la otra es el INAMHI (§5.2). HydroMet
 |---|---|
 | `rivers`, `sectors`, `species`, `water_quality` | Cody |
 | `lessons`, `questions`, `games`, `missions` | Josué |
-| `users`, `progress*`, `user_points`, `badges`, `rankings`, `notifications`, `alerts`, `config/flood_watch`, `reports` | Alberto |
+| `users`, `progress*`, `user_points`, `badges`, `rankings`, `notifications`, `alerts`, `riverFlows`, `config/flood_watch`, `reports` | Alberto |
 | `progress_events` (esquema §3) | Compartido — cambio solo por PR de los tres |

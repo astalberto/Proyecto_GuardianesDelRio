@@ -7,10 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/data/alerts/firestore_flood_alert_repository.dart';
 import 'package:guardianes_del_rio/core/data/alerts/flood_alert_firestore_datasource.dart';
+import 'package:guardianes_del_rio/core/data/alerts/forecast_flood_alert_repository.dart';
 import 'package:guardianes_del_rio/core/domain/entities/flood_alert.dart';
+import 'package:guardianes_del_rio/core/domain/entities/river_flow.dart';
 import 'package:guardianes_del_rio/core/domain/entities/zone.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/external_link_repository.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/flood_alert_repository.dart';
+import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
 import 'package:guardianes_del_rio/core/domain/usecases/flood_alert_usecases.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/core/utils/formatters.dart';
@@ -18,6 +21,7 @@ import 'package:guardianes_del_rio/core/widgets/flood_alert_widgets.dart';
 import 'package:guardianes_del_rio/core/widgets/gdr_common.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../helpers/fake_river_flow_repository.dart';
 import '../helpers/fixtures.dart';
 import '../helpers/pump_app.dart';
 
@@ -115,7 +119,7 @@ void main() {
 
   group('WatchRecentFloodAlertsUseCase', () {
     test(
-      'pide los últimos 7 días, ordena y pone los nombres de los sectores',
+      'pide los últimos 7 días, ordena y pone el nombre corto del sector',
       () async {
         final alerts = _MockAlerts();
         when(() => alerts.watchSince(any())).thenAnswer(
@@ -126,7 +130,11 @@ void main() {
         );
         final useCase = WatchRecentFloodAlertsUseCase(
           alerts,
-          FakeRiverRepository(),
+          FakeRiverRepository(
+            sectors: [
+              testSector('A3', 'Sector La Tebaida', shortName: 'La Tebaida'),
+            ],
+          ),
           now: () => _now,
         );
 
@@ -218,6 +226,100 @@ void main() {
       Zone.south,
       Zone.north,
     ]);
+  });
+
+  // Sin backend, la app saca las alertas del pronóstico (ADR-0040).
+  group('ForecastFloodAlertRepository', () {
+    Future<List<FloodAlert>> alertsOf(List<ReachForecast> forecasts) =>
+        ForecastFloodAlertRepository(
+          FakeRiverFlowRepository(forecasts),
+          now: () => _now,
+        ).watchSince(_now.subtract(const Duration(days: 7))).first;
+
+    /// Un punto cada 3 horas desde una hora antes de [_now].
+    ReachForecast rising(
+      List<double> flows, {
+      String id = 'malacatos-centro',
+    }) => testForecast(
+      id: id,
+      from: _now.subtract(const Duration(hours: 1)),
+      flows: flows,
+    );
+
+    test(
+      'una crecida pronosticada da la alerta del tramo, como el backend',
+      () async {
+        final [alert] = await alertsOf([
+          rising(const [12, 18, 26, 34, 28, 20]),
+        ]);
+
+        // El máximo, 34 m³/s, pasa a las 23:00 y supera los 30.6 de la alerta.
+        expect(alert.id, '20261203_malacatos-centro_warning');
+        expect(alert.source, FloodAlertSource.forecast);
+        expect(alert.level, FloodLevel.warning);
+        expect(alert.riverId, 'malacatos');
+        expect(alert.label, 'río Malacatos (centro)');
+        expect(alert.peakFlow, 34);
+        expect(alert.peakAt, DateTime(2026, 12, 3, 23));
+        expect(alert.expiresAt, DateTime(2026, 12, 4, 11));
+        expect(alert.sectorIds, ['A3']);
+        expect(alert.isActiveAt(_now), isTrue);
+      },
+    );
+
+    test('distingue la vigilancia y calla en un día tranquilo', () async {
+      final alerts = await alertsOf([
+        rising(const [5, 22.4, 10]),
+        rising(const [0.9, 1.2, 0.8], id: 'jipiro'),
+      ]);
+
+      expect(alerts.map((alert) => (alert.label, alert.level)), [
+        ('río Malacatos (centro)', FloodLevel.watch),
+      ]);
+    });
+
+    test('solo mira las próximas 72 horas', () async {
+      final alerts = await alertsOf([
+        // 40 m³/s dentro de 74 horas: todavía no es una alerta.
+        rising([for (var i = 0; i < 26; i++) i == 25 ? 40 : 2]),
+      ]);
+
+      expect(alerts, isEmpty);
+    });
+
+    test('sin pronóstico no inventa que no hay alertas', () async {
+      await expectLater(
+        ForecastFloodAlertRepository(
+          FakeRiverFlowRepository(null, const NetworkFailure()),
+        ).watchSince(_now),
+        emitsError(isA<NetworkFailure>()),
+      );
+    });
+
+    testWidgets('en el modo local, Inicio avisa con el río y su peligro', (
+      tester,
+    ) async {
+      await pumpGuardianesApp(
+        tester,
+        location: AppRoutes.home,
+        flows: FakeRiverFlowRepository([
+          testForecast(
+            from: DateTime.now().subtract(const Duration(hours: 1)),
+            flows: const [12, 18, 26, 34, 28, 20],
+          ),
+        ]),
+      );
+
+      expect(find.text('Alerta de crecida: peligro alto'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          RegExp(
+            '^Alerta de crecida: peligro alto. Río Malacatos \\(centro\\)',
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 
   group('FirestoreFloodAlertRepository', () {
@@ -345,7 +447,9 @@ void main() {
       expect(find.text('Vigente'), findsNWidgets(2));
       expect(find.text('Pronóstico'), findsOneWidget);
       expect(
-        find.textContaining('Pico pronosticado: 31,3 m³/s el 4 de diciembre'),
+        find.textContaining(
+          'Peligro alto: el pronóstico llega a 31.3 m³/s el 4 de diciembre',
+        ),
         findsOneWidget,
       );
       expect(find.text('Sectores cercanos: La Tebaida, X9.'), findsOneWidget);
@@ -355,7 +459,8 @@ void main() {
       expect(find.text('Oficial · INAMHI'), findsOneWidget);
       expect(
         find.text(
-          'Advertencia desde el 1 de diciembre de 2026 a las 19:00 hasta el '
+          'Peligro alto. Advertencia desde el 1 de diciembre de 2026 a las '
+          '19:00 hasta el '
           '${formatLongDate(officialUntil)} a '
           'las ${_hhmm(officialUntil)}.',
         ),
@@ -373,7 +478,7 @@ void main() {
 
       expect(find.text('Sin alertas en los últimos 7 días'), findsOneWidget);
       // Sin una vigente, Inicio y el mapa no muestran el aviso.
-      expect(find.textContaining('de crecida vigente'), findsNothing);
+      expect(find.textContaining('de crecida:'), findsNothing);
       await scrollAndTap(
         tester,
         find.text('Recibir los avisos en tu teléfono →'),
@@ -415,8 +520,9 @@ void main() {
         ),
       ], links: links);
 
-      // El aviso de arriba dice el nivel y lleva a "Qué hacer".
-      expect(find.text('Alerta de crecida vigente'), findsOneWidget);
+      // El aviso de arriba dice el nivel, qué tan peligroso es y lleva a
+      // "Qué hacer" (ADR-0040).
+      expect(find.text('Alerta de crecida: peligro alto'), findsOneWidget);
       await scrollTo(tester, find.text('Qué hacer'));
       expect(
         find.text('El INAMHI indica: Evite cruzar ríos y quebradas.'),
@@ -440,7 +546,17 @@ void main() {
         ),
       ], links: links);
 
-      expect(find.text('Vigilancia de crecida vigente'), findsOneWidget);
+      expect(
+        find.text('Vigilancia de crecida: peligro moderado'),
+        findsOneWidget,
+      );
+      // Y el río, para el lector de pantalla también.
+      expect(
+        find.bySemanticsLabel(
+          RegExp('^Vigilancia de crecida: peligro moderado. Río Malacatos'),
+        ),
+        findsOneWidget,
+      );
       await scrollTo(tester, find.text('Qué hacer'));
       expect(find.textContaining('El INAMHI indica'), findsNothing);
       await scrollAndTap(

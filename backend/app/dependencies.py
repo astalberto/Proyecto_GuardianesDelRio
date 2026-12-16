@@ -12,6 +12,7 @@ from app.repositories.cloudinary_photos import CloudinaryPhotoStore
 from app.repositories.fcm_messenger import FcmMessenger
 from app.repositories.firestore_alerts import FirestoreAlertStore
 from app.repositories.firestore_content_admin import FirestoreContentStore
+from app.repositories.firestore_flows import FirestoreFlowStore
 from app.repositories.firestore_repo import FirestoreProgressStore
 from app.repositories.firestore_reports import FirestoreReportStore
 from app.repositories.firestore_users import FirebaseAccountAuth, FirestoreAccountStore
@@ -85,6 +86,7 @@ def get_flood_watch_service() -> FloodWatchService:
         FirestoreAlertStore(get_firestore()),
         get_push_messenger(),
         InamhiCapClient(settings.inamhi_cap_feed_url, timeout_seconds=settings.inamhi_timeout_seconds),
+        FirestoreFlowStore(get_firestore()),
     )
 
 

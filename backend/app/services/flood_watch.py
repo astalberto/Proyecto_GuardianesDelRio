@@ -13,6 +13,10 @@ Una `watch` no se envía si hay `warning` para el mismo día de pico o el anteri
 fallo de un tramo no detiene a los demás. Las alertas no llevan ningún dato personal (regla 7) y salen a
 cualquier hora: son la excepción al horario silencioso de 20:00 a 07:00.
 
+**Caudal estimado en la app (ADR-0039).** El mismo pronóstico que se acaba de revisar queda
+en `riverFlows/{tramo}`, sin pedir nada más a GEOGLOWS. Se guarda después de la alerta y si
+falla no la detiene: la app sigue mostrando el anterior, con su fecha.
+
 **Advertencias oficiales del INAMHI (ADR-0032).** Si `config/flood_watch.official` está
 encendido, la misma pasada lee el feed CAP del INAMHI:
 - toma solo los mensajes vigentes cuyo polígono cubre algún sector de Loja con riesgo
@@ -111,6 +115,8 @@ class ReachResult:
     peak_at: datetime | None = None
     alert_id: str | None = None
     detail: str | None = None
+    #: Si el caudal del tramo quedó en `riverFlows/`; `None` si no tocaba guardarlo.
+    flow_saved: bool | None = None
 
 
 @dataclass
@@ -133,6 +139,12 @@ class AlertStore(Protocol):
     def was_pushed(self, alert_id: str) -> bool: ...
 
     def mark_pushed(self, alert_id: str, at: datetime) -> None: ...
+
+
+class FlowStore(Protocol):
+    """Dónde queda el caudal de cada tramo para que la app lo muestre (ADR-0039)."""
+
+    def save(self, reach_id: str, data: dict[str, Any]) -> None: ...
 
 
 def _positive(value: Any, where: str) -> float:
@@ -220,11 +232,31 @@ def _parse_official(raw: Any) -> OfficialConfig | None:
     return OfficialConfig(enabled=raw.get("enabled") is True, push_min_severity=push_min, points=tuple(points))
 
 
-def peak(points: list[FlowPoint], now: datetime, horizon_hours: int) -> FlowPoint | None:
-    """El punto de mayor mediana entre el último que ya pasó y el final del horizonte."""
+def window(points: list[FlowPoint], now: datetime, horizon_hours: int) -> list[FlowPoint]:
+    """Los puntos entre el último que ya pasó y el final del horizonte."""
     start, end = now - _STEP, now + timedelta(hours=horizon_hours)
-    window = [point for point in points if start <= point.at <= end]
-    return max(window, key=lambda point: point.median) if window else None
+    return [point for point in points if start <= point.at <= end]
+
+
+def flow_document(reach: Reach, order: int, points: list[FlowPoint], now: datetime) -> dict[str, Any]:
+    """`riverFlows/{tramo}`: lo que la app necesita para dibujar el caudal (ADR-0039).
+
+    `times` y `flows` van en paralelo, porque Firestore no admite listas dentro de listas.
+    Sin ningún dato personal (regla 7)."""
+    return {
+        "reachId": reach.id,
+        "riverId": reach.river_id,
+        "label": reach.label,
+        "sectorIds": list(reach.sector_ids),
+        "order": order,
+        "times": [point.at for point in points],
+        "flows": [point.median for point in points],
+        "thresholds": {"watch": reach.watch, "warning": reach.warning},
+        "unit": "m3/s",
+        "source": "geoglows",
+        "modelled": True,
+        "updatedAt": now,
+    }
 
 
 def level_for(reach: Reach, flow: float) -> str | None:
@@ -263,33 +295,39 @@ def topic_messages(
     return messages
 
 
-def message_for(reach: Reach, level: str) -> tuple[str, str]:
-    """Primero la seguridad; siempre dice que es un pronóstico y no una alerta oficial."""
-    if level == "warning":
-        return (
-            f"Alerta de crecida en el {reach.label}",
-            (
-                "Se pronostica una crecida fuerte. Aléjate de la orilla y no cruces el río ni las "
-                "quebradas. Es un pronóstico, no una alerta oficial: ante una emergencia llama al 911. "
-                f"{TAP_HINT}"
-            ),
-        )
-    return (
-        f"El {reach.label} podría crecer",
-        (
-            "El pronóstico muestra más caudal de lo habitual. Mantente lejos de la orilla. "
-            f"Es un pronóstico, no una alerta oficial. {TAP_HINT}"
-        ),
+#: Nombre y peligro de cada nivel, los mismos que muestra la app (ADR-0040).
+LEVEL_NAMES = {"watch": "vigilancia", "warning": "alerta"}
+DANGER = {"watch": "Peligro moderado", "warning": "Peligro alto"}
+
+
+def message_for(reach: Reach, level: str, peak: FlowPoint) -> tuple[str, str]:
+    """El título dice el río y el nivel; el texto empieza por qué tan peligroso es, con el pico y su
+    hora (ADR-0040). Siempre dice que es un pronóstico y no una alerta oficial.
+
+    "Río Malacatos (centro): alerta de crecida" / "Peligro alto. El pronóstico llega a 35.2 m³/s
+    el 16/12 a las 16:00, más que el nivel de alerta (30.6 m³/s). Aléjate de la orilla…"
+    """
+    river = reach.label[:1].upper() + reach.label[1:]
+    threshold = reach.warning if level == "warning" else reach.watch
+    at = peak.at.astimezone(ECUADOR)
+    what = (
+        f"{DANGER[level]}. El pronóstico llega a {peak.median:.1f} m³/s el {at.day}/{at.month} a las "
+        f"{at:%H:%M}, más que el nivel de {LEVEL_NAMES[level]} ({threshold:.1f} m³/s)."
     )
-
-
-def zone_message_for(reach: Reach, level: str, zone: str) -> tuple[str, str]:
-    """Lo mismo, dicho para la zona: "Posible crecida del río Zamora en tu zona (Norte)"."""
-    where = ZONE_LABELS[zone]
-    _, body = message_for(reach, level)
     if level == "warning":
-        return f"Posible crecida del {reach.label} en tu zona ({where})", body
-    return f"El {reach.label} podría crecer en tu zona ({where})", body
+        body = (
+            f"{what} Aléjate de la orilla y no cruces el río ni las quebradas. Es un pronóstico, no una "
+            f"alerta oficial: ante una emergencia llama al 911. {TAP_HINT}"
+        )
+    else:
+        body = f"{what} Mantente lejos de la orilla. Es un pronóstico, no una alerta oficial. {TAP_HINT}"
+    return f"{river}: {LEVEL_NAMES[level]} de crecida", body
+
+
+def zone_message_for(reach: Reach, level: str, peak: FlowPoint, zone: str) -> tuple[str, str]:
+    """Lo mismo, dicho para la zona: "Río Zamora (norte): alerta de crecida en tu zona (Norte)"."""
+    title, body = message_for(reach, level, peak)
+    return f"{title} en tu zona ({ZONE_LABELS[zone]})", body
 
 
 def official_level(severity: str) -> str | None:
@@ -332,11 +370,13 @@ class FloodWatchService:
         store: AlertStore,
         messenger: PushMessenger,
         official: OfficialAlertProvider | None = None,
+        flows: FlowStore | None = None,
     ) -> None:
         self._provider = provider
         self._store = store
         self._messenger = messenger
         self._official = official
+        self._flows = flows
 
     def load_config(self) -> FloodWatchConfig | None:
         data = self._store.get_config()
@@ -352,9 +392,15 @@ class FloodWatchService:
         if config is None or not config.enabled:
             return FloodCheckSummary(enabled=False, dry_run=dry_run)
         summary = FloodCheckSummary(enabled=True, dry_run=dry_run)
-        for reach in config.reaches:
+        for order, reach in enumerate(config.reaches):
             try:
-                summary.results.append(self._check_reach(reach, config, now, dry_run))
+                forecast = self._provider.forecast(reach.geoglows_river_id)
+                points = window(forecast, now, config.horizon_hours)
+                result = self._check_reach(reach, points, now, dry_run)
+                # Después de la alerta: guardar el caudal nunca la retrasa ni la detiene.
+                if self._flows is not None and not dry_run:
+                    result.flow_saved = self._save_flow(self._flows, reach, order, points, now)
+                summary.results.append(result)
             except ProviderError as exc:
                 logger.warning("Tramo %s sin pronóstico: %s", reach.id, exc)
                 summary.results.append(ReachResult(reach.id, "failed", detail=str(exc)))
@@ -367,10 +413,20 @@ class FloodWatchService:
                 summary.results.append(ReachResult(OFFICIAL_SOURCE, "failed", detail=str(exc)))
         return summary
 
-    def _check_reach(self, reach: Reach, config: FloodWatchConfig, now: datetime, dry_run: bool) -> ReachResult:
-        top = peak(self._provider.forecast(reach.geoglows_river_id), now, config.horizon_hours)
-        if top is None:
+    def _save_flow(
+        self, flows: FlowStore, reach: Reach, order: int, points: list[FlowPoint], now: datetime
+    ) -> bool:
+        try:
+            flows.save(reach.id, flow_document(reach, order, points, now))
+        except Exception:  # la alerta ya está creada y avisada: esto solo deja el caudal anterior
+            logger.exception("No se pudo guardar el caudal de %s", reach.id)
+            return False
+        return True
+
+    def _check_reach(self, reach: Reach, points: list[FlowPoint], now: datetime, dry_run: bool) -> ReachResult:
+        if not points:
             raise ProviderError("el pronóstico no cubre el horizonte")
+        top = max(points, key=lambda point: point.median)
         level = level_for(reach, top.median)
         result = ReachResult(reach.id, "quiet", level=level, peak_flow=top.median, peak_at=top.at)
         if level is None:
@@ -409,8 +465,8 @@ class FloodWatchService:
         )
         data = {"type": "flood_alert", "alertId": alert_id, "riverId": reach.river_id, "level": level}
         messages = topic_messages(
-            message_for(reach, level),
-            {zone: zone_message_for(reach, level, zone) for zone in zones_of(reach.sector_ids)},
+            message_for(reach, level, top),
+            {zone: zone_message_for(reach, level, top, zone) for zone in zones_of(reach.sector_ids)},
             data,
         )
         return self._push_once(result, created, messages, now)

@@ -78,7 +78,7 @@ final class FloodAlert {
   final DateTime expiresAt;
   final List<String> sectorIds;
 
-  /// Nombres de los sectores, para mostrarlos; los pone el use case.
+  /// Nombres cortos de los sectores, para mostrarlos; los pone el use case.
   final List<String> sectorNames;
 
   /// Si sigue vigente; lo calcula el use case con su reloj.

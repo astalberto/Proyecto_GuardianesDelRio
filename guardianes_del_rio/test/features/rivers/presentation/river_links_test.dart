@@ -43,6 +43,8 @@ void main() {
       app.router.state.uri.toString(),
       AppRoutes.waterQualityFor('zamora'),
     );
-    await scrollTo(tester, find.text('Río Zamora'));
+    // El carrusel y el detalle ya están en el Zamora.
+    await scrollTo(tester, find.text('2 de 2'));
+    await scrollTo(tester, find.text('Conocer el Río Zamora →'));
   });
 }

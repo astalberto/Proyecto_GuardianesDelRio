@@ -84,6 +84,13 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if false;
     }
+
+    // Propuesta (ADR-0039): caudal estimado de cada tramo, sin datos
+    // personales; lo guarda la vigilancia de crecidas.
+    match /riverFlows/{reachId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
   }
 }
 ```
@@ -131,6 +138,7 @@ Toda operación de esta lista pasa por la API con token verificado y validación
 - Todo dato mostrado lleva `source` (`official`/`estimated`/`editorial`) visible en la UI (observación §6.3 de requerimientos) para no presentar como oficial lo que no lo es.
 - Las credenciales del proveedor (si las hay) viven solo en el backend.
 - *(ADR-0031)* El pronóstico de caudal de GEOGLOWS no pide clave. `GeoglowsClient` valida fechas con zona, caudales finitos entre 0 y 100 000 y unidades `cms`, con timeout. Un dato inválido nunca produce una alerta. La app dice que es un pronóstico de un modelo, no una medición ni una alerta oficial, y remite al ECU 911.
+- *(ADR-0039)* Eco-Datos muestra ese mismo caudal con la etiqueta "Estimado", su fuente y cuándo se consultó; con más de 12 horas, avisa que está atrasado. En el modo local la app hace la petición desde el teléfono: sin clave, sin ningún dato de la persona y con la misma validación (`GeoglowsDataSource`).
 - *(ADR-0031)* Las alertas van por un tema de FCM (`flood-alerts`): no se guarda ningún token ni identificador del teléfono.
 - *(ADR-0037, propuesta)* La zona de los avisos (`flood-alerts-sur`, `-centro` o `-norte`) la elige la persona; no se usa su ubicación. El backend no la guarda; FCM sabe a qué tema está suscrito el token del teléfono, sin `uid` ni cuenta.
 - *(ADR-0034)* El aviso de cambio de estado de un reporte va al tema opaco de la cuenta: `acct-` + HMAC-SHA256(`PUSH_TOPIC_SECRET`, uid). Sin el secret no se puede adivinar el tema de otra cuenta a partir de su uid. No se guarda: lo devuelve `POST /me` solo a su dueño. El mensaje no lleva la descripción del reporte. `PUSH_TOPIC_SECRET` es un secreto más (§6).

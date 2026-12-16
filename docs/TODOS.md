@@ -6,17 +6,17 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-12-09, rama `feature/app-revision-integral`: revisión de toda la app. Se cierran "Un 422 de `POST /events` invita a reintentar en la lección y la trivia" y "Un alias propuesto puede caer en una palabra bloqueada". ADR-0038 ya está en `main` (#37). Cada dueño suma la revisión de lo que la rama toca en su módulo, y "Los tres" suman E-08 y los cambios de `core/`. Las actualizaciones anteriores están en el historial de git.
+> **Última actualización:** 2026-12-15, rama `feature/water-quality-caudal-estimado`: un río por tarjeta y alertas de crecida sin backend (ADR-0040), sobre el caudal estimado en Eco-Datos (ADR-0039). Se suman sus revisiones y "Avisar con la app cerrada si el servidor no llega a marzo". El 2026-12-12 se sumaron "Pedir a la UNL acceso a los sensores de HydroMet (D5)", "Los umbrales de crecida podrían avisar de más" y "Accesibilidad: dos contrastes bajos y un dato que se lee dos veces". La revisión de la app ya está en `main` (#38). Además se corrige un dato: el repositorio es público, así que `main` ya se puede proteger y la transcripción del periódico urge más. Las actualizaciones anteriores están en el historial de git.
 
 ---
 
-## Lo que sigue (2026-12-09)
+## Lo que sigue (2026-12-12)
 
 El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) está en [TRAZABILIDAD.md](TRAZABILIDAD.md), «Estado», y el calendario, en [PLAN_DE_IMPLEMENTACION.md](PLAN_DE_IMPLEMENTACION.md) §4 y §5. Esta sección solo dice qué queda abierto y de quién es; el detalle está en cada ítem. Para probar en un teléfono: [guardianes_del_rio/README.md](../guardianes_del_rio/README.md).
 
 ### Alberto
 
-- **Alertas de crecida** (ADR-0031 y ADR-0032, en `main` con #29). Falta probarlas en un teléfono contra `dev`, crear el secret del cron y la aprobación de los tres. Ver "Alertas de crecida: probar y cerrar".
+- **Alertas de crecida** (ADR-0031 y ADR-0032, en `main` con #29). **Lo primero es encender la vigilancia en `dev`:** recargar el seed, desplegar las reglas y crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` en GitHub. Hasta entonces no llegan ni las alertas ni el caudal de Eco-Datos. Faltan también la prueba en un teléfono contra `dev` y la aprobación de los tres. Ver "Alertas de crecida: probar y cerrar".
 - **Cierre del MVP** (#32): encender la foto en `dev` y poner `PUSH_TOPIC_SECRET`. Ver "Encender la foto de los reportes en `dev`" y "Aviso por push del cambio de estado de un reporte: cerrar".
 - **Recorrido en un teléfono:** el panel de admin, la moderación y las Gotas XP informativas, contra `dev`. Ver "Recorrido del panel de administración en un teléfono".
 - **Validación de lecciones en `POST /events`** (en `main` desde #36): antes de correrla contra `dev`, recargar el seed de `dev` (ver "Desplegar la API en Render"). Lo que queda, puntuar la trivia, espera a D6. Ver "Puntuar la trivia en el servidor".
@@ -26,7 +26,9 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 - Limitar la frecuencia de llamadas a la API.
 - Resumen al vincular un invitado y qué hacer con los anónimos huérfanos (P3).
 - Correos de la cuenta en español. Lo puede hacer otro integrante.
-- Revisar lo que `feature/app-revision-integral` toca en sus módulos: `alias.propose()` (backend), `PushPreferencesSource` en `notifications` y `LoginViewModel` en `auth`.
+- Revisar lo que #38 cambió en sus módulos: `alias.propose()` (backend), `PushPreferencesSource` en `notifications` y `LoginViewModel` en `auth`.
+- Revisar el caudal estimado en el backend (ADR-0039, rama `feature/water-quality-caudal-estimado`): `flood_watch.py`, `firestore_flows.py` y la regla de `riverFlows/`. Con ADR-0040, el texto nuevo del push (`message_for` y `zone_message_for`): el río, el peligro, el pico y su hora.
+- Revisar la enmienda E-10 del estándar (el carrusel de ríos y la escala de peligro), como responsable del sistema de diseño.
 
 ### Cody
 
@@ -37,11 +39,14 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 - Quitar "con una persona adulta" de sus textos (E-02). Eco-Datos ya se corrigió en #32.
 - `rivers` y `species` como colecciones.
 - Revisar las fotos de los ríos (ADR-0033, #31) y fotografiar el Zamora en Loja. Ver "Fotos del Zamora en Loja".
-- Revisar lo que `feature/app-revision-integral` toca en sus módulos: `ReportLocalSource` en `reports` y "Del periódico" de la ficha del sector en `rivers`.
+- Revisar lo que #38 cambió en sus módulos: `ReportLocalSource` en `reports` y "Del periódico" de la ficha del sector en `rivers`.
+- Revisar el caudal estimado en `water_quality` y `flow_reaches.json` en el exportador (ADR-0039, rama `feature/water-quality-caudal-estimado`). Con ADR-0040: el carrusel de ríos, la escala de peligro y que el caudal pasó a `core/data/flows/`.
 
 ### Josué
 
-- **Revisión de la app** (rama `feature/app-revision-integral`, sin integrar): abrir el PR, con la revisión de Alberto, de Cody y de los tres. El estado está en [TRAZABILIDAD.md](TRAZABILIDAD.md), «Estado».
+- **Caudal estimado en Eco-Datos** (ADR-0039 y ADR-0040, rama `feature/water-quality-caudal-estimado`, PR #39 sin integrar): espera la revisión de Cody, de Alberto y de los tres. El estado está en [TRAZABILIDAD.md](TRAZABILIDAD.md), «Estado».
+- **Avisar con la app cerrada si el servidor no llega a marzo** (ADR-0040): en el modo local, la crecida pronosticada solo se ve con la app abierta. Si el modo servidor, con su push, no está en `dev` antes de la temporada de lluvias, se reconsidera una notificación del teléfono (`workmanager` o `flutter_local_notifications`), con su ADR.
+- **Pedir a la UNL acceso a los sensores de HydroMet** (D5, con Cody): el borrador está listo; falta que lo revisen los tres y enviarlo.
 - **Retos ambientales** (ADR-0038, en `main` desde #37): recargar `dev` y probarlos en un teléfono. Ver "Retos ambientales: revisar y cerrar".
 - Revisar los juegos deshabilitados y las 7 lecciones nuevas (#32).
 - Las tres dificultades por sector (Sprint 8).
@@ -49,13 +54,13 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 
 ### Los tres
 
-- **Decidir cómo proteger `main`.** GitHub no lo permite en este repo privado del plan gratuito, así que hace falta otra solución. No hacerlo público mientras las claves viejas sigan en el historial, aunque ya estén rotadas.
+- **Proteger `main`.** El repositorio ya es público (comprobado el 2026-12-12), así que GitHub permite reglas de rama en el plan gratuito: falta activarlas. Las claves viejas siguen en el historial, pero se rotaron el 2026-11-23 (ADR-0013).
 - **Aprobar lo pendiente.** Esta es la única lista; el estado de cada ADR está en [adr/README.md](adr/README.md).
-  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0038. La 0037 (reorganización de la información de la app) se integró sin aprobación (#34) y toca módulos de los tres. La 0038 (retos ambientales y fuentes oficiales) toca el exportador de Cody y `core/theme/app_icons.dart`;
-  - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1) y las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}`, `reports` y `publicReports`, los 422 nuevos de `POST /events` para las lecciones (`unknown_lesson`, `unknown_question` e `invalid_payload`, #36) y las formas de los retos ambientales y de `source` con `externalId` (DATA_MODEL, ADR-0038);
-  - las enmiendas E-01 y E-03 a E-08 del estándar (E-07: Reportar en el centro de la barra, ADR-0037; E-08: métricas que se apilan con el texto grande, rama `feature/app-revision-integral`), y los cambios de `core/` de esa rama: `GdrRow` y `SignInAsGuestUseCase.hasSession`. Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
+  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0040. La 0037 (reorganización de la información de la app) se integró sin aprobación (#34) y toca módulos de los tres. La 0038 (retos ambientales y fuentes oficiales) toca el exportador de Cody y `core/theme/app_icons.dart`. La 0039 (caudal estimado) toca `water_quality` y el exportador de Cody, `flood_watch` de Alberto y `core/`. La 0040 (un río por tarjeta y alertas sin backend) toca `water_quality`, el texto del push de `flood_watch` y `core/`, adonde pasa el caudal;
+  - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1) y las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}`, `reports`, `publicReports` y `riverFlows`, `flowSaved` en `POST /notify/flood-check` (ADR-0039), `RiverFlowRepository` en `core/` y `ForecastFloodAlertRepository` (ADR-0040), los 422 nuevos de `POST /events` para las lecciones (`unknown_lesson`, `unknown_question` e `invalid_payload`, #36) y las formas de los retos ambientales y de `source` con `externalId` (DATA_MODEL, ADR-0038);
+  - las enmiendas E-01 y E-03 a E-10 del estándar (E-07: Reportar en el centro de la barra, ADR-0037; E-08: métricas que se apilan con el texto grande, #38; E-09: la tarjeta y el gráfico del caudal, ADR-0039; E-10: un río por tarjeta y la escala de peligro, ADR-0040), y los cambios de `core/`: `GdrRow` y `SignInAsGuestUseCase.hasSession` (#38), y `GdrScreen`, `AppColors.threshold`, `formatters.dart`, las alertas (con `floodDanger` y las del modo local) y `core/data/flows/` (rama `feature/water-quality-caudal-estimado`). Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
 - La revisión docente de las lecciones, las trivias y los retos.
-- Decidir si se redacta el nombre de la persona menor en la transcripción del periódico.
+- **Decidir si se redacta el nombre de la persona menor en la transcripción del periódico.** Urge, porque el repositorio ya es público.
 - La cirugía de los documentos de contenido y ADR-0014.
 - **Ordenar la documentación** (pasos 10 a 15 de [ANALISIS_INFORMACION_DISPERSA.md](ANALISIS_INFORMACION_DISPERSA.md); los pasos 1 a 9 ya se aplicaron):
   - decidir quién es el dueño de `reports`: CONTRIBUTING §2 dice Cody y API_CONTRACTS §7 y ADR-0025 dicen Alberto; y quién es el de `admin` y `home`, que no tienen dueño en CONTRIBUTING §2. Después, que README, Reparto y API_CONTRACTS §7 enlacen a CONTRIBUTING §2 en vez de repetir la tabla;
@@ -172,16 +177,22 @@ Lo mismo pasa con los retos: `POST /events` rechaza un `game_completed` de una a
 
 ### Alertas de crecida: probar y cerrar (ADR-0031 y ADR-0032)
 
-**What:** La rama `feature/notifications-alertas-crecida` tiene las alertas de crecida con el pronóstico de GEOGLOWS y las advertencias oficiales del INAMHI: el backend, la regla de `alerts/`, el seed `config/flood_watch`, el cron y la pantalla de avisos (hoy `/perfil/cuenta/avisos`, ADR-0037). Falta:
-- probarla en un teléfono contra `dev`: recargar el seed y desplegar la regla;
-- crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` (y, cuando exista Render, `CRON_KEY`) en GitHub;
+**What:** Las alertas de crecida con el pronóstico de GEOGLOWS y las advertencias oficiales del INAMHI están en `main` (#29): el backend, la regla de `alerts/`, el seed `config/flood_watch`, el cron y la pantalla de avisos (hoy `/perfil/cuenta/avisos`, ADR-0037). Falta:
+- **encender la vigilancia en `dev`, que es lo primero.** Hasta entonces no llegan ni las alertas ni el caudal de Eco-Datos (ADR-0039). Son tres pasos:
+  - recargar el seed: `dev` se recargó antes de #29 y no tiene los tramos (`config/flood_watch`). Sin ellos, el cron termina en verde sin hacer nada;
+  - desplegar las reglas (`alerts/` y, cuando se integre, `riverFlows/`);
+  - crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` (y, cuando exista Render, `CRON_KEY`) en GitHub. Sin él, el cron solo simula la pasada;
+- probarlas en un teléfono contra `dev`;
 - conseguir la aprobación de los tres.
 
 **Why:** RF-10 pide alertas de lluvias intensas o crecidas, y la temporada crítica es de marzo a mayo.
 
 **Context:** Dueño: Alberto. Pendientes:
 - el push en iOS necesita APNs, que requiere cuenta de Apple;
-- revisar los umbrales (2 y 5 años de periodo de retorno, provisionales) cuando llegue la temporada de marzo a mayo;
+- revisar los umbrales (2 y 5 años de periodo de retorno, provisionales) antes de la temporada de marzo a mayo: ver "Los umbrales de crecida podrían avisar de más";
+- **el cron falla a veces:** de 69 corridas entre el 4 y el 12 de diciembre fallaron 10, 4 de ellas seguidas el día 9 (unas 12 horas sin una pasada buena). Fallaron al simular, es decir, GEOGLOWS o el INAMHI no respondieron bien; para saber cuál, hay que abrir el registro con una cuenta de GitHub. Evaluar un reintento dentro de la misma corrida;
+- **sin `config/flood_watch`, el cron termina en verde:** `flood_check.py` trata igual que falte la configuración y que la vigilancia esté apagada a propósito. Si falta, debería dejar el job en rojo;
+- **decir cuándo fue la última revisión:** "Sin alertas en los últimos 7 días" se lee igual si todo está tranquilo o si el cron está caído. Con `riverFlows/{tramo}.updatedAt` (ADR-0039), el bloque de alertas ya podría decir cuándo se revisó por última vez;
 - el workflow vive en `.github/workflows/`, que lidera Cody (PROJECT_STRUCTURE), así que hay que avisarle;
 - *(hecho en la rama `feature/app-informacion-reorganizada`, ADR-0037: el aviso con la app abierta escucha `onMessage`, el canal `flood_alerts` es de importancia alta y hay temas por zona; falta probarlo en un teléfono, ver "Reorganización de la información: probar en un teléfono")*
 - **retención de `alerts/`:** nada borra las alertas viejas. Purgar las de `expiresAt` de más de 30 días en `flood_check.py`, o documentar la retención;
@@ -195,6 +206,21 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 **Priority:** P1
 **Depends on:** aprobar ADR-0031 y ADR-0032
 
+### Los umbrales de crecida podrían avisar de más (ADR-0031)
+
+**What:** Comprobar si los umbrales de `config/flood_watch` (el caudal de una crecida de cada 2 y de cada 5 años) están en la misma escala que el pronóstico con el que se comparan.
+
+**Why:** Los umbrales salen de la simulación histórica de GEOGLOWS, y las alertas los comparan con su pronóstico. Si el pronóstico sale más alto que la simulación, la app avisa antes de tiempo, y un aviso que falla muchas veces deja de creerse.
+
+**Context:** El 2026-12-12 se compararon 3 de los 5 tramos en los mismos 154 días (del 1 de julio al 12 de diciembre de 2026). El pronóstico guardado salió 1.59 veces más alto que la simulación en `malacatos-centro`, 1.40 en `zamora-norte` y 1.62 en `jipiro`.
+- **Es una señal, no una medida:** se comparó el promedio del pronóstico, y las alertas usan la mediana, que suele ser menor. Además falta la temporada de marzo a mayo, que es la que importa.
+- **Opciones:** calcular los umbrales con pronósticos guardados en vez de la simulación, subirlos, o compararlos con caudales medidos, si la UNL da acceso a sus sensores.
+- Cambiarlos es editar `firebase/seeds/app/flood_watch.json`, correr `export_app_content.py` y recargar `dev`. La app y las alertas usan los mismos.
+
+**Effort:** M
+**Priority:** P2, antes de marzo
+**Depends on:** None
+
 ### Reorganización de la información: probar en un teléfono (ADR-0037)
 
 **What:** Recorrer en el Pixel 8 la rama `feature/app-informacion-reorganizada`:
@@ -207,7 +233,7 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 
 **Context:** Dueño: Alberto. Pendientes que no entran aquí:
 - el push en iOS sigue sin APNs;
-- el cambio 15 del análisis (valores de sensores reales en Eco-Datos) espera la fuente de datos (D5): hasta entonces el bloque dice "Pronto".
+- el cambio 15 del análisis (valores de sensores reales en Eco-Datos) espera la fuente de datos (D5): hasta entonces el bloque dice quién mide los ríos y enlaza a HydroMet (ADR-0039).
 
 **Effort:** S
 **Priority:** P1
@@ -255,7 +281,7 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 
 **What:** Que `test_concurrent_events_of_one_user_add_up` (`backend/tests/test_emulator.py`) pase siempre, o explicar por qué no puede.
 
-**Why:** El 2026-11-22 falló una de dos veces, también corrido solo y sin los cambios de reportes: `ValueError: Failed to commit transaction in 5 attempts`. Volvió a fallar una de dos veces el 2026-11-24, en la rama de cuentas. El 2026-12-03 falló **siempre** (4 de 4), también con una copia del `backend/` de `main`: ya no es solo intermitente en esta máquina. El 2026-12-05 pasó en una corrida, en la rama `feature/gamification-validar-refid-lecciones` (7 de 7 en `test_emulator.py`); una corrida no alcanza para darla por arreglada. Una prueba que falla al azar deja de creerse, y esta es la que cuida que dos eventos simultáneos no se pisen.
+**Why:** El 2026-11-22 falló una de dos veces, también corrido solo y sin los cambios de reportes: `ValueError: Failed to commit transaction in 5 attempts`. Volvió a fallar una de dos veces el 2026-11-24, en la rama de cuentas. El 2026-12-03 falló **siempre** (4 de 4), también con una copia del `backend/` de `main`: ya no es solo intermitente en esta máquina. El 2026-12-05 pasó en una corrida, en la rama `feature/gamification-validar-refid-lecciones` (7 de 7 en `test_emulator.py`); una corrida no alcanza para darla por arreglada. El 2026-12-12 falló 4 de 6 veces en la rama `feature/water-quality-caudal-estimado` y 3 de 6 con una copia limpia de `main`. Una prueba que falla al azar deja de creerse, y esta es la que cuida que dos eventos simultáneos no se pisen.
 
 **Context:** Varios eventos del mismo usuario en paralelo compiten por `progress/{uid}` en una transacción. El cliente de Python reintenta 5 veces por defecto; con muchos hilos contra el emulador, puede no alcanzar. Opciones: subir `max_attempts` en `FirestoreProgressStore.submit`, o bajar la concurrencia de la prueba a lo que la app hace de verdad (la cola envía de a uno).
 
@@ -423,6 +449,24 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 
 ## Producto
 
+### Pedir a la UNL acceso a los sensores de HydroMet (D5)
+
+**What:** Enviar a la Universidad Nacional de Loja el pedido de acceso a las lecturas de nivel y de caudal de [HydroMet](https://redhidro.unl.edu.ec/), por una API o un archivo que se actualice solo, y el permiso para mostrarlas con su crédito. El borrador lo tiene Josué (2026-12-12): no está en el repositorio porque lleva los datos de contacto del equipo.
+
+**Why:** Es la única red con sensores en los ríos de Loja que se encontró. RF-05 pide el estado del agua, y hoy Eco-Datos solo tiene el caudal que calcula un modelo (ADR-0039).
+
+**Context:**
+- **A quién:** según la página de HydroMet, la red de la cuenca de Loja la administra el WateRS Research Center, que publica ahí su correo. Conviene enviar una copia al [Grupo de Investigación en Hidroinformática](https://unl.edu.ec/investigacion/grupos-investigacion/hidroinformatica).
+- **Qué mide:** nivel del agua (m s. n. m.) y caudal (l/s), además de la lluvia y el clima. Falta saber dónde está cada sensor: la prensa local habla de [seis en el Malacatos y el Zamora](https://www.infoloja.ec/2026/06/04/unl-entrega-a-loja-primera-aplicacion-para-monitoreo-del-clima/), y el Municipio, de [varias quebradas](https://www.loja.gob.ec/noticia/2026-06/con-aplicacion-tecnologica-se-monitorea-el-clima).
+- **Puede que ya tengan un formato:** en junio de 2026, la UNL y el INAMHI firmaron un [convenio para intercambiar datos](https://www.inamhi.gob.ec/inamhi-y-universidad-nacional-de-loja-fortalecen-la-cooperacion-cientifica-para-la-gestion-hidrometeorologica/).
+- **No se toman datos de su página:** no hay permiso, y se rompería con cualquier cambio. No se encontró una API pública.
+- **Si dan acceso:** el backend lee y guarda, como con GEOGLOWS, y un DataSource nuevo alimenta la misma pantalla. Como HydroMet mide caudal, también serviría para comprobar el modelo y los umbrales de las alertas.
+- Cerrar D5 para los sensores pide un ADR nuevo. La calidad del agua (pH, turbidez) sigue sin fuente.
+
+**Effort:** S
+**Priority:** P1
+**Depends on:** la respuesta de la UNL
+
 ### Quitar "con una persona adulta" de los textos de Cody y de `core/` (E-02)
 
 **What:** Cambiar el aviso de seguridad por "desde un lugar seguro", sin acercarse al agua, en los textos que todavía piden ir con una persona adulta.
@@ -431,7 +475,6 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 
 **Context:** Quedan:
 - `features/rivers/presentation/screens/river_detail_screen.dart` y `sector_detail_screen.dart` ("aléjate y avisa a una persona adulta"), de Cody;
-- `features/water_quality/presentation/screens/eco_data_screen.dart`, de Cody;
 - los `careTip` de `firebase/seeds/app/sector_overlay.json` que la mencionan, de Cody; después, `export_app_content.py`;
 - el ejemplo de aviso de `core/widgets/design_system_screen.dart`, compartido.
 
@@ -440,6 +483,23 @@ Cada cambio necesita la revisión de su dueño, y los de contenido, también la 
 **Effort:** S
 **Priority:** P2
 **Depends on:** nada
+
+### Accesibilidad: dos contrastes bajos y un dato que se lee dos veces
+
+**What:** Corregir tres detalles que ya estaban antes de ADR-0039 y se vieron al revisar Eco-Datos el 2026-12-12.
+
+**Why:** El estándar (§12) pide un contraste de 4.5:1 para el texto, y el lector de pantalla no debería repetir un dato.
+
+**Context:**
+- El chip `locked` (`GdrChip`) da 3.8:1: `textMuted` sobre `border`.
+- La etiqueta de `GdrMetric` da 4.3:1: `textMuted` sobre `tint`.
+- En `_IndexCard` (`eco_data_screen.dart`, de Cody), la barra de progreso se lee con el mismo valor que ya dice el texto ("6 de 6 sectores").
+
+Los dos primeros son de `core/` y sus colores vienen del estándar: cambiarlos pide una enmienda y la aprobación de los tres.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
 
 ### Alinear las pantallas con las capturas aprobadas de Figma
 
@@ -543,14 +603,14 @@ Cada cambio necesita la revisión de su dueño, y los de contenido, también la 
 
 ### La transcripción del periódico todavía nombra a una persona menor
 
-**What:** Decidir si se redacta ese nombre en `docs/PERIÓDICO GENERAL TALLER URBANO ARQUITECTÓNICO (2).md` (línea 1082).
+**What:** Decidir si se redacta ese nombre en `docs/PERIÓDICO GENERAL TALLER URBANO ARQUITECTÓNICO (2).md`.
 
 **Why:** Los seeds y la app ya no lo traen, pero el repositorio sigue guardándolo en esa transcripción y en el historial de git, que no se reescribe (regla 7).
 
-**Context:** El archivo es la copia fiel del periódico, por eso no se cambió sin decidirlo. Conviene resolverlo antes de abrir el repositorio o compartirlo fuera del equipo.
+**Context:** El archivo es la copia fiel del periódico, por eso no se cambió sin decidirlo. Había que resolverlo antes de abrir el repositorio, y ya es público (comprobado el 2026-12-12).
 
 **Effort:** S
-**Priority:** P1
+**Priority:** P0 (era P1)
 **Depends on:** None
 
 ---
@@ -986,7 +1046,7 @@ _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregan
 **Effort:** S
 **Priority:** P2
 **Depends on:** None
-**Cerrado (2026-12-09):** en la rama `feature/app-revision-integral`, sin integrar. Ante un `ValidationFailure`, la lección (`LessonSave.rejected`), la trivia (`QuizSubmissionStatus.rejected`) y los retos (`GameOutcome.rejected`) terminan sin Gotas XP, explican que no se pudo registrar y no ofrecen reintentar. De paso, la lección dice que sus Gotas XP llegan con el internet cuando quedó pendiente, y que sin cuenta no suman, en vez de "Ya habías terminado esta lección". Pruebas en `lesson_flow_test.dart`, `trivia_flow_test.dart`, `game_play_flow_test.dart` y `game_activity_viewmodel_test.dart`.
+**Cerrado (2026-12-09):** en `main` con #38. Ante un `ValidationFailure`, la lección (`LessonSave.rejected`), la trivia (`QuizSubmissionStatus.rejected`) y los retos (`GameOutcome.rejected`) terminan sin Gotas XP, explican que no se pudo registrar y no ofrecen reintentar. De paso, la lección dice que sus Gotas XP llegan con el internet cuando quedó pendiente, y que sin cuenta no suman, en vez de "Ya habías terminado esta lección". Pruebas en `lesson_flow_test.dart`, `trivia_flow_test.dart`, `game_play_flow_test.dart` y `game_activity_viewmodel_test.dart`.
 
 ### Un alias propuesto puede caer en una palabra bloqueada
 
@@ -999,4 +1059,4 @@ _Al cerrar un ítem, se mueve a esta sección conservando su contenido y agregan
 **Effort:** S
 **Priority:** P2
 **Depends on:** None
-**Cerrado (2026-12-09):** en la rama `feature/app-revision-integral`, sin integrar. Con los números leídos como letras, 10 de las 126.000 combinaciones forman una palabra bloqueada (por ejemplo, `Pava de Monte 7450`). `propose()` ahora valida lo que arma y sortea otra vez, hasta 20 veces. `test_propose_draws_again_when_the_number_forms_a_blocked_word` fija el sorteo y fallaba antes del cambio. Revisa Alberto.
+**Cerrado (2026-12-09):** en `main` con #38. Con los números leídos como letras, 10 de las 126.000 combinaciones forman una palabra bloqueada (por ejemplo, `Pava de Monte 7450`). `propose()` ahora valida lo que arma y sortea otra vez, hasta 20 veces. `test_propose_draws_again_when_the_number_forms_a_blocked_word` fija el sorteo y fallaba antes del cambio. Revisa Alberto.
