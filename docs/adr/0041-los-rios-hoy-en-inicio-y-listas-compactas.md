@@ -1,6 +1,6 @@
 # ADR-0041: Los ríos hoy en Inicio y listas compactas
 
-- **Estado:** Propuesta (2026-12-15), rama `feature/ui-rios-hoy-y-listas`, que sale de `feature/water-quality-caudal-estimado` (PR #39) porque usa el caudal que ADR-0040 movió a `core/`.
+- **Estado:** Propuesta (2026-12-15). Implementada en `main` con #40 y #41 (2026-12-15), sin aprobación todavía. Salió de la rama de ADR-0039 porque usa el caudal que ADR-0040 movió a `core/`.
   - **Quién la revisa:**
     - Cody: `water_quality` (la tarjeta de Inicio y el orden de Eco-Datos) y los textos de cuidado de los ríos y los sectores;
     - Alberto: `GdrNavList`, la cabecera y la enmienda E-11, porque son del sistema de diseño;
