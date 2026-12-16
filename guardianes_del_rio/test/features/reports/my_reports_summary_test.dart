@@ -58,6 +58,8 @@ void main() {
 
       app.router.go(AppRoutes.home);
       await tester.pumpAndSettle();
+      // Va después de "Los ríos hoy" (ADR-0041).
+      await scrollTo(tester, find.text('1 espera respuesta'));
       expect(find.text('Tu último reporte'), findsOneWidget);
       expect(find.text('Basura en La Tebaida'), findsOneWidget);
       expect(find.text('1 espera respuesta'), findsOneWidget);

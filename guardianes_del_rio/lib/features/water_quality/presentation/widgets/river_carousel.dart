@@ -9,10 +9,10 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/flood_alert_widgets.dart';
 import '../../../../core/widgets/gdr_chip.dart';
 import '../../../../core/widgets/gdr_pressable.dart';
 import '../../domain/entities/river_flow_overview.dart';
+import 'danger_scale.dart';
 
 /// Un río por tarjeta, con su foto, el caudal estimado de ahora y qué tan
 /// peligroso está (enmienda E-09, ADR-0040). Deslizar o tocar una tarjeta
@@ -287,11 +287,7 @@ class _CardContent extends StatelessWidget {
         'Caudal estimado ahora: $value metros cúbicos por segundo',
       null => caption,
     };
-    final danger = switch (level) {
-      final level? => capitalized(floodDanger(level)),
-      null when hasFlow => 'Sin crecida prevista',
-      null => null,
-    };
+    final danger = hasFlow ? dangerTitle(level) : null;
     return [name, flow, ?danger].join('. ');
   }
 
@@ -338,7 +334,7 @@ class _CardContent extends StatelessWidget {
             // va abajo, en la escala del río elegido.
             switch (level) {
               final level? => GdrChip(
-                capitalized(floodDanger(level)),
+                dangerTitle(level),
                 variant: level == FloodLevel.warning
                     ? GdrChipVariant.warning
                     : GdrChipVariant.info,
@@ -346,7 +342,7 @@ class _CardContent extends StatelessWidget {
               ),
               // Sin verde: que el modelo no vea una crecida no quiere decir que
               // el río sea seguro (E-09).
-              null => const GdrChip('Sin crecida prevista'),
+              null => GdrChip(dangerTitle(null)),
             },
           ],
         ],

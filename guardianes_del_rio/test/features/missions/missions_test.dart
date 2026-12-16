@@ -3,6 +3,7 @@ import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/domain/entities/player_progress.dart';
 import 'package:guardianes_del_rio/core/domain/events/progress_event.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
+import 'package:guardianes_del_rio/core/widgets/gdr_pressable.dart';
 import 'package:guardianes_del_rio/features/missions/domain/usecases/watch_missions_usecase.dart';
 import 'package:guardianes_del_rio/features/missions/presentation/widgets/mission_card.dart';
 
@@ -101,7 +102,9 @@ void main() {
       rules: mvpProgressRules(),
     );
 
-    expect(find.text('2 por cumplir'), findsOneWidget);
+    // Lo que vence pronto, arriba y con su barra (ADR-0041).
+    expect(find.text('Para hoy y esta semana'), findsOneWidget);
+    expect(find.text('1 por cumplir'), findsOneWidget);
     expect(find.text('0 / 3 preguntas'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Responde 3 preguntas')).dy,
@@ -122,8 +125,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1 / 3 preguntas'), findsOneWidget);
 
+    // Las especiales, en una lista compacta con su avance.
+    await scrollTo(tester, find.text('Conoce el río Malacatos'));
+    expect(find.text('0 de 1 cumplidas'), findsOneWidget);
+    expect(
+      find.text('0 / 1 lección  ·  +100 Gotas XP', findRichText: true),
+      findsOneWidget,
+    );
     await scrollAndTap(tester, find.text('Conoce el río Malacatos'));
     expect(app.location, AppRoutes.lesson('leccion-malacatos-1'));
+  });
+
+  testWidgets('una especial cumplida lo dice y ya no lleva a la lección', (
+    tester,
+  ) async {
+    final app = await pumpGuardianesApp(
+      tester,
+      location: AppRoutes.missions,
+      rules: mvpProgressRules(),
+    );
+    await app
+        .read(progressEventRepositoryProvider)
+        .submit(
+          ProgressEvent.create(
+            uid: app.read(currentUserProvider).uid,
+            type: ProgressEventType.lessonCompleted,
+            refId: 'leccion-malacatos-1',
+            clientCreatedAt: DateTime.now(),
+          ),
+        );
+    await tester.pumpAndSettle();
+
+    await scrollTo(tester, find.text('Conoce el río Malacatos'));
+    expect(find.text('1 de 1 cumplidas'), findsOneWidget);
+    expect(
+      find.text('¡Misión cumplida!  ·  +100 Gotas XP', findRichText: true),
+      findsOneWidget,
+    );
+    // Ya no es un botón: no lleva a ningún lado.
+    expect(
+      find.ancestor(
+        of: find.text('Conoce el río Malacatos'),
+        matching: find.byType(GdrPressable),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('el aviso de seguridad no pide ir con una persona adulta', (

@@ -378,6 +378,13 @@ Faltan la revisión docente y la misma pasada en los módulos de Cody y en `core
 
 **Avance (2026-12-09, #38, en `main`), F5.2 adelantado:** una revisión de toda la app con `main` hasta #37. Corrige cuatro errores: un 422 de `POST /events` ya no invita a reintentar en la lección, la trivia y los retos; la lección ya no dice "Ya habías terminado" cuando quedó pendiente o sin cuenta; un alias propuesto ya no puede formar una palabra bloqueada; y la ficha del sector cuenta bien sus secciones. Además, tres repositorios dejan de usar `SharedPreferences` fuera de `datasources/` y `LoginViewModel` deja de leer un repositorio. Con capturas a 360 de ancho y el texto al 130 % se corrigieron las métricas que partían palabras (E-08) y el chip de la misión del día. Faltan las revisiones de Alberto, Cody y los tres.
 
+**Avance (2026-12-15, rama `feature/ui-rios-hoy-y-listas`), F5.2 (ADR-0041 y E-11):** una mejora de la UI pensando en el público (§2).
+- **Para el público general,** Inicio dice cómo están los tres ríos, con su caudal y su peligro, y Eco-Datos empieza por los ríos, salvo que haya una alerta vigente.
+- **Para los jóvenes,** las lecciones, los retos y las misiones especiales van en listas de filas, con la dificultad, el avance y las Gotas XP de cada uno, y Lecciones muestra "Tu avance". Las listas miden entre un tercio y casi la mitad menos.
+- **Textos:** la cabecera dice "Gotas XP" donde cabe, y salen los últimos "con una persona adulta" (E-02).
+
+Probado en el emulador con datos reales (TRAZABILIDAD §8.20). Faltan las revisiones de Cody, Alberto y los tres, y decidir si cada lección y cada reto deben decir que ya se terminaron (TODOS).
+
 ---
 
 ## 6. Pruebas con usuarios (F5.1, continuo)

@@ -34,6 +34,7 @@ import '../../features/reports/presentation/widgets/my_reports_summary.dart';
 import '../../features/rivers/presentation/screens/river_detail_screen.dart';
 import '../../features/rivers/presentation/screens/sector_detail_screen.dart';
 import '../../features/water_quality/presentation/screens/eco_data_screen.dart';
+import '../../features/water_quality/presentation/widgets/rivers_today_card.dart';
 import '../core_providers.dart';
 import '../domain/repositories/session_repository.dart';
 import '../widgets/account_gate.dart';
@@ -181,8 +182,10 @@ final class _SessionRefresh extends ChangeNotifier {
 
 GoRoute _homeRoutes() => GoRoute(
   path: AppRoutes.home,
-  builder: (context, state) =>
-      const HomeScreen(reportsSummary: MyReportsSummaryCard()),
+  builder: (context, state) => const HomeScreen(
+    reportsSummary: MyReportsSummaryCard(),
+    riversToday: RiversTodayCard(),
+  ),
   routes: [
     GoRoute(
       path: 'calidad-agua',

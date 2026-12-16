@@ -174,7 +174,7 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
             const InfoBox(
               tone: InfoBoxTone.safety,
               title: 'Seguridad',
-              message: 'Desde un lugar seguro y con una persona adulta.',
+              message: 'Desde un lugar seguro, sin acercarte al agua.',
             ),
             const InfoBox(
               tone: InfoBoxTone.success,

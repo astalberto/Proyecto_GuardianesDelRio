@@ -320,8 +320,8 @@ class _NatureTab extends StatelessWidget {
             tone: InfoBoxTone.warning,
             title: 'Mira, pero no toques',
             message:
-                'Algunas plantas de este sector son tóxicas. Si ves una, '
-                'aléjate y avisa a una persona adulta.',
+                'Algunas plantas de este sector son tóxicas. Si ves una, no '
+                'la toques ni la arranques: mírala de lejos.',
           ),
           const SizedBox(height: AppSpace.block),
         ],

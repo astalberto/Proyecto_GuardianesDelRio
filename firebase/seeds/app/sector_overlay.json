@@ -6,7 +6,7 @@
     "topics": ["pollution", "landslide"],
     "summary": "El Capulí fue por muchos años una zona verde y de cultivos. Hoy sus casas conviven con huertos y animales. El río Malacatos siempre ha estado cerca.",
     "funFact": "Aquí se han visto colibríes, mirlos y tórtolas orejudas.",
-    "careTip": "Las laderas pueden moverse con la lluvia: míralas de lejos y con una persona adulta."
+    "careTip": "Las laderas pueden moverse con la lluvia: míralas de lejos, desde un lugar seguro."
   },
   "A2": {
     "shortName": "Capulí I",
@@ -24,7 +24,7 @@
     "topics": ["flood", "pollution"],
     "summary": "Aquí el río Malacatos pasa junto a un parque largo y verde. Las familias caminan, juegan y hacen deporte. Cuando llueve fuerte, las partes bajas se inundan.",
     "funFact": "El sauce es el árbol que más se ve en el parque.",
-    "careTip": "Si el río está crecido, míralo de lejos y con una persona adulta."
+    "careTip": "Si el río está crecido, míralo de lejos, desde un lugar seguro."
   },
   "A4": {
     "shortName": "Supermaxi",
@@ -51,7 +51,7 @@
     "topics": ["flood", "pollution"],
     "summary": "Cerca de la Puerta de la Ciudad se unen los ríos Malacatos y Zamora. En marzo de 2025 una lluvia muy fuerte hizo crecer el río. Por eso cuidar sus orillas es tan importante.",
     "funFact": "La basura atorada bajo un puente funciona como una represa.",
-    "careTip": "Si ves el río crecido, aléjate y avisa a una persona adulta."
+    "careTip": "Si ves el río crecido, aléjate de la orilla y busca un lugar alto."
   },
   "B3": {
     "shortName": "El Mayorista",

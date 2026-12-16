@@ -7,6 +7,22 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/flood_alert_widgets.dart';
 
+/// "Peligro alto", "Peligro moderado" o "Sin crecida prevista": las palabras
+/// del chip del carrusel, de la escala y de "Los ríos hoy" en Inicio.
+String dangerTitle(FloodLevel? level) => switch (level) {
+  null => 'Sin crecida prevista',
+  final level => capitalized(floodDanger(level)),
+};
+
+/// El tono de cada nivel: los del chip y del umbral del gráfico. En verde
+/// nunca, porque que el modelo no vea una crecida no quiere decir que el río
+/// sea seguro (E-09).
+Color dangerColor(FloodLevel? level) => switch (level) {
+  null => AppColors.teal,
+  FloodLevel.watch => AppColors.warning,
+  FloodLevel.warning => AppColors.threshold,
+};
+
 /// Qué tan peligroso está un tramo, en tres pasos: sin crecida prevista,
 /// vigilancia y alerta (enmienda E-09, ADR-0040). Los pasos se llenan como un
 /// medidor y el texto dice cuál es: el color solo lo acompaña (§12).
@@ -24,18 +40,11 @@ class DangerScale extends StatelessWidget {
       FloodLevel.watch => 2,
       FloodLevel.warning => 3,
     };
-    // Los mismos tonos del chip y del umbral del gráfico; en verde nunca,
-    // porque que el modelo no vea una crecida no quiere decir que sea seguro.
-    final color = switch (level) {
-      null => AppColors.teal,
-      FloodLevel.watch => AppColors.warning,
-      FloodLevel.warning => AppColors.threshold,
-    };
+    final color = dangerColor(level);
     final text = switch (level) {
-      null => 'Sin crecida prevista',
+      null => dangerTitle(null),
       final level =>
-        '${capitalized(floodDanger(level))} · '
-            '${floodLevelName(level).toLowerCase()}',
+        '${dangerTitle(level)} · ${floodLevelName(level).toLowerCase()}',
     };
     return Semantics(
       container: true,

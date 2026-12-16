@@ -1,4 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guardianes_del_rio/core/core_providers.dart';
+import 'package:guardianes_del_rio/core/domain/events/progress_event.dart';
 import 'package:guardianes_del_rio/core/domain/entities/zone.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
@@ -11,6 +14,15 @@ import '../../../helpers/packaged_lessons.dart';
 import '../../../helpers/pump_app.dart';
 
 class _MockLessonRepository extends Mock implements LessonRepository {}
+
+Future<void> _scrollUp(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    -150,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('agrupa las lecciones por zona, con su sector, y abre la que '
@@ -49,14 +61,17 @@ void main() {
       expect(find.text(title), findsOneWidget);
       expect(find.text(count), findsOneWidget, reason: title);
     }
-    await scrollTo(tester, find.text('Lección'));
-    expect(
-      find.text('Lección'),
-      findsOneWidget,
-      reason: 'Solo la lección de toda la ciudad no tiene sector',
+    // Una fila por lección (enmienda E-11): debajo del título, la
+    // dificultad y el sector; la de toda la ciudad no tiene sector.
+    await scrollTo(
+      tester,
+      find.text('¿Por qué se inundan las calles de Loja?'),
     );
-    await scrollTo(tester, find.text('Sauces Norte II'));
-    expect(find.text('Sauces Norte II'), findsOneWidget);
+    expect(find.text('Media', findRichText: true), findsOneWidget);
+    await _scrollUp(
+      tester,
+      find.text('Media  ·  Sauces Norte II', findRichText: true),
+    );
 
     await scrollAndTap(
       tester,
@@ -64,6 +79,37 @@ void main() {
     );
 
     expect(app.location, AppRoutes.lesson('leccion-sauces-1'));
+  });
+
+  testWidgets('arriba dice cuántas lecciones terminaste de todas', (
+    tester,
+  ) async {
+    final app = await pumpGuardianesApp(tester, location: AppRoutes.explore);
+
+    expect(find.text('Tu avance'), findsOneWidget);
+    expect(find.text('0 de 14'), findsOneWidget);
+    expect(
+      find.text('Empieza por la que quieras: cada una suma Gotas XP.'),
+      findsOneWidget,
+    );
+
+    // Terminar la misma lección dos veces cuenta una (ADR-0041).
+    for (var times = 0; times < 2; times++) {
+      await app
+          .read(progressEventRepositoryProvider)
+          .submit(
+            ProgressEvent.create(
+              uid: app.read(currentUserProvider).uid,
+              type: ProgressEventType.lessonCompleted,
+              refId: 'leccion-malacatos-1',
+              clientCreatedAt: DateTime.now(),
+            ),
+          );
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 de 14'), findsOneWidget);
+    expect(find.text('Te faltan 13 lecciones.'), findsOneWidget);
   });
 
   testWidgets('sin lecciones muestra el estado vacío con salida', (

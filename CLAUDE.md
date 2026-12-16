@@ -92,9 +92,13 @@ Resumen corto. El estado completo (qué hay en `main`, las pruebas y la infraest
   - En el modo local, la app calcula las alertas con ese pronóstico y la regla del backend, y las muestra con la app abierta. El caudal pasa a `core/` porque lo usan las alertas.
   - El push dice el río, el peligro ("peligro moderado" o "peligro alto"), el pico y su hora.
   - Las lecturas de sensores y la calidad del agua siguen sin proveedor (D5). Además, `GdrScreen` separa para el lector de pantalla cada texto y cada botón.
+- **Otra rama sin integrar, encima de la anterior y sin PR:** `feature/ui-rios-hoy-y-listas` (ADR-0041 y E-11, propuestas). Es la UI pensada para el público:
+  - Inicio dice cómo están los tres ríos, y Eco-Datos empieza por ellos salvo que haya una alerta vigente;
+  - las lecciones, los retos y las misiones especiales van en filas compactas con su dificultad, su avance y sus Gotas XP, y Lecciones muestra "Tu avance";
+  - la cabecera dice "Gotas XP" donde cabe, y ya no queda "con una persona adulta".
 - **Infraestructura pendiente:** la API no está en Render, el CI solo tiene el cron de las alertas y `main` no está protegida. En GitHub falta el secret `FIREBASE_SERVICE_ACCOUNT_DEV`: sin él, el cron solo simula la pasada y no escribe nada en `dev`. En `dev` faltan la foto de reportes (secret y preset de Cloudinary), `PUSH_TOPIC_SECRET` y recargar el seed y las reglas con #29 (los tramos de las alertas), #31, #32 y #37 (esquema 4).
 - **Brechas** entre el estándar y la arquitectura: los canjes no están en DATA_MODEL ni en API_CONTRACTS (D6); los tótems QR solo tienen la propuesta ADR-0009 (D1).
-- **Falta aprobar** casi todas las ADR desde la 0009, los contratos y las enmiendas E-01 y E-03 a E-09: la lista única está en `docs/TODOS.md`, «Los tres».
+- **Falta aprobar** casi todas las ADR desde la 0009, los contratos y las enmiendas E-01 y E-03 a E-11: la lista única está en `docs/TODOS.md`, «Los tres».
 
 ## Skill routing
 
