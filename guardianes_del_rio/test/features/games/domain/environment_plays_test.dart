@@ -10,136 +10,78 @@ import 'package:guardianes_del_rio/features/games/domain/entities/riverbank_play
 const _trash = RiverItem(name: 'Funda', isTrash: true);
 const _fish = RiverItem(name: 'Pez', isTrash: false);
 
-BridgeConfig _bridge({Duration? timeLimit = const Duration(seconds: 20)}) =>
-    BridgeConfig(
-      goal: 3,
-      capacity: 2,
-      travelTime: const Duration(seconds: 4),
-      items: const [_trash, _fish],
-      timeLimit: timeLimit,
-    );
-
-/// El primer objeto visible del tipo pedido.
-int _visible(BridgePlay play, {required bool trash}) => play.items.indexWhere(
-  (drifting) => drifting.visible && drifting.item.isTrash == trash,
-);
+BridgeConfig _bridge() =>
+    BridgeConfig(items: const [_trash, _fish, _trash, _fish, _trash, _trash]);
 
 void main() {
   group('BridgePlay', () {
-    test('empieza con dos cosas por carril, escalonadas desde arriba', () {
-      final play = BridgePlay.start(_bridge(), mode: BridgeMode.timed);
+    test('reparte las cosas entre los arcos y el agua empieza arriba', () {
+      final play = BridgePlay.start(_bridge());
 
-      expect(play.items, hasLength(BridgePlay.lanes * BridgePlay.perLane));
-      expect(play.items.first.progress, 0);
-      expect(play.items.where((drifting) => drifting.visible), hasLength(1));
-      expect(play.remaining, const Duration(seconds: 20));
+      expect(play.piles, hasLength(BridgeConfig.arches));
+      expect(play.piles.map((pile) => pile.length), everyElement(2));
+      expect(play.topOf(0), _trash);
+      expect(play.topOf(1), _fish);
+      expect(play.waterLevel, 1);
+      expect(play.openArches, 0);
     });
 
-    test('sin contrarreloj en el contenido, se juega sin tiempo', () {
-      final play = BridgePlay.start(
-        _bridge(timeLimit: null),
-        mode: BridgeMode.timed,
-      );
-      expect(play.mode, BridgeMode.relaxed);
+    test('lo que va a su sitio sale del arco y baja el agua', () {
+      final (play, result) = BridgePlay.start(_bridge())
+          .drop(0, BridgeTarget.container);
+
+      expect(result, BridgeDropResult.placed);
+      expect(play.collected, 1);
+      // Debajo estaba el pez: recién ahora se puede mover.
+      expect(play.topOf(0), _fish);
+      expect(play.waterLevel, closeTo(5 / 6, 0.001));
     });
 
-    test('sacar basura la reemplaza arriba de su carril con otro objeto', () {
-      final play = BridgePlay.start(_bridge(), mode: BridgeMode.timed);
-      final index = _visible(play, trash: true);
-      final before = play.items[index];
+    test('lo que va al sitio equivocado vuelve al arco y se cuenta', () {
+      var (play, result) = BridgePlay.start(_bridge())
+          .drop(0, BridgeTarget.downstream);
+      expect(result, BridgeDropResult.wrongPlace);
 
-      final (next, result) = play.tap(index);
-
-      expect(result, BridgeTapResult.collected);
-      expect(next.collected, 1);
-      expect(next.items[index].lane, before.lane);
-      expect(next.items[index].visible, isFalse);
-      expect(next.items[index].id, isNot(before.id));
+      (play, result) = play.drop(1, BridgeTarget.container);
+      expect(result, BridgeDropResult.wrongPlace);
+      expect(play.mistakes, 2);
+      expect(play.moved, 0);
+      expect(play.topOf(0), _trash);
     });
 
-    test('tocar un ser vivo lo deja pasar, sin castigo pero se cuenta', () {
-      var play = BridgePlay.start(_bridge(), mode: BridgeMode.timed);
-      // El pez entra segundo, por el carril del medio.
-      play = play.tick(const Duration(seconds: 1));
-      final index = _visible(play, trash: false);
+    test('un arco se libera al vaciarlo y ya no se puede mover nada', () {
+      final play = BridgePlay.start(_bridge())
+          .drop(0, BridgeTarget.container)
+          .$1
+          .drop(0, BridgeTarget.downstream)
+          .$1;
 
-      final (next, result) = play.tap(index);
-
-      expect(result, BridgeTapResult.letItPass);
-      expect(next.disturbed, 1);
-      expect(next.items[index], same(play.items[index]));
-      expect(next.remaining, play.remaining);
-    });
-
-    test('lo que todavía no entra no se puede tocar', () {
-      final play = BridgePlay.start(_bridge(), mode: BridgeMode.timed);
-      final hidden = play.items.indexWhere((drifting) => !drifting.visible);
-      expect(play.tap(hidden).$2, BridgeTapResult.ignored);
-    });
-
-    test('la basura que llega al puente se atora; los seres vivos pasan', () {
-      var play = BridgePlay.start(_bridge(), mode: BridgeMode.timed);
-      // En 4 s llega al puente la primera funda (carril 0, sin pez delante).
-      play = play.tick(const Duration(seconds: 4));
-      expect(play.stuck, 1);
-      expect(play.isOver, isFalse);
-      // El pez del carril 1 también llegó en este tiempo, y no cuenta.
-      play = play.tick(const Duration(milliseconds: 700));
-      expect(play.stuck, 1);
-    });
-
-    test('con el tapón lleno el río se desborda y el reto no se completa', () {
-      var play = BridgePlay.start(_bridge(), mode: BridgeMode.timed);
-      while (!play.isOver) {
-        play = play.tick(const Duration(milliseconds: 500));
-      }
-
-      expect(play.overflowed, isTrue);
-      expect(play.stuck, 2);
+      expect(play.openArches, 1);
       expect(play.isComplete, isFalse);
-      expect(play.tick(const Duration(seconds: 1)), same(play));
-      expect(play.tap(0).$2, BridgeTapResult.ignored);
+      final (same_, result) = play.drop(0, BridgeTarget.container);
+      expect(result, BridgeDropResult.ignored);
+      expect(same_, same(play));
     });
 
-    test('aguantar el tiempo sin desborde completa el reto', () {
-      var play = BridgePlay.start(_bridge(), mode: BridgeMode.timed);
-      while (!play.isOver) {
-        for (var index = 0; index < play.items.length; index++) {
-          if (play.items[index].visible && play.items[index].item.isTrash) {
-            play = play.tap(index).$1;
-          }
+    test('con los tres arcos libres, el reto se completa', () {
+      var play = BridgePlay.start(_bridge());
+      for (var arch = 0; arch < BridgeConfig.arches; arch++) {
+        while (play.topOf(arch) != null) {
+          final item = play.topOf(arch)!;
+          play = play
+              .drop(
+                arch,
+                item.isTrash ? BridgeTarget.container : BridgeTarget.downstream,
+              )
+              .$1;
         }
-        play = play.tick(const Duration(milliseconds: 200));
       }
 
-      expect(play.timeUp, isTrue);
-      expect(play.overflowed, isFalse);
       expect(play.isComplete, isTrue);
-      expect(play.collected, greaterThan(play.goal));
+      expect(play.openArches, 3);
+      expect((play.collected, play.released), (4, 2));
+      expect(play.waterLevel, 0);
     });
-
-    test(
-      'sin tiempo, el río va a la mitad de la velocidad y no se desborda',
-      () {
-        var play = BridgePlay.start(_bridge(), mode: BridgeMode.relaxed);
-        expect(play.travelTime, const Duration(seconds: 8));
-
-        play = play.tick(const Duration(seconds: 30));
-        expect(play.stuck, greaterThan(play.capacity));
-        expect(play.isOver, isFalse);
-        expect(play.remaining, Duration.zero);
-
-        var turns = 0;
-        while (!play.isComplete && turns++ < 500) {
-          final index = _visible(play, trash: true);
-          play = index < 0
-              ? play.tick(const Duration(milliseconds: 500))
-              : play.tap(index).$1;
-        }
-        expect(play.collected, play.goal);
-        expect(play.isOver, isTrue);
-      },
-    );
   });
 
   group('DrainPlay', () {

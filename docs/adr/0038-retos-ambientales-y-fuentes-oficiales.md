@@ -1,6 +1,7 @@
 # ADR-0038: Retos ambientales y fuentes oficiales
 
 - **Estado:** Propuesta de Josué (2026-12-05). Implementada en `main` con #37. Enmienda ADR-0028 (decisión 5: de dónde salen los datos de un reto). Falta la revisión de Cody (el exportador es suyo) y la aprobación de los tres (`core/theme/app_icons.dart` y esta ADR). No cambia el esquema de eventos ni el estándar de diseño.
+  - *(Cambio del 2026-12-21: Destapa el puente ya no se juega tocando lo que baja, sino arrastrando: ADR-0044.)*
 - **Contexto:**
   - **Faltaban tres temas:** los Retos tenían un solo juego de acción (el Limpiador) y ninguno sobre tres temas que el periódico trata y que el equipo quiere reforzar:
     - la basura que tapa los puentes y hace que el río se desborde (B2, el «efecto represa»);

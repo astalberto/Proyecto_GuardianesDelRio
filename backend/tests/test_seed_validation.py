@@ -170,11 +170,10 @@ CLEANER_PLAY = {
     "items": [{"name": "Botella", "trash": True}, {"name": "Pez", "trash": False}],
 }
 BRIDGE_PLAY = {
-    "goal": 5,
-    "capacity": 3,
-    "travelSeconds": 7,
-    "timeLimitSeconds": 60,
-    "items": [{"name": "Funda", "trash": True}, {"name": "Hoja", "trash": False}],
+    "items": [
+        *({"name": name, "trash": True} for name in ("Funda", "Llanta", "Lata", "Botella")),
+        *({"name": name, "trash": False} for name in ("Hoja", "Pez")),
+    ],
     "source": SECTION,
 }
 DRAIN_PLAY = {
@@ -475,16 +474,18 @@ def test_app_challenges_name_their_source() -> None:
             id="penalty-without-race",
         ),
         pytest.param(
-            [app_game(challenge("GDR-puente", "bridge_unclog", play=with_play("bridge_unclog", capacity=0)))],
+            [
+                app_game(
+                    challenge(
+                        "GDR-puente",
+                        "bridge_unclog",
+                        play=with_play("bridge_unclog", items=BRIDGE_PLAY["items"][:5]),
+                    )
+                )
+            ],
             {},
-            "GDR-puente: «capacity» debe ser un número entero positivo",
-            id="bridge-without-capacity",
-        ),
-        pytest.param(
-            [app_game(challenge("GDR-puente", "bridge_unclog", play=with_play("bridge_unclog", travelSeconds=1)))],
-            {},
-            "GDR-puente: «travelSeconds» debe ser un número entero entre 3 y 20",
-            id="bridge-too-fast",
+            "GDR-puente: «items» necesita al menos 6 cosas, dos por arco",
+            id="bridge-too-small",
         ),
         pytest.param(
             [
@@ -492,7 +493,7 @@ def test_app_challenges_name_their_source() -> None:
                     challenge(
                         "GDR-puente",
                         "bridge_unclog",
-                        play=with_play("bridge_unclog", items=[{"name": "Funda", "trash": True}]),
+                        play=with_play("bridge_unclog", items=[{"name": "Funda", "trash": True}] * 6),
                     )
                 )
             ],
@@ -501,10 +502,18 @@ def test_app_challenges_name_their_source() -> None:
             id="bridge-only-trash",
         ),
         pytest.param(
-            [app_game(challenge("GDR-puente", "bridge_unclog", play=with_play("bridge_unclog", timeLimitSeconds=10)))],
+            [
+                app_game(
+                    challenge(
+                        "GDR-puente",
+                        "bridge_unclog",
+                        play=with_play("bridge_unclog", items=[{"name": "Funda"}] * 6),
+                    )
+                )
+            ],
             {},
-            "GDR-puente: «timeLimitSeconds» debe ser un número entero de al menos 15",
-            id="bridge-too-short-a-race",
+            "GDR-puente: cada cosa de «items» necesita «name» y «trash» (true o false)",
+            id="bridge-item-without-trash",
         ),
         pytest.param(
             [app_game(challenge("GDR-desague", "hazard_drain", play=with_play("hazard_drain", secondsPerCard=2)))],

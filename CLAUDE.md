@@ -105,6 +105,7 @@ Resumen corto. El estado completo (qué hay en `main`, las pruebas y la infraest
 - **Firebase `dev` y la API (rama `feature/core-firebase-dev-funcional`; ADR-0043, propuesta):**
   - `render.yaml` crea la API, que recibe la service account en `FIREBASE_SERVICE_ACCOUNT`; la app la despierta al abrirse y guarda el apodo elegido hasta que el servidor lo recibe;
   - `dev` tiene las reglas y el contenido de `main` (esquema 4) desde el 2026-12-21. El recorrido completo pasó en la app contra los emuladores y por HTTP contra `dev`.
+- **Destapa el puente (rama `feature/games-destapa-puente-arrastrando`; ADR-0044, propuesta):** ya no es como el Limpiador: se arrastra lo que tapa tres arcos, sin reloj. El contenido pasa al esquema 5, que falta en `dev`.
 - **Infraestructura pendiente** (TODOS, "Encender `dev` de punta a punta"): la API no está en Render, así que la app solo guarda en `dev` con la API en una computadora y la service account. El CI solo tiene el cron de las alertas, que simula hasta que exista el secret `FIREBASE_SERVICE_ACCOUNT_DEV`. Faltan el secret y el preset de Cloudinary para la foto, y proteger `main`.
 - **Brechas** entre el estándar y la arquitectura: los canjes no están en DATA_MODEL ni en API_CONTRACTS (D6); los tótems QR solo tienen la propuesta ADR-0009 (D1).
 - **Falta aprobar** casi todas las ADR desde la 0009, los contratos y las enmiendas E-01 y E-03 a E-14: la lista única está en `docs/TODOS.md`, «Los tres».

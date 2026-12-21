@@ -25,6 +25,6 @@
 
 Además, `game_content_playable_test.dart` juega cada actividad del contenido hasta el final.
 
-**Siguiente:** la aprobación de ADR-0028 y ADR-0038, la revisión docente de los textos de los retos y las trivias, recargar `dev` con `SCHEMA_VERSION` 4 y medir en un Android de gama básica el contrarreloj del Limpiador y el río de "Destapa el puente".
+**Siguiente:** la aprobación de ADR-0028 y ADR-0038, la revisión docente de los textos de los retos y las trivias, recargar `dev` con `SCHEMA_VERSION` 5 y probar en un Android de gama básica el contrarreloj del Limpiador y el arrastre de "Destapa el puente" (ADR-0044).
 
 Estado y pruebas: [docs/TRAZABILIDAD.md](../../../../docs/TRAZABILIDAD.md) §3.
