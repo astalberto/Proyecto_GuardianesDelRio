@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+#
+# La API en Render, plan gratuito (ADR-0004, TESTING_DEPLOYMENT.md §4). Crea el servicio con
+# todo configurado; Render solo pregunta por la service account:
+#
+#   https://render.com/deploy?repo=https://github.com/astalberto/Proyecto_GuardianesDelRio
+#
+# Los secretos nunca van en este archivo (SECURITY.md §6): los pregunta o los genera Render.
+services:
+  - type: web
+    name: guardianes-api
+    runtime: docker
+    plan: free
+    # La región de Render más cercana a Ecuador y a Firestore de `dev` (southamerica-east1).
+    region: virginia
+    # Solo se vuelve a desplegar cuando cambia algo de backend/.
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: FIREBASE_PROJECT_ID
+        value: guardianes-del-rio-dev
+      # El contenido completo del JSON de la service account de `dev`. Se pega al crear el servicio.
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      # Clave del cron (cabecera X-Cron-Key de POST /notify/*).
+      - key: CRON_KEY
+        generateValue: true
+      # Tema de FCM de cada cuenta, para el aviso de sus reportes (ADR-0034). No hay que
+      # cambiarla: quien ya recibía el aviso dejaría de recibirlo hasta cerrar sesión y volver.
+      - key: PUSH_TOPIC_SECRET
+        generateValue: true
+      # Cloudinary (ADR-0023): el nombre de la nube y la key no son secretos.
+      - key: CLOUDINARY_CLOUD_NAME
+        value: onvnc0ao
+      - key: CLOUDINARY_API_KEY
+        value: "153195482872789"
+      # Para encender la foto de los reportes se agregan a mano, en el panel del servicio:
+      # CLOUDINARY_API_SECRET, CLOUDINARY_UPLOAD_PRESET y PHOTO_UPLOADS_ENABLED=true. No están
+      # aquí para que Render no las pida al crear el servicio ni las apague al sincronizar.

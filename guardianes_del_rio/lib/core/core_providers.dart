@@ -28,6 +28,7 @@ import 'data/flows/geoglows_river_flow_repository.dart';
 import 'data/flows/river_flow_firestore_datasource.dart';
 import 'data/links/url_launcher_link_repository.dart';
 import 'data/local/event_queue.dart';
+import 'data/local/pending_alias_source.dart';
 import 'data/map/mapbox_river_map.dart';
 import 'data/progress/api_progress_event_repository.dart';
 import 'data/progress/progress_rules.dart';
@@ -127,9 +128,14 @@ final currentUserProvider = Provider<AppUser>((ref) {
 /// modo local, que no tiene cuentas (ADR-0026).
 final accountRepositoryProvider = Provider<AccountRepository>((ref) {
   if (!ref.watch(serverProgressProvider)) return const NoAccountRepository();
+  final session = ref.watch(sessionRepositoryProvider);
   return AccountRepositoryImpl(
     AccountApi(ref.watch(apiClientProvider)),
     FirestoreAccountSource(ref.watch(firestoreProvider)),
+    PendingAliasSource(ref.watch(sharedPreferencesProvider)),
+    signedInUid: () => session.status == SessionStatus.signedIn
+        ? session.currentUser.uid
+        : null,
   );
 });
 
@@ -246,6 +252,15 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   return client;
 });
 
+/// Despierta la API al abrir la app, sin hacer esperar a nadie (ADR-0043). Lo
+/// escucha `GuardianesApp`: mientras la persona lee la Bienvenida o escribe su
+/// correo, la API arranca. En el modo local no hace nada.
+final apiWakeUpProvider = FutureProvider<void>((ref) async {
+  if (ref.watch(serverProgressProvider)) {
+    await ref.watch(apiClientProvider).wakeUp();
+  }
+});
+
 final progressEventRepositoryProvider = Provider<ProgressEventRepository>((
   ref,
 ) {
@@ -289,9 +304,13 @@ final recordContentViewUseCaseProvider = Provider<RecordContentViewUseCase>(
   ),
 );
 
-/// Progreso del jugador, para la cabecera y cualquier pantalla.
+/// Progreso del jugador, para la cabecera y cualquier pantalla. Se vuelve a
+/// escuchar también al vincular un invitado: su uid no cambia, pero desde
+/// entonces tiene un resumen que pedir.
 final playerProgressProvider = StreamProvider<PlayerProgress>((ref) {
-  final uid = ref.watch(currentUserProvider.select((user) => user.uid));
+  final (uid, _) = ref.watch(
+    currentUserProvider.select((user) => (user.uid, user.isGuest)),
+  );
   return ref.watch(progressEventRepositoryProvider).watchProgress(uid);
 });
 

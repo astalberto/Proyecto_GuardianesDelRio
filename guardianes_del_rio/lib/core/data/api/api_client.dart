@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../../error/failure.dart';
@@ -63,6 +64,18 @@ final class ApiClient {
   final Duration timeout;
 
   void close() => _client.close();
+
+  /// Despierta la API con `GET /healthz`, sin token. En el plan gratuito de
+  /// Render se duerme tras 15 minutos sin uso y tarda cerca de un minuto en
+  /// volver (ADR-0043). Nunca lanza: si no hay conexión, lo dirá la primera
+  /// petición de verdad.
+  Future<void> wakeUp({Duration limit = const Duration(seconds: 90)}) async {
+    try {
+      await _client.get(Uri.parse('$_baseUrl/healthz')).timeout(limit);
+    } on Object catch (error) {
+      debugPrint('La API no despertó: $error');
+    }
+  }
 
   /// `GET` sin cuerpo. [query] se agrega a la URL, codificado; los valores
   /// `null` se omiten.

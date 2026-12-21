@@ -6,14 +6,23 @@ Las reglas de Firestore no aplican al Admin SDK: solo el backend escribe
 
 from __future__ import annotations
 
+import random
 import time
 from collections.abc import Callable
-from typing import Any
+from typing import Any, TypeVar
 
+from google.api_core.exceptions import Aborted
 from google.cloud import firestore
 
 from app.services import points_engine as engine
 from app.services.progress import Commit
+
+T = TypeVar("T")
+
+#: Veces que se intenta una transacción si otra escribe lo mismo a la vez, y la espera
+#: máxima antes del segundo intento, que se duplica en cada uno.
+TRANSACTION_ATTEMPTS = 6
+TRANSACTION_BACKOFF_SECONDS = 0.1
 
 
 class FirestoreProgressStore:
@@ -24,11 +33,13 @@ class FirestoreProgressStore:
         games_ttl_seconds: float = 300,
         lessons_ttl_seconds: float = 3600,
         monotonic: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._db = client
         self._games_ttl = games_ttl_seconds
         self._lessons_ttl = lessons_ttl_seconds
         self._monotonic = monotonic
+        self._sleep = sleep
         self._games: dict[str, tuple[float, dict[str, bool]]] = {}
         self._lessons: tuple[float, dict[str, dict[str, int]]] | None = None
 
@@ -81,7 +92,6 @@ class FirestoreProgressStore:
         progress_ref = self._db.document(f"progress/{uid}")
         event_ref = self._db.document(f"progress_events/{event_id}")
 
-        @firestore.transactional
         def run(transaction: firestore.Transaction) -> Commit | None:
             # Todas las lecturas antes de cualquier escritura. Leer progress/{uid}
             # ordena los eventos de un mismo usuario.
@@ -105,18 +115,36 @@ class FirestoreProgressStore:
             transaction.set(progress_ref, _progress_document(commit))
             return commit
 
-        return run(self._db.transaction())
+        return self._in_transaction(run)
 
     def save_summary(self, uid: str, decide: Callable[[engine.State], Commit]) -> Commit:
         progress_ref = self._db.document(f"progress/{uid}")
 
-        @firestore.transactional
         def run(transaction: firestore.Transaction) -> Commit:
             commit = decide(_state(progress_ref.get(transaction=transaction)))
             transaction.set(progress_ref, _progress_document(commit))
             return commit
 
-        return run(self._db.transaction())
+        return self._in_transaction(run)
+
+    def _in_transaction(self, run: Callable[[firestore.Transaction], T]) -> T:
+        """Corre `run` en una transacción y la repite si chocó con otra de la misma cuenta.
+
+        El SDK repite sin esperar y se rinde a los 5 intentos: con varios eventos a la vez,
+        las transacciones vuelven a chocar entre ellas. Con una espera al azar, una termina
+        mientras las demás esperan.
+        """
+        attempt = 1
+        while True:
+            try:
+                return firestore.transactional(run)(self._db.transaction(max_attempts=1))
+            except (Aborted, ValueError) as error:
+                # Al confirmar, el SDK envuelve el choque en un ValueError; al leer, llega tal cual.
+                collided = isinstance(error, Aborted) or isinstance(error.__cause__, Aborted)
+                if not collided or attempt == TRANSACTION_ATTEMPTS:
+                    raise
+            self._sleep(random.uniform(0, TRANSACTION_BACKOFF_SECONDS * 2 ** (attempt - 1)))
+            attempt += 1
 
 
 def _state(snapshot: Any) -> engine.State:

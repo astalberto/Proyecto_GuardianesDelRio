@@ -11,7 +11,7 @@ App móvil informativa y de reportes ciudadanos sobre los ríos de Loja (Ecuador
 - **Firebase plan Spark (gratuito)**: Auth (email/Google/anónimo, roles por custom claims), **Firestore** (única BD), FCM. **NO hay Cloud Functions ni Firebase Storage** (requieren Blaze) — no sugerirlos.
 - **Backend:** FastAPI (Python) en `backend/`, Docker en Render free tier, Firebase Admin SDK con service account (solo env vars). Procesa eventos de progreso, puntos/insignias, ranking, moderación de reportes, FCM, proxy de calidad del agua.
 - **Mapas:** Mapbox (`MAPBOX_TOKEN` en `.env`, nunca commiteado).
-- **Config del cliente:** claves (Firebase, Mapbox) en `guardianes_del_rio/.env`, leídas con `envied` vía la clase `Env` generada (`dart run build_runner build`); `.env`, `env.g.dart` y `google-services.json` no se commitean; plantilla `.env.example` (ADR-0013). `FLAVOR` y `API_BASE_URL` siguen con `--dart-define`. No correr `flutterfire configure`: reescribiría las claves en el código. **Fotos de usuarios:** Cloudinary con firma emitida por la API. **Calidad del agua:** API externa consumida/cacheada por el backend (no se desarrolla ingesta de sensores).
+- **Config del cliente:** claves (Firebase, Mapbox) en `guardianes_del_rio/.env`, leídas con `envied` vía la clase `Env` generada (`dart run build_runner build`); `google-services.json` se arma con `dart tool/google_services.dart` (ADR-0043), no se descarga; `.env`, `env.g.dart` y `google-services.json` no se commitean; plantilla `.env.example` (ADR-0013). `FLAVOR` y `API_BASE_URL` siguen con `--dart-define`. No correr `flutterfire configure`: reescribiría las claves en el código. **Fotos de usuarios:** Cloudinary con firma emitida por la API. **Calidad del agua:** API externa consumida/cacheada por el backend (no se desarrolla ingesta de sensores).
 - Ambientes: flavors `dev`/`prod`, dos proyectos Firebase; desarrollo local con Emulator Suite.
 
 ## Documentos de referencia (leer antes de diseñar o cambiar algo)
@@ -55,7 +55,7 @@ App móvil informativa y de reportes ciudadanos sobre los ríos de Loja (Ecuador
 ## Comandos
 
 ```bash
-# App (desde guardianes_del_rio/) — antes: .env desde .env.example y android/app/google-services.json
+# App (desde guardianes_del_rio/) — antes: .env desde .env.example y `dart tool/google_services.dart`
 flutter pub get && dart run build_runner build --delete-conflicting-outputs   # genera Env desde .env
 flutter analyze && flutter test
 flutter run                                   # modo local: progreso simulado, sin API (ADR-0020)
@@ -76,7 +76,7 @@ firebase deploy --only firestore:rules        # solo desde main
 
 Resumen corto. El estado completo (qué hay en `main`, las pruebas y la infraestructura) vive en `docs/TRAZABILIDAD.md`, «Estado»; lo pendiente, en `docs/TODOS.md`; las ADR y su estado, en `docs/adr/README.md`. Aquí no se repiten conteos de pruebas ni bitácoras por rama.
 
-- **`main`** integra todo hasta #41 (2026-12-15). Incluye:
+- **`main`** integra todo hasta #43 (2026-12-21). Incluye:
   - cuentas con correo y Google, Retos, el panel de administración con moderación, Gotas XP, alertas de crecida y fotos de los ríos;
   - el cierre del MVP: foto, historial y push del reporte, capa de aprobados en el mapa y 14 lecciones;
   - los 10 niveles del río, con el tope diario de lo repetible (ADR-0036);
@@ -97,12 +97,15 @@ Resumen corto. El estado completo (qué hay en `main`, las pruebas y la infraest
   - Inicio dice cómo están los tres ríos, y Eco-Datos empieza por ellos salvo que haya una alerta vigente;
   - las lecciones, los retos y las misiones especiales van en filas compactas con su dificultad, su avance y sus Gotas XP, y Lecciones muestra "Tu avance";
   - la cabecera dice "Gotas XP" donde cabe, y ya no queda "con una persona adulta".
-- **Menos carga visual (rama `feature/ui-menos-carga`, sin PR; ADR-0042 y E-12 a E-14, propuestas):**
+- **Menos carga visual (#43; ADR-0042 y E-12 a E-14, propuestas):**
   - Eco-Datos se llama "Cómo están los ríos" y dice qué hacer y el 911 una sola vez (`FloodSafetyBox`); el detalle (lo que indica el INAMHI, las fuentes y los sensores) se pliega;
   - debajo del carrusel, el río elegido tiene tres pestañas: Caudal (un tramo a la vez, con pastillas), Alertas (las del río y las de toda la ciudad) y Periódico (cada dato se abre al tocarlo). Una alerta vigente sigue arriba, fuera de las pestañas;
   - Inicio deja el río destacado y los accesos, y el saludo no repite las Gotas XP; "Sigue aprendiendo" es su propia sección, con el avance;
   - Lecciones es una tabla numerada de sur a norte, con una banda por zona; Perfil muestra 3 insignias; las fichas acortan el periódico y suben los sectores.
-- **Infraestructura pendiente:** la API no está en Render, el CI solo tiene el cron de las alertas y `main` no está protegida. En GitHub falta el secret `FIREBASE_SERVICE_ACCOUNT_DEV`: sin él, el cron solo simula la pasada y no escribe nada en `dev`. En `dev` faltan la foto de reportes (secret y preset de Cloudinary), `PUSH_TOPIC_SECRET` y recargar el seed y las reglas con #29 (los tramos de las alertas), #31, #32 y #37 (esquema 4).
+- **Firebase `dev` y la API (rama `feature/core-firebase-dev-funcional`; ADR-0043, propuesta):**
+  - `render.yaml` crea la API, que recibe la service account en `FIREBASE_SERVICE_ACCOUNT`; la app la despierta al abrirse y guarda el apodo elegido hasta que el servidor lo recibe;
+  - `dev` tiene las reglas y el contenido de `main` (esquema 4) desde el 2026-12-21. El recorrido completo pasó en la app contra los emuladores y por HTTP contra `dev`.
+- **Infraestructura pendiente** (TODOS, "Encender `dev` de punta a punta"): la API no está en Render, así que la app solo guarda en `dev` con la API en una computadora y la service account. El CI solo tiene el cron de las alertas, que simula hasta que exista el secret `FIREBASE_SERVICE_ACCOUNT_DEV`. Faltan el secret y el preset de Cloudinary para la foto, y proteger `main`.
 - **Brechas** entre el estándar y la arquitectura: los canjes no están en DATA_MODEL ni en API_CONTRACTS (D6); los tótems QR solo tienen la propuesta ADR-0009 (D1).
 - **Falta aprobar** casi todas las ADR desde la 0009, los contratos y las enmiendas E-01 y E-03 a E-14: la lista única está en `docs/TODOS.md`, «Los tres».
 

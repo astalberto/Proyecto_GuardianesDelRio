@@ -106,8 +106,13 @@ Workflow `reminders.yml`: `schedule` (cron) → `curl -H "X-Cron-Key: $KEY" $API
 
 ### Backend (Render free tier)
 - Deploy automático desde `main` (carpeta `backend/`, Dockerfile). PRs no despliegan.
-- Env vars en el dashboard: service account, Cloudinary, `X-Cron-Key`, proveedor de calidad de agua.
-- `/healthz` como health check. Cold start (~30–60 s tras inactividad) mitigado por la cola de eventos del cliente y el cron (ARCHITECTURE.md §1.6).
+- **Crear el servicio** (ADR-0043), con `render.yaml` ya en `main`:
+  1. Generar la clave en Firebase Console → `guardianes-del-rio-dev` → Configuración del proyecto → Cuentas de servicio, y guardarla fuera del repo.
+  2. Abrir `https://render.com/deploy?repo=https://github.com/astalberto/Proyecto_GuardianesDelRio` y pegar el JSON completo en `FIREBASE_SERVICE_ACCOUNT`. Render genera `CRON_KEY` y `PUSH_TOPIC_SECRET`.
+  3. Comprobar: `GET /healthz` responde 200, y `POST /me` con `Authorization: Bearer x` responde 401. Un 503 `auth_not_configured` quiere decir que el JSON falta o está mal pegado.
+  4. Abrir la app con `--dart-define=API_BASE_URL=https://<servicio>.onrender.com`.
+- **Foto de los reportes:** `CLOUDINARY_API_SECRET`, `CLOUDINARY_UPLOAD_PRESET` y `PHOTO_UPLOADS_ENABLED=true` se agregan a mano en el panel.
+- `/healthz` como health check. Cold start (~30–60 s tras 15 minutos sin uso) mitigado porque la app la despierta al abrirse (ADR-0043), por la cola de eventos del cliente y por el cron (ARCHITECTURE.md §1.6).
 - Portabilidad: el Dockerfile corre igual en Railway/Fly/PythonAnywhere; migrar es cambiar `API_BASE_URL`.
 
 ### Reglas e índices de Firestore

@@ -134,6 +134,7 @@ void main() {
       userChanges = StreamController<User?>.broadcast();
       when(auth.userChanges).thenAnswer((_) => userChanges.stream);
       when(() => auth.currentUser).thenReturn(null);
+      when(() => auth.setLanguageCode(any())).thenAnswer((_) async {});
     });
 
     tearDown(() => userChanges.close());
@@ -195,6 +196,12 @@ void main() {
         expect(user.photoUrl, 'https://foto/ana.jpg');
       },
     );
+
+    test('pide a Firebase los correos en español', () {
+      repository();
+
+      verify(() => auth.setLanguageCode('es')).called(1);
+    });
 
     test('una cuenta de correo dice si está verificada', () async {
       final session = repository();

@@ -10,9 +10,19 @@
 
 El **único lugar** con el estado del proyecto. CLAUDE.md lo resume y enlaza aquí; TODOS, el plan y los demás documentos no lo repiten. La lista y el estado de las ADR están en [adr/README.md](adr/README.md).
 
-**En `main` (hasta #41).** Las dos últimas entregas entraron el 2026-12-15 sin la revisión de sus dueños, que sigue pendiente.
+**En `main` (hasta #43).** Desde #39, las entregas entraron sin la revisión de sus dueños, que sigue pendiente.
 
-**En la rama `feature/ui-menos-carga`, sin PR todavía (ADR-0042 y E-12 a E-14, propuestas).** Reduce la carga visual y de información, pensando en el mismo público:
+**En la rama `feature/core-firebase-dev-funcional` (ADR-0043, propuesta).** Prepara el modo servidor para `dev`:
+- **La API, lista para Render:** `render.yaml` crea el servicio, y la service account llega por `FIREBASE_SERVICE_ACCOUNT`. La imagen de Docker arranca con los límites del plan gratuito.
+- **Nada se pierde con la API dormida:** la app la despierta al abrirse, y el apodo elegido al registrarse espera en el teléfono hasta que el servidor lo recibe.
+- **Eventos simultáneos:** las transacciones que chocan esperan un tiempo al azar antes de reintentar.
+- **Cuentas:** los correos se piden en español, y al convertir un invitado en cuenta se pide su resumen de progreso.
+- **Claves:** `dart tool/google_services.dart` arma `google-services.json` desde `.env`.
+- **Guarda en `dev`** con la API en una computadora y la service account (§8.22). Para que funcione en cualquier teléfono falta desplegar la API (TODOS, "Encender `dev` de punta a punta").
+
+Revisan: Alberto (sesión, cuenta y transacciones), Cody (Render) y los tres (`core/`).
+
+**Menos carga visual (#43: ADR-0042 y E-12 a E-14, propuestas).** Reduce la carga visual y de información, pensando en el mismo público:
 - **La seguridad, una vez:** Eco-Datos, que ahora se llama "Cómo están los ríos", repetía cuatro veces el consejo de seguridad y dos el botón del 911. Ahora van en un solo recuadro, "Qué hacer si el río crece", al final de la pantalla o debajo de las alertas cuando hay una vigente. Lo que indica el INAMHI se pliega en "Ver detalle".
 - **Eco-Datos, una cosa a la vez (E-13):**
   - debajo del carrusel, tres pestañas del río elegido: Caudal, Alertas y Periódico. La elegida se mantiene al cambiar de río;
@@ -72,17 +82,18 @@ Revisan: Cody (`water_quality` y los consejos de los sectores), Alberto (`GdrNav
 | Revisión de toda la app: errores, arquitectura y métricas con el texto grande | #38 | E-08 |
 | Caudal estimado en Eco-Datos, un río por tarjeta y alertas sin backend | #39 | ADR-0039 · ADR-0040 · E-09 · E-10 |
 | Los ríos hoy en Inicio y listas compactas con el avance | #40 y #41 | ADR-0041 · E-11 |
+| Menos carga visual, Eco-Datos por pestañas y lecciones en una tabla | #43 | ADR-0042 · E-12 a E-14 |
 
-**Pruebas (2026-12-21, en la rama `feature/ui-menos-carga`, sobre `main` hasta #41):** 675 de Flutter. El backend (621, el 2026-12-15) y las reglas (44, el 2026-12-12) no se tocaron esta vez. Otras 20 del backend necesitan los emuladores; el 2026-12-12 pasaron 19 y falló `test_concurrent_events_of_one_user_add_up`, que también falla a veces en `main` (TODOS). `flutter analyze` y `dart format` no dieron observaciones. arch-lint no se corrió, porque `verify.mjs` no está en este checkout. En su lugar, un script recorrió los imports de `lib/`: SDKs fuera de `datasources/` y `core/data/`, features que se importan entre sí, `core/` que importa features, dominio que importa `data` o `presentation`, ViewModels que leen repositorios y `kIsWeb`. No encontró nada. Solo se anota el último conteo; los anteriores están en git.
+**Pruebas (2026-12-21, en la rama `feature/core-firebase-dev-funcional`):** 695 de Flutter, 634 del backend, 20 más del backend contra los emuladores y 44 de las reglas. `test_concurrent_events_of_one_user_add_up`, que fallaba a veces, pasó además tres veces seguidas (ADR-0043). `flutter analyze` y `dart format` no dieron observaciones. arch-lint no se corrió, porque `verify.mjs` no está en este checkout. En su lugar, un script recorrió los imports de `lib/`: SDKs fuera de `datasources/` y `core/data/`, features que se importan entre sí, `core/` que importa features, dominio que importa `data` o `presentation`, ViewModels que leen repositorios y `kIsWeb`. No encontró nada. Solo se anota el último conteo; los anteriores están en git.
 
 **Probado en dispositivo:** el modo local en un Pixel 8 (§8.2); el modo servidor en el emulador de Android contra el Emulator Suite (§8.4 a §8.8 y §8.12); Google real en un Pixel 8 contra `dev` (§8.11); Eco-Datos con el caudal estimado, en los dos modos, en el emulador de Android (§8.18), el carrusel de ríos con datos reales en el emulador y la crecida simulada en capturas (§8.19), y "Los ríos hoy" y las listas compactas en el emulador y en capturas (§8.20); lo de ADR-0042, en capturas y en el emulador de Android (§8.21). **Falta** el recorrido en un teléfono de lo que entró desde #21 (administración, moderación, Gotas XP, UI, fotos, cierre del MVP y niveles del río), de la reorganización de ADR-0037 (barra con Reportar, avisos por zona en el canal de importancia alta y con la app abierta), de los retos ambientales de ADR-0038 (solo en capturas, §8.16), de la revisión de la app (solo en capturas, §8.17) y del caudal estimado, y un Android de gama básica.
 
 **Infraestructura:**
-- **Firebase `dev`:** correo, anónimo y Google habilitados. Recargado el 2026-12-03 con el seed de `main` después de #25 (51 documentos, `schemaVersion` 3) y con las reglas de ese día. Falta recargarlo con lo de #29 (los tramos de las alertas, `config/flood_watch`), #31, #32 y #37 (`schemaVersion` 4, ADR-0038), y desplegar las reglas con `alerts/`, `publicReports` y, cuando se integre, `riverFlows/` (ADR-0039).
-- **Secretos de `dev`:** las claves del cliente se rotaron el 2026-11-23 (siguen en el historial, ADR-0013). Faltan `PUSH_TOPIC_SECRET` y el secret y el preset de Cloudinary con `PHOTO_UPLOADS_ENABLED=true`: hasta entonces la foto del reporte queda apagada.
-- **API:** sin desplegar en Render; la imagen de Docker no se construyó.
+- **Firebase `dev`:** correo, anónimo y Google habilitados. El 2026-12-21 se desplegaron las reglas de `main` y se recargó el contenido: 80 documentos, `schemaVersion` 4, 14 lecciones y los tramos de las alertas, comprobados uno por uno al leerlos de vuelta. No se tocaron usuarios, progreso ni reportes. Ese día también corrió a mano `flood_check.py`: 5 caudales y 1 advertencia del INAMHI. Para que se actualicen falta el secret del cron.
+- **Secretos de `dev`:** las claves del cliente se rotaron el 2026-11-23 (siguen en el historial, ADR-0013). La service account existe desde el 2026-12-21, fuera del repo. Faltan el secret y el preset de Cloudinary con `PHOTO_UPLOADS_ENABLED=true`: hasta entonces la foto del reporte se descarta sin avisar. `PUSH_TOPIC_SECRET` lo genera Render.
+- **API:** sin desplegar en Render. `render.yaml` está listo, y la imagen arranca en unos 4 segundos con 65 MB, con 512 MB y 0,5 CPU de límite.
 - **CI:** solo el cron de las alertas (`.github/workflows/flood-check.yml`); la batería se corre a mano. `main` no está protegida.
-- **Cron de las alertas:** corre cada 3 horas, pero todavía no escribe nada en `dev`: falta el secret `FIREBASE_SERVICE_ACCOUNT_DEV`, y sin él solo simula la pasada. Con el secret pero sin los tramos del seed, terminaría en verde sin hacer nada. De 69 corridas entre el 4 y el 12 de diciembre fallaron 10, porque GEOGLOWS o el INAMHI no respondieron bien (TODOS).
+- **Cron de las alertas:** corre cada 3 horas, pero todavía no escribe nada en `dev`: falta el secret `FIREBASE_SERVICE_ACCOUNT_DEV`, y sin él solo simula la pasada. Los tramos ya están en `dev`. De 69 corridas entre el 4 y el 12 de diciembre fallaron 10, porque GEOGLOWS o el INAMHI no respondieron bien (TODOS).
 - **Mapbox:** telemetría apagada en Android; falta iOS.
 
 **Lo que sigue:** [TODOS.md](TODOS.md), por dueño; lo que falta aprobar, en TODOS, "Los tres".
@@ -259,6 +270,7 @@ Las rutas de resultado y confirmación son hermanas, no hijas, de su formulario:
 | ADR-0040 Un río por tarjeta y alertas sin backend | [adr/0040](adr/0040-un-rio-por-tarjeta-y-alertas-de-crecida-sin-backend.md) · enmienda E-10 | `features/water_quality/presentation/widgets/river_carousel.dart` y `danger_scale.dart`, `domain/entities/river_flow_overview.dart` · `core/data/alerts/forecast_flood_alert_repository.dart` · `core/data/flows/` · `floodDanger` en `core/widgets/flood_alert_widgets.dart` · `message_for` en `backend/app/services/flood_watch.py` | Propuesta; en `main` con #39; la revisan Cody, Alberto y los tres |
 | ADR-0041 Los ríos hoy en Inicio y listas compactas | [adr/0041](adr/0041-los-rios-hoy-en-inicio-y-listas-compactas.md) · enmienda E-11 | `features/water_quality/presentation/widgets/rivers_today_card.dart` con su use case y su ViewModel, y el orden de `eco_data_screen.dart` · la ranura `riversToday` de `home_screen.dart` y `app_router.dart` · `core/widgets/gdr_nav_list.dart` (la fila con detalle) y `brand_header.dart` · `lesson_row.dart`, `gameNavItem` y `missionNavItem` · los consejos de `firebase/seeds/app/sector_overlay.json` | Propuesta; en `main` con #40 y #41; la revisan Cody, Alberto, Josué y los tres |
 | ADR-0042 Menos carga visual y de información | [adr/0042](adr/0042-menos-carga-visual-y-de-informacion.md) · enmiendas E-12 a E-14 | `core/widgets/flood_alert_widgets.dart` (`FloodSafetyBox`, "Ver detalle" y, con E-13, `FloodAlertsBlock` con `riverId` e `inTab`), `player_hero_card.dart` (`compact`) y `badge_tile.dart` (`badgeNavItem`) · `PlayerProgress.nextBadges` · `eco_data_screen.dart`, `river_flow_block.dart`, `sensors_block.dart` y `flow_texts.dart` · `home_screen.dart` y `home_providers.dart` · `profile_screen.dart` · `sector_detail_screen.dart` y `river_detail_screen.dart` · con E-14, `lesson_table.dart`, `keep_learning_card.dart`, `explore_screen.dart` y la ranura `keepLearning` de `app_router.dart` | Propuesta; en la rama `feature/ui-menos-carga`; la revisan Cody, Alberto, otro integrante (`learning`) y los tres |
+| ADR-0043 Firebase `dev` y la API en marcha | [adr/0043](adr/0043-poner-en-marcha-firebase-dev-y-la-api.md) | `render.yaml` · `backend/app/firebase.py` · `backend/app/repositories/firestore_repo.py` · `core/data/local/pending_alias_source.dart` · `apiWakeUpProvider` · `tool/google_services.dart` | Propuesta |
 | ADR-0009 Tótems QR (D1) | [adr/0009](adr/0009-totems-qr.md) | Sin código | Propuesta |
 
 ADR-0010 queda sin usar, porque D3 se descartó, y ADR-0014 está reservada para la cirugía de los documentos de contenido (TODOS.md). ADR-0009 ya es la propuesta de D1. La lista completa, con el estado de cada una, está en [adr/README.md](adr/README.md).
@@ -796,3 +808,25 @@ No se escribió nada en `dev`.
 - el enlace de regreso de la ficha del río dice "Mapa de los ríos" aunque se haya llegado desde Inicio.
 
 **Sin probar:** TalkBack, un teléfono físico, un Android de gama básica e iOS.
+
+### 8.22 Modo servidor de punta a punta, en el emulador de Android (2026-12-21, rama `feature/core-firebase-dev-funcional`)
+
+APK `debug` en modo servidor, contra los emuladores de Auth y Firestore y la API local. **No es una prueba contra `dev`.**
+
+| Paso | Resultado |
+|---|---|
+| Registrarse con la API apagada | ✅ La cuenta se crea y el contenido carga. Al encender la API y reabrir, el perfil tiene el apodo elegido y la visita del día suma 5 Gotas XP |
+| Reportar | ✅ Bloqueado hasta verificar el correo; después se guarda en `reports/` |
+| Foto del reporte | ⚠️ Se pierde sin avisar mientras Cloudinary está apagado (TODOS) |
+| Moderar como admin | ✅ El historial de la app cambia en vivo y se crea la copia pública, sin uid |
+| Terminar una lección | ✅ 9 eventos guardados, 193 Gotas XP, nivel 2, una insignia y 2 misiones |
+| "Eliminar mi cuenta" | ✅ No queda nada en Auth, `users`, `progress`, `progress_events`, `reports` ni `publicReports` |
+
+**Contra `dev` (el mismo día), por HTTP con la API local y una cuenta desechable, que se borró al terminar:**
+- registro, perfil y cambio de apodo;
+- una trivia da 20 Gotas XP y 2 insignias; repetida, 0, y con puntos inventados, 422;
+- reporte bloqueado sin verificar el correo (403), creado después y aprobado por un admin de prueba, con su copia pública sin uid;
+- reglas desplegadas: se leen el progreso y el reporte propios, las alertas y los caudales; leer lo ajeno, escribir el progreso propio o leer sin sesión da 403;
+- `DELETE /me` no deja nada.
+
+**Falta:** el recorrido completo en la app contra `dev`, el push, la foto, los correos reales, un teléfono físico e iOS.

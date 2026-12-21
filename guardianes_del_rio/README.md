@@ -7,7 +7,7 @@ App móvil de Guardianes del Río (Android prioritario e iOS; web solo para desa
 Las claves no están en el repositorio ([ADR-0013](../docs/adr/0013-configuracion-del-cliente-en-env.md)):
 
 1. `cp .env.example .env` y completa los valores (Firebase Console → `guardianes-del-rio-dev` → Configuración del proyecto → Tus apps, o pídelos al equipo por un canal privado).
-2. Descarga `google-services.json` de la app Android en esa misma pantalla y ponlo en `android/app/` (el plugin de Gradle lo necesita).
+2. `dart tool/google_services.dart`: arma `android/app/google-services.json` con las claves de `.env`, sin mostrarlas (el plugin de Gradle lo necesita). Repítelo si cambia `.env`.
 3. Genera la clase `Env` desde `.env`:
 
 ```bash
@@ -19,7 +19,7 @@ dart run build_runner build --delete-conflicting-outputs   # repetir cada vez qu
 
 - Va en `guardianes_del_rio/.env`, no en el de la raíz.
 - `google-services.json` hace falta aunque Dart lea las claves de `.env`: el plugin de Gradle lo sigue exigiendo.
-- **Si la app no entra y el log dice `API key expired`:** tus claves son anteriores a la rotación del 2026-11-23. Descarga otra vez `google-services.json` (paso 2), revisa `.env` y repite el paso 3. Los dos archivos tienen que llevar la misma clave de Android; si no coinciden, Firebase no arranca (`duplicate-app`).
+- **Si la app no entra y el log dice `API key expired`:** tus claves son anteriores a la rotación del 2026-11-23. Pide el `.env` actual al equipo y repite los pasos 2 y 3. No descargues `google-services.json` de la consola: el que entrega trae la clave vencida (comprobado el 2026-12-21). Los dos archivos tienen que llevar la misma clave de Android; si no coinciden, Firebase no arranca (`duplicate-app`).
 - `MAPBOX_TOKEN` es el token público tal cual, `pk.<carga>.<firma>`. Mal copiado, Mapbox responde 403 y la app cae al mapa esquemático.
 - `google_sign_in` lee `GOOGLE_SERVER_CLIENT_ID` (opcional) de `.env`: después de agregarlo, otra vez `build_runner`.
 - Después de tocar `firebase/seeds/`, regenera el contenido empaquetado con `python backend/scripts/export_app_content.py` (desde la raíz).

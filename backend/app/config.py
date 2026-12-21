@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     #: Proyecto de Firebase. Con el Emulator Suite cualquier ID sirve (p. ej. demo-guardianes).
     firebase_project_id: str = "guardianes-del-rio-dev"
 
+    #: Contenido del JSON de la service account, para Render (app/firebase.py). Secreto. En una
+    #: computadora se deja vacío y se usa GOOGLE_APPLICATION_CREDENTIALS con la ruta del archivo.
+    firebase_service_account: str = ""
+
     #: Cuánto se guardan en memoria las reglas de `config/gamification` (ADR-0022).
     rules_cache_seconds: int = 300
 
