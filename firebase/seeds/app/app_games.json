@@ -229,23 +229,20 @@
           "id": "GDR-puente",
           "type": "bridge_unclog",
           "title": "Destapa el puente",
-          "description": "Saca la basura antes de que tape el puente y desborde el río.",
-          "instructions": "Toca la basura antes de que llegue al puente. Si se atoran 5, el río se desborda. Los peces, las hojas y las aves pasan por debajo: déjalos seguir.",
+          "description": "Arrastra lo que tapa los tres arcos y deja pasar el agua.",
+          "instructions": "Arrastra la basura al contenedor y lo que es del río, río abajo. Solo se mueve lo de encima.",
           "difficulty": "medium",
           "play": {
-            "goal": 12,
-            "capacity": 5,
-            "travelSeconds": 7,
-            "timeLimitSeconds": 60,
             "items": [
-              { "name": "Funda", "icon": "bag", "trash": true },
               { "name": "Botella", "icon": "bottle", "trash": true },
               { "name": "Pez", "icon": "fish", "trash": false },
               { "name": "Escombro", "icon": "debris", "trash": true },
-              { "name": "Llanta", "icon": "tire", "trash": true },
               { "name": "Hoja", "icon": "leaf", "trash": false },
+              { "name": "Llanta", "icon": "tire", "trash": true },
+              { "name": "Funda", "icon": "bag", "trash": true },
               { "name": "Lata", "icon": "can", "trash": true },
-              { "name": "Ave", "icon": "bird", "trash": false }
+              { "name": "Tabla", "icon": "fence", "trash": true },
+              { "name": "Pez pequeño", "icon": "fish", "trash": false }
             ],
             "explanation": "La basura que se bota en la calle viaja con el río y se atora bajo los puentes. En una tormenta, esos tapones hacen que el agua se salga justo antes de ellos.",
             "source": { "sectorId": "B2", "sectionId": "efecto-represa" }

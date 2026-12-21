@@ -138,7 +138,10 @@ FLOW_REACH_FIELDS = ("id", "riverId", "label", "geoglowsRiverId", "sectorIds", "
 # con lo empaquetado (ADR-0021). Súbela cuando cambie la forma. 3: los retos de ADR-0028
 # (tipos myth_or_fact, report_check y estimate, y el contrarreloj del Limpiador). 4: los retos
 # de ADR-0038 (bridge_unclog, hazard_drain y riverbank) y las fuentes oficiales (`sourceUrl`).
-SCHEMA_VERSION = 4
+# 5: Destapa el puente se juega arrastrando y su `play` solo trae `items` (ADR-0044).
+SCHEMA_VERSION = 5
+#: Los arcos de Destapa el puente (`BridgeConfig.arches` en la app).
+BRIDGE_ARCHES = 3
 
 
 class ContentError(Exception):
@@ -701,19 +704,14 @@ def _classify_problems(play: Json) -> list[str]:
 
 
 def _bridge_problems(play: Json) -> list[str]:
-    """Destapa el puente (ADR-0038): meta sin tiempo, tapón y velocidad contra reloj."""
+    """Destapa el puente (ADR-0044): al menos dos cosas por arco, basura y algo del río."""
     items = play.get("items") or []
-    limit = play.get("timeLimitSeconds")
-    for key in ("goal", "capacity"):
-        if not _is_int(play.get(key)) or play[key] < 1:
-            return [f"«{key}» debe ser un número entero positivo"]
-    travel = play.get("travelSeconds")
-    if not _is_int(travel) or not 3 <= travel <= 20:
-        return ["«travelSeconds» debe ser un número entero entre 3 y 20"]
-    if not any(item.get("trash") for item in items) or all(item.get("trash") for item in items):
+    if len(items) < 2 * BRIDGE_ARCHES:
+        return [f"«items» necesita al menos {2 * BRIDGE_ARCHES} cosas, dos por arco"]
+    if not all(item.get("name") and isinstance(item.get("trash"), bool) for item in items):
+        return ["cada cosa de «items» necesita «name» y «trash» (true o false)"]
+    if not any(item["trash"] for item in items) or all(item["trash"] for item in items):
         return ["«items» necesita basura y también algo que sea parte del río"]
-    if limit is not None and (not _is_int(limit) or limit < 15):
-        return ["«timeLimitSeconds» debe ser un número entero de al menos 15"]
     return []
 
 

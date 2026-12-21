@@ -1,215 +1,110 @@
-import 'dart:math' as math;
-
 import 'game.dart';
 
-/// Cómo se juega Destapa el puente (ADR-0038).
-enum BridgeMode {
-  /// Contra reloj: hay que aguantar el tiempo sin que la basura atorada tape
-  /// el puente.
-  timed,
+/// A dónde se lleva lo que tapa el puente.
+enum BridgeTarget {
+  /// La basura sale del río.
+  container,
 
-  /// Sin tiempo: el río baja a la mitad de la velocidad, no se desborda y el
-  /// reto se completa al sacar la meta de basura.
-  relaxed,
+  /// Los seres vivos y las hojas siguen su camino.
+  downstream,
 }
 
-enum BridgeTapResult {
-  /// Era basura: se sacó antes de que llegara al puente.
-  collected,
+enum BridgeDropResult {
+  /// Era su sitio: el arco queda con una cosa menos.
+  placed,
 
-  /// Era parte del río (pez, hoja, ave): sigue su camino, sin castigo.
-  letItPass,
+  /// No era su sitio: vuelve al arco y se explica.
+  wrongPlace,
 
-  /// La partida terminó o eso todavía no se ve.
+  /// En ese arco ya no hay nada.
   ignored,
 }
 
-/// Algo que baja por un carril hacia el puente. [progress] va de 0 (entra
-/// por arriba) a 1 (llega al puente); con menos de 0 todavía no se ve.
-final class DriftingItem {
-  const DriftingItem({
-    required this.id,
-    required this.item,
-    required this.lane,
-    required this.progress,
-  });
-
-  /// Único en la partida: lo que entra de nuevo es otro objeto.
-  final int id;
-  final RiverItem item;
-  final int lane;
-  final double progress;
-
-  bool get visible => progress >= 0 && progress < 1;
-
-  DriftingItem _moved(double delta) =>
-      DriftingItem(id: id, item: item, lane: lane, progress: progress + delta);
-}
-
-/// Partida de Destapa el puente. Por cada carril bajan dos cosas; lo que se
-/// saca o llega al puente deja lugar a lo siguiente de la lista del
-/// contenido. El movimiento de la pantalla sale de [DriftingItem.progress], y
-/// el reloj lo avanza la pantalla con [tick].
+/// Partida de Destapa el puente (ADR-0044): el puente ya está tapado y no hay
+/// reloj. Cada arco tiene una pila; solo se mueve lo de encima, y al vaciarla
+/// el agua vuelve a pasar por ahí.
 final class BridgePlay {
   BridgePlay._({
     required this.config,
-    required this.mode,
-    required List<DriftingItem> items,
-    required this.spawned,
+    required List<List<RiverItem>> piles,
     required this.collected,
-    required this.stuck,
-    required this.disturbed,
-    required this.remaining,
-  }) : items = List.unmodifiable(items);
+    required this.released,
+    required this.mistakes,
+  }) : piles = List.unmodifiable(piles);
 
-  /// Sin `timeLimit` en el contenido no hay contrarreloj.
-  factory BridgePlay.start(
-    BridgeConfig config, {
-    BridgeMode mode = BridgeMode.relaxed,
-  }) {
-    final source = config.items;
-    final items = <DriftingItem>[];
-    for (var row = 0; row < perLane; row++) {
-      for (var lane = 0; lane < lanes; lane++) {
-        items.add(
-          DriftingItem(
-            id: items.length,
-            item: source[items.length % source.length],
-            lane: lane,
-            // Entran de a uno: escalonados por carril y por fila.
-            progress: -(row * 0.5 + lane * 0.17),
-          ),
-        );
-      }
-    }
-    final timeLimit = config.timeLimit;
-    return BridgePlay._(
-      config: config,
-      mode: timeLimit == null ? BridgeMode.relaxed : mode,
-      items: items,
-      spawned: items.length,
-      collected: 0,
-      stuck: 0,
-      disturbed: 0,
-      remaining: timeLimit ?? Duration.zero,
-    );
-  }
-
-  static const lanes = 3;
-  static const perLane = 2;
-
-  /// Sin tiempo, todo baja a la mitad de la velocidad.
-  static const relaxedSlowdown = 2;
-
-  /// Distancia mínima entre dos cosas del mismo carril, para que no se tapen.
-  static const _gap = 0.4;
+  /// Reparte el contenido entre los arcos, de a uno y en orden.
+  factory BridgePlay.start(BridgeConfig config) => BridgePlay._(
+    config: config,
+    piles: [
+      for (var arch = 0; arch < BridgeConfig.arches; arch++)
+        [
+          for (var i = arch; i < config.items.length; i += BridgeConfig.arches)
+            config.items[i],
+        ],
+    ],
+    collected: 0,
+    released: 0,
+    mistakes: 0,
+  );
 
   final BridgeConfig config;
-  final BridgeMode mode;
-  final List<DriftingItem> items;
 
-  /// Cuántas cosas entraron al río: lo próximo es `config.items[spawned %
-  /// length]`.
-  final int spawned;
+  /// Lo que tapa cada arco; lo primero de cada lista es lo de encima.
+  final List<List<RiverItem>> piles;
+
+  /// Basura que ya está en el contenedor.
   final int collected;
 
-  /// Basura que llegó al puente y lo está tapando.
-  final int stuck;
+  /// Seres vivos y hojas que siguieron río abajo.
+  final int released;
 
-  /// Seres vivos que se tocaron.
-  final int disturbed;
+  /// Veces que algo se llevó al sitio equivocado.
+  final int mistakes;
 
-  /// Tiempo que queda en el contrarreloj.
-  final Duration remaining;
+  int get total => config.items.length;
+  int get moved => collected + released;
+  int get openArches => piles.where((pile) => pile.isEmpty).length;
 
-  bool get isTimed => mode == BridgeMode.timed;
-  int get goal => config.goal;
-  int get capacity => config.capacity;
+  /// Cuánto falta para que el agua baje del todo: de 1 a 0.
+  double get waterLevel => 1 - moved / total;
+  bool get isComplete => moved == total;
 
-  /// Lo que tarda algo en bajar hasta el puente en este modo.
-  Duration get travelTime =>
-      isTimed ? config.travelTime : config.travelTime * relaxedSlowdown;
+  /// Lo único que se puede mover de un arco, o `null` si ya está libre.
+  RiverItem? topOf(int arch) => piles[arch].firstOrNull;
 
-  /// El tapón llenó el puente y el río se desbordó (solo contra reloj).
-  bool get overflowed => isTimed && stuck >= capacity;
-  bool get timeUp => isTimed && remaining <= Duration.zero;
-
-  /// Ya no se puede tocar.
-  bool get isOver => isTimed ? overflowed || timeUp : collected >= goal;
-
-  /// El reto cuenta como completado (`game_completed`): contra reloj, se
-  /// aguantó el tiempo sin desborde; sin tiempo, se llegó a la meta.
-  bool get isComplete => isTimed ? timeUp && !overflowed : collected >= goal;
-
-  (BridgePlay, BridgeTapResult) tap(int index) {
-    final target = items[index];
-    if (isOver || !target.visible) return (this, BridgeTapResult.ignored);
-    if (!target.item.isTrash) {
-      return (_copy(disturbed: disturbed + 1), BridgeTapResult.letItPass);
+  /// Lleva lo de encima del arco [arch] a [target].
+  (BridgePlay, BridgeDropResult) drop(int arch, BridgeTarget target) {
+    final item = topOf(arch);
+    if (item == null) return (this, BridgeDropResult.ignored);
+    final home = item.isTrash
+        ? BridgeTarget.container
+        : BridgeTarget.downstream;
+    if (target != home) {
+      return (_copy(mistakes: mistakes + 1), BridgeDropResult.wrongPlace);
     }
-    final next = [...items];
-    _respawn(next, index, spawned);
     return (
-      _copy(items: next, spawned: spawned + 1, collected: collected + 1),
-      BridgeTapResult.collected,
-    );
-  }
-
-  /// Avanza el río [elapsed]: lo que llega al puente se atora (si es basura)
-  /// o pasa por debajo (si es parte del río).
-  BridgePlay tick(Duration elapsed) {
-    if (isOver) return this;
-    final delta = elapsed.inMicroseconds / travelTime.inMicroseconds;
-    final next = [for (final item in items) item._moved(delta)];
-    var spawned = this.spawned;
-    var stuck = this.stuck;
-    for (var index = 0; index < next.length; index++) {
-      if (next[index].progress < 1) continue;
-      if (next[index].item.isTrash) stuck++;
-      _respawn(next, index, spawned++);
-    }
-    final left = remaining - elapsed;
-    return _copy(
-      items: next,
-      spawned: spawned,
-      stuck: stuck,
-      remaining: isTimed && !left.isNegative ? left : Duration.zero,
-    );
-  }
-
-  /// Pone en el lugar [index] la cosa número [serial] de la lista, arriba de
-  /// su carril y detrás de lo que ya baja por él.
-  void _respawn(List<DriftingItem> slots, int index, int serial) {
-    final source = config.items;
-    final lane = slots[index].lane;
-    var start = -0.1;
-    for (var other = 0; other < slots.length; other++) {
-      if (other == index || slots[other].lane != lane) continue;
-      start = math.min(start, slots[other].progress - _gap);
-    }
-    slots[index] = DriftingItem(
-      id: serial,
-      item: source[serial % source.length],
-      lane: lane,
-      progress: start,
+      _copy(
+        piles: [
+          for (var i = 0; i < piles.length; i++)
+            i == arch ? piles[i].sublist(1) : piles[i],
+        ],
+        collected: item.isTrash ? collected + 1 : collected,
+        released: item.isTrash ? released : released + 1,
+      ),
+      BridgeDropResult.placed,
     );
   }
 
   BridgePlay _copy({
-    List<DriftingItem>? items,
-    int? spawned,
+    List<List<RiverItem>>? piles,
     int? collected,
-    int? stuck,
-    int? disturbed,
-    Duration? remaining,
+    int? released,
+    int? mistakes,
   }) => BridgePlay._(
     config: config,
-    mode: mode,
-    items: items ?? this.items,
-    spawned: spawned ?? this.spawned,
+    piles: piles ?? this.piles,
     collected: collected ?? this.collected,
-    stuck: stuck ?? this.stuck,
-    disturbed: disturbed ?? this.disturbed,
-    remaining: remaining ?? this.remaining,
+    released: released ?? this.released,
+    mistakes: mistakes ?? this.mistakes,
   );
 }

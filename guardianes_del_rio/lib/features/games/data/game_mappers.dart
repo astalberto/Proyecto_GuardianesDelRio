@@ -79,14 +79,10 @@ GameConfig? _configFromJson(GameActivityType type, Json json) {
         _estimateFromJson(question as Json),
     ], explanation: play['explanation'] as String?),
     GameActivityType.bridgeUnclog when play != null => BridgeConfig(
-      goal: play['goal'] as int,
-      capacity: play['capacity'] as int,
-      travelTime: _seconds(play['travelSeconds'])!,
       items: [
         for (final item in play['items'] as List)
           _riverItemFromJson(item as Json),
       ],
-      timeLimit: _seconds(play['timeLimitSeconds']),
       explanation: play['explanation'] as String?,
       sourceLabel: play['sourceLabel'] as String?,
     ),

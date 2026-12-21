@@ -116,7 +116,7 @@ Formato: **Responsabilidad · Atributos · ID · Relaciones · Persistencia · V
 - **ID:** slug (`sopa-letras-sur`).
 - **Persistencia:** `games/{gameId}`; el `configJson` permite agregar niveles sin republicar la app (RNF-09).
 - **En el cliente (ADR-0018):** `Game` es la página de una zona y contiene `GameActivity[]`, cada una con su `type` y, si la app usa sus datos, un `GameConfig`: `TriviaConfig(lessonId)` usa las preguntas de esa lección y emite `quiz_completed` con `refId` = `lessonId`; `WordSearchConfig(words, grid)`; `CrosswordConfig(clues)`. Con ADR-0028 (que reemplaza las adaptaciones de ADR-0024) se suman `ClassifyConfig` ("¿Esto se reporta?" y "Mitos y datos": `categories`, `cards` con su `sourceLabel` y `followUp`), `EstimateConfig` ("¿Cuánto crees?": `questions` con `min`, `max`, `step` y `answer`) y `RiverCleanerConfig` (con `timeLimit` y `penalty` del contrarreloj), que salen de `play`. *(propuesta, ADR-0038)* Se suman tres configuraciones más:
-  - `BridgeConfig` para "Destapa el puente": `goal`, `capacity` (el tapón), `travelTime`, `items`, y `timeLimit?` del contrarreloj.
+  - `BridgeConfig` para "Destapa el puente": `items`, lo que tapa los tres arcos (al menos 6 cosas, con basura y con algo del río; ADR-0044).
   - `DrainConfig` para "Antes de que llegue al río": `categories`, `cards`, y `timePerCard?`.
   - `RiverbankConfig` para "Ribera viva": `stretches`, cada uno con `place`, `problem`, `choices` (con `label`, `isGood` y `explanation`) y `visitor` (la fauna que vuelve).
   - Una tarjeta o una opción puede traer `sourceUrl` además de `sourceLabel`, cuando cita una fuente oficial.

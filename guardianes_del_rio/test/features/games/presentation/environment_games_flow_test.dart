@@ -10,13 +10,11 @@ import '../../../helpers/pump_app.dart';
 // 130 % (pumpGuardianesApp).
 
 BridgeConfig _bridge() => BridgeConfig(
-  goal: 2,
-  capacity: 2,
-  travelTime: const Duration(seconds: 4),
-  timeLimit: const Duration(seconds: 20),
   items: const [
     RiverItem(name: 'Funda', isTrash: true, iconName: 'bag'),
     RiverItem(name: 'Pez', isTrash: false, iconName: 'fish'),
+    RiverItem(name: 'Llanta', isTrash: true, iconName: 'tire'),
+    RiverItem(name: 'Hoja', isTrash: false, iconName: 'leaf'),
   ],
   explanation: 'La basura atorada desborda el río.',
   sourceLabel: 'Puerta de la Ciudad (B2)',
@@ -107,8 +105,8 @@ FakeGameRepository _games() => FakeGameRepository([
         id: 'GDR-puente',
         type: GameActivityType.bridgeUnclog,
         title: 'Destapa el puente',
-        description: 'Saca la basura antes de que tape el puente.',
-        instructions: 'Toca la basura antes de que llegue al puente.',
+        description: 'Destapa los tres arcos.',
+        instructions: 'Arrastra la basura al contenedor.',
         config: _bridge(),
       ),
       GameActivity(
@@ -129,22 +127,36 @@ FakeGameRepository _games() => FakeGameRepository([
   ),
 ]);
 
-/// Toca, sin esperar a que todo se quede quieto: mientras el río corre,
-/// siempre hay algo moviéndose.
-Future<void> _tapNow(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  await tester.tap(finder);
-  await tester.pump();
-}
-
 Future<void> _seeResult(WidgetTester tester) async {
   await scrollAndTap(tester, find.text('Ver mi resultado →'));
   expect(find.text('¡Reto completado!'), findsOneWidget);
 }
 
+Finder _arch(int arch) => find.byKey(ValueKey('bridge-arch-$arch'));
+Finder _target(String name) => find.byKey(ValueKey('bridge-target-$name'));
+
+/// Arrastra lo de encima del arco hasta un sitio, como con el dedo.
+Future<void> _drag(WidgetTester tester, int arch, String target) async {
+  // El tablero entero a la vista: se arrastra sin desplazar la pantalla.
+  await Scrollable.ensureVisible(
+    tester.element(_target(target)),
+    alignment: 0.95,
+  );
+  await tester.pumpAndSettle();
+  final gesture = await tester.startGesture(tester.getCenter(_arch(arch)));
+  final before = tester.getTopLeft(_target(target));
+  await gesture.moveBy(const Offset(0, 30));
+  await tester.pump();
+  await gesture.moveTo(tester.getCenter(_target(target)));
+  await tester.pump();
+  // Se movió el objeto, no la pantalla.
+  expect(tester.getTopLeft(_target(target)), before);
+  await gesture.up();
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('Destapa el puente: sin tiempo se completa sacando la basura', (
+  testWidgets('Destapa el puente: se completa arrastrando, sin reloj', (
     tester,
   ) async {
     await pumpGuardianesApp(
@@ -153,91 +165,57 @@ void main() {
       games: _games(),
     );
 
-    expect(find.text('Contrarreloj · 20 s'), findsOneWidget);
+    expect(find.text('0 de 3 arcos libres'), findsOneWidget);
+    expect(find.textContaining('Contrarreloj'), findsNothing);
     expect(
       find.text('Fuente: periódico del taller · Puerta de la Ciudad (B2)'),
       findsOneWidget,
     );
-    await _tapNow(tester, find.text('Sin tiempo'));
-    expect(find.text('0 de 2 basuras'), findsOneWidget);
 
-    // Sin tiempo el río va a la mitad (8 s hasta el puente): en 2 s la
-    // primera funda ya bajó a la vista.
-    await tester.pump(const Duration(seconds: 2));
-    await _tapNow(tester, find.bySemanticsLabel('Funda').first);
-    expect(find.textContaining('¡Basura fuera! Van 1 de 2.'), findsOneWidget);
+    // En el sitio equivocado vuelve al arco, con su explicación.
+    await _drag(tester, 0, 'downstream');
+    expect(find.textContaining('Funda: es basura.'), findsOneWidget);
+    await _drag(tester, 1, 'container');
+    expect(find.textContaining('Pez: es parte del río.'), findsOneWidget);
+    expect(find.text('0 de 3 arcos libres'), findsOneWidget);
 
-    // El pez se deja pasar: tocarlo no cuenta como basura.
-    await tester.pump(const Duration(seconds: 1));
-    await _tapNow(tester, find.bySemanticsLabel('Pez').first);
-    expect(find.textContaining('Pez: es parte del río'), findsOneWidget);
-    expect(find.text('1 de 2 basuras'), findsOneWidget);
+    await _drag(tester, 0, 'container');
+    expect(find.textContaining('Funda: al contenedor.'), findsOneWidget);
+    await _drag(tester, 0, 'downstream');
+    expect(find.textContaining('¡Arco libre!'), findsOneWidget);
+    expect(find.text('1 de 3 arcos libres'), findsOneWidget);
 
-    var steps = 0;
-    while (find.text('2 de 2 basuras').evaluate().isEmpty && steps++ < 40) {
-      await tester.pump(const Duration(seconds: 1));
-      final trash = find.bySemanticsLabel('Funda');
-      if (trash.evaluate().isNotEmpty) await _tapNow(tester, trash.first);
-    }
-    await tester.pumpAndSettle();
-    expect(
-      find.textContaining('Sacaste 2 basuras antes del puente.'),
-      findsOneWidget,
-    );
+    await _drag(tester, 1, 'downstream');
+    await _drag(tester, 2, 'container');
+    expect(find.textContaining('Los 3 arcos están libres'), findsOneWidget);
     await _seeResult(tester);
   });
 
-  testWidgets('Destapa el puente: con el tapón lleno, el río se desborda', (
+  testWidgets('Destapa el puente: también se juega tocando, sin arrastrar', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     await pumpGuardianesApp(
       tester,
       location: AppRoutes.game('GDR-puente'),
       games: _games(),
     );
 
-    await _tapNow(tester, find.text('Contrarreloj · 20 s'));
-    expect(find.bySemanticsLabel(RegExp('Tapón: 0 de 2')), findsOneWidget);
-
-    // Sin tocar nada, la basura llega al puente y lo tapa.
-    for (var second = 0; second < 8; second++) {
-      await tester.pump(const Duration(seconds: 1));
-    }
-    await tester.pumpAndSettle();
-    expect(find.text('El río se desbordó'), findsOneWidget);
-    expect(find.text('Ver mi resultado →'), findsNothing);
-
-    await _tapNow(tester, find.text('Jugar sin tiempo'));
-    expect(find.text('0 de 2 basuras'), findsOneWidget);
-    // Se sale de la pantalla con el río corriendo: el reloj se cancela.
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('Destapa el puente con "reducir movimiento": avanza a saltos', (
-    tester,
-  ) async {
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await pumpGuardianesApp(
-      tester,
-      location: AppRoutes.game('GDR-puente'),
-      games: _games(),
+    await scrollAndTap(tester, _arch(0));
+    expect(find.text('Funda: ¿a dónde va?'), findsOneWidget);
+    expect(find.bySemanticsLabel('Funda, arco 1, elegido'), findsOneWidget);
+    await scrollAndTap(tester, _target('container'));
+    expect(find.textContaining('Funda: al contenedor.'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Contenedor\. La basura\. Van 1')),
+      findsOneWidget,
     );
 
-    await _tapNow(tester, find.text('Sin tiempo'));
-    expect(find.byType(AnimatedPositioned), findsNothing);
-    final first = find.byKey(const ValueKey('bridge-item-0'));
-    final start = tester.getTopLeft(first);
-
-    // Quieto entre un salto y el siguiente…
-    await tester.pump(const Duration(milliseconds: 900));
-    expect(tester.getTopLeft(first), start);
-    // …y al cumplirse el segundo, un salto hacia el puente, sin animación.
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.getTopLeft(first).dy, greaterThan(start.dy));
-    expect(find.byType(AnimatedPositioned), findsNothing);
-    await tester.pumpWidget(const SizedBox());
+    // Tocar dos veces lo mismo lo suelta sin moverlo.
+    await scrollAndTap(tester, _arch(1));
+    await scrollAndTap(tester, _arch(1));
+    expect(find.textContaining('¿a dónde va?'), findsNothing);
+    semantics.dispose();
   });
 
   testWidgets(

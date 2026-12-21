@@ -62,7 +62,7 @@ enum GameActivityType {
   mythOrFact('myth_or_fact', 'Mitos'),
   estimate('estimate', 'Estimación'),
 
-  /// Destapa el puente (ADR-0038).
+  /// Destapa el puente (ADR-0038; se juega arrastrando desde ADR-0044).
   bridgeUnclog('bridge_unclog', 'Minijuego'),
 
   /// Antes de que llegue al río: separar desechos peligrosos (ADR-0038).
@@ -376,39 +376,24 @@ final class EstimateConfig extends GameConfig {
   final String? explanation;
 }
 
-/// Destapa el puente (ADR-0038): la basura baja hacia un puente y, si se
-/// atora, lo tapa; con el tapón lleno el río se desborda ("efecto represa"
-/// del periódico). Los seres vivos se dejan pasar.
+/// Destapa el puente (ADR-0044): el puente ya está tapado y se arrastra cada
+/// cosa a su sitio, la basura al contenedor y los seres vivos río abajo
+/// ("efecto represa" del periódico).
 final class BridgeConfig extends GameConfig {
   BridgeConfig({
-    required this.goal,
-    required this.capacity,
-    required this.travelTime,
     required List<RiverItem> items,
-    this.timeLimit,
     this.explanation,
     this.sourceLabel,
   }) : items = List.unmodifiable(items),
-       assert(goal > 0 && capacity > 0),
-       assert(travelTime > Duration.zero),
+       assert(items.length >= arches),
        assert(items.any((item) => item.isTrash)),
        assert(items.any((item) => !item.isTrash));
 
-  /// Sin tiempo: la basura que hay que sacar para completar el reto.
-  final int goal;
+  /// Los arcos del puente, cada uno con su pila.
+  static const arches = 3;
 
-  /// Contra reloj: la basura atorada que tapa el puente y desborda el río.
-  final int capacity;
-
-  /// Lo que tarda algo en bajar hasta el puente, contra reloj.
-  final Duration travelTime;
-
-  /// Lo que baja por el río, en el orden en que aparece (se repite).
+  /// Lo que tapa el puente; se reparte entre los arcos, de a uno y en orden.
   final List<RiverItem> items;
-
-  /// Lo que hay que aguantar sin que el río se desborde; sin él, solo hay
-  /// modo sin tiempo.
-  final Duration? timeLimit;
   final String? explanation;
 
   /// La sección del periódico que cuenta el efecto represa.

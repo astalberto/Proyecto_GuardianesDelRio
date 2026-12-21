@@ -122,25 +122,24 @@ void main() {
     }
   });
 
-  test('el puente se aguanta sacando la basura a tiempo, con y sin reloj', () {
+  test('el puente se destapa llevando cada cosa a su sitio', () {
     for (final config in configs<BridgeConfig>()) {
       expect(config.sourceLabel, isNotNull);
-      for (final mode in BridgeMode.values) {
-        var play = BridgePlay.start(config, mode: mode);
-        var steps = 0;
-        // Alguien atento: cada paso de la pantalla saca la basura que se ve.
-        while (!play.isOver && steps++ < 2000) {
-          for (var index = 0; index < play.items.length; index++) {
-            final drifting = play.items[index];
-            if (drifting.visible && drifting.item.isTrash) {
-              play = play.tap(index).$1;
-            }
-          }
-          play = play.tick(const Duration(milliseconds: 200));
+      var play = BridgePlay.start(config);
+      for (var arch = 0; arch < BridgeConfig.arches; arch++) {
+        while (play.topOf(arch) != null) {
+          final item = play.topOf(arch)!;
+          expect(item.iconName, isNotNull, reason: item.name);
+          play = play
+              .drop(
+                arch,
+                item.isTrash ? BridgeTarget.container : BridgeTarget.downstream,
+              )
+              .$1;
         }
-        expect(play.isComplete, isTrue, reason: mode.name);
-        expect(play.stuck, 0, reason: mode.name);
       }
+      expect(play.isComplete, isTrue);
+      expect(play.mistakes, 0);
     }
   });
 

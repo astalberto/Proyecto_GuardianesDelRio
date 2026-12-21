@@ -136,16 +136,11 @@ class BridgeViewModel extends Notifier<BridgePlay> {
   @override
   BridgePlay build() => BridgePlay.start(config);
 
-  /// Empieza una partida nueva en [mode] (o la reinicia).
-  void start(BridgeMode mode) => state = BridgePlay.start(config, mode: mode);
-
-  BridgeTapResult tap(int index) {
-    final (play, result) = state.tap(index);
+  BridgeDropResult drop(int arch, BridgeTarget target) {
+    final (play, result) = state.drop(arch, target);
     state = play;
     return result;
   }
-
-  void tick(Duration elapsed) => state = state.tick(elapsed);
 }
 
 final bridgeViewModelProvider = NotifierProvider.autoDispose
