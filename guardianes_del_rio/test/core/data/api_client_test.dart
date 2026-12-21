@@ -187,6 +187,32 @@ void main() {
     expect((failure.statusCode, failure.code), (null, 'token_unavailable'));
     expect(requests, isEmpty);
   });
+
+  group('wakeUp (ADR-0043)', () {
+    test('llama a /healthz sin token', () async {
+      final client = clientFor((_) async => json({'status': 'ok'}, 200));
+
+      await client.wakeUp();
+
+      final request = requests.single;
+      expect(request.method, 'GET');
+      expect(request.url.toString(), 'http://api.test/healthz');
+      expect(request.headers.containsKey('Authorization'), isFalse);
+      expect(tokenCalls, isEmpty);
+    });
+
+    test('sin conexión, con error o sin respuesta no lanza', () async {
+      final offline = clientFor((_) => throw http.ClientException('sin red'));
+      final broken = clientFor((_) async => http.Response('', 502));
+      final silent = clientFor((_) => Completer<http.Response>().future);
+
+      await offline.wakeUp();
+      await broken.wakeUp();
+      await silent.wakeUp(limit: const Duration(milliseconds: 20));
+
+      expect(requests, hasLength(3));
+    });
+  });
 }
 
 Future<ApiException> _apiError(Future<Object?> call) async {

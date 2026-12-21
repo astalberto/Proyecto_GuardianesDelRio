@@ -385,7 +385,9 @@ Faltan la revisión docente y la misma pasada en los módulos de Cody y en `core
 
 Probado en el emulador con datos reales (TRAZABILIDAD §8.20). Faltan las revisiones de Cody, Alberto y los tres, y decidir si cada lección y cada reto deben decir que ya se terminaron (TODOS).
 
-**Avance (2026-12-21, rama `feature/ui-menos-carga`), F5.2 (ADR-0042 y E-12 a E-14):** menos carga visual y de información, para el mismo público (§2).
+**Avance (2026-12-21, rama `feature/core-firebase-dev-funcional`), F5.2 (ADR-0043):** el modo servidor queda listo para `dev`: `render.yaml`, contenido y reglas al día, y nada se pierde con la API dormida. Ya guarda en `dev` con la API en una computadora; falta desplegarla en Render.
+
+**Avance (2026-12-21, #43), F5.2 (ADR-0042 y E-12 a E-14):** menos carga visual y de información, para el mismo público (§2).
 - **La seguridad, una vez:** en Eco-Datos, ahora "Cómo están los ríos", el consejo y el botón del 911 van en un solo recuadro, en lugar de cuatro consejos y dos botones. Lo que indica el INAMHI se pliega en "Ver detalle".
 - **Eco-Datos, una cosa a la vez:** debajo del carrusel, las pestañas Caudal, Alertas y Periódico del río elegido. El caudal muestra un tramo a la vez, que se elige con pastillas, y cada dato del periódico se abre al tocarlo.
 - **El detalle, plegado:** la fuente y los sectores de cada tramo, los sensores, los titulares del sector y el trazado del río.

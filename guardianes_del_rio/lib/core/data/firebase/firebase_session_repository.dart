@@ -23,6 +23,9 @@ import 'google_sign_in_source.dart';
 /// existía, se entra en ella: un invitado no tiene avance que perder.
 final class FirebaseSessionRepository implements SessionRepository {
   FirebaseSessionRepository(this._auth, this._preferences, {this.google}) {
+    // El idioma de los correos que manda Firebase: el de verificar la cuenta y
+    // el de la contraseña. Sin esto llegan en el idioma del proyecto.
+    _auth.setLanguageCode('es').ignore();
     // userChanges, no authStateChanges: también avisa al vincular un invitado
     // o al verificar el correo.
     _subscription = _auth.userChanges().listen((user) {

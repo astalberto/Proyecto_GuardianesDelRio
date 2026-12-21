@@ -6,7 +6,7 @@
 > [Reparto.md](Reparto.md) dice **quién**. Este archivo dice **qué quedó pendiente y por qué**.
 >
 > Formato: un ítem por H3, ordenados P0 primero dentro de cada sección.
-> **Última actualización:** 2026-12-21: en la rama `feature/ui-menos-carga`, menos carga visual y de información (ADR-0042 y E-12 a E-14: Eco-Datos por pestañas y las lecciones en una tabla). Se suman sus revisiones, también la de `learning` por otro integrante, y la escala del gráfico del caudal, vista en el emulador. "Sigue aprendiendo", que se confundía con "Mis reportes", ya quedó corregido. La parte de Perfil de "Otra ronda de UI" queda hecha. Antes, el 2026-12-15: #39, #40 y #41 ya están en `main`, sin las revisiones de sus dueños, que siguen abajo. Antes, en la rama `feature/ui-rios-hoy-y-listas`: los ríos hoy en Inicio y listas compactas (ADR-0041 y E-11). Se suman sus revisiones y "Que cada lección y cada reto digan si ya se terminaron", y se cierra "Quitar 'con una persona adulta'" de Cody. Antes, en la rama `feature/water-quality-caudal-estimado`: un río por tarjeta y alertas de crecida sin backend (ADR-0040), sobre el caudal estimado en Eco-Datos (ADR-0039). Se suman sus revisiones y "Avisar con la app cerrada si el servidor no llega a marzo". El 2026-12-12 se sumaron "Pedir a la UNL acceso a los sensores de HydroMet (D5)", "Los umbrales de crecida podrían avisar de más" y "Accesibilidad: dos contrastes bajos y un dato que se lee dos veces". La revisión de la app ya está en `main` (#38). Además se corrige un dato: el repositorio es público, así que `main` ya se puede proteger y la transcripción del periódico urge más. Las actualizaciones anteriores están en el historial de git.
+> **Última actualización:** 2026-12-21: en la rama `feature/core-firebase-dev-funcional`, el modo servidor listo para `dev` (ADR-0043). Se suma "Encender `dev` de punta a punta" y se cierran la prueba de eventos concurrentes y el resumen al vincular un invitado. Antes, el mismo día (#43), menos carga visual y de información (ADR-0042 y E-12 a E-14: Eco-Datos por pestañas y las lecciones en una tabla). Se suman sus revisiones, también la de `learning` por otro integrante, y la escala del gráfico del caudal, vista en el emulador. "Sigue aprendiendo", que se confundía con "Mis reportes", ya quedó corregido. La parte de Perfil de "Otra ronda de UI" queda hecha. Antes, el 2026-12-15: #39, #40 y #41 ya están en `main`, sin las revisiones de sus dueños, que siguen abajo. Antes, en la rama `feature/ui-rios-hoy-y-listas`: los ríos hoy en Inicio y listas compactas (ADR-0041 y E-11). Se suman sus revisiones y "Que cada lección y cada reto digan si ya se terminaron", y se cierra "Quitar 'con una persona adulta'" de Cody. Antes, en la rama `feature/water-quality-caudal-estimado`: un río por tarjeta y alertas de crecida sin backend (ADR-0040), sobre el caudal estimado en Eco-Datos (ADR-0039). Se suman sus revisiones y "Avisar con la app cerrada si el servidor no llega a marzo". El 2026-12-12 se sumaron "Pedir a la UNL acceso a los sensores de HydroMet (D5)", "Los umbrales de crecida podrían avisar de más" y "Accesibilidad: dos contrastes bajos y un dato que se lee dos veces". La revisión de la app ya está en `main` (#38). Además se corrige un dato: el repositorio es público, así que `main` ya se puede proteger y la transcripción del periódico urge más. Las actualizaciones anteriores están en el historial de git.
 
 ---
 
@@ -16,25 +16,27 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 
 ### Alberto
 
-- **Alertas de crecida** (ADR-0031 y ADR-0032, en `main` con #29). **Lo primero es encender la vigilancia en `dev`:** recargar el seed, desplegar las reglas y crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` en GitHub. Hasta entonces no llegan ni las alertas ni el caudal de Eco-Datos. Faltan también la prueba en un teléfono contra `dev` y la aprobación de los tres. Ver "Alertas de crecida: probar y cerrar".
+- **Encender `dev`** (ADR-0043): el secret del cron, la foto y restringir las claves. Ver "Encender `dev` de punta a punta". Revisar también la sesión, la cuenta y las transacciones de esa rama.
+- **Alertas de crecida** (ADR-0031 y ADR-0032, en `main` con #29). **Lo primero es encender la vigilancia en `dev`:** el seed y las reglas ya están (2026-12-21); falta crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` en GitHub. Hasta entonces no llegan ni las alertas ni el caudal de Eco-Datos. Faltan también la prueba en un teléfono contra `dev` y la aprobación de los tres. Ver "Alertas de crecida: probar y cerrar".
 - **Cierre del MVP** (#32): encender la foto en `dev` y poner `PUSH_TOPIC_SECRET`. Ver "Encender la foto de los reportes en `dev`" y "Aviso por push del cambio de estado de un reporte: cerrar".
 - **Recorrido en un teléfono:** el panel de admin, la moderación y las Gotas XP informativas, contra `dev`. Ver "Recorrido del panel de administración en un teléfono".
-- **Validación de lecciones en `POST /events`** (en `main` desde #36): antes de correrla contra `dev`, recargar el seed de `dev` (ver "Desplegar la API en Render"). Lo que queda, puntuar la trivia, espera a D6. Ver "Puntuar la trivia en el servidor".
+- **Validación de lecciones en `POST /events`** (en `main` desde #36); el seed de `dev` ya tiene las 14 lecciones. Lo que queda, puntuar la trivia, espera a D6. Ver "Puntuar la trivia en el servidor".
 - **Niveles del río** (ADR-0036, en `main` desde #33): revisar la escalera, el tope de 100 y las insignias de hito. Ver "Niveles del río: probar y cerrar".
 - `pointsRule` y los valores finales de D6. El tope diario ya tiene propuesta (ADR-0036). Ver "Topes anti-farming".
 - Borrar del teléfono lo que deja una cuenta eliminada.
 - Limitar la frecuencia de llamadas a la API.
-- Resumen al vincular un invitado y qué hacer con los anónimos huérfanos (P3).
+- Qué hacer con los anónimos huérfanos (P3).
 - Correos de la cuenta en español. Lo puede hacer otro integrante.
 - Revisar lo que #38 cambió en sus módulos: `alias.propose()` (backend), `PushPreferencesSource` en `notifications` y `LoginViewModel` en `auth`.
 - Revisar el caudal estimado en el backend (ADR-0039, en `main` con #39): `flood_watch.py`, `firestore_flows.py` y la regla de `riverFlows/`. Con ADR-0040, el texto nuevo del push (`message_for` y `zone_message_for`): el río, el peligro, el pico y su hora.
 - Revisar la enmienda E-10 del estándar (el carrusel de ríos y la escala de peligro), como responsable del sistema de diseño.
 - Revisar la enmienda E-11 (ADR-0041, en `main` con #40 y #41), como responsable del sistema de diseño: la fila con detalle de `GdrNavList`, que reemplaza la retícula de Retos de E-04, y el chip de la cabecera, que dice "Gotas XP" o "XP" según quepa.
-- Revisar las enmiendas E-12 a E-14 y Perfil (ADR-0042, rama `feature/ui-menos-carga`): el saludo compacto de Inicio (`PlayerHeroCard.compact`), las 3 insignias en filas (`badgeNavItem`), que "Ver niveles" ya no esté en la lista de Perfil; en Eco-Datos, los filtros segmentados como pestañas, las pastillas de tramo y las filas del periódico que se abren; y la tabla de lecciones, un patrón nuevo.
+- Revisar las enmiendas E-12 a E-14 y Perfil (ADR-0042, #43): el saludo compacto de Inicio (`PlayerHeroCard.compact`), las 3 insignias en filas (`badgeNavItem`), que "Ver niveles" ya no esté en la lista de Perfil; en Eco-Datos, los filtros segmentados como pestañas, las pastillas de tramo y las filas del periódico que se abren; y la tabla de lecciones, un patrón nuevo.
 
 ### Cody
 
-- Desplegar la API en Render.
+- Desplegar la API en Render con `render.yaml` (ADR-0043), que también le toca revisar.
+- La foto que se pierde sin avisar. Ver "El reporte pierde la foto sin decirlo".
 - El CI y `CODEOWNERS`. Ver "Esquema ejecutable del contenido y primera puerta de CI".
 - Revisar las Gotas XP informativas en `rivers` y `water_quality` (#25).
 - Revisar la foto del reporte y la capa de reportes aprobados del mapa (#32).
@@ -44,19 +46,20 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 - Revisar lo que #38 cambió en sus módulos: `ReportLocalSource` en `reports` y "Del periódico" de la ficha del sector en `rivers`.
 - Revisar el caudal estimado en `water_quality` y `flow_reaches.json` en el exportador (ADR-0039, #39). Con ADR-0040: el carrusel de ríos, la escala de peligro y que el caudal pasó a `core/data/flows/`.
 - Revisar "Los ríos hoy" (`RiversTodayCard`, su use case y su ViewModel) y el orden nuevo de Eco-Datos (ADR-0041, #40 y #41).
-- Revisar lo que ADR-0042 (rama `feature/ui-menos-carga`) cambió en sus módulos: el título "Cómo están los ríos", la tarjeta del tramo más corta, los sensores plegados y, con E-13, las pestañas Caudal, Alertas y Periódico, un tramo a la vez y las filas del periódico que se abren, en Eco-Datos; y en las fichas, las 3 secciones del sector y el orden del río.
+- Revisar lo que ADR-0042 (#43) cambió en sus módulos: el título "Cómo están los ríos", la tarjeta del tramo más corta, los sensores plegados y, con E-13, las pestañas Caudal, Alertas y Periódico, un tramo a la vez y las filas del periódico que se abren, en Eco-Datos; y en las fichas, las 3 secciones del sector y el orden del río.
 - **El gráfico de los 3 días se ve casi vacío** cuando el caudal está muy por debajo de la vigilancia (visto en el emulador, TRAZABILIDAD §8.21): la escala llega siempre a ese nivel (E-09), y la línea queda pegada al piso. Decidir si la escala llega al nivel solo cuando el máximo se le acerca, sin que una subida pequeña parezca una crecida.
 
 ### Josué
 
 - **Caudal estimado en Eco-Datos** (ADR-0039 y ADR-0040, en `main` con #39): espera la revisión de Cody, de Alberto y de los tres. El estado está en [TRAZABILIDAD.md](TRAZABILIDAD.md), «Estado».
 - **Los ríos hoy y listas compactas** (ADR-0041 y E-11, en `main` con #40 y #41): falta que lo revisen Cody, Alberto y los tres, y probarlo en un teléfono.
-- **Menos carga visual** (ADR-0042 y E-12 a E-14, rama `feature/ui-menos-carga`): abrir el PR, que lo revisen Cody, Alberto y los tres, y probarlo en un teléfono.
-- **Que otro integrante revise `learning`** en la rama `feature/ui-menos-carga`: la tabla de lecciones (`LessonTable`) y "Sigue aprendiendo" (`KeepLearningCard`), de E-14. Los hizo Josué, que es el dueño del módulo.
+- **Firebase `dev` y la API** (ADR-0043, rama `feature/core-firebase-dev-funcional`): desplegar la API y repetir en un teléfono, contra `dev`, el recorrido de TRAZABILIDAD §8.22.
+- **Menos carga visual** (ADR-0042 y E-12 a E-14, en `main` con #43): falta que lo revisen Cody, Alberto y los tres, y probarlo en un teléfono.
+- **Que otro integrante revise `learning`** en la #43: la tabla de lecciones (`LessonTable`) y "Sigue aprendiendo" (`KeepLearningCard`), de E-14. Los hizo Josué, que es el dueño del módulo.
 - **Otra ronda de UI, si se quiere:** el saludo al invitado ("¡Hola, Anónimo!") y mostrarle qué gana con una cuenta. Quedó fuera de ADR-0041. Lo siguiente que puede lograr en Perfil ya está, con ADR-0042.
 - **Avisar con la app cerrada si el servidor no llega a marzo** (ADR-0040): en el modo local, la crecida pronosticada solo se ve con la app abierta. Si el modo servidor, con su push, no está en `dev` antes de la temporada de lluvias, se reconsidera una notificación del teléfono (`workmanager` o `flutter_local_notifications`), con su ADR.
 - **Pedir a la UNL acceso a los sensores de HydroMet** (D5, con Cody): el borrador está listo; falta que lo revisen los tres y enviarlo.
-- **Retos ambientales** (ADR-0038, en `main` desde #37): recargar `dev` y probarlos en un teléfono. Ver "Retos ambientales: revisar y cerrar".
+- **Retos ambientales** (ADR-0038, en `main` desde #37): probarlos en un teléfono (`dev` ya los tiene). Ver "Retos ambientales: revisar y cerrar".
 - Revisar los juegos deshabilitados y las 7 lecciones nuevas (#32).
 - Las tres dificultades por sector (Sprint 8).
 - Repetir el recorrido en un Android de gama básica y a 360 de ancho.
@@ -65,7 +68,7 @@ El estado del proyecto (qué hay en `main`, las pruebas y la infraestructura) es
 
 - **Proteger `main`.** El repositorio ya es público (comprobado el 2026-12-12), así que GitHub permite reglas de rama en el plan gratuito: falta activarlas. Las claves viejas siguen en el historial, pero se rotaron el 2026-11-23 (ADR-0013).
 - **Aprobar lo pendiente.** Esta es la única lista; el estado de cada ADR está en [adr/README.md](adr/README.md).
-  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0042. La 0037 (reorganización de la información de la app) se integró sin aprobación (#34) y toca módulos de los tres; lo mismo la 0039 y la 0040 (#39) y la 0041 (#40 y #41). La 0038 (retos ambientales y fuentes oficiales) toca el exportador de Cody y `core/theme/app_icons.dart`. La 0039 (caudal estimado) toca `water_quality` y el exportador de Cody, `flood_watch` de Alberto y `core/`. La 0040 (un río por tarjeta y alertas sin backend) toca `water_quality`, el texto del push de `flood_watch` y `core/`, adonde pasa el caudal. La 0041 (los ríos hoy y listas compactas) toca `water_quality`, `home`, los módulos de Josué y `core/`, y cambia el orden de Eco-Datos de la 0037. La 0042 (menos carga visual) toca `water_quality`, `rivers`, `profile`, `home` y `core/`, y cambia el "Qué hacer" de cada alerta de la 0040;
+  - ADR-0009, ADR-0011 a ADR-0013, ADR-0015 a ADR-0018, ADR-0019 (falta Cody y Alberto), ADR-0020 a ADR-0025 y ADR-0028 a ADR-0043. La 0037 (reorganización de la información de la app) se integró sin aprobación (#34) y toca módulos de los tres; lo mismo la 0039 y la 0040 (#39) y la 0041 (#40 y #41). La 0038 (retos ambientales y fuentes oficiales) toca el exportador de Cody y `core/theme/app_icons.dart`. La 0039 (caudal estimado) toca `water_quality` y el exportador de Cody, `flood_watch` de Alberto y `core/`. La 0040 (un río por tarjeta y alertas sin backend) toca `water_quality`, el texto del push de `flood_watch` y `core/`, adonde pasa el caudal. La 0041 (los ríos hoy y listas compactas) toca `water_quality`, `home`, los módulos de Josué y `core/`, y cambia el orden de Eco-Datos de la 0037. La 0042 (menos carga visual) toca `water_quality`, `rivers`, `profile`, `home` y `core/`, y cambia el "Qué hacer" de cada alerta de la 0040;
   - los contratos de F0.4 y del MVP (API_CONTRACTS §2.1) y las propuestas de API_CONTRACTS, DATA_MODEL y SECURITY, con las reglas de `progress/{uid}`, `reports`, `publicReports` y `riverFlows`, `flowSaved` en `POST /notify/flood-check` (ADR-0039), `RiverFlowRepository` en `core/` y `ForecastFloodAlertRepository` (ADR-0040), los 422 nuevos de `POST /events` para las lecciones (`unknown_lesson`, `unknown_question` e `invalid_payload`, #36) y las formas de los retos ambientales y de `source` con `externalId` (DATA_MODEL, ADR-0038);
   - las enmiendas E-01 y E-03 a E-14 del estándar (E-07: Reportar en el centro de la barra, ADR-0037; E-08: métricas que se apilan con el texto grande, #38; E-09: la tarjeta y el gráfico del caudal, ADR-0039; E-10: un río por tarjeta y la escala de peligro, ADR-0040; E-11: listas compactas con detalle, los ríos hoy y el avance, ADR-0041; E-12: menos carga, lo repetido una vez y el detalle plegado, E-13: Eco-Datos por pestañas, y E-14: la tabla de lecciones y "Sigue aprendiendo", las tres de ADR-0042), y los cambios de `core/`: `GdrRow` y `SignInAsGuestUseCase.hasSession` (#38), y `GdrScreen`, `AppColors.threshold`, `formatters.dart`, las alertas (con `floodDanger` y las del modo local) y `core/data/flows/` (#39), y `GdrNavList` y `BrandHeader` (#40 y #41), y `FloodSafetyBox`, `FloodAlertsBlock` filtrado por río, `PlayerHeroCard.compact`, `badgeNavItem`, `PlayerProgress.nextBadges` y la ranura `keepLearning` del router (ADR-0042). Si se acepta E-03 (Retos), hay que cambiar "Jugar" por "Retos" en D2 (plan §3), el estándar §8.2 y ARCHITECTURE §2.3.
 - La revisión docente de las lecciones, las trivias y los retos.
@@ -169,17 +172,43 @@ Cada foto va como `img_rio_zamora_<n>.webp` (1440 px, sin EXIF, ≤ 350 KB); des
 **Priority:** P1
 **Depends on:** None
 
+### Encender `dev` de punta a punta (ADR-0043)
+
+**What:** Los pasos que necesitan el acceso de una persona, en orden:
+1. *(hecho el 2026-12-21)* **Service account**, guardada fuera del repo. La API guarda en `dev` desde una computadora (TRAZABILIDAD §8.22).
+2. **Render** (Josué o Cody): crear el servicio y pegar el JSON (TESTING_DEPLOYMENT §4).
+3. **GitHub** (Alberto, dueño del repo): el secret `FIREBASE_SERVICE_ACCOUNT_DEV`, para que el cron escriba las alertas y el caudal.
+4. **Cloudinary** (quien tenga la cuenta): el secret y el preset. Ver "Encender la foto de los reportes en `dev`".
+5. **Claves del cliente** (Alberto): restringirlas a la app en Google Cloud. La que entrega la consola en `google-services.json` está vencida; conviene asociar a la app la vigente.
+6. **Recorrido en la app contra `dev`:** por HTTP ya pasó (TRAZABILIDAD §8.22); falta hacerlo en un teléfono, más el push, los correos en español y Google.
+
+**Why:** Hasta el paso 2, la app solo guarda en `dev` si la API corre en una computadora.
+
+**Effort:** S
+**Priority:** P0
+**Depends on:** None
+
+### El reporte pierde la foto sin decirlo
+
+**What:** Con la subida apagada, avisar que la foto no se envió, o no pedirla.
+
+**Why:** El formulario exige una foto, la firma responde 503 y el reporte se guarda con `photoUrl: null`. La persona cree que la envió (visto en TRAZABILIDAD §8.22).
+
+**Context:** Módulo de Cody. Se resuelve solo al encender Cloudinary, pero volvería a pasar si se apaga.
+
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
 ### Desplegar la API en Render
 
-**What:** Crear el servicio de Render con `backend/Dockerfile`, sus variables (`FIREBASE_PROJECT_ID`, la service account como secreto, Cloudinary) y el chequeo de salud en `/healthz`.
+**What:** Crear el servicio con `render.yaml`, que ya trae las variables y el chequeo de salud (ADR-0043). Los pasos están en TESTING_DEPLOYMENT §4.
 
 **Why:** El modo servidor de la app necesita una URL pública. Hoy la API solo corre en una computadora, contra el Emulator Suite.
 
 **Context:** TESTING_DEPLOYMENT §4. El arranque en frío (30–60 s) ya lo cubre la cola de eventos: lo que no llega queda pendiente y se reintenta. `dev` ya tiene `config/gamification` (recargado el 2026-12-03). `PHOTO_UPLOADS_ENABLED` se queda en `false` (D9).
 
-**Primero el seed, después el backend (2026-12-05):** desde la rama `feature/gamification-validar-refid-lecciones`, `POST /events` rechaza una lección que no está en `lessons/`. `dev` tiene el seed de antes de #32 (7 lecciones): si ese backend corre contra `dev` (en Render o con `uvicorn` local) y la app usa el contenido empaquetado (14 lecciones), los eventos de las 7 nuevas dan 422 `unknown_lesson` y la cola los descarta. Hay que recargar el seed de `dev` antes, y lo mismo con cada lección nueva. Si el backend ya estaba corriendo, las lecciones nuevas tardan hasta 1 hora en contar (la caché del catálogo); reiniciarlo las toma enseguida.
-
-Lo mismo pasa con los retos: `POST /events` rechaza un `game_completed` de una actividad que no está en `games/` (422 `unknown_activity`). Los tres retos de ADR-0038 necesitan el seed con `SCHEMA_VERSION` 4 en `dev` antes de jugarlos contra ese backend.
+**El seed va antes que el backend:** `POST /events` rechaza (422) una lección o un reto que no está en Firestore. `dev` está al día desde el 2026-12-21; hay que recargarlo con cada lección o reto nuevo. El backend los toma al reiniciar o en 1 hora como máximo.
 
 **Effort:** S
 **Priority:** P1
@@ -188,9 +217,8 @@ Lo mismo pasa con los retos: `POST /events` rechaza un `game_completed` de una a
 ### Alertas de crecida: probar y cerrar (ADR-0031 y ADR-0032)
 
 **What:** Las alertas de crecida con el pronóstico de GEOGLOWS y las advertencias oficiales del INAMHI están en `main` (#29): el backend, la regla de `alerts/`, el seed `config/flood_watch`, el cron y la pantalla de avisos (hoy `/perfil/cuenta/avisos`, ADR-0037). Falta:
-- **encender la vigilancia en `dev`, que es lo primero.** Hasta entonces no llegan ni las alertas ni el caudal de Eco-Datos (ADR-0039). Son tres pasos:
-  - recargar el seed: `dev` se recargó antes de #29 y no tiene los tramos (`config/flood_watch`). Sin ellos, el cron termina en verde sin hacer nada;
-  - desplegar las reglas (`alerts/` y, cuando se integre, `riverFlows/`);
+- **encender la vigilancia en `dev`, que es lo primero.** Hasta entonces no llegan ni las alertas ni el caudal de Eco-Datos (ADR-0039). Pasos:
+  - *(hecho el 2026-12-21)* recargar el seed, con los tramos, y desplegar las reglas;
   - crear el secret `FIREBASE_SERVICE_ACCOUNT_DEV` (y, cuando exista Render, `CRON_KEY`) en GitHub. Sin él, el cron solo simula la pasada;
 - probarlas en un teléfono contra `dev`;
 - conseguir la aprobación de los tres.
@@ -264,7 +292,7 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 ### Aviso por push del cambio de estado de un reporte: cerrar
 
 **What:**
-- Poner `PUSH_TOPIC_SECRET` en `backend/.env` y en Render.
+- Poner `PUSH_TOPIC_SECRET` en `backend/.env`. En Render lo genera `render.yaml`.
 - *(hecho en la rama `feature/app-informacion-reorganizada`, ADR-0037: el aviso con la app abierta ofrece "Ver mis reportes")*
 - Agregar una prueba contra el emulador de `delete_all` con `publicReports`.
 - Recorrerlo en un teléfono.
@@ -286,19 +314,6 @@ HydroMet (UNL) y CKAN quedaron descartados: no se usan. El ECU 911 y la Secretar
 **Effort:** S
 **Priority:** P2
 **Depends on:** Desplegar la API
-
-### El test de eventos concurrentes falla a veces contra el emulador
-
-**What:** Que `test_concurrent_events_of_one_user_add_up` (`backend/tests/test_emulator.py`) pase siempre, o explicar por qué no puede.
-
-**Why:** El 2026-11-22 falló una de dos veces, también corrido solo y sin los cambios de reportes: `ValueError: Failed to commit transaction in 5 attempts`. Volvió a fallar una de dos veces el 2026-11-24, en la rama de cuentas. El 2026-12-03 falló **siempre** (4 de 4), también con una copia del `backend/` de `main`: ya no es solo intermitente en esta máquina. El 2026-12-05 pasó en una corrida, en la rama `feature/gamification-validar-refid-lecciones` (7 de 7 en `test_emulator.py`); una corrida no alcanza para darla por arreglada. El 2026-12-12 falló 4 de 6 veces en la rama `feature/water-quality-caudal-estimado` y 3 de 6 con una copia limpia de `main`. Una prueba que falla al azar deja de creerse, y esta es la que cuida que dos eventos simultáneos no se pisen.
-
-**Context:** Varios eventos del mismo usuario en paralelo compiten por `progress/{uid}` en una transacción. El cliente de Python reintenta 5 veces por defecto; con muchos hilos contra el emulador, puede no alcanzar. Opciones: subir `max_attempts` en `FirestoreProgressStore.submit`, o bajar la concurrencia de la prueba a lo que la app hace de verdad (la cola envía de a uno).
-
-**Effort:** S
-**Priority:** P2
-**Depends on:** None
-
 
 ### Automatizar el recorrido de punta a punta contra los emuladores
 
@@ -573,18 +588,6 @@ Los dos primeros son de `core/` y sus colores vienen del estándar: cambiarlos p
 
 **Effort:** S
 **Priority:** P2
-**Depends on:** nada
-
-### Pedir el resumen de progreso al vincular un invitado
-
-**What:** Que `POST /progress/refresh` se pida al convertir un invitado en cuenta, sin esperar a volver a entrar.
-
-**Why:** En el recorrido del 2026-11-24 ([TRAZABILIDAD](TRAZABILIDAD.md) §8.8), la cuenta recién vinculada no pidió el resumen: el `uid` no cambia, así que `playerProgressProvider` no vuelve a escuchar, y `ApiProgressEventRepository._open` ya había saltado el resumen por ser invitado. Las misiones del día y de la semana no cambian de vigencia hasta el próximo arranque o la próxima entrada.
-
-**Context:** `core/core_providers.dart` (`playerProgressProvider` escucha solo el `uid`) y `core/data/progress/api_progress_event_repository.dart`. Basta con que el progreso dependa también de `isGuest`.
-
-**Effort:** S
-**Priority:** P3
 **Depends on:** nada
 
 ### Borrar del teléfono lo que deja una cuenta eliminada

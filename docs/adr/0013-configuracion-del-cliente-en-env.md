@@ -1,6 +1,7 @@
 # ADR-0013: Configuración y claves del cliente en `.env` con envied
 
 - **Estado:** Propuesta (2026-11-17), pendiente de aprobación de los tres porque cambia cómo cada uno configura su entorno. Reemplaza la fila de `google-services.json` / `firebase_options` de SECURITY.md §6.
+  - *(Cambio del 2026-12-21, ADR-0043: `google-services.json` ya no se descarga; se arma desde `.env` con `dart tool/google_services.dart`.)*
 - **Contexto:** las claves de API de Firebase `dev` (Android e iOS) estaban escritas en `lib/core/data/firebase/firebase_options_dev.dart` y en `android/app/google-services.json`, commiteadas y publicadas en GitHub desde `d282938`. SECURITY.md §6 las trataba como identificadores públicos, y Firebase las diseña para viajar en la app: la seguridad real son las reglas de Firestore. Aun así, una clave publicada y sin restricciones permite abusar de las APIs habilitadas y de la cuota del proyecto, y GitHub la marca como secreto expuesto. El equipo decidió sacarlas del repositorio.
 - **Decisión:**
   1. Las claves y la configuración del cliente viven en `guardianes_del_rio/.env`, que no se commitea. La plantilla sin valores es `.env.example`.

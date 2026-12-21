@@ -15,6 +15,7 @@ Proyecto_GuardianesDelRio/
 │   ├── adr/                     # Architecture Decision Records
 │   └── *.md                     # Requerimientos y material fuente (ya existentes)
 ├── guardianes_del_rio/          # App Flutter
+├── render.yaml                  # Servicio de la API en Render (ADR-0043)
 ├── backend/                     # API FastAPI (Python)
 ├── firebase/                    # Configuración compartida de Firebase
 │   ├── firestore.rules          # Reglas de seguridad (única fuente de verdad)

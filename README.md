@@ -34,7 +34,7 @@ docs/
 1. **Leer primero:** [docs/PLAN_DE_IMPLEMENTACION.md](docs/PLAN_DE_IMPLEMENTACION.md), [docs/ESTANDAR_DE_DISENO.md](docs/ESTANDAR_DE_DISENO.md), [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) y [CONTRIBUTING.md](CONTRIBUTING.md). Qué está hecho y dónde: [docs/TRAZABILIDAD.md](docs/TRAZABILIDAD.md).
 2. **App** (desde `guardianes_del_rio/`; la guía completa, también para probar en un teléfono por USB, está en [guardianes_del_rio/README.md](guardianes_del_rio/README.md)). Las claves no están en el repo ([ADR-0013](docs/adr/0013-configuracion-del-cliente-en-env.md)); la primera vez:
    1. Copia `.env.example` como `.env` y completa los valores (Firebase Console → `guardianes-del-rio-dev` → Configuración del proyecto → Tus apps, o pídelos al equipo por un canal privado).
-   2. Descarga `google-services.json` de la app Android en esa misma pantalla y ponlo en `android/app/`.
+   2. `dart tool/google_services.dart`: arma `android/app/google-services.json` con las claves de `.env` ([ADR-0043](docs/adr/0043-poner-en-marcha-firebase-dev-y-la-api.md)). No lo descargues de la consola: trae una clave vencida.
    3. `flutter pub get && dart run build_runner build --delete-conflicting-outputs` (genera `lib/core/config/env.g.dart`; repítelo cada vez que cambie `.env`).
    4. `flutter run`: arranca en el modo local, con el progreso calculado en el teléfono y sin API. Para el modo servidor ([ADR-0020](docs/adr/0020-sesion-con-firebase-auth-y-modos-local-y-servidor.md)) se agrega `--dart-define=API_BASE_URL=http://10.0.2.2:8000` (emulador de Android) y, contra los emuladores de Firebase, `--dart-define=FIREBASE_EMULATOR_HOST=10.0.2.2`.
    - Para iterar rápido sin emulador: `flutter run -d chrome`. Mientras no exista la config web de Firebase (F0.1), en web la app arranca sin Firebase y usa los fakes.
@@ -45,7 +45,7 @@ docs/
    - **Endpoints:** la lista vigente está en [API_CONTRACTS](docs/architecture/API_CONTRACTS.md) §4.
    - **Configuración:** copia `backend/.env.example` como `backend/.env`. El secret de Cloudinary va solo ahí, nunca en el repo.
    - **Contra los emuladores:** define en la terminal `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080` y `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099`. Las pruebas contra los emuladores están en [TESTING_DEPLOYMENT](docs/architecture/TESTING_DEPLOYMENT.md) §1.4.
-   - **Imagen para Render:** `docker build -t guardianes-api backend`.
+   - **Render:** el servicio se crea con [render.yaml](render.yaml); los pasos están en [TESTING_DEPLOYMENT](docs/architecture/TESTING_DEPLOYMENT.md) §4. La imagen se prueba con `docker build -t guardianes-api backend`.
 4. **Emuladores:** `cd firebase && firebase emulators:start --only auth,firestore --project guardianes-del-rio-dev` para trabajar sin tocar cuota. Tests de reglas: `cd firebase && npm install && npm test`.
 5. **Seed de contenido** (zonas, sectores, juegos): `cd backend && python scripts/seed_firestore.py --project guardianes-del-rio-dev --emulator`. Para escribir en dev/prod hace falta una service account propia vía `GOOGLE_APPLICATION_CREDENTIALS` (nunca dentro del repo).
 
