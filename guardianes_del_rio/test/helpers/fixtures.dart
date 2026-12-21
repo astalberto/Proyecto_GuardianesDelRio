@@ -67,6 +67,7 @@ Sector testSector(
   String? headline,
   String? shortName,
   List<SectorSection> sections = const [],
+  List<SectorNews> news = const [],
 }) => Sector(
   id: id,
   lessonId: lessonId,
@@ -86,6 +87,7 @@ Sector testSector(
   testimonies: testimonies,
   highPriority: highPriority,
   sections: sections,
+  news: news,
 );
 
 /// Catálogo pequeño para pruebas, sin leer assets.

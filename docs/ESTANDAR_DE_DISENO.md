@@ -613,8 +613,101 @@ Sale de revisar la app a 360 de ancho pensando en su público (plan §2): los j�
 Implementación:
 - `guardianes_del_rio/lib/core/widgets/gdr_nav_list.dart` y `brand_header.dart`;
 - `lib/features/water_quality/presentation/widgets/rivers_today_card.dart`;
-- `lib/features/learning/presentation/widgets/lesson_row.dart`;
+- `lib/features/learning/presentation/widgets/lesson_row.dart` (E-14 lo reemplaza por `lesson_table.dart`);
 - `lib/features/games/presentation/widgets/game_card.dart` (`gameNavItem`);
 - `lib/features/missions/presentation/widgets/mission_card.dart` (`missionNavItem`).
 
 Las pruebas están en `test/core/widgets/brand_header_test.dart` y `test/features/water_quality/rivers_today_test.dart`.
+
+### E-12 · Menos carga: lo repetido va una vez y el detalle se pliega — *propuesta (2026-12-21, rama `feature/ui-menos-carga`, [ADR-0042](adr/0042-menos-carga-visual-y-de-informacion.md))*
+
+Sale de medir la app a 360 de ancho: Eco-Datos medía casi seis pantallas y repetía cuatro veces el consejo de seguridad. Usa componentes, colores y tamaños ya declarados.
+
+- **Regla (amplía la guía de contenido del plan §2.2 a los datos):** lo que ya está en la misma pantalla o en la cabecera no se repite. El detalle (lo que indica el INAMHI, definiciones, el gráfico, titulares, fuentes largas) va en un `MoreInfo` cuyo título dice qué hay dentro: "Ver detalle", "¿Y los sensores?", "Qué significa cada dato".
+- **Recuadro de seguridad único (`FloodSafetyBox`):** un `InfoBox` de tono seguridad (§3.3) con el título "Qué hacer si el río crece". Dice qué hacer, que la app no garantiza que el agua sea segura y que ante una emergencia hay que llamar al ECU 911. Debajo lleva el botón secundario "Llamar al 911". Va una sola vez, al final del bloque de alertas, y sigue siendo de primer nivel (principio 4).
+- **Alerta vigente:** chips, título, resumen y sectores. Debajo, "Ver detalle" con lo que indica el INAMHI y el enlace a su boletín. Ya no lleva "Qué hacer" ni el botón del 911.
+- **Eco-Datos se llama "Cómo están los ríos"** (cambia el árbol de E-07).
+  - **Tarjeta del tramo** (cambia E-09 y E-10): el nombre, la escala de peligro, las dos métricas y una o dos frases en `type.body`. "Ver los próximos 3 días" suma, debajo del gráfico y los días, los sectores cercanos y la fuente, en `type.helper`.
+  - **Nota del caudal** (`GdrFootnote`): que es un modelo y no un sensor, que puede equivocarse, la hora de consulta y la licencia. Debajo, plegados, "¿Qué son la vigilancia y la alerta?" y "¿Y los sensores?".
+  - **Lo del periódico:** la tarjeta héroe del estado y una tarjeta compacta con una fila por dato, con la línea de borde entre filas (§6.2). Cada fila lleva el nombre en `type.label`, el valor en `type.label` navy con la unidad en `type.helper`, y a la derecha el chip de estado (Éxito o Advertencia, §8.6). Sin barra por dato. Debajo, "Qué significa cada dato" plegado.
+- **Inicio:**
+  - **Saludo compacto (`PlayerHeroCard.compact`):** tarjeta héroe con padding `space.lg`. Lleva el saludo en `type.titleFeature` con un chevron lima a la derecha (el lector de pantalla dice "Ver niveles"), los chips de nivel y racha, la barra y "Te faltan…". No lleva el ícono de 56, el subtítulo ni el total de Gotas XP.
+  - **"Sigue aprendiendo":** un `GdrNavList` de una fila, con el detalle en `type.label` y `color.text.muted`. E-14 lo pasa a una sección propia.
+  - **Salen** el río destacado (E-06 ya no se aplica en Inicio) y los accesos rápidos (§8.13 ya no se usa en Inicio). Cambia el patrón Dashboard de §9 para esta app.
+- **Perfil:** el "Álbum de insignias" muestra 3 filas (`badgeNavItem`), sin destino. Cada una lleva el medallón de §8.12 en el círculo de la fila, el nombre y el estado en texto ("1 / 5 · En progreso", "Bloqueada" o "¡Lograda!" en `success`). La última fila es "Ver todas las insignias". La retícula de §8.12 queda para el álbum completo.
+- **Ficha del sector:** "Del periódico" muestra 3 secciones y el enlace "Ver las N secciones" (`GdrTextLink`). Los titulares se pliegan en "Ver los N titulares del periódico".
+- **Ficha del río**, en este orden:
+  1. la galería, la tarjeta héroe y las métricas;
+  2. "Sectores del recorrido" en un `GdrNavList` (detalle: la zona y las especies) y "Saber más";
+  3. "Ver el trazado del río", plegado;
+  4. lo que documenta el periódico y "Cuídate y cuídalo";
+  5. el botón primario de la lección y un `GdrNavList` con "Estado de este río" y "Crear un reporte" (E-04).
+
+Implementación:
+- `guardianes_del_rio/lib/core/widgets/flood_alert_widgets.dart` (`FloodSafetyBox`), `player_hero_card.dart` y `badge_tile.dart` (`badgeNavItem`);
+- `lib/core/domain/entities/player_progress.dart` (`nextBadges`);
+- `lib/features/water_quality/presentation/screens/eco_data_screen.dart`, `widgets/river_flow_block.dart`, `widgets/sensors_block.dart` y `flow_texts.dart`;
+- `lib/features/home/presentation/screens/home_screen.dart` y `lib/features/profile/presentation/screens/profile_screen.dart`;
+- `lib/features/rivers/presentation/screens/sector_detail_screen.dart` y `river_detail_screen.dart`.
+
+Las pruebas están en `test/core/flood_alerts_test.dart`, `test/core/domain/entities/player_progress_test.dart`, `test/features/home/home_test.dart`, `test/features/water_quality/eco_data_test.dart` y `river_flow_block_test.dart`, y `test/features/rivers/presentation/sector_story_test.dart` y `river_links_test.dart`. Lo de Eco-Datos lo cambia E-13.
+
+### E-13 · Eco-Datos por pestañas: una cosa a la vez — *propuesta (2026-12-21, rama `feature/ui-menos-carga`, [ADR-0042](adr/0042-menos-carga-visual-y-de-informacion.md))*
+
+Sale de ver Eco-Datos en el emulador: aun con E-12 medía 3,8 pantallas, con el caudal de todos los tramos, las alertas y el periódico uno debajo del otro. Aplica el patrón Detalle de datos (§9): filtros segmentados debajo de lo que se elige, y el aviso de seguridad al final. Usa componentes, colores y tamaños ya declarados.
+
+- **Orden de "Cómo están los ríos"** (cambia E-11 y E-12):
+  1. el encabezado interno, con la descripción "Desliza para elegir un río y mira cómo está.";
+  2. con una alerta vigente, o si las alertas no cargan, el bloque de alertas con su recuadro de seguridad, como en E-11;
+  3. el carrusel de ríos (E-10), sin título de sección ni texto de ayuda encima;
+  4. a `space.lg`, los filtros segmentados (§8.7) del río elegido: "Caudal" (ícono de olas), "Alertas" (advertencia) y "Periódico" (libro). Sin margen lateral propio: se alinean con la retícula. "Alertas" no aparece cuando las alertas ya van arriba;
+  5. a `space.md`, el contenido de la pestaña;
+  6. sin alerta arriba, el recuadro de seguridad (`FloodSafetyBox`, E-12), debajo de cualquier pestaña.
+- **La pestaña elegida se mantiene** al cambiar de río, y "Caudal" es la que se abre primero.
+- **Caudal:**
+  - **Pastillas de tramo:** si el río tiene más de uno, una fila de `GdrChoicePill` (como el selector de zona de E-07), separadas por `space.xs`, con el lugar del tramo en una palabra ("Sur", "Centro", "Norte"). La elegida lleva check y borde teal. Empieza por el tramo que más preocupa, el mismo que muestra el carrusel. Con un solo tramo no se muestran.
+  - **Una sola tarjeta de tramo** (E-12), la del elegido. Ya no hay título de sección con el nombre del río y la etiqueta "Estimado" (cambia E-09 y E-10): el río lo dice el carrusel y la nota de abajo dice que es un modelo.
+  - Debajo, la nota del caudal, "¿Qué son la vigilancia y la alerta?" y "¿Y los sensores?", como en E-12.
+- **Alertas:** las del río elegido y las que no nombran un río (las del INAMHI valen para toda la ciudad). Sin el título "Alertas", que ya dice la pestaña, y sin el recuadro de seguridad, que va al final. Siguen "Recibir los avisos en tu teléfono" y "¿De dónde salen las alertas?".
+- **Periódico:**
+  - la tarjeta héroe del estado y, debajo, en `type.helper`, "Toca un dato para ver qué significa.";
+  - **filas que se abren:** la tarjeta compacta de E-12, con un chevron teal de 18 a la derecha del chip. Toda la fila es un área táctil (`GdrPressable`, `radius.md`). Al tocarla, el chevron gira y se despliega debajo qué significa el dato, en `type.body`, y el enlace "Ver el sector …" si lo hay. Se anima con `motion.standard`, o sin animación con "reducir movimiento". Reemplaza "Qué significa cada dato";
+  - el botón "Conocer el …" y una nota (`GdrFootnote`) con la regla del estado y la fuente.
+- **Lector de pantalla (§12):** cada pestaña se anuncia como seleccionada o no (§8.7). Cada fila del periódico es un botón que se lee en una frase ("Inundaciones: 7 de 8 sectores. Atención") y se anuncia como desplegada o plegada.
+
+Implementación:
+- `guardianes_del_rio/lib/features/water_quality/presentation/screens/eco_data_screen.dart` (las pestañas y las filas que se abren);
+- `widgets/river_flow_block.dart` (las pastillas de tramo) y `flow_texts.dart` (`reachPlace`);
+- `lib/core/widgets/flood_alert_widgets.dart` (`FloodAlertsBlock` con `riverId` e `inTab`).
+
+Las pruebas están en `test/features/water_quality/eco_data_test.dart`, `river_flow_block_test.dart` y `flow_texts_test.dart`, y en `test/core/flood_alerts_test.dart`.
+
+### E-14 · Tabla de lecciones y "Sigue aprendiendo" con su sección — *propuesta (2026-12-21, rama `feature/ui-menos-carga`, [ADR-0042](adr/0042-menos-carga-visual-y-de-informacion.md))*
+
+Sale de ver la app en el emulador. "Sigue aprendiendo" era una fila suelta debajo de "Mis reportes" y se leía como parte de esa sección. Lecciones repetía el mismo ícono de libro en 14 filas, repartidas en cuatro tarjetas. Usa componentes, colores y tamaños ya declarados.
+
+- **Inicio, "Sigue aprendiendo"** (cambia E-12): una sección propia, con su título (`SectionTitle`), como "Mis reportes". Debajo va una tarjeta compacta (§8.4) con:
+  - "Lecciones terminadas" en `type.label` y, a la derecha, "3 de 14" en teal;
+  - la barra de progreso (§8.8);
+  - una línea en `type.helper`: "Empieza por la que quieras: cada una suma Gotas XP.", "Te quedan 11 lecciones." o "Terminaste todas. Puedes repasarlas cuando quieras.";
+  - el botón secundario "Ver las lecciones".
+
+  Mientras no se sabe cuántas lecciones hay, solo van la línea y el botón. No propone una lección en particular: el progreso no dice cuáles se terminaron (desviación 92).
+- **Tabla de lecciones** (cambia E-11 en Lecciones): una sola tarjeta (`radius.xl`, borde estándar) con:
+  - **la cabecera:** "N.º", "LECCIÓN" y "DIFICULTAD" en `type.overline` y `color.text.muted`. "Dificultad" termina donde terminan sus valores. El lector de pantalla no la lee, porque cada fila ya lo dice;
+  - **una banda por zona,** de sur a norte y al final "Toda la ciudad": fondo `surface.tint`, el nombre en `type.label` navy y, a la derecha, cuántas lecciones en `type.helper`. El lector de pantalla la anuncia como encabezado ("Zona Sur, 4 lecciones");
+  - **una fila por lección:**
+    - el número en el recorrido (1 a 14) en `type.button` teal, alineado a la derecha en una columna de 20 que crece con el texto;
+    - el título en `type.button` navy y debajo, si la lección es de un sector, su nombre en `type.helper`;
+    - a la derecha, la dificultad en `type.label` con el color de su estado ("Fácil" en `success`; "Media" y "Difícil" en `warning`, §3.3) y el chevron teal de 16;
+    - alto mínimo 56, padding `space.lg` a los lados y `space.md` arriba y abajo, y la línea de borde entre filas (§6.2), desde donde empieza el título;
+    - toda la fila es el área táctil, sin achicarse al tocarla. Sin el ícono de libro.
+  - **Lector de pantalla (§12):** cada fila es un botón que se lee en una frase: "Lección 3: El río Malacatos y el parque La Tebaida. Sector La Tebaida. Dificultad fácil."
+- **La fuente de las lecciones** pasa del recuadro informativo a una nota al final (`GdrFootnote`), porque no pide hacer nada.
+
+Implementación:
+- `guardianes_del_rio/lib/features/learning/presentation/widgets/lesson_table.dart` (`LessonTable`) y `keep_learning_card.dart` (`KeepLearningCard`);
+- `lib/features/learning/presentation/screens/explore_screen.dart`;
+- `lib/features/home/presentation/screens/home_screen.dart`, con la ranura `keepLearning` que llena `lib/core/navigation/app_router.dart`.
+
+Las pruebas están en `test/features/learning/presentation/explore_screen_test.dart` y `test/features/home/home_test.dart`.

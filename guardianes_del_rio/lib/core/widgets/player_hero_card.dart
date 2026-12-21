@@ -21,22 +21,82 @@ class PlayerHeroCard extends StatelessWidget {
     required this.user,
     required this.progress,
     required this.title,
-    required this.subtitle,
+    required String this.subtitle,
     this.onTap,
-  });
+  }) : compact = false;
+
+  /// El saludo de Inicio (E-12): el nombre, el nivel, la racha y cuánto falta
+  /// para el siguiente nivel. Sin el ícono, sin subtítulo y sin el total de
+  /// Gotas XP, que ya está en la cabecera; el total va en Perfil.
+  const PlayerHeroCard.compact({
+    super.key,
+    required this.user,
+    required this.progress,
+    required this.title,
+    this.onTap,
+  }) : subtitle = null,
+       compact = true;
 
   final AppUser user;
   final PlayerProgress progress;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final VoidCallback? onTap;
+  final bool compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      compact ? _compact(context) : _full(context);
+
+  Widget _compact(BuildContext context) => GdrCard.hero(
+    onTap: onTap,
+    padding: const EdgeInsets.all(AppSpace.lg),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: AppText.titleFeature.copyWith(
+                    color: AppColors.onDark,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+            ),
+            if (onTap != null)
+              const Icon(
+                AppIcons.chevronRight,
+                color: AppColors.lime,
+                semanticLabel: 'Ver niveles',
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.sm),
+        _Chips(progress),
+        const SizedBox(height: AppSpace.md),
+        GdrProgressBar(
+          value: progress.levelProgress,
+          onDark: true,
+          semanticLabel: 'Avance hacia el siguiente nivel',
+        ),
+        const SizedBox(height: AppSpace.xs),
+        Text(
+          nextLevelLine(progress),
+          style: AppText.body.copyWith(color: AppColors.onDarkMuted),
+        ),
+      ],
+    ),
+  );
+
+  Widget _full(BuildContext context) {
     final level = progress.level;
     final next = level.nextMinPoints;
     final points = progress.totalPoints;
-    final streak = progress.streakDays;
     final amount = next == null
         ? formatThousands(points)
         : '${formatThousands(points)} / ${formatThousands(next)}';
@@ -70,7 +130,7 @@ class PlayerHeroCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      subtitle,
+                      subtitle ?? '',
                       style: AppText.body.copyWith(
                         color: AppColors.onDarkMuted,
                       ),
@@ -81,24 +141,7 @@ class PlayerHeroCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpace.md),
-          Wrap(
-            spacing: AppSpace.xs,
-            runSpacing: AppSpace.xs,
-            children: [
-              GdrChip(
-                'Nivel ${level.number} · ${level.name}',
-                variant: GdrChipVariant.reward,
-              ),
-              GdrChip(
-                streak == 1 ? '1 día' : '$streak días',
-                variant: GdrChipVariant.onDark,
-                icon: AppIcons.streak,
-                semanticLabel: streak == 1
-                    ? 'Racha de 1 día'
-                    : 'Racha de $streak días',
-              ),
-            ],
-          ),
+          _Chips(progress),
           const SizedBox(height: AppSpace.md),
           Row(
             children: [
@@ -138,6 +181,37 @@ class PlayerHeroCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// El nivel y la racha.
+class _Chips extends StatelessWidget {
+  const _Chips(this.progress);
+
+  final PlayerProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final level = progress.level;
+    final streak = progress.streakDays;
+    return Wrap(
+      spacing: AppSpace.xs,
+      runSpacing: AppSpace.xs,
+      children: [
+        GdrChip(
+          'Nivel ${level.number} · ${level.name}',
+          variant: GdrChipVariant.reward,
+        ),
+        GdrChip(
+          streak == 1 ? '1 día' : '$streak días',
+          variant: GdrChipVariant.onDark,
+          icon: AppIcons.streak,
+          semanticLabel: streak == 1
+              ? 'Racha de 1 día'
+              : 'Racha de $streak días',
+        ),
+      ],
     );
   }
 }

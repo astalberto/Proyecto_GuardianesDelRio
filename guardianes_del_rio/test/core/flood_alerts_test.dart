@@ -468,7 +468,10 @@ void main() {
       );
       expect(find.text('Cubre: La Tebaida.'), findsOneWidget);
 
-      expect(find.text('Si el río crece'), findsOneWidget);
+      // Qué hacer y el 911 van una sola vez, no en cada alerta (E-12).
+      await scrollTo(tester, find.text(FloodSafetyBox.title));
+      expect(find.text(FloodSafetyBox.title), findsOneWidget);
+      expect(find.text('Llamar al 911'), findsOneWidget);
       // De dónde sale cada alerta va plegado (ADR-0041), pero se puede leer.
       expect(find.textContaining('CC BY 4.0'), findsNothing);
       await scrollAndTap(tester, find.text('¿De dónde salen las alertas?'));
@@ -487,6 +490,29 @@ void main() {
         find.text('Recibir los avisos en tu teléfono →'),
       );
       expect(opened, 1);
+    });
+
+    testWidgets('en la pestaña de un río muestra las suyas y las de toda la '
+        'ciudad, sin repetir qué hacer (E-13)', (tester) async {
+      await pumpScreen(
+        tester,
+        const GdrScreen(
+          children: [FloodAlertsBlock(riverId: 'zamora', inTab: true)],
+        ),
+        overrides: [
+          riverRepositoryProvider.overrideWithValue(FakeRiverRepository()),
+          floodAlertRepositoryProvider.overrideWithValue(
+            _FixedAlerts([_alert('del-malacatos'), _official('del-inamhi')]),
+          ),
+        ],
+      );
+
+      // La del INAMHI no nombra un río: vale para todos.
+      expect(find.text('Lluvias y tormentas eléctricas'), findsOneWidget);
+      expect(find.textContaining('Malacatos'), findsNothing);
+      // La pestaña ya dice "Alertas", y qué hacer va debajo de las pestañas.
+      expect(find.text('Alertas'), findsNothing);
+      expect(find.text(FloodSafetyBox.title), findsNothing);
     });
 
     testWidgets(
@@ -524,15 +550,18 @@ void main() {
       ], links: links);
 
       // El aviso de arriba dice el nivel, qué tan peligroso es y lleva a
-      // "Qué hacer" (ADR-0040).
+      // qué hacer (ADR-0040).
       expect(find.text('Alerta de crecida: peligro alto'), findsOneWidget);
-      await scrollTo(tester, find.text('Qué hacer'));
+      // Lo que indica el INAMHI suele ser largo: va plegado (E-12).
+      expect(find.textContaining('El INAMHI indica'), findsNothing);
+      await scrollAndTap(tester, find.text('Ver detalle'));
       expect(
         find.text('El INAMHI indica: Evite cruzar ríos y quebradas.'),
         findsOneWidget,
       );
       await scrollAndTap(tester, find.text('Ver el boletín del INAMHI →'));
-      await scrollAndTap(tester, find.text('Llamar al 911').last);
+      await scrollTo(tester, find.text(FloodSafetyBox.message));
+      await scrollAndTap(tester, find.text('Llamar al 911'));
       expect(links.opened.map((uri) => '$uri'), [
         'https://www.inamhi.gob.ec/boletin.pdf',
         'tel:911',
@@ -560,7 +589,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await scrollTo(tester, find.text('Qué hacer'));
+      await scrollAndTap(tester, find.text('Ver detalle'));
       expect(find.textContaining('El INAMHI indica'), findsNothing);
       await scrollAndTap(
         tester,

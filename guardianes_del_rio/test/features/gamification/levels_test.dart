@@ -251,13 +251,14 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Ver niveles →'));
+    // En Inicio, toda la tarjeta del saludo (E-12).
+    await tester.tap(find.textContaining('¡Hola,'));
     await tester.pumpAndSettle();
     expect(app.location, AppRoutes.levels);
 
     app.router.go(AppRoutes.profile);
     await tester.pumpAndSettle();
-    await scrollAndTap(tester, find.text('Ver niveles'));
+    await scrollAndTap(tester, find.text('Ver niveles →'));
     expect(app.location, AppRoutes.levels);
   });
 }

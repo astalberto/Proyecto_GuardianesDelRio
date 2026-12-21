@@ -91,7 +91,7 @@ void main() {
   test('Inicio registra el ingreso del día', () async {
     final app = container();
 
-    await app.read(homeViewModelProvider.future);
+    app.read(homeViewModelProvider);
 
     expect(await sentIds(), ['u1_app_daily_login_20261203']);
   });

@@ -200,26 +200,36 @@ class _StoryTab extends StatelessWidget {
           const SizedBox(height: AppSpace.sm),
         ],
         _SectionsCard(sections),
+        // Los titulares son detalle del periódico: van plegados (E-12).
         if (sector.news.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.md),
-          const SectionTitle('Titulares'),
-          for (final news in sector.news)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpace.xs),
-              child: GdrCard.compact(
-                padding: const EdgeInsets.all(AppSpace.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(news.headline, style: AppText.label),
-                    if (news.body case final body?) ...[
-                      const SizedBox(height: AppSpace.xxs),
-                      Text(body, style: AppText.body),
-                    ],
-                  ],
-                ),
-              ),
+          const SizedBox(height: AppSpace.xs),
+          MoreInfo(
+            title: sector.news.length == 1
+                ? 'Ver el titular del periódico'
+                : 'Ver los ${sector.news.length} titulares del periódico',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final news in sector.news)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpace.xs),
+                    child: GdrCard.compact(
+                      padding: const EdgeInsets.all(AppSpace.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(news.headline, style: AppText.label),
+                          if (news.body case final body?) ...[
+                            const SizedBox(height: AppSpace.xxs),
+                            Text(body, style: AppText.body),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
             ),
+          ),
         ],
         const SizedBox(height: AppSpace.md),
         const EditorialSourceNote(),
@@ -229,30 +239,59 @@ class _StoryTab extends StatelessWidget {
 }
 
 /// Las secciones del periódico, plegadas, en una sola tarjeta con la línea de
-/// borde entre una y otra (§6.2), en vez de una tarjeta por sección.
-class _SectionsCard extends StatelessWidget {
+/// borde entre una y otra (§6.2), en vez de una tarjeta por sección. Se ven
+/// las 3 primeras y "Ver las 8" muestra el resto (E-12).
+class _SectionsCard extends StatefulWidget {
   const _SectionsCard(this.sections);
 
   final List<SectorSection> sections;
 
+  /// Las que se ven antes de "Ver las…".
+  static const firstShown = 3;
+
+  @override
+  State<_SectionsCard> createState() => _SectionsCardState();
+}
+
+class _SectionsCardState extends State<_SectionsCard> {
+  var _all = false;
+
   @override
   Widget build(BuildContext context) {
+    final sections = widget.sections;
     if (sections.isEmpty) return const SizedBox.shrink();
-    return GdrCard.compact(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: 2),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (index, section) in sections.indexed) ...[
-            if (index > 0)
-              const SizedBox(
-                height: 1,
-                child: ColoredBox(color: AppColors.border),
-              ),
-            _SectionItem(section),
-          ],
-        ],
-      ),
+    final hidden = sections.length - _SectionsCard.firstShown;
+    final shown = _all || hidden <= 0
+        ? sections
+        : sections.take(_SectionsCard.firstShown);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GdrCard.compact(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.md,
+            vertical: 2,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (index, section) in shown.indexed) ...[
+                if (index > 0)
+                  const SizedBox(
+                    height: 1,
+                    child: ColoredBox(color: AppColors.border),
+                  ),
+                _SectionItem(section),
+              ],
+            ],
+          ),
+        ),
+        if (!_all && hidden > 0)
+          GdrTextLink(
+            label: 'Ver las ${sections.length} secciones',
+            onPressed: () => setState(() => _all = true),
+          ),
+      ],
     );
   }
 }

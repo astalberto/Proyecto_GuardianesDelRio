@@ -140,7 +140,7 @@ void main() {
       await scrollAndTap(tester, _inCard('Intentar otra vez'));
       expect(_inCard('0.9 m³/s  ·  Sin crecida prevista'), findsOneWidget);
       // El resto de Inicio no se trabó.
-      await scrollTo(tester, find.text('Río destacado'));
+      await scrollTo(tester, find.text('Sigue aprendiendo'));
     });
   });
 }

@@ -142,19 +142,15 @@ class _ProfileBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpace.block),
+        // Las 3 más cerca de lograrse y el álbum completo aparte (E-12). Los
+        // niveles se abren desde la tarjeta de arriba.
         SectionTitle(
           'Álbum de insignias',
           count: '${progress.unlockedBadges} de ${badges.length}',
         ),
-        BadgeGrid(badges),
-        const SizedBox(height: AppSpace.md),
         GdrNavList(
           items: [
-            GdrNavItem(
-              label: 'Ver niveles',
-              icon: AppIcons.waves,
-              onTap: () => context.go(AppRoutes.levels),
-            ),
+            for (final badge in progress.nextBadges()) badgeNavItem(badge),
             GdrNavItem(
               label: 'Ver todas las insignias',
               icon: AppIcons.medal,

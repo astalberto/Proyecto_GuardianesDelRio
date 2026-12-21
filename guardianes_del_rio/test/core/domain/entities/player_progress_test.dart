@@ -88,4 +88,54 @@ void main() {
     expect(RepeatAllowance(earnedToday: 100, dailyCap: 100).reached, isTrue);
     expect(RepeatAllowance(earnedToday: 500).reached, isFalse);
   });
+
+  group('las insignias de Perfil', () {
+    BadgeStatus badge(String id, BadgeState state, [int current = 0]) =>
+        BadgeStatus(
+          id: id,
+          name: id,
+          description: id,
+          iconName: 'trophy',
+          state: state,
+          current: current,
+          target: 4,
+        );
+
+    PlayerProgress withBadges(List<BadgeStatus> badges) => PlayerProgress(
+      totalPoints: 0,
+      level: const PlayerLevel(number: 1, name: 'Gota', minPoints: 0),
+      streakDays: 0,
+      lessonsCompleted: 0,
+      quizzesCompleted: 0,
+      gamesCompleted: 0,
+      missionsCompleted: 0,
+      badges: badges,
+      missions: const [],
+    );
+
+    test('primero la más cerca de lograrse, después las bloqueadas', () {
+      final progress = withBadges([
+        badge('lograda', BadgeState.unlocked, 4),
+        badge('bloqueada', BadgeState.locked),
+        badge('pronto', BadgeState.comingSoon),
+        badge('a-medias', BadgeState.inProgress, 2),
+        badge('casi', BadgeState.inProgress, 3),
+      ]);
+
+      expect(
+        [for (final b in progress.nextBadges()) b.id],
+        ['casi', 'a-medias', 'bloqueada'],
+      );
+    });
+
+    test('con todas logradas muestra las logradas, nunca las de pronto', () {
+      final progress = withBadges([
+        badge('pronto', BadgeState.comingSoon),
+        badge('una', BadgeState.unlocked, 4),
+        badge('otra', BadgeState.unlocked, 4),
+      ]);
+
+      expect([for (final b in progress.nextBadges()) b.id], ['una', 'otra']);
+    });
+  });
 }

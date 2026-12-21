@@ -97,9 +97,14 @@ Resumen corto. El estado completo (qué hay en `main`, las pruebas y la infraest
   - Inicio dice cómo están los tres ríos, y Eco-Datos empieza por ellos salvo que haya una alerta vigente;
   - las lecciones, los retos y las misiones especiales van en filas compactas con su dificultad, su avance y sus Gotas XP, y Lecciones muestra "Tu avance";
   - la cabecera dice "Gotas XP" donde cabe, y ya no queda "con una persona adulta".
+- **Menos carga visual (rama `feature/ui-menos-carga`, sin PR; ADR-0042 y E-12 a E-14, propuestas):**
+  - Eco-Datos se llama "Cómo están los ríos" y dice qué hacer y el 911 una sola vez (`FloodSafetyBox`); el detalle (lo que indica el INAMHI, las fuentes y los sensores) se pliega;
+  - debajo del carrusel, el río elegido tiene tres pestañas: Caudal (un tramo a la vez, con pastillas), Alertas (las del río y las de toda la ciudad) y Periódico (cada dato se abre al tocarlo). Una alerta vigente sigue arriba, fuera de las pestañas;
+  - Inicio deja el río destacado y los accesos, y el saludo no repite las Gotas XP; "Sigue aprendiendo" es su propia sección, con el avance;
+  - Lecciones es una tabla numerada de sur a norte, con una banda por zona; Perfil muestra 3 insignias; las fichas acortan el periódico y suben los sectores.
 - **Infraestructura pendiente:** la API no está en Render, el CI solo tiene el cron de las alertas y `main` no está protegida. En GitHub falta el secret `FIREBASE_SERVICE_ACCOUNT_DEV`: sin él, el cron solo simula la pasada y no escribe nada en `dev`. En `dev` faltan la foto de reportes (secret y preset de Cloudinary), `PUSH_TOPIC_SECRET` y recargar el seed y las reglas con #29 (los tramos de las alertas), #31, #32 y #37 (esquema 4).
 - **Brechas** entre el estándar y la arquitectura: los canjes no están en DATA_MODEL ni en API_CONTRACTS (D6); los tótems QR solo tienen la propuesta ADR-0009 (D1).
-- **Falta aprobar** casi todas las ADR desde la 0009, los contratos y las enmiendas E-01 y E-03 a E-11: la lista única está en `docs/TODOS.md`, «Los tres».
+- **Falta aprobar** casi todas las ADR desde la 0009, los contratos y las enmiendas E-01 y E-03 a E-14: la lista única está en `docs/TODOS.md`, «Los tres».
 
 ## Skill routing
 

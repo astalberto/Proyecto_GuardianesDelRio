@@ -78,4 +78,57 @@ void main() {
     expect(find.text('Un barrio que crece'), findsOneWidget);
     expect(find.text('Historia del barrio'), findsOneWidget);
   });
+
+  testWidgets('muestra 3 secciones y "Ver las…" abre el resto (E-12)', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      testSector(
+        'A1',
+        'Capulí II',
+        sections: [for (var i = 1; i <= 5; i++) section('Sección $i')],
+      ),
+    );
+
+    await scrollTo(tester, find.text('Sección 3'));
+    expect(find.text('Sección 4'), findsNothing);
+    await scrollAndTap(tester, find.text('Ver las 5 secciones'));
+    expect(find.text('Sección 5'), findsOneWidget);
+    expect(find.text('Ver las 5 secciones'), findsNothing);
+  });
+
+  testWidgets('con 3 secciones o menos no ofrece ver más', (tester) async {
+    await open(
+      tester,
+      testSector(
+        'A1',
+        'Capulí II',
+        sections: [for (var i = 1; i <= 3; i++) section('Sección $i')],
+      ),
+    );
+
+    await scrollTo(tester, find.text('Sección 3'));
+    expect(find.textContaining('Ver las'), findsNothing);
+  });
+
+  testWidgets('los titulares van plegados (E-12)', (tester) async {
+    await open(
+      tester,
+      testSector(
+        'A1',
+        'Capulí II',
+        sections: [section('Historia del barrio')],
+        news: const [
+          SectorNews(headline: 'Limpian el río', body: 'Con los vecinos.'),
+          SectorNews(headline: 'Nuevo puente'),
+        ],
+      ),
+    );
+
+    expect(find.text('Limpian el río'), findsNothing);
+    await scrollAndTap(tester, find.text('Ver los 2 titulares del periódico'));
+    expect(find.text('Limpian el río'), findsOneWidget);
+    expect(find.text('Nuevo puente'), findsOneWidget);
+  });
 }
