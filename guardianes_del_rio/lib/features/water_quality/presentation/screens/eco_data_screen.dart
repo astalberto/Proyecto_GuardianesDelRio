@@ -15,10 +15,9 @@ import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
 import '../../../../core/widgets/gdr_common.dart';
-import '../../../../core/widgets/gdr_progress_bar.dart';
-import '../../../../core/widgets/safety_disclaimer.dart';
+import '../../../../core/widgets/gdr_pressable.dart';
+import '../../../../core/widgets/gdr_segmented_filters.dart';
 import '../../../../core/widgets/screen_header.dart';
-import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/river_eco_data.dart';
 import '../viewmodels/eco_data_viewmodel.dart';
@@ -27,13 +26,25 @@ import '../widgets/river_carousel.dart';
 import '../widgets/river_flow_block.dart';
 import '../widgets/sensors_block.dart';
 
-/// Sensores y calidad del agua (RF-05, patrón Detalle de datos, estándar §9):
-/// el estado de los ríos, de lo urgente a lo editorial (ADR-0037, ADR-0039,
-/// ADR-0040 y ADR-0041). Con una alerta vigente, o si no se sabe si la hay,
-/// primero van las alertas con "Qué hacer". En un día tranquilo, primero un
-/// carrusel con el caudal de cada río y el detalle del elegido, y después las
-/// alertas. Al final, qué sensores hay y lo que documenta el periódico, cada
-/// dato con su fuente.
+/// Lo que se ve de un río, una cosa a la vez (E-13).
+enum _Tab {
+  flow('Caudal', AppIcons.waves),
+  alerts('Alertas', AppIcons.warning),
+  record('Periódico', AppIcons.book);
+
+  const _Tab(this.label, this.icon);
+
+  final String label;
+  final IconData icon;
+}
+
+/// Cómo están los ríos (RF-05, patrón Detalle de datos, estándar §9; ADR-0037
+/// y ADR-0039 a ADR-0042). Se elige un río en el carrusel y, en pestañas, qué
+/// ver de él: su caudal, sus alertas o lo que documenta el periódico (E-13).
+/// Así la pantalla muestra una cosa a la vez en vez de todo seguido. Con una
+/// alerta vigente, o si no se sabe si la hay, las alertas van arriba de todo,
+/// con qué hacer y el 911. Si no, qué hacer y el 911 van al final, debajo de
+/// las pestañas, y se ven con cualquiera de ellas (principio 4).
 class EcoDataScreen extends ConsumerStatefulWidget {
   const EcoDataScreen({super.key, this.initialRiverId});
 
@@ -46,6 +57,9 @@ class EcoDataScreen extends ConsumerStatefulWidget {
 
 class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
   late String? _selectedRiverId = widget.initialRiverId;
+
+  /// Se mantiene al cambiar de río: así se comparan.
+  var _tab = _Tab.flow;
 
   /// Con Eco-Datos ya abierto, "Estado de este río" desde otra ficha cambia
   /// solo el `?rio=`: la pantalla es la misma y tiene que cambiar de río.
@@ -76,25 +90,25 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
     final alertsFirst =
         alerts.hasError ||
         (alerts.value?.any((alert) => alert.active) ?? false);
-    final alertsSection = [
-      FloodAlertsBlock(
-        onManageNotices: () => context.go(AppRoutes.floodNotices),
-      ),
-      const SafetyDisclaimer(),
+    void manageNotices() => context.go(AppRoutes.floodNotices);
+    // Con las alertas arriba, su pestaña sobra.
+    final tabs = [
+      for (final tab in _Tab.values)
+        if (!alertsFirst || tab != _Tab.alerts) tab,
     ];
-    final rivers = data.value;
+    final tab = tabs.contains(_tab) ? _tab : _Tab.flow;
     return GdrScreen(
       children: [
         const ScreenHeader(
           backLabel: 'Inicio',
           backLocation: AppRoutes.home,
           overline: 'Eco-Datos',
-          title: 'Sensores y calidad del agua',
-          description:
-              'Cómo están los ríos hoy, las alertas de crecida y lo que '
-              'documenta el periódico del taller.',
+          title: 'Cómo están los ríos',
+          description: 'Desliza para elegir un río y mira cómo está.',
         ),
-        if (alertsFirst) ...alertsSection,
+        // Qué hacer y el 911 van una sola vez (E-12): con las alertas, si van
+        // arriba, o al final.
+        if (alertsFirst) FloodAlertsBlock(onManageNotices: manageNotices),
         AsyncValueView(
           value: data,
           onRetry: () => ref.invalidate(ecoDataViewModelProvider),
@@ -107,10 +121,14 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
                   actionLabel: 'Volver a Inicio',
                   actionLocation: AppRoutes.home,
                 )
-              : _RiversNow(
+              : _RiverExplorer(
                   rivers: rivers,
                   selected: _selected(rivers),
                   flows: flows,
+                  tabs: tabs,
+                  tab: tab,
+                  onTab: (tab) => setState(() => _tab = tab),
+                  onManageNotices: manageNotices,
                   onRetryFlows: () =>
                       ref.invalidate(riverFlowsViewModelProvider),
                   onSelect: (id) {
@@ -125,36 +143,34 @@ class _EcoDataScreenState extends ConsumerState<EcoDataScreen> {
                   },
                 ),
         ),
-        if (!alertsFirst) ...alertsSection,
-        if (rivers != null && rivers.isNotEmpty)
-          _RiverRecord(_selected(rivers)),
-        const InfoBox(
-          tone: InfoBoxTone.safety,
-          title: 'Desde un lugar seguro',
-          message:
-              'Nunca te acerques al agua para medirla ni la toques. Mira el '
-              'río desde un lugar seguro, sin acercarte a la orilla.',
-        ),
+        if (!alertsFirst) const FloodSafetyBox(),
       ],
     );
   }
 }
 
-/// Cómo está cada río ahora: el carrusel con el caudal de cada uno y los
-/// tramos del elegido (ADR-0040).
-class _RiversNow extends StatelessWidget {
-  const _RiversNow({
+/// El carrusel para elegir el río y, en pestañas, qué ver de él (E-13).
+class _RiverExplorer extends StatelessWidget {
+  const _RiverExplorer({
     required this.rivers,
     required this.selected,
     required this.flows,
+    required this.tabs,
+    required this.tab,
+    required this.onTab,
     required this.onSelect,
+    required this.onManageNotices,
     required this.onRetryFlows,
   });
 
   final List<RiverEcoData> rivers;
   final RiverEcoData selected;
   final AsyncValue<List<ReachFlow>> flows;
+  final List<_Tab> tabs;
+  final _Tab tab;
+  final ValueChanged<_Tab> onTab;
   final ValueChanged<String> onSelect;
+  final VoidCallback onManageNotices;
   final VoidCallback onRetryFlows;
 
   @override
@@ -163,35 +179,54 @@ class _RiversNow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // El mismo nombre que la tarjeta de Inicio que trae hasta aquí.
-        const SectionTitle('Los ríos hoy', count: 'Estimado'),
-        Text(
-          'Desliza o toca una tarjeta para ver cada río.',
-          style: AppText.helper,
-        ),
-        const SizedBox(height: AppSpace.xs),
         RiverCarousel(
           rivers: [for (final item in rivers) item.river],
           selectedId: river.id,
           flows: flows,
           onSelect: onSelect,
         ),
-        const SizedBox(height: AppSpace.block),
-        RiverFlowBlock(
-          flows: flows,
-          riverId: river.id,
-          riverName: river.name,
-          onRetry: onRetryFlows,
+        const SizedBox(height: AppSpace.lg),
+        GdrSegmentedFilters<_Tab>(
+          padding: EdgeInsets.zero,
+          selected: tab,
+          onSelected: onTab,
+          options: [
+            for (final tab in tabs)
+              GdrFilterOption(tab, tab.label, icon: tab.icon),
+          ],
         ),
+        const SizedBox(height: AppSpace.md),
+        switch (tab) {
+          _Tab.flow => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              RiverFlowBlock(
+                flows: flows,
+                riverId: river.id,
+                onRetry: onRetryFlows,
+              ),
+              // Junto al caudal estimado: quien busca una medición la
+              // encuentra aquí (D5).
+              const SensorsBlock(),
+            ],
+          ),
+          _Tab.alerts => FloodAlertsBlock(
+            riverId: river.id,
+            inTab: true,
+            onManageNotices: onManageNotices,
+          ),
+          // Otro río empieza con sus datos cerrados.
+          _Tab.record => _RiverRecord(selected, key: ValueKey(river.id)),
+        },
       ],
     );
   }
 }
 
-/// Lo que se sabe del río elegido fuera del pronóstico: qué sensores hay y
-/// lo que documenta el periódico.
+/// Lo que documenta el periódico del río elegido: el estado y una lista corta
+/// con cada dato. Qué significa cada uno se abre tocándolo (E-13).
 class _RiverRecord extends StatelessWidget {
-  const _RiverRecord(this.data);
+  const _RiverRecord(this.data, {super.key});
 
   final RiverEcoData data;
 
@@ -201,92 +236,82 @@ class _RiverRecord extends StatelessWidget {
     final total = data.sectorCount;
     final treatment = data.waterTreatment;
     final rainfall = data.rainfallEvent;
+    final indexes = [
+      _Index(
+        title: 'Inundaciones',
+        status: data.floodSectors > 0 ? 'Atención' : 'Sin registro',
+        good: data.floodSectors == 0,
+        value: '${data.floodSectors} de $total',
+        unit: 'sectores',
+        meaning:
+            'En estos barrios, cuando llueve fuerte, el agua se sale del '
+            'cauce.',
+      ),
+      _Index(
+        title: 'Alcantarillado',
+        status: data.sewerageSectors == total ? 'Completo' : 'Incompleto',
+        good: data.sewerageSectors == total,
+        value: '${data.sewerageSectors} de $total',
+        unit: 'sectores con alcantarillado',
+        meaning:
+            'Donde no hay alcantarillado, las aguas sucias pueden terminar en '
+            'el río.',
+      ),
+      if (data.landslideSectors > 0)
+        _Index(
+          title: 'Deslaves',
+          status: 'Atención',
+          good: false,
+          value: '${data.landslideSectors} de $total',
+          unit: 'sectores',
+          meaning:
+              'La tierra de las laderas puede caer cerca del río cuando llueve '
+              'mucho.',
+        ),
+      _Index(
+        title: 'Biodiversidad',
+        status: 'A cuidar',
+        good: true,
+        value: '${data.speciesCount}',
+        unit: 'especies registradas',
+        meaning:
+            'Árboles, plantas y animales que viven junto al río. Cuidarlos '
+            'también protege el agua.',
+      ),
+      if (treatment != null)
+        _Index(
+          title: 'Aguas residuales tratadas',
+          status: 'Atención',
+          good: false,
+          value: '${treatment.value.treatedPct}',
+          unit: '%',
+          meaning:
+              'Solo el ${treatment.value.treatedPct} % de las aguas usadas se '
+              'limpia antes de volver al río.',
+          sector: treatment,
+        ),
+      if (rainfall != null)
+        _Index(
+          title: 'Lluvia más fuerte registrada',
+          status: 'Récord',
+          good: false,
+          value: rainfall.value.litersPerSquareMeter.toString(),
+          unit: 'l/m² en 24 h',
+          meaning:
+              'Cayó el ${formatLongDate(rainfall.value.date)} e inundó el '
+              'sector.',
+          sector: rainfall,
+        ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SensorsBlock(),
-        const SizedBox(height: AppSpace.block),
-        const SectionTitle('Lo que documenta el periódico'),
         _StatusHero(data),
-        const SizedBox(height: AppSpace.block),
-        _IndexCard(
-          title: 'Inundaciones',
-          status: data.floodSectors > 0 ? 'Atención' : 'Sin registro',
-          good: data.floodSectors == 0,
-          value: '${data.floodSectors} de $total',
-          unit: 'sectores',
-          fraction: total == 0 ? 0 : data.floodSectors / total,
-          interpretation:
-              'En estos barrios, cuando llueve fuerte, el agua se sale del '
-              'cauce.',
-        ),
         const SizedBox(height: AppSpace.md),
-        _IndexCard(
-          title: 'Alcantarillado',
-          status: data.sewerageSectors == total ? 'Completo' : 'Incompleto',
-          good: data.sewerageSectors == total,
-          value: '${data.sewerageSectors} de $total',
-          unit: 'sectores con alcantarillado',
-          fraction: total == 0 ? 0 : data.sewerageSectors / total,
-          interpretation:
-              'Donde no hay alcantarillado, las aguas sucias pueden terminar '
-              'en el río.',
-        ),
-        if (data.landslideSectors > 0) ...[
-          const SizedBox(height: AppSpace.md),
-          _IndexCard(
-            title: 'Deslaves',
-            status: 'Atención',
-            good: false,
-            value: '${data.landslideSectors} de $total',
-            unit: 'sectores',
-            fraction: data.landslideSectors / total,
-            interpretation:
-                'La tierra de las laderas puede caer cerca del río cuando '
-                'llueve mucho.',
-          ),
-        ],
+        Text('Toca un dato para ver qué significa.', style: AppText.helper),
+        const SizedBox(height: AppSpace.xs),
+        _IndexList(indexes),
         const SizedBox(height: AppSpace.md),
-        _IndexCard(
-          title: 'Biodiversidad',
-          status: 'A cuidar',
-          good: true,
-          value: '${data.speciesCount}',
-          unit: 'especies registradas',
-          interpretation:
-              'Árboles, plantas y animales que viven junto al río. Cuidarlos '
-              'también protege el agua.',
-        ),
-        if (treatment != null) ...[
-          const SizedBox(height: AppSpace.md),
-          _IndexCard(
-            title: 'Aguas residuales tratadas',
-            status: 'Atención',
-            good: false,
-            value: '${treatment.value.treatedPct}',
-            unit: '%',
-            fraction: treatment.value.treatedPct / 100,
-            interpretation:
-                'Solo el ${treatment.value.treatedPct} % de las aguas usadas '
-                'se limpia antes de volver al río.',
-            sector: treatment,
-          ),
-        ],
-        if (rainfall != null) ...[
-          const SizedBox(height: AppSpace.md),
-          _IndexCard(
-            title: 'Lluvia más fuerte registrada',
-            status: 'Récord',
-            good: false,
-            value: rainfall.value.litersPerSquareMeter.toString(),
-            unit: 'l/m² en 24 h',
-            interpretation:
-                'Cayó el ${formatLongDate(rainfall.value.date)} e inundó el '
-                'sector.',
-            sector: rainfall,
-          ),
-        ],
-        const SizedBox(height: AppSpace.block),
         GdrButton(
           label: 'Conocer el ${data.river.name}',
           arrow: true,
@@ -294,10 +319,10 @@ class _RiverRecord extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.md),
         const GdrFootnote(
-          'Fuente: Periódico General "Alojario", Taller de proyectos urbano '
-          'arquitectónicos II (enero 2026). Dato editorial, no medición. El '
-          'estado es "Necesita cuidado" cuando la mitad o más de los sectores '
-          'del río documentan contaminación.',
+          'El estado es "Necesita cuidado" cuando la mitad o más de los '
+          'sectores documentan contaminación. Fuente: Periódico General '
+          '"Alojario", Taller de proyectos urbano arquitectónicos II (enero '
+          '2026). Dato editorial, no medición.',
         ),
       ],
     );
@@ -384,17 +409,15 @@ class _StatusHero extends StatelessWidget {
   }
 }
 
-/// Tarjeta de índice (§9, Detalle de datos): título y estado en texto, la
-/// fuente, el valor con su unidad, una barra y qué significa.
-class _IndexCard extends StatelessWidget {
-  const _IndexCard({
+/// Un dato del periódico: qué es, cuánto, su estado en texto y qué significa.
+final class _Index {
+  const _Index({
     required this.title,
     required this.status,
     required this.good,
     required this.value,
     required this.unit,
-    required this.interpretation,
-    this.fraction,
+    required this.meaning,
     this.sector,
   });
 
@@ -403,71 +426,150 @@ class _IndexCard extends StatelessWidget {
   final bool good;
   final String value;
   final String unit;
-  final String interpretation;
-  final double? fraction;
+  final String meaning;
 
   /// El sector donde se registró el dato, con el enlace a su ficha.
   final SectorFact<Object>? sector;
+}
+
+/// Los datos del periódico en una sola tarjeta, una fila por dato con la
+/// línea de borde entre fila y fila (§6.2, E-12). Cada fila se abre para
+/// decir qué significa (E-13).
+class _IndexList extends StatelessWidget {
+  const _IndexList(this.indexes);
+
+  final List<_Index> indexes;
+
+  @override
+  Widget build(BuildContext context) => GdrCard.compact(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, index) in indexes.indexed) ...[
+          if (i > 0)
+            const SizedBox(
+              height: 1,
+              child: ColoredBox(color: AppColors.border),
+            ),
+          _IndexRow(index),
+        ],
+      ],
+    ),
+  );
+}
+
+/// Un dato: qué es, cuánto y su estado; al tocarlo, qué significa y, si lo
+/// hay, el sector donde se registró.
+class _IndexRow extends StatefulWidget {
+  const _IndexRow(this.index);
+
+  final _Index index;
+
+  @override
+  State<_IndexRow> createState() => _IndexRowState();
+}
+
+class _IndexRowState extends State<_IndexRow> {
+  var _open = false;
 
   @override
   Widget build(BuildContext context) {
-    final fraction = this.fraction;
-    final sector = this.sector;
-    return GdrCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(title, style: AppText.titleTile),
+    final index = widget.index;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppMotion.standard;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          expanded: _open,
+          child: GdrPressable(
+            onTap: () => setState(() => _open = !_open),
+            borderRadius: AppRadius.brMd,
+            // Se lee en una frase: "Inundaciones: 3 de 8 sectores. Atención".
+            semanticLabel:
+                '${index.title}: ${index.value} ${index.unit}. '
+                '${index.status}',
+            child: ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(index.title, style: AppText.label),
+                          const SizedBox(height: 2),
+                          Text.rich(
+                            TextSpan(
+                              text: index.value,
+                              style: AppText.label.copyWith(
+                                color: AppColors.navy,
+                              ),
+                              children: [
+                                TextSpan(
+                                  text: ' ${index.unit}',
+                                  style: AppText.helper,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.xs),
+                    GdrChip(
+                      index.status,
+                      variant: index.good
+                          ? GdrChipVariant.success
+                          : GdrChipVariant.warning,
+                    ),
+                    const SizedBox(width: AppSpace.xs),
+                    AnimatedRotation(
+                      turns: _open ? 0.5 : 0,
+                      duration: duration,
+                      curve: AppMotion.easeOut,
+                      child: const Icon(
+                        AppIcons.chevronDown,
+                        size: 18,
+                        color: AppColors.teal,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: AppSpace.xs),
-              GdrChip(
-                status,
-                variant: good ? GdrChipVariant.success : GdrChipVariant.warning,
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Fuente: periódico del taller · editorial',
-            style: AppText.helper,
-          ),
-          const SizedBox(height: AppSpace.sm),
-          Text.rich(
-            TextSpan(
-              text: value,
-              style: AppText.titleFeature,
-              children: [
-                TextSpan(
-                  text: ' $unit',
-                  style: AppText.unit.copyWith(color: AppColors.teal),
-                ),
-              ],
             ),
           ),
-          if (fraction != null) ...[
-            const SizedBox(height: AppSpace.xs),
-            GdrProgressBar(value: fraction, semanticLabel: '$value $unit'),
-          ],
-          const SizedBox(height: AppSpace.sm),
-          Text(
-            interpretation,
-            style: AppText.body.copyWith(color: AppColors.textBody),
-          ),
-          if (sector != null)
-            GdrTextLink(
-              label: 'Ver el sector ${sector.sectorName}',
-              arrow: true,
-              onPressed: () => context.go(AppRoutes.sector(sector.sectorId)),
-            ),
-        ],
-      ),
+        ),
+        AnimatedSize(
+          duration: duration,
+          curve: AppMotion.easeOut,
+          alignment: Alignment.topCenter,
+          child: _open
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpace.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        index.meaning,
+                        style: AppText.body.copyWith(color: AppColors.textBody),
+                      ),
+                      if (index.sector case final sector?)
+                        GdrTextLink(
+                          label: 'Ver el sector ${sector.sectorName}',
+                          arrow: true,
+                          onPressed: () =>
+                              context.go(AppRoutes.sector(sector.sectorId)),
+                        ),
+                    ],
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
     );
   }
 }

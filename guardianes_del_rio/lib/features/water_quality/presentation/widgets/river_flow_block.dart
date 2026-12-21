@@ -10,59 +10,66 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_common.dart';
-import '../../../../core/widgets/section_title.dart';
+import '../../../../core/widgets/gdr_form.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/river_flow_overview.dart';
 import '../flow_texts.dart';
 import 'danger_scale.dart';
 import 'flow_chart.dart';
 
-/// El río elegido en el carrusel, tramo por tramo (ADR-0039 y ADR-0040). Es
-/// una estimación de un modelo: el título, la fuente de cada tarjeta y la nota
-/// final lo dicen, para que nadie la tome por un sensor.
+/// El caudal del río elegido en el carrusel (ADR-0039 y ADR-0040), un tramo a
+/// la vez (E-13): si el río tiene varios, se eligen con una píldora y empieza
+/// el que más preocupa, el mismo que resume la tarjeta del carrusel. Es una
+/// estimación de un modelo: la tarjeta y la nota final lo dicen, para que
+/// nadie la tome por un sensor.
 class RiverFlowBlock extends StatelessWidget {
   const RiverFlowBlock({
     super.key,
     required this.flows,
     required this.riverId,
-    required this.riverName,
     required this.onRetry,
   });
 
   /// Los tramos de todos los ríos.
   final AsyncValue<List<ReachFlow>> flows;
   final String riverId;
-
-  /// "Río Malacatos": el título de la sección.
-  final String riverName;
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SectionTitle(riverName, count: 'Estimado'),
-      AsyncValueView(
-        value: flows,
-        onRetry: onRetry,
-        // Del tramo que más preocupa al que menos: el primero es el que
-        // resume la tarjeta del carrusel.
-        data: (all) => switch (RiverFlowOverview.of(riverId, all)) {
-          final overview? => _Reaches(reaches: overview.reaches),
-          null => _NoFlow(onRetry: onRetry),
-        },
+  Widget build(BuildContext context) => AsyncValueView(
+    value: flows,
+    onRetry: onRetry,
+    // Del tramo que más preocupa al que menos.
+    data: (all) => switch (RiverFlowOverview.of(riverId, all)) {
+      // Otro río empieza otra vez por su primer tramo.
+      final overview? => _Reaches(
+        key: ValueKey(riverId),
+        reaches: overview.reaches,
       ),
-    ],
+      null => _NoFlow(onRetry: onRetry),
+    },
   );
 }
 
-class _Reaches extends StatelessWidget {
-  const _Reaches({required this.reaches});
+class _Reaches extends StatefulWidget {
+  const _Reaches({super.key, required this.reaches});
 
   final List<ReachFlow> reaches;
 
   @override
+  State<_Reaches> createState() => _ReachesState();
+}
+
+class _ReachesState extends State<_Reaches> {
+  String? _selectedId;
+
+  @override
   Widget build(BuildContext context) {
+    final reaches = widget.reaches;
+    final selected = reaches.firstWhere(
+      (flow) => flow.reach.id == _selectedId,
+      orElse: () => reaches.first,
+    );
     // Cada tramo se guarda por separado: si uno se quedó atrás, manda su fecha.
     final oldest = reaches.reduce(
       (a, b) => b.reach.updatedAt.isBefore(a.reach.updatedAt) ? b : a,
@@ -81,25 +88,48 @@ class _Reaches extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.md),
         ],
-        for (final flow in reaches) ...[
-          _FlowCard(flow: flow),
-          const SizedBox(height: AppSpace.md),
+        if (reaches.length > 1) ...[
+          Wrap(
+            spacing: AppSpace.xs,
+            runSpacing: AppSpace.xs,
+            children: [
+              for (final flow in reaches)
+                GdrChoicePill(
+                  label: reachPlace(flow.reach.label),
+                  selected: flow.reach.id == selected.reach.id,
+                  onTap: () => setState(() => _selectedId = flow.reach.id),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.sm),
         ],
+        _FlowCard(flow: selected),
+        const SizedBox(height: AppSpace.md),
+        // Lo que no puede faltar, a la vista: que es un modelo, no un sensor,
+        // y la licencia. Qué es cada nivel va plegado (E-12).
         GdrFootnote(
-          'Caudal que calcula un modelo con el pronóstico del clima, '
-          'consultado $checked. No es un sensor ni un dato oficial, y puede '
-          'equivocarse. «Vigilancia» es el caudal de una crecida que ocurre '
-          'cada 2 años en promedio, y «Alerta», el de una de cada 5. Contiene '
-          'información del GEOGLOWS ECMWF Streamflow Service (CC BY 4.0).',
+          'Lo calcula un modelo con el pronóstico del clima, consultado '
+          '$checked. No es un sensor ni un dato oficial, y puede equivocarse. '
+          'Contiene información del GEOGLOWS ECMWF Streamflow Service '
+          '(CC BY 4.0).',
+        ),
+        const MoreInfo(
+          title: '¿Qué son la vigilancia y la alerta?',
+          child: GdrFootnote(
+            '«Vigilancia» es el caudal de una crecida que ocurre cada 2 años '
+            'en promedio, y «Alerta», el de una de cada 5. Una lluvia fuerte '
+            'puede cambiar el pronóstico de un día para otro.',
+          ),
         ),
       ],
     );
   }
 }
 
-/// Un tramo, de lo más importante a lo de detalle (E-09): qué tan peligroso
-/// está, cuánta agua lleva ahora y su máximo, qué significa y dónde. El
-/// gráfico y los días van en "Ver los próximos 3 días".
+/// Un tramo, de lo más importante a lo de detalle (E-09 y E-12): qué tan
+/// peligroso está, cuánta agua lleva ahora y su máximo, y qué significa en una
+/// o dos frases. El gráfico, los días, los sectores cercanos y la fuente van
+/// en "Ver los próximos 3 días".
 class _FlowCard extends StatelessWidget {
   const _FlowCard({required this.flow});
 
@@ -114,9 +144,7 @@ class _FlowCard extends StatelessWidget {
           header: true,
           child: Text(capitalized(flow.reach.label), style: AppText.titleTile),
         ),
-        const SizedBox(height: AppSpace.xxs),
-        Text('Fuente: modelo GEOGLOWS · estimado', style: AppText.helper),
-        const SizedBox(height: AppSpace.md),
+        const SizedBox(height: AppSpace.sm),
         DangerScale(level: flow.level),
         const SizedBox(height: AppSpace.md),
         GdrRow(
@@ -138,13 +166,6 @@ class _FlowCard extends StatelessWidget {
           flowSummary(flow),
           style: AppText.body.copyWith(color: AppColors.textBody),
         ),
-        if (flow.sectorNames.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.xs),
-          Text(
-            'Sectores cercanos: ${flow.sectorNames.join(', ')}.',
-            style: AppText.helper,
-          ),
-        ],
         MoreInfo(
           title: 'Ver los próximos 3 días',
           child: Column(
@@ -153,6 +174,15 @@ class _FlowCard extends StatelessWidget {
               FlowChart(flow: flow),
               const SizedBox(height: AppSpace.sm),
               _Days(flow: flow),
+              const SizedBox(height: AppSpace.sm),
+              if (flow.sectorNames.isNotEmpty) ...[
+                Text(
+                  'Sectores cercanos: ${flow.sectorNames.join(', ')}.',
+                  style: AppText.helper,
+                ),
+                const SizedBox(height: AppSpace.xxs),
+              ],
+              Text('Fuente: modelo GEOGLOWS · estimado', style: AppText.helper),
             ],
           ),
         ),

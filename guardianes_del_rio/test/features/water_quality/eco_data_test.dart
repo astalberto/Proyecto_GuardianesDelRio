@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:guardianes_del_rio/core/widgets/safety_disclaimer.dart';
+import 'package:guardianes_del_rio/core/widgets/flood_alert_widgets.dart';
 import 'package:guardianes_del_rio/core/domain/entities/river.dart';
 import 'package:guardianes_del_rio/core/domain/entities/sector.dart';
 import 'package:guardianes_del_rio/core/domain/entities/zone.dart';
@@ -145,38 +145,55 @@ void main() {
   ) async {
     await pumpGuardianesApp(tester, location: AppRoutes.waterQuality);
 
-    // Un día tranquilo empieza por los ríos (ADR-0041); las alertas no están
-    // a la vista.
-    expect(find.text('Los ríos hoy'), findsOneWidget);
-    expect(find.text('Alertas').hitTestable(), findsNothing);
+    // Un día tranquilo empieza por los ríos (ADR-0041).
+    expect(find.text('Cómo están los ríos'), findsOneWidget);
     // Un río por tarjeta, con su caudal de ahora (ADR-0040).
     await scrollTo(tester, find.byType(RiverCarousel));
     expect(_inCarousel('Río Malacatos'), findsOneWidget);
     expect(_inCarousel('0.9 m³/s'), findsOneWidget);
     // Las pruebas usan dos ríos.
     await scrollTo(tester, find.text('1 de 2'));
-    // El detalle del río elegido, siempre como estimación (ADR-0039).
+    // Una cosa a la vez (E-13): empieza por el caudal; las alertas y el
+    // periódico esperan en sus pestañas.
     await scrollTo(tester, find.text('Río Malacatos (centro)'));
-    expect(find.text('Estimado'), findsNWidgets(2));
     expect(find.byType(DangerScale), findsOneWidget);
-    // Después, las alertas: un día tranquilo no tiene ninguna.
-    await scrollTo(tester, find.text('Sin alertas en los últimos 7 días'));
-    expect(find.text('Alertas'), findsOneWidget);
-    // El aviso honesto, con el botón para llamar al 911.
-    await scrollTo(tester, find.text(SafetyDisclaimer.message));
-    expect(find.text('Llamar al 911'), findsWidgets);
-    // Los sensores son de la UNL: la app no muestra sus lecturas (D5).
-    await scrollTo(tester, find.text('Abrir HydroMet, de la UNL →'));
+    expect(find.text('Sin alertas en los últimos 7 días'), findsNothing);
+    expect(find.text('Dato editorial'), findsNothing);
+    // Siempre como estimación (ADR-0039).
+    await scrollTo(tester, find.textContaining('No es un sensor ni un dato'));
+    // Los sensores son de la UNL: la app no muestra sus lecturas (D5). Va
+    // plegado debajo del caudal.
+    await scrollAndTap(tester, find.text('¿Y los sensores?'));
     expect(find.textContaining('todavía no recibe esas'), findsOneWidget);
-    await scrollTo(tester, find.text('Dato editorial'));
+    // Qué hacer y el aviso honesto, con el botón del 911, una sola vez y
+    // debajo de cualquier pestaña (E-12, E-13).
+    await scrollTo(tester, find.text(FloodSafetyBox.message));
+    expect(find.text('Llamar al 911'), findsOneWidget);
 
-    // Tocar la tarjeta que asoma al lado elige ese río.
+    // Las alertas: un día tranquilo no tiene ninguna.
+    await scrollAndTap(tester, find.text('Alertas'));
+    await scrollTo(tester, find.text('Sin alertas en los últimos 7 días'));
+    expect(find.text('Río Malacatos (centro)'), findsNothing);
+    await scrollTo(tester, find.text(FloodSafetyBox.message));
+    expect(find.text('Llamar al 911'), findsOneWidget);
+
+    // El periódico, en una lista corta; cada dato se abre para decir qué
+    // significa.
+    await scrollAndTap(tester, find.text('Periódico'));
+    await scrollTo(tester, find.text('Dato editorial'));
+    expect(find.text('Toca un dato para ver qué significa.'), findsOneWidget);
+    expect(find.textContaining('el agua se sale del cauce'), findsNothing);
+    await scrollAndTap(tester, find.text('Inundaciones'));
+    expect(find.textContaining('el agua se sale del cauce'), findsOneWidget);
+
+    // Tocar la tarjeta que asoma al lado elige ese río, en la misma pestaña,
+    // con sus datos cerrados.
     await _scrollBack(tester, find.byType(RiverCarousel));
     await _tapNextCard(tester);
     await scrollTo(tester, find.text('2 de 2'));
     expect(find.text('Sin foto de este río todavía.'), findsOneWidget);
-    expect(find.text('Río Malacatos (centro)'), findsNothing);
     await scrollTo(tester, find.text('Conocer el Río Zamora →'));
+    expect(find.textContaining('el agua se sale del cauce'), findsNothing);
 
     // Deslizar también.
     await _scrollBack(tester, find.byType(RiverCarousel));
@@ -187,9 +204,8 @@ void main() {
     expect(find.text('Conocer el Río Malacatos →'), findsOneWidget);
   });
 
-  testWidgets('cambiar de río o desplazarse no vuelve a pedir el caudal', (
-    tester,
-  ) async {
+  testWidgets('cambiar de río, de pestaña o desplazarse no vuelve a pedir el '
+      'caudal', (tester) async {
     final flows = FakeRiverFlowRepository();
     await pumpGuardianesApp(
       tester,
@@ -202,12 +218,14 @@ void main() {
 
     await scrollTo(tester, find.byType(RiverCarousel));
     await _tapNextCard(tester);
-    // Más abajo, la lista suelta el carrusel, que queda lejos de la vista.
-    await scrollTo(tester, find.text('Dato editorial'));
-    expect(find.byType(RiverCarousel, skipOffstage: false), findsNothing);
+    // La pestaña del caudal se arma de nuevo al volver a ella, pero el
+    // caudal lo pide la pantalla, no la pestaña (E-13).
+    await scrollAndTap(tester, find.text('Periódico'));
+    await scrollTo(tester, find.text('Llamar al 911'));
     await _scrollBack(tester, find.byType(RiverCarousel));
     await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
     await tester.pumpAndSettle();
+    await scrollAndTap(tester, find.text('Caudal'));
     await scrollTo(tester, find.text('Río Malacatos (centro)'));
 
     expect(flows.requests, before);
@@ -224,22 +242,24 @@ void main() {
     );
 
     // Sin pronóstico no se puede saber si hay alertas: se dice, no se calla,
-    // y van primero (ADR-0041).
+    // y van primero (ADR-0041), fuera de las pestañas (E-13).
     expect(find.text('Alertas'), findsOneWidget);
     expect(find.text('Sin alertas en los últimos 7 días'), findsNothing);
     expect(find.text('Parece que no hay conexión').first, findsOneWidget);
     await scrollTo(tester, find.byType(RiverCarousel));
     expect(_inCarousel('Sin caudal por ahora'), findsWidgets);
     // Lo demás de la pantalla sí se ve.
+    await scrollAndTap(tester, find.text('Periódico'));
     await scrollTo(tester, find.text('Dato editorial'));
 
     flows.failure = null;
     await _scrollBack(tester, find.text('Alertas'));
     await scrollAndTap(tester, find.text('Intentar otra vez').first);
-    // Ya se sabe que no hay ninguna vigente: bajan después de los ríos.
+    // Ya se sabe que no hay ninguna vigente: pasan a su pestaña.
+    await scrollAndTap(tester, find.text('Alertas'));
     await scrollTo(tester, find.text('Sin alertas en los últimos 7 días'));
-    // Queda el reintento del caudal, que ahora va más arriba.
-    await _scrollBack(tester, find.text('Intentar otra vez'));
+    // Queda el reintento del caudal, en la suya.
+    await scrollAndTap(tester, find.text('Caudal'));
     await scrollAndTap(tester, find.text('Intentar otra vez'));
     expect(find.text('Río Malacatos (centro)'), findsOneWidget);
     expect(find.text('Intentar otra vez'), findsNothing);
@@ -309,6 +329,7 @@ void main() {
       location: AppRoutes.waterQuality,
     );
 
+    await scrollAndTap(tester, find.text('Alertas'));
     await scrollTo(tester, find.text('Recibir los avisos en tu teléfono →'));
     await scrollAndTap(
       tester,
@@ -325,6 +346,7 @@ void main() {
     // La lista vuelve a donde estaba, debajo del carrusel.
     await _scrollBack(tester, find.byType(RiverCarousel));
     await scrollTo(tester, find.text('2 de 2'));
+    await scrollAndTap(tester, find.text('Periódico'));
     await scrollTo(tester, find.text('Conocer el Río Zamora →'));
   });
 }

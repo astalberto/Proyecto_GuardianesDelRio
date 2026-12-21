@@ -58,8 +58,8 @@ void main() {
   ) async {
     final routes = <String, String>{
       AppRoutes.home: '¡Hola, Anónimo!',
-      AppRoutes.waterQuality: 'Sensores y calidad del agua',
-      AppRoutes.waterQualityFor('zamora'): 'Sensores y calidad del agua',
+      AppRoutes.waterQuality: 'Cómo están los ríos',
+      AppRoutes.waterQualityFor('zamora'): 'Cómo están los ríos',
       AppRoutes.explore: 'Lecciones',
       AppRoutes.lesson('leccion-zamora-1'): 'El río Zamora y el Parque Jipiro',
       AppRoutes.lessonTrivia('leccion-malacatos-1'):

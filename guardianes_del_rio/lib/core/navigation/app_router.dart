@@ -22,6 +22,7 @@ import '../../features/learning/presentation/screens/lesson_screen.dart';
 import '../../features/learning/presentation/screens/trivia_result_screen.dart';
 import '../../features/learning/presentation/screens/trivia_screen.dart';
 import '../../features/learning/presentation/trivia_origin.dart';
+import '../../features/learning/presentation/widgets/keep_learning_card.dart';
 import '../../features/map/presentation/screens/map_screen.dart';
 import '../../features/missions/presentation/screens/missions_screen.dart';
 import '../../features/notifications/presentation/screens/flood_notices_screen.dart';
@@ -185,6 +186,7 @@ GoRoute _homeRoutes() => GoRoute(
   builder: (context, state) => const HomeScreen(
     reportsSummary: MyReportsSummaryCard(),
     riversToday: RiversTodayCard(),
+    keepLearning: KeepLearningCard(),
   ),
   routes: [
     GoRoute(

@@ -13,6 +13,12 @@ ReachFlow _flow(List<double> flows) => testReachFlow(
 );
 
 void main() {
+  test('el tramo se elige con una palabra (E-13)', () {
+    expect(reachPlace('río Malacatos (centro)'), 'Centro');
+    expect(reachPlace('río Zamora (norte)'), 'Norte');
+    expect(reachPlace('río Jipiro'), 'Río Jipiro');
+  });
+
   test('nombra los días contados desde hoy', () {
     String day(int month, int day) =>
         dayName(DateTime(2026, month, day, 1), _now);
@@ -42,8 +48,7 @@ void main() {
       expect(
         flowSummary(_flow([0.9, 1.2, 0.8, ...List.filled(22, 0.8)])),
         'Cada segundo pasan unos 900 litros de agua. El pronóstico llega '
-        'hasta el martes 15 y no muestra una crecida. Una lluvia fuerte puede '
-        'cambiarlo.',
+        'hasta el martes 15 y no muestra una crecida.',
       );
     });
 
@@ -61,7 +66,7 @@ void main() {
       expect(
         flowSummary(_flow([7.1, 5.0, 3.0, 2.0, 1.8, 1.7])),
         'Cada segundo pasan unos 7100 litros de agua. Se espera que vaya '
-        'bajando hasta mañana. Una lluvia fuerte puede cambiarlo.',
+        'bajando hasta mañana.',
       );
     });
 
@@ -78,7 +83,7 @@ void main() {
             'El máximo previsto, hoy a las 13:00, pasa el nivel de alerta: '
             'puede haber una crecida fuerte.',
           ),
-          contains('no cruces el río'),
+          contains('ni cruces el río'),
         ),
       );
     });

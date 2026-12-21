@@ -1,6 +1,5 @@
 import '../../../core/domain/entities/flood_alert.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/flood_alert_widgets.dart';
 import '../../../core/domain/entities/river_flow.dart';
 
 // Lo que dice la app del caudal estimado (ADR-0039). El gráfico ayuda, pero
@@ -15,6 +14,12 @@ const _weekdays = [
   'sábado',
   'domingo',
 ];
+
+/// El tramo en una palabra, para elegirlo: "río Malacatos (centro)" es
+/// "Centro". Sin paréntesis, el nombre entero.
+String reachPlace(String label) => capitalized(
+  RegExp(r'\(([^)]+)\)').firstMatch(label)?.group(1)?.trim() ?? label,
+);
 
 /// El día, contado desde [now]: "ayer", "hoy", "mañana" o "lunes 14".
 String dayName(DateTime date, DateTime now) =>
@@ -58,22 +63,21 @@ bool _peaksNow(ReachFlow flow) => identical(flow.peak, flow.current);
     ? (name: 'Alerta', flow: flow.reach.warningFlow)
     : (name: 'Vigilancia', flow: flow.reach.watchFlow);
 
-/// Qué significa el caudal, en palabras: cuánta agua es, si sube o baja y qué
-/// hacer si llega a un nivel.
+/// Qué significa el caudal, en dos frases (E-12): cuánta agua es y si sube o
+/// baja, o qué nivel pasa y qué hacer. Lo demás de qué hacer lo dicen las
+/// alertas, una sola vez.
 String flowSummary(ReachFlow flow) {
   final passes = _peaksNow(flow)
       ? 'El caudal estimado ya pasa'
       : 'El máximo previsto, ${peakMomentText(flow)}, pasa';
   return switch (flow.level) {
     FloodLevel.warning =>
-      '$passes el nivel de alerta: puede haber una crecida fuerte. '
-          '$floodSafetySteps',
+      '$passes el nivel de alerta: puede haber una crecida fuerte. No te '
+          'acerques a la orilla ni cruces el río.',
     FloodLevel.watch =>
       '$passes el nivel de vigilancia: puede haber una crecida. Mantente '
           'lejos de la orilla.',
-    null =>
-      '${_litersText(flow.current.flow)} ${_trendText(flow)} Una lluvia '
-          'fuerte puede cambiarlo.',
+    null => '${_litersText(flow.current.flow)} ${_trendText(flow)}',
   };
 }
 

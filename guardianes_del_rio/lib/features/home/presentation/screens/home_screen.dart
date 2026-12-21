@@ -11,51 +11,56 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/content_photo_view.dart';
+import '../../../../core/widgets/flood_alert_widgets.dart';
 import '../../../../core/widgets/gdr_button.dart';
 import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_chip.dart';
 import '../../../../core/widgets/gdr_common.dart';
-import '../../../../core/widgets/flood_alert_widgets.dart';
 import '../../../../core/widgets/gdr_progress_bar.dart';
 import '../../../../core/widgets/player_hero_card.dart';
-import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
-import '../../domain/get_home_content_usecase.dart';
 import '../../home_providers.dart';
 
-/// Inicio (patrón Dashboard, estándar §9), en el orden de ADR-0037 y
-/// ADR-0041: la alerta vigente (si hay), el saludo con las Gotas XP, cómo
-/// están los ríos hoy (el "dato en vivo" del patrón), la misión del día, el
-/// estado de los reportes, el río destacado y los accesos. Lo que ya está en
-/// la barra (el mapa, Retos, Reportar) no se repite.
+/// Inicio (patrón Dashboard, estándar §9), en el orden de ADR-0037, ADR-0041
+/// y ADR-0042: la alerta vigente (si hay), el saludo con el nivel, cómo están
+/// los ríos hoy (el "dato en vivo" del patrón), la misión del día, el estado
+/// de los reportes y "Sigue aprendiendo", cada sección con su título (E-14).
+/// Lo que ya está en la barra (el mapa,
+/// Retos, Reportar) o en otra tarjeta de Inicio no se repite (E-12).
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key, this.reportsSummary, this.riversToday});
+  const HomeScreen({
+    super.key,
+    this.reportsSummary,
+    this.riversToday,
+    this.keepLearning,
+  });
 
   /// "Mis reportes": es de la feature reports y lo pone el router, así esta
   /// feature no importa a otra (regla 4).
   final Widget? reportsSummary;
 
-  /// "Los ríos hoy": es de water_quality y también lo pone el router.
+  /// "Los ríos hoy": es de water_quality y también lo pone el router. Lleva a
+  /// Eco-Datos.
   final Widget? riversToday;
+
+  /// "Sigue aprendiendo": es de learning y también lo pone el router (E-14).
+  /// Dice cuántas lecciones terminó la persona y lleva a Lecciones.
+  final Widget? keepLearning;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final content = ref.watch(homeViewModelProvider);
+    // Registra el ingreso del día al abrir Inicio.
+    ref.watch(homeViewModelProvider);
     final progress = ref.watch(playerProgressProvider);
-    final error = content.error ?? progress.error;
-    final (loadedContent, loadedProgress) = (content.value, progress.value);
+    final loaded = progress.value;
 
-    if (loadedContent == null || loadedProgress == null) {
+    if (loaded == null) {
       return GdrScreen(
         children: [
-          if (error != null)
+          if (progress.error case final error?)
             ErrorView(
               error: error,
-              onRetry: () {
-                ref.invalidate(homeViewModelProvider);
-                ref.invalidate(playerProgressProvider);
-              },
+              onRetry: () => ref.invalidate(playerProgressProvider),
             )
           else
             const LoadingView(),
@@ -64,86 +69,21 @@ class HomeScreen extends ConsumerWidget {
     }
 
     final user = ref.watch(currentUserProvider);
-    final daily = loadedProgress.dailyMission;
+    final daily = loaded.dailyMission;
     return GdrScreen(
       children: [
         const ActiveFloodAlertBanner(),
-        PlayerHeroCard(
+        PlayerHeroCard.compact(
           user: user,
-          progress: loadedProgress,
+          progress: loaded,
           title: '¡Hola, ${user.alias}!',
-          subtitle: 'Sigue explorando los ríos de Loja',
           onTap: () => context.go(AppRoutes.levels),
         ),
         ?riversToday,
         if (daily != null) _DailyMissionCard(daily),
         ?reportsSummary,
-        _FeaturedRiverCard(loadedContent),
-        const Column(
-          children: [SectionTitle('Accesos rápidos'), _QuickAccessRow()],
-        ),
+        ?keepLearning,
       ],
-    );
-  }
-}
-
-class _FeaturedRiverCard extends StatelessWidget {
-  const _FeaturedRiverCard(this.content);
-
-  final HomeContent content;
-
-  @override
-  Widget build(BuildContext context) {
-    final river = content.featuredRiver;
-    final species = content.featuredSpeciesCount;
-    final sectors = content.featuredSectorCount;
-    final cover = river.photos.isEmpty ? null : river.photos.first;
-    return GdrCard(
-      onTap: () => context.go(AppRoutes.river(river.id)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (cover != null) ...[
-            ContentPhotoView(
-              photo: cover,
-              aspectRatio: 16 / 9,
-              borderRadius: AppRadius.brLg,
-            ),
-            const SizedBox(height: AppSpace.xs),
-            PhotoCredit(cover),
-            const SizedBox(height: AppSpace.md),
-          ],
-          const GdrChip('Río destacado', icon: AppIcons.waves),
-          const SizedBox(height: AppSpace.md),
-          Text(river.name, style: AppText.titleFeature),
-          const SizedBox(height: AppSpace.xxs),
-          Text.rich(
-            TextSpan(
-              text: '$species',
-              style: AppText.display,
-              children: [
-                TextSpan(text: '  especies registradas', style: AppText.unit),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpace.sm),
-          GdrChip(
-            sectors == 1
-                ? 'Pasa por 1 sector de la ciudad'
-                : 'Pasa por $sectors sectores de la ciudad',
-            variant: GdrChipVariant.success,
-            icon: AppIcons.pin,
-          ),
-          const SizedBox(height: AppSpace.md),
-          Text(river.funFact, style: AppText.body),
-          const SizedBox(height: AppSpace.md),
-          Text(
-            'Conocer este río →',
-            semanticsLabel: 'Conocer este río',
-            style: AppText.label.copyWith(color: AppColors.teal),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -225,64 +165,5 @@ class _DailyMissionCard extends StatelessWidget {
         ? 'preguntas'
         : 'completadas';
     return '${mission.current} / ${mission.target} $noun';
-  }
-}
-
-class _QuickAccessRow extends StatelessWidget {
-  const _QuickAccessRow();
-
-  @override
-  Widget build(BuildContext context) {
-    return GdrRow(
-      children: [
-        _QuickAccess(
-          icon: AppIcons.book,
-          label: 'Lecciones',
-          onTap: () => context.go(AppRoutes.explore),
-        ),
-        _QuickAccess(
-          icon: AppIcons.data,
-          label: 'Eco-Datos',
-          highlighted: true,
-          onTap: () => context.go(AppRoutes.waterQuality),
-        ),
-      ],
-    );
-  }
-}
-
-class _QuickAccess extends StatelessWidget {
-  const _QuickAccess({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.highlighted = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool highlighted;
-
-  @override
-  Widget build(BuildContext context) {
-    return GdrCard.compact(
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpace.xxs,
-        vertical: AppSpace.lg,
-      ),
-      child: Column(
-        children: [
-          GdrIconBadge(
-            icon: icon,
-            size: 42,
-            background: highlighted ? AppColors.lime : AppColors.tint,
-          ),
-          const SizedBox(height: AppSpace.xs),
-          Text(label, textAlign: TextAlign.center, style: AppText.label),
-        ],
-      ),
-    );
   }
 }

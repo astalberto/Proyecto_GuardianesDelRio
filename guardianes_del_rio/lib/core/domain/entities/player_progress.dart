@@ -164,6 +164,33 @@ final class PlayerProgress {
 
   int get unlockedBadges => badges.where((badge) => badge.isUnlocked).length;
 
+  /// Las [count] insignias que muestra Perfil (E-12): primero las que van en
+  /// progreso, de la más cerca de lograrse a la más lejos, después las
+  /// bloqueadas y al final las logradas, cada grupo en el orden del catálogo.
+  /// Las que vienen "Próximamente" no se pueden ganar y no se muestran.
+  List<BadgeStatus> nextBadges([int count = 3]) {
+    int group(BadgeStatus badge) => switch (badge.state) {
+      BadgeState.inProgress => 0,
+      BadgeState.locked => 1,
+      BadgeState.unlocked => 2,
+      BadgeState.comingSoon => 3,
+    };
+    double done(BadgeStatus badge) =>
+        badge.target <= 0 ? 0 : badge.current / badge.target;
+    // Con el índice del catálogo, para que el orden no dependa de `sort`.
+    final ordered =
+        [
+          for (final (index, badge) in badges.indexed)
+            if (badge.state != BadgeState.comingSoon) (index, badge),
+        ]..sort((a, b) {
+          final byGroup = group(a.$2).compareTo(group(b.$2));
+          if (byGroup != 0) return byGroup;
+          final byDone = done(b.$2).compareTo(done(a.$2));
+          return byDone != 0 ? byDone : a.$1.compareTo(b.$1);
+        });
+    return [for (final (_, badge) in ordered.take(count)) badge];
+  }
+
   /// El nivel siguiente, o `null` en el más alto.
   LevelTier? get nextLevel {
     for (final tier in levels) {

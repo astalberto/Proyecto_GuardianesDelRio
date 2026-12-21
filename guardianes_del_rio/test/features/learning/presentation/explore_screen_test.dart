@@ -25,8 +25,8 @@ Future<void> _scrollUp(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  testWidgets('agrupa las lecciones por zona, con su sector, y abre la que '
-      'se toca', (tester) async {
+  testWidgets('muestra las lecciones en una tabla por zona, numeradas de sur '
+      'a norte, y abre la que se toca (E-14)', (tester) async {
     final app = await pumpGuardianesApp(
       tester,
       location: AppRoutes.explore,
@@ -49,8 +49,22 @@ void main() {
       ),
     );
 
-    // De sur a norte, como el agua: cada zona aparece al bajar, con su
-    // cuenta (las 13 de sectores y la de toda la ciudad).
+    // Una sola tabla, con los nombres de las columnas arriba.
+    await scrollTo(tester, find.text('LECCIÓN'));
+    expect(find.text('N.º'), findsOneWidget);
+    expect(find.text('DIFICULTAD'), findsOneWidget);
+    // La primera fila es la 1: el número va en su columna, a la izquierda
+    // del título y en su misma línea.
+    await scrollTo(tester, find.text('La Tebaida'));
+    final number = tester.getTopLeft(find.text('1'));
+    final title = tester.getTopLeft(
+      find.text('El río Malacatos y el parque La Tebaida'),
+    );
+    expect(number.dx, lessThan(title.dx));
+    expect(number.dy, title.dy);
+    // De sur a norte, como el agua: cada zona es una banda con su cuenta
+    // (las 13 de sectores y la de toda la ciudad), que el lector de pantalla
+    // anuncia como encabezado.
     for (final (title, count) in [
       ('Zona Sur', '4 lecciones'),
       ('Zona Centro', '3 lecciones'),
@@ -58,19 +72,33 @@ void main() {
       ('Toda la ciudad', '1 lección'),
     ]) {
       await scrollTo(tester, find.text(title));
-      expect(find.text(title), findsOneWidget);
       expect(find.text(count), findsOneWidget, reason: title);
+      expect(find.bySemanticsLabel('$title, $count'), findsOneWidget);
     }
-    // Una fila por lección (enmienda E-11): debajo del título, la
-    // dificultad y el sector; la de toda la ciudad no tiene sector.
+    // Una fila por lección, numerada en el recorrido. Se lee en una frase,
+    // con el sector y la dificultad; la de toda la ciudad no tiene sector.
     await scrollTo(
       tester,
       find.text('¿Por qué se inundan las calles de Loja?'),
     );
-    expect(find.text('Media', findRichText: true), findsOneWidget);
-    await _scrollUp(
-      tester,
-      find.text('Media  ·  Sauces Norte II', findRichText: true),
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          r'^Lección 14: ¿Por qué se inundan las calles de Loja\? '
+          r'Dificultad (fácil|media|difícil)\.$',
+        ),
+      ),
+      findsOneWidget,
+    );
+    await _scrollUp(tester, find.text('Sauces Norte II'));
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          r'^Lección \d+: Sauces Norte: el agua que vuelve al río\. '
+          r'Sector Sauces Norte II\. Dificultad media\.$',
+        ),
+      ),
+      findsOneWidget,
     );
 
     await scrollAndTap(

@@ -20,3 +20,7 @@ final class ExploreSection {
   final Zone? zone;
   final List<ExploreLesson> lessons;
 }
+
+/// Cuántas lecciones hay en todas las secciones.
+int lessonCount(List<ExploreSection> sections) =>
+    sections.fold(0, (sum, section) => sum + section.lessons.length);

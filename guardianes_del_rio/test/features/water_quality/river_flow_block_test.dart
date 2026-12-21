@@ -6,9 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/domain/repositories/external_link_repository.dart';
-import 'package:guardianes_del_rio/core/widgets/flood_alert_widgets.dart';
 import 'package:guardianes_del_rio/core/widgets/gdr_common.dart';
+import 'package:guardianes_del_rio/core/widgets/gdr_form.dart';
 import 'package:guardianes_del_rio/core/domain/entities/river_flow.dart';
+import 'package:guardianes_del_rio/features/water_quality/presentation/widgets/danger_scale.dart';
 import 'package:guardianes_del_rio/features/water_quality/presentation/widgets/flow_chart.dart';
 import 'package:guardianes_del_rio/features/water_quality/presentation/widgets/river_flow_block.dart';
 import 'package:guardianes_del_rio/features/water_quality/presentation/widgets/sensors_block.dart';
@@ -50,7 +51,6 @@ Future<void> _pumpBlock(
       RiverFlowBlock(
         flows: AsyncData(flows),
         riverId: riverId,
-        riverName: 'Río Malacatos',
         onRetry: onRetry ?? () {},
       ),
     ],
@@ -111,10 +111,9 @@ void main() {
     ) async {
       await _pumpBlock(tester, [_flow(_quiet)]);
 
-      expect(find.text('Río Malacatos'), findsOneWidget);
-      expect(find.text('Estimado'), findsOneWidget);
+      // Con un solo tramo no hay nada que elegir.
+      expect(find.byType(GdrChoicePill), findsNothing);
       expect(find.text('Río Malacatos (centro)'), findsOneWidget);
-      expect(find.text('Fuente: modelo GEOGLOWS · estimado'), findsOneWidget);
       // Qué tan peligroso está, en texto y no solo en color (§12).
       expect(find.text('Sin crecida prevista'), findsOneWidget);
       expect(
@@ -130,14 +129,16 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('no muestra una crecida'), findsOneWidget);
-      expect(find.text('Sectores cercanos: La Tebaida.'), findsOneWidget);
-      // El gráfico es detalle: va cerrado.
+      // El gráfico, los sectores y la fuente son detalle: van cerrados (E-12).
       expect(find.byType(FlowChart), findsNothing);
+      expect(find.text('Sectores cercanos: La Tebaida.'), findsNothing);
       await _openDays(tester);
       expect(
         find.bySemanticsLabel(RegExp('^Gráfico del caudal estimado hasta')),
         findsOneWidget,
       );
+      await scrollTo(tester, find.text('Fuente: modelo GEOGLOWS · estimado'));
+      expect(find.text('Sectores cercanos: La Tebaida.'), findsOneWidget);
       await scrollTo(tester, find.textContaining('CC BY 4.0'));
       expect(
         find.textContaining('No es un sensor ni un dato oficial'),
@@ -179,7 +180,8 @@ void main() {
         _flow(const [2.1, 9.8, 44.6, 8.6, 3.1]),
       ]);
       expect(find.text('Peligro alto · alerta'), findsOneWidget);
-      expect(find.textContaining(floodSafetySteps), findsOneWidget);
+      // Qué hacer con detalle, y el 911, lo dicen las alertas (E-12).
+      expect(find.textContaining('ni cruces el río'), findsOneWidget);
     });
 
     testWidgets('avisa si un tramo se quedó atrás, con su fecha', (
@@ -196,6 +198,28 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Río Malacatos (sur)'), findsOneWidget);
+    });
+
+    testWidgets('muestra un tramo a la vez, empezando por el que más '
+        'preocupa (E-13)', (tester) async {
+      await _pumpBlock(tester, [
+        _flow(_quiet, id: 'sur', label: 'río Malacatos (sur)'),
+        _flow(const [2.1, 9.8, 24.6, 8.6, 3.1]),
+      ]);
+
+      // El centro llega a vigilancia: va primero, como en el carrusel.
+      expect(find.text('Río Malacatos (centro)'), findsOneWidget);
+      expect(find.text('Río Malacatos (sur)'), findsNothing);
+      expect(find.byType(DangerScale), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Centro')).dx,
+        lessThan(tester.getTopLeft(find.text('Sur')).dx),
+      );
+
+      await scrollAndTap(tester, find.text('Sur'));
+      expect(find.text('Río Malacatos (sur)'), findsOneWidget);
+      expect(find.text('Río Malacatos (centro)'), findsNothing);
+      expect(find.text('Sin crecida prevista'), findsOneWidget);
     });
 
     testWidgets('un río sin pronóstico lo dice y deja reintentar', (
@@ -277,6 +301,8 @@ void main() {
     testWidgets('dice quién mide los ríos y abre su página', (tester) async {
       final links = _Links();
       await pump(tester, links);
+      // Va plegado: lo abre quien busca una medición (E-12).
+      await scrollAndTap(tester, find.text('¿Y los sensores?'));
 
       // Lo que dice la propia página de HydroMet: nivel y caudal, en puntos
       // de la ciudad.
@@ -294,6 +320,7 @@ void main() {
 
     testWidgets('si no se puede abrir, lo dice', (tester) async {
       await pump(tester, _Links(opens: false));
+      await scrollAndTap(tester, find.text('¿Y los sensores?'));
 
       await scrollAndTap(tester, find.text('Abrir HydroMet, de la UNL →'));
       expect(

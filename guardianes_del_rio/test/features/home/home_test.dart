@@ -1,20 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardianes_del_rio/core/core_providers.dart';
 import 'package:guardianes_del_rio/core/domain/entities/player_progress.dart';
-import 'package:guardianes_del_rio/core/domain/repositories/river_repository.dart';
+import 'package:guardianes_del_rio/core/domain/events/progress_event.dart';
 import 'package:guardianes_del_rio/core/error/failure.dart';
 import 'package:guardianes_del_rio/core/navigation/app_routes.dart';
-import 'package:guardianes_del_rio/core/widgets/content_photo_view.dart';
-import 'package:guardianes_del_rio/core/widgets/map/river_map.dart';
-import 'package:guardianes_del_rio/core/widgets/map/schematic_river_map.dart';
-import 'package:guardianes_del_rio/features/home/domain/get_home_content_usecase.dart';
 import 'package:guardianes_del_rio/features/home/presentation/screens/home_screen.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fixtures.dart';
 import '../../helpers/pump_app.dart';
-
-class _MockRiverRepository extends Mock implements RiverRepository {}
 
 PlayerProgress _noProgress() => PlayerProgress(
   totalPoints: 0,
@@ -35,53 +28,6 @@ Future<void> _scrollAndTap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  group('GetHomeContentUseCase', () {
-    GetHomeContentUseCase onDate(DateTime date, [RiverRepository? rivers]) =>
-        GetHomeContentUseCase(
-          rivers ?? FakeRiverRepository(),
-          clock: () => date,
-        );
-
-    test('el río destacado cambia cada día y vuelve a empezar', () async {
-      Future<String> featuredOn(DateTime date) async =>
-          (await onDate(date)()).featuredRiver.id;
-
-      expect(await featuredOn(DateTime(2026)), 'malacatos');
-      expect(await featuredOn(DateTime(2026, 1, 2)), 'zamora');
-      expect(await featuredOn(DateTime(2026, 1, 3)), 'malacatos');
-    });
-
-    test('cuenta los sectores y las especies del río destacado', () async {
-      final content = await onDate(DateTime(2026))();
-
-      expect(content.rivers, hasLength(2));
-      expect(content.sectors, hasLength(2));
-      expect(content.featuredSectorCount, 1);
-      expect(content.featuredSpeciesCount, 1);
-    });
-
-    test('sin ríos cargados lanza NotFoundFailure', () async {
-      final rivers = _MockRiverRepository();
-      when(rivers.getRivers).thenAnswer((_) async => []);
-
-      await expectLater(
-        onDate(DateTime(2026), rivers)(),
-        throwsA(isA<NotFoundFailure>()),
-      );
-    });
-
-    test('propaga el Failure del catálogo', () async {
-      final rivers = _MockRiverRepository();
-      when(rivers.getRivers)
-          .thenAnswer((_) => Future.error(const NetworkFailure()));
-
-      await expectLater(
-        onDate(DateTime(2026), rivers)(),
-        throwsA(isA<NetworkFailure>()),
-      );
-    });
-  });
-
   group('HomeScreen', () {
     testWidgets('la misión del día lleva a las misiones, en Retos', (
       tester,
@@ -102,8 +48,9 @@ void main() {
       expect(app.location, AppRoutes.missions);
     });
 
-    testWidgets('"Mis reportes", el río destacado y Lecciones abren sus '
-        'pantallas', (tester) async {
+    testWidgets('"Mis reportes" y "Sigue aprendiendo" abren sus pantallas', (
+      tester,
+    ) async {
       final app = await pumpGuardianesApp(tester, location: AppRoutes.home);
 
       // Sin reportes, la tarjeta invita a hacer el primero.
@@ -112,76 +59,91 @@ void main() {
 
       app.router.go(AppRoutes.home);
       await tester.pumpAndSettle();
-      await scrollTo(tester, find.text('Conocer este río →'));
-      await _scrollAndTap(tester, find.text('Conocer este río →'));
-      expect(app.location, startsWith('/mapa/cuenca/'));
-
-      app.router.go(AppRoutes.home);
-      await tester.pumpAndSettle();
-      await scrollTo(tester, find.text('Lecciones'));
-      await _scrollAndTap(tester, find.text('Lecciones'));
+      await _scrollAndTap(tester, find.text('Ver las lecciones'));
       expect(app.location, AppRoutes.explore);
     });
 
-    testWidgets('el río destacado muestra su primera foto con el crédito', (
+    testWidgets('"Sigue aprendiendo" es su propia sección, con cuántas '
+        'lecciones terminaste (E-14)', (tester) async {
+      final app = await pumpGuardianesApp(tester, location: AppRoutes.home);
+
+      // Con su título, debajo de "Mis reportes" y no dentro.
+      await scrollTo(tester, find.text('Ver las lecciones'));
+      expect(find.bySemanticsLabel('Sigue aprendiendo'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Sigue aprendiendo')).dy,
+        greaterThan(tester.getTopLeft(find.text('¿Viste algo en el río?')).dy),
+      );
+      expect(find.text('0 de 14'), findsOneWidget);
+      expect(
+        find.text('Empieza por la que quieras: cada una suma Gotas XP.'),
+        findsOneWidget,
+      );
+
+      await app
+          .read(progressEventRepositoryProvider)
+          .submit(
+            ProgressEvent.create(
+              uid: app.read(currentUserProvider).uid,
+              type: ProgressEventType.lessonCompleted,
+              refId: 'leccion-malacatos-1',
+              clientCreatedAt: DateTime.now(),
+            ),
+          );
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 de 14'), findsOneWidget);
+      expect(find.text('Te quedan 13 lecciones.'), findsOneWidget);
+    });
+
+    testWidgets('no repite lo que ya dicen la cabecera, la barra y los ríos', (
       tester,
     ) async {
       await pumpGuardianesApp(
         tester,
         location: AppRoutes.home,
-        rivers: FakeRiverRepository(
-          rivers: [
-            testRiver(
-              'malacatos',
-              'Río Malacatos',
-              photos: [
-                testPhoto(),
-                testPhoto(n: 2, author: 'Otra persona'),
-              ],
-            ),
-          ],
-        ),
+        rules: mvpProgressRules(),
       );
 
-      final credit = find.text('Foto: Martín Vasco · CC BY-SA 4.0');
-      await scrollTo(tester, credit);
-      expect(credit, findsOneWidget);
-      expect(find.textContaining('Otra persona'), findsNothing);
+      // El saludo dice el nivel y cuánto falta, no el total de Gotas XP, que
+      // ya está en la cabecera (E-12).
+      expect(find.text('¡Hola, Anónimo!'), findsOneWidget);
+      expect(find.textContaining('Te faltan'), findsOneWidget);
+      expect(find.text('Sigue explorando los ríos de Loja'), findsNothing);
+      expect(find.textContaining(' / '), findsNothing);
+      // El río destacado y los accesos repetían "Los ríos hoy" y el mapa.
+      await scrollTo(tester, find.text('Sigue aprendiendo'));
+      expect(find.text('Río destacado'), findsNothing);
+      expect(find.text('Accesos rápidos'), findsNothing);
+      expect(find.text('Conocer este río →'), findsNothing);
     });
 
-    testWidgets('sin fotos, el río destacado se queda sin imagen', (
-      tester,
-    ) async {
-      await pumpGuardianesApp(tester, location: AppRoutes.home);
+    testWidgets('el saludo lleva a los niveles', (tester) async {
+      final app = await pumpGuardianesApp(tester, location: AppRoutes.home);
 
-      await scrollTo(tester, find.text('Conocer este río →'));
-      expect(find.byType(ContentPhotoView), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Ver niveles')), findsOneWidget);
+      await tester.tap(find.text('¡Hola, Anónimo!'));
+      await tester.pumpAndSettle();
+      expect(app.location, AppRoutes.levels);
     });
 
-    testWidgets('si falla el catálogo, explica y deja reintentar', (
+    testWidgets('si falla el avance, explica y deja reintentar', (
       tester,
     ) async {
-      final rivers = _MockRiverRepository();
-      final catalog = FakeRiverRepository();
-      when(rivers.getRivers)
-          .thenAnswer((_) => Future.error(const NetworkFailure()));
+      var calls = 0;
       await pumpScreen(
         tester,
         const HomeScreen(),
         overrides: [
-          riverRepositoryProvider.overrideWithValue(rivers),
           playerProgressProvider.overrideWith(
-            (ref) => Stream.value(_noProgress()),
-          ),
-          riverMapBuilderProvider.overrideWithValue(
-            (RiverMapProps props) => SchematicRiverMap(props: props),
+            (ref) => calls++ == 0
+                ? Stream.error(const NetworkFailure())
+                : Stream.value(_noProgress()),
           ),
         ],
       );
       expect(find.text('Parece que no hay conexión'), findsOneWidget);
 
-      when(rivers.getRivers).thenAnswer((_) => catalog.getRivers());
-      when(rivers.getSectors).thenAnswer((_) => catalog.getSectors());
       await tester.tap(find.text('Intentar otra vez'));
       await tester.pumpAndSettle();
 

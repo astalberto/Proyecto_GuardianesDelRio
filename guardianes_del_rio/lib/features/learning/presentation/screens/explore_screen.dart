@@ -9,14 +9,12 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/gdr_card.dart';
 import '../../../../core/widgets/gdr_common.dart';
-import '../../../../core/widgets/gdr_nav_list.dart';
 import '../../../../core/widgets/gdr_progress_bar.dart';
 import '../../../../core/widgets/screen_header.dart';
-import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/explore_section.dart';
 import '../viewmodels/explore_viewmodel.dart';
-import '../widgets/lesson_row.dart';
+import '../widgets/lesson_table.dart';
 
 /// Lecciones (antes Explora): el hub de lecciones, dentro de Inicio. Cada
 /// lección tiene su trivia en la misma sección (ADR-0037).
@@ -39,9 +37,8 @@ class ExploreScreen extends ConsumerWidget {
           overline: 'Aprende',
           title: 'Lecciones',
           description:
-              'Lecciones cortas para conocer los ríos de Loja y aprender a '
-              'cuidarlos, de sur a norte, como corre el agua. Cada una te da '
-              'Gotas XP.',
+              'Conoce los ríos de Loja de sur a norte, como corre el agua. '
+              'Cada lección te da Gotas XP.',
         ),
         AsyncValueView(
           value: sections,
@@ -58,19 +55,19 @@ class ExploreScreen extends ConsumerWidget {
                 )
               : _LessonSections(sections, completed: completed),
         ),
-        const InfoBox(
-          title: 'Contenido del periódico del taller',
-          message:
-              'Las lecciones cuentan lo que documentó el Taller de proyectos '
-              'urbano arquitectónicos II sobre los ríos de Loja.',
+        // Una línea de fuente, no un recuadro: no es algo que haya que hacer
+        // (E-14).
+        const GdrFootnote(
+          'Las lecciones cuentan lo que documentó el Taller de proyectos '
+          'urbano arquitectónicos II sobre los ríos de Loja.',
         ),
       ],
     );
   }
 }
 
-/// El avance arriba y una sección por zona, de sur a norte, y al final las
-/// de toda la ciudad.
+/// El avance arriba y debajo la tabla de todas las lecciones, por zona de
+/// sur a norte y al final las de toda la ciudad (E-14).
 class _LessonSections extends StatelessWidget {
   const _LessonSections(this.sections, {this.completed});
 
@@ -82,10 +79,7 @@ class _LessonSections extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final completed = this.completed;
-    final total = sections.fold(
-      0,
-      (sum, section) => sum + section.lessons.length,
-    );
+    final total = lessonCount(sections);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -94,10 +88,10 @@ class _LessonSections extends StatelessWidget {
           _LessonProgress(done: completed.clamp(0, total), total: total),
           const SizedBox(height: AppSpace.block),
         ],
-        for (final (index, section) in sections.indexed) ...[
-          if (index > 0) const SizedBox(height: AppSpace.block),
-          _LessonSection(section),
-        ],
+        LessonTable(
+          sections: sections,
+          onOpen: (id) => context.go(AppRoutes.lesson(id)),
+        ),
       ],
     );
   }
@@ -142,37 +136,6 @@ class _LessonProgress extends StatelessWidget {
           }, style: AppText.helper),
         ],
       ),
-    );
-  }
-}
-
-/// Las lecciones de una zona en una sola tarjeta, una por fila (E-11).
-class _LessonSection extends StatelessWidget {
-  const _LessonSection(this.section);
-
-  final ExploreSection section;
-
-  @override
-  Widget build(BuildContext context) {
-    final count = section.lessons.length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionTitle(
-          section.zone?.label ?? 'Toda la ciudad',
-          count: count == 1 ? '1 lección' : '$count lecciones',
-        ),
-        GdrNavList(
-          items: [
-            for (final item in section.lessons)
-              lessonNavItem(
-                lesson: item.lesson,
-                sectorName: item.sectorName,
-                onTap: () => context.go(AppRoutes.lesson(item.lesson.id)),
-              ),
-          ],
-        ),
-      ],
     );
   }
 }

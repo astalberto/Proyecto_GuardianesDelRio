@@ -24,7 +24,8 @@ import 'state_views.dart';
 // las muestran Eco-Datos (el estado del río), Inicio (la vigente) y el mapa,
 // que son de features distintas (regla 4).
 
-/// Qué hacer si el río crece: va arriba del bloque y en cada alerta vigente.
+/// Qué hacer si el río crece. La pantalla lo dice una sola vez, en
+/// [FloodSafetyBox] (E-12).
 const floodSafetySteps =
     'Aléjate de la orilla, no cruces el río ni las quebradas y busca un '
     'lugar alto.';
@@ -43,60 +44,99 @@ String floodDanger(FloodLevel level) => switch (level) {
   FloodLevel.warning => 'peligro alto',
 };
 
-/// Bloque "Alertas" de Eco-Datos: las de los últimos 7 días, la vigente con
-/// "Qué hacer", y de dónde salen. Es información de seguridad: la ve
-/// cualquiera, también un invitado.
+/// Qué hacer si el río crece, el límite de lo que dice la app y el 911, en un
+/// solo recuadro (E-12). Antes se repetía en cada alerta, debajo de ellas y al
+/// final de Eco-Datos: cuatro veces lo mismo se termina saltando.
+class FloodSafetyBox extends StatelessWidget {
+  const FloodSafetyBox({super.key});
+
+  static const title = 'Qué hacer si el río crece';
+
+  static const message =
+      '$floodSafetySteps Esta app no garantiza que el agua sea segura: ante '
+      'una emergencia, llama al ECU 911.';
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      InfoBox(tone: InfoBoxTone.safety, title: title, message: message),
+      SizedBox(height: AppSpace.sm),
+      CallEmergencyButton(),
+    ],
+  );
+}
+
+/// Bloque "Alertas" de Eco-Datos: las de los últimos 7 días, qué hacer y de
+/// dónde salen. Es información de seguridad: la ve cualquiera, también un
+/// invitado.
 class FloodAlertsBlock extends ConsumerWidget {
-  const FloodAlertsBlock({super.key, this.onManageNotices});
+  const FloodAlertsBlock({
+    super.key,
+    this.onManageNotices,
+    this.riverId,
+    this.inTab = false,
+  });
 
   /// Abre los avisos en el teléfono; `null` si no hay dónde ir.
   final VoidCallback? onManageNotices;
 
+  /// Solo las de este río y las que no nombran ninguno, como las del INAMHI.
+  /// `null`: todas.
+  final String? riverId;
+
+  /// En la pestaña "Alertas" de un río (E-13): sin título, porque lo dice la
+  /// pestaña, y sin [FloodSafetyBox], que la pantalla muestra debajo de las
+  /// pestañas para que se vea en todas.
+  final bool inTab;
+
+  bool _concerns(FloodAlert alert) =>
+      riverId == null || alert.riverId == null || alert.riverId == riverId;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final alerts = ref.watch(recentFloodAlertsProvider);
-    final value = alerts.value;
+    final value = alerts.value?.where(_concerns).toList();
     final active = value?.where((alert) => alert.active).length ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionTitle(
-          'Alertas',
-          count: value == null
-              ? null
-              : active > 0
-              ? active == 1
-                    ? '1 vigente'
-                    : '$active vigentes'
-              : '${value.length}',
-        ),
+        if (!inTab)
+          SectionTitle(
+            'Alertas',
+            count: value == null
+                ? null
+                : active > 0
+                ? active == 1
+                      ? '1 vigente'
+                      : '$active vigentes'
+                : '${value.length}',
+          ),
         AsyncValueView(
           value: alerts,
           onRetry: () => ref.invalidate(recentFloodAlertsProvider),
-          data: (alerts) => alerts.isEmpty
-              ? const InfoBox(
-                  title: 'Sin alertas en los últimos 7 días',
-                  message:
-                      'Aquí aparecen las advertencias del INAMHI y las crecidas '
-                      'que marca el pronóstico de los ríos Malacatos, Zamora y '
-                      'Jipiro.',
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (index, alert) in alerts.indexed) ...[
-                      if (index > 0) const SizedBox(height: AppSpace.sm),
-                      FloodAlertCard(alert: alert),
-                    ],
-                  ],
-                ),
+          data: (all) => switch (all.where(_concerns).toList()) {
+            [] => const InfoBox(
+              title: 'Sin alertas en los últimos 7 días',
+              message:
+                  'Aquí aparecen las advertencias del INAMHI y las crecidas '
+                  'que marca el pronóstico.',
+            ),
+            final alerts => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, alert) in alerts.indexed) ...[
+                  if (index > 0) const SizedBox(height: AppSpace.sm),
+                  FloodAlertCard(alert: alert),
+                ],
+              ],
+            ),
+          },
         ),
-        const SizedBox(height: AppSpace.md),
-        const InfoBox(
-          tone: InfoBoxTone.safety,
-          title: 'Si el río crece',
-          message: floodSafetySteps,
-        ),
+        if (!inTab) ...[
+          const SizedBox(height: AppSpace.md),
+          const FloodSafetyBox(),
+        ],
         if (onManageNotices case final manage?) ...[
           const SizedBox(height: AppSpace.sm),
           GdrTextLink(
@@ -198,7 +238,8 @@ class ActiveFloodAlertBanner extends ConsumerWidget {
 }
 
 /// Una alerta con su nivel, su origen («Oficial» o «Pronóstico») y si sigue
-/// vigente, todo en texto (estándar §12). La vigente trae "Qué hacer".
+/// vigente, todo en texto (estándar §12). La vigente pliega en "Ver detalle"
+/// lo que indica el INAMHI y su boletín; qué hacer lo dice [FloodSafetyBox].
 class FloodAlertCard extends ConsumerWidget {
   const FloodAlertCard({super.key, required this.alert});
 
@@ -247,8 +288,8 @@ class FloodAlertCard extends ConsumerWidget {
             ),
           ],
           if (active) ...[
-            const SizedBox(height: AppSpace.md),
-            _WhatToDo(alert: alert),
+            const SizedBox(height: AppSpace.xs),
+            _AlertDetail(alert: alert),
           ],
         ],
       ),
@@ -288,49 +329,53 @@ class FloodAlertCard extends ConsumerWidget {
       '${formatLongDate(date)} a las ${formatHour(date)}';
 }
 
-/// El siguiente paso después de una alerta vigente: qué hacer, llamar al 911
-/// y ver el boletín del INAMHI (el de la advertencia, o su portada si es un
-/// pronóstico).
-class _WhatToDo extends ConsumerWidget {
-  const _WhatToDo({required this.alert});
+/// El detalle de una alerta vigente, plegado (E-12): lo que indica el INAMHI,
+/// que suele ser largo, y su boletín (el de la advertencia, o su portada si es
+/// un pronóstico).
+class _AlertDetail extends StatelessWidget {
+  const _AlertDetail({required this.alert});
 
   final FloodAlert alert;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final instruction = alert.instruction;
     final bulletin = alert.url ?? inamhiHomeUri;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text('Qué hacer', style: AppText.label),
-        const SizedBox(height: AppSpace.xxs),
-        Text(floodSafetySteps, style: AppText.body),
-        if (instruction != null) ...[
-          const SizedBox(height: AppSpace.xs),
-          Text('El INAMHI indica: $instruction', style: AppText.body),
+    return MoreInfo(
+      title: 'Ver detalle',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (instruction != null)
+            Text('El INAMHI indica: $instruction', style: AppText.body),
+          _BulletinLink(alert: alert, bulletin: bulletin),
         ],
-        const SizedBox(height: AppSpace.sm),
-        const CallEmergencyButton(),
-        GdrTextLink(
-          label: alert.url == null
-              ? 'Ver las advertencias del INAMHI'
-              : 'Ver el boletín del INAMHI',
-          arrow: true,
-          onPressed: () async {
-            final opened = await ref.read(openExternalLinkUseCaseProvider)(
-              bulletin,
-            );
-            if (!opened && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('No pudimos abrir la página del INAMHI.'),
-                ),
-              );
-            }
-          },
-        ),
-      ],
+      ),
     );
   }
+}
+
+class _BulletinLink extends ConsumerWidget {
+  const _BulletinLink({required this.alert, required this.bulletin});
+
+  final FloodAlert alert;
+  final Uri bulletin;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => GdrTextLink(
+    label: alert.url == null
+        ? 'Ver las advertencias del INAMHI'
+        : 'Ver el boletín del INAMHI',
+    arrow: true,
+    onPressed: () async {
+      final opened = await ref.read(openExternalLinkUseCaseProvider)(bulletin);
+      if (!opened && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No pudimos abrir la página del INAMHI.'),
+          ),
+        );
+      }
+    },
+  );
 }

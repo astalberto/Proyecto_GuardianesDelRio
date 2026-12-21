@@ -385,6 +385,16 @@ Faltan la revisión docente y la misma pasada en los módulos de Cody y en `core
 
 Probado en el emulador con datos reales (TRAZABILIDAD §8.20). Faltan las revisiones de Cody, Alberto y los tres, y decidir si cada lección y cada reto deben decir que ya se terminaron (TODOS).
 
+**Avance (2026-12-21, rama `feature/ui-menos-carga`), F5.2 (ADR-0042 y E-12 a E-14):** menos carga visual y de información, para el mismo público (§2).
+- **La seguridad, una vez:** en Eco-Datos, ahora "Cómo están los ríos", el consejo y el botón del 911 van en un solo recuadro, en lugar de cuatro consejos y dos botones. Lo que indica el INAMHI se pliega en "Ver detalle".
+- **Eco-Datos, una cosa a la vez:** debajo del carrusel, las pestañas Caudal, Alertas y Periódico del río elegido. El caudal muestra un tramo a la vez, que se elige con pastillas, y cada dato del periódico se abre al tocarlo.
+- **El detalle, plegado:** la fuente y los sectores de cada tramo, los sensores, los titulares del sector y el trazado del río.
+- **Sin repetir:** Inicio deja el río destacado y los accesos rápidos, y el saludo ya no repite las Gotas XP de la cabecera. Perfil muestra las 3 insignias más cerca de lograrse.
+- **Lecciones en una tabla:** numeradas de sur a norte, con una banda por zona y la dificultad en su columna. "Sigue aprendiendo" es una sección de Inicio con su título y el avance.
+- **Resultado:** a 360 de ancho, Eco-Datos baja de 5,8 pantallas a 1,9 en la pestaña que se abre primero, Inicio de 2,6 a 1,7, Lecciones de 2,8 a 2,6, Perfil de 2,3 a 1,6, la ficha del sector de 2,2 a 1,7 y la del río de 3,8 a 3,2.
+
+Probado en capturas a 360 de ancho y en el emulador de Android (TRAZABILIDAD §8.21). Faltan las revisiones de Cody, Alberto y los tres, y probarlo en un teléfono.
+
 ---
 
 ## 6. Pruebas con usuarios (F5.1, continuo)

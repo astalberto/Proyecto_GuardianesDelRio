@@ -45,6 +45,25 @@ void main() {
     );
     // El carrusel y el detalle ya están en el Zamora.
     await scrollTo(tester, find.text('2 de 2'));
+    await scrollAndTap(tester, find.text('Periódico'));
     await scrollTo(tester, find.text('Conocer el Río Zamora →'));
+  });
+
+  testWidgets('la ficha del río pone sus sectores antes que el trazado y el '
+      'periódico (E-12)', (tester) async {
+    await pumpGuardianesApp(tester, location: AppRoutes.river('malacatos'));
+
+    double top(String text) =>
+        tester.getTopLeft(find.textContaining(text, skipOffstage: false)).dy;
+    final sectors = top('Sectores del recorrido');
+    expect(sectors, lessThan(top('Ver el trazado del río')));
+    expect(sectors, lessThan(top('Lo que documenta el periódico')));
+    // El trazado repite la lista en dibujo: va plegado.
+    expect(
+      find.textContaining('Vista esquemática', skipOffstage: false),
+      findsNothing,
+    );
+    // Los destinos van en una lista, no en dos botones secundarios.
+    expect(find.text('Crear un reporte', skipOffstage: false), findsOneWidget);
   });
 }
